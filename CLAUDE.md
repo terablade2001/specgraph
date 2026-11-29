@@ -5,7 +5,7 @@
 A graph of specifications: elements of any user-defined type (requirements, decisions,
 rules, risks, tests, ideas, …) and typed links between them, kept as a linked model in
 **one JSON file in the Git repo** (`specmodel.json`). People edit it in a local browser
-editor; agents read the file directly and change it through a command.
+editor; agents read it through the tool's read-only commands and change it through a command.
 
 Simplicity is a primary goal. This is not a general UML tool. Every feature beyond
 `docs/` requirements needs a justification.
@@ -15,6 +15,10 @@ Simplicity is a primary goal. This is not a general UML tool. Every feature beyo
 1. **Never edit `specmodel.json` by hand** (no Edit/Write, no sed, no scripts writing it).
    Change it only with `sg.py apply`. A hand edit breaks the signed stamp: the tool goes
    read-only for everyone and the commit hook and history audit report it.
+   **Never read a model file directly either** (no Read, cat, grep or script on `specmodel.json`,
+   `specgraph-model.json` or any other model), whatever its size. Read it with the commands under
+   *Reading the model* (ADR-039). Before answering from a model run `sg.py sql --schema` and
+   `sg.py ai status`; when it has labels, use them. Say so if you had to break this rule, and why.
 2. **Standard library only.** No pip packages, no Node/npm, no build step, no bundled
    third-party code. Runtime needs only Python, `git` and `ssh-keygen`.
 3. **Licence is MIT.** Do not copy code from elsewhere into the project.
@@ -141,7 +145,9 @@ Environment variables: `SPECGRAPH_FILE` (model path), `SPECGRAPH_SQL_LIMIT` / `S
 
 ## Reading the model
 
-Read `specmodel.json` directly; the format is in `docs/FORMAT.md`. Or query (JSON output):
+Mandatory for agents (ADR-039): read a model only through these commands, never by opening the file. This
+project's own specifications are in `specgraph-model.json`: pass `--file specgraph-model.json` before the command,
+and start with `sg.py --file specgraph-model.json show GUIDE`. How to read well: `docs/AGENTS.md`.
 
 ```
 sg.py search "text" [--stereotype REQ] [--status approved] [--folder <id>] [--unused]

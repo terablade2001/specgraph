@@ -1514,6 +1514,9 @@
   "34e25728-f335-4a72-9363-2bda59d4274f": {
    "folder": "7752d7de-246e-4922-9fe2-e3a97e772803",
    "links": {
+    "5e4badee-3af1-4402-b987-3ad49a27d40d": {
+     "routing": "auto"
+    },
     "85c15edb-1adc-4b60-b1f7-9ef651229e84": {
      "routing": "straight"
     },
@@ -1540,6 +1543,12 @@
      "w": 300,
      "x": 20,
      "y": 20
+    },
+    "7fac1e38-b602-4d56-aafa-e9ddb5d811bf": {
+     "h": 80,
+     "w": 300,
+     "x": 20,
+     "y": 260
     }
    }
   },
@@ -2702,9 +2711,6 @@
      "routing": "straight"
     },
     "7fbbb2fe-c316-4536-be19-4d0cadd43e8b": {
-     "routing": "straight"
-    },
-    "b5f670d2-abe7-4b35-89ff-d9d8775ba112": {
      "routing": "straight"
     },
     "b68bc18d-fb91-46b4-b43b-2be4051d7983": {
@@ -5605,13 +5611,13 @@
    "folder": "7752d7de-246e-4922-9fe2-e3a97e772803",
    "label": "REQ-STO-08",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-11-29T12:13:37Z",
     "by": "terablade2001"
    },
-   "notes": "",
+   "notes": "Agents read the model through read-only commands and change it through a command; the file itself stays plain, readable JSON.",
    "status": "implemented",
    "stereotype": "REQ",
-   "topic": "Agents read the file as plain JSON and change it through a command"
+   "topic": "Agents read the model through read-only commands and change it through a command"
   },
   "3fe52eec-9342-4e33-aff8-7f8df845da9f": {
    "fields": {},
@@ -6135,15 +6141,15 @@
   },
   "6940a387-bcf1-4c0d-a636-60d7310c025b": {
    "fields": {},
-   "folder": "a1d2343e-e7aa-469c-8209-f7bac0d34150",
+   "folder": "a55c39c1-66bf-497f-ad41-fd752ff3942a",
    "label": "REQ-INT-05",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-11-29T12:16:13Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "implemented",
-   "stereotype": "REQ",
+   "status": "approved",
+   "stereotype": "CONSTRAINT",
    "topic": "What the integrity mechanism does and does not prove is documented (ADR-003)"
   },
   "69c51936-5054-49ea-b262-cd5dac6c6cdf": {
@@ -6478,6 +6484,22 @@
    "stereotype": "FEAT",
    "topic": "Optional concept labels and spec reviews by agents"
   },
+  "7fac1e38-b602-4d56-aafa-e9ddb5d811bf": {
+   "fields": {
+    "approval": "owner, 2026-11-29",
+    "stakes": "Low"
+   },
+   "folder": "240c61b4-de8d-4dea-800e-7e41534afdfe",
+   "label": "ADR-039",
+   "modified": {
+    "at": "2026-11-29T12:13:37Z",
+    "by": "terablade2001"
+   },
+   "notes": "Context. The guides named opening the JSON file first and the index (ADR-032) second. An agent (Haiku) asked to\nexplain specgraph-model.json read the JSON file and used neither the index nor ai status; it followed the guide.\nOwner decision (2026-11-29): the AI layer was made to be used; the guidance is mandatory, and skipping it is a\nviolation.\nOptions. (a) leave both ways equal; (b) make reading through the tool mandatory in the guides; (c) also block\nopening the file with a hook of one agent product; (d) make the file unreadable without the tool.\nDecision. (b).\n1. Agents read a model only through sg.py (sql, search, show, trace, impact, matrix, history,\n   validate, ai …), whatever its size. They start with sql --schema and ai status.\n2. Labels stay optional for a project (ADR-037). When a model has labels, using them for questions about a topic is\n   mandatory for agents; they remain an aid, and the specs answer.\n3. Opening the file is allowed only when the tool cannot read it or a person asks for the raw file, and the agent says so.\n4. The rule is in docs/AGENTS.md, in CLAUDE.md (a hard rule here) and in README.md, with text for other projects.\nConsequences. The rule can be broken: a file can always be opened, and nothing detects it. (c) covers one product\nand can be bypassed with a shell; it can be added in a project without changing the tool. (d) would give up plain JSON\n(REQ-STO-01). REQ-STO-08 is reworded.",
+   "status": "implemented",
+   "stereotype": "ADR",
+   "topic": "Agents must read a model through the tool"
+  },
   "7fd4cb66-fdb0-414b-b6a6-70efa9e3830b": {
    "fields": {
     "approval": "owner, 2026-11-22",
@@ -6512,10 +6534,10 @@
    "folder": "0a798304-2d00-4efb-bb77-d1e89713a5de",
    "label": "GUIDE",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-11-29T12:13:37Z",
     "by": "terablade2001"
    },
-   "notes": "What this model is\nThe source of the specifications of specgraph, kept with specgraph itself: what must be true (requirements), why it is built this way (decisions), where it is built (namespaces) and how it is checked (tests). When model and code disagree, record an ISSUE and ask the owner.\n\nHow to read it\n1. Open the diagrams of this folder: the purpose, the code, and one requirement end to end.\n2. Each feature folder has a diagram: the feature, its requirements and the decisions behind them.\n3. Ask in lists and counts: sg.py --file specgraph-model.json sql \"SELECT ...\" (sql --schema lists the tables).\n4. Before a change: sg.py --file specgraph-model.json impact REQ-STO-06 lists the code, tests and decisions that depend on it.\nThe description of every type, status and link type in the configuration says what it means here.\n\nThe chain\nB-REQ <- refines - U-REQ <- refines - FEAT <- refines - REQ\nREQ <- implements - ADR (why) and NAMESPACE (where)\nREQ <- verifies - TEST-INT or TEST-E2E (the link label names the test functions)\nCONSTRAINT limits everything. RISK and ISSUE relate to what they concern.\n\nHow to change the software with it\n1. Find or add the requirement (status proposed) in its feature folder and link it to its feature.\n2. For a medium- or high-stakes design add an ADR (proposed) that implements it, and wait for the owner's approval.\n3. After approval set both to approved. Write the failing test, then the code.\n4. Link the namespace (implements) and the test (verifies), set requirement and decision to implemented, and place new elements on the feature diagram.\n5. Update the duplicates in docs/ and CHANGELOG.md, run validate, and commit the model with the code.\nOne fact in one place: the statement in the requirement, the reason in the decision, the rest by links. Add a type, status or field only when it is needed.\n\nLabels\nRequirements and decisions keep their documented ids (REQ-STO-03, ADR-032), which code and tests use. New ones take the next free number after pulling.",
+   "notes": "What this model is\nThe source of the specifications of specgraph, kept with specgraph itself: what must be true (requirements), why it is built this way (decisions), where it is built (namespaces) and how it is checked (tests). When model and code disagree, record an ISSUE and ask the owner.\n\nHow to read it\nAgents must read this model through sg.py and never open the file (ADR-039). Start with sql --schema and ai status; when there are labels, use them.\n1. Open the diagrams of this folder: the purpose, the code, and one requirement end to end.\n2. Each feature folder has a diagram: the feature, its requirements and the decisions behind them.\n3. Ask in lists and counts: sg.py --file specgraph-model.json sql \"SELECT ...\" (sql --schema lists the tables).\n4. Before a change: sg.py --file specgraph-model.json impact REQ-STO-06 lists the code, tests and decisions that depend on it.\nThe description of every type, status and link type in the configuration says what it means here.\n\nThe chain\nB-REQ <- refines - U-REQ <- refines - FEAT <- refines - REQ\nREQ <- implements - ADR (why) and NAMESPACE (where)\nREQ <- verifies - TEST-INT or TEST-E2E (the link label names the test functions)\nCONSTRAINT limits everything. RISK and ISSUE relate to what they concern.\n\nHow to change the software with it\n1. Find or add the requirement (status proposed) in its feature folder and link it to its feature.\n2. For a medium- or high-stakes design add an ADR (proposed) that implements it, and wait for the owner's approval.\n3. After approval set both to approved. Write the failing test, then the code.\n4. Link the namespace (implements) and the test (verifies), set requirement and decision to implemented, and place new elements on the feature diagram.\n5. Update the duplicates in docs/ and CHANGELOG.md, run validate, and commit the model with the code.\nOne fact in one place: the statement in the requirement, the reason in the decision, the rest by links. Add a type, status or field only when it is needed.\n\nLabels\nRequirements and decisions keep their documented ids (REQ-STO-03, ADR-032), which code and tests use. New ones take the next free number after pulling.",
    "status": "implemented",
    "stereotype": "DOC",
    "topic": "How to read and change this model"
@@ -10063,6 +10085,12 @@
    "target": "e2670fa0-ee2d-4dcd-80e5-db24e9b10f83",
    "type": "implements"
   },
+  "5e4badee-3af1-4402-b987-3ad49a27d40d": {
+   "label": "",
+   "source": "7fac1e38-b602-4d56-aafa-e9ddb5d811bf",
+   "target": "3fa30d3c-d38e-491b-9780-090896fc2a59",
+   "type": "implements"
+  },
   "5f1414a2-9c73-4e74-83f3-37058434f396": {
    "label": "",
    "source": "c28776d0-e220-40e1-9267-4b4d858bd0cb",
@@ -11407,12 +11435,6 @@
    "target": "ca377f99-550c-4ad4-bb9d-499411d9a64c",
    "type": "implements"
   },
-  "b5f670d2-abe7-4b35-89ff-d9d8775ba112": {
-   "label": "",
-   "source": "6940a387-bcf1-4c0d-a636-60d7310c025b",
-   "target": "e1dca5aa-5f88-4a5f-b119-9be8cf21dc1b",
-   "type": "refines"
-  },
   "b68bc18d-fb91-46b4-b43b-2be4051d7983": {
    "label": "",
    "source": "e7ac6195-752b-4dab-96f9-efc122a4e246",
@@ -12718,14 +12740,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T11:50:18Z",
-  "contentHash": "sha256:069d84bbfe32ec58a7e0cff412393b348dca33a957b2e8f281c5d9f4abe495ab",
-  "id": "3d02828e-54a2-45f4-b4bb-6dd195c5b3ef",
-  "op": "diagram.link",
+  "at": "2026-11-29T12:16:13Z",
+  "contentHash": "sha256:67c693b237f6262a8184b7e2803db07c12b17ece83abf979739494c7925305bb",
+  "id": "93ce5652-6781-4f7a-860d-2017028a8871",
+  "op": "batch:link.delete,element.update,element.move",
   "prev": [
-   "dfb05cee-eff3-40cf-a085-20d5a424f4da"
+   "ae9093e0-56d9-4395-aad7-30bc4e39b3b9"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQI4XPNe10lKVzYVKURhcxi/4qqWjl3m8Fe7IyyGsieaHBplaaA6i3qW5tP\nKV9rj7o7emfIfKplSCv6h5khZjpAY=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQF/H2TIvY+z+AcMYtq1sT2msAze6HeU3gBp7MPQTqY9bRFCJ9fd2KZcaws\nPLU5T/bV3wDrPsC8LkBrVEElqhrgY=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.4.0",
   "user": "terablade2001"

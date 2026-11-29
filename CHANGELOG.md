@@ -9,6 +9,8 @@ Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.
 
 ### Changed
 
+- **Agents must read a model through the tool, not by opening the file (ADR-039).** `docs/AGENTS.md`, `README.md` and
+  `CLAUDE.md` say so, in which order to start (`sql --schema`, `ai status`) and when an exception is allowed.
 - **Format version 3: every stereotype, status and link type has a description.** Write in it what the type means
   in your project (Configure → the type → *Description*); people see it as a tooltip and agents read it from the
   file. New models start with short generic descriptions of the initial types. An older model is read as before

@@ -3,8 +3,8 @@
 A graph of specifications: elements of any type you define (requirements, decisions,
 rules, risks, tests, ideas, …) and typed links between them. The whole model is
 **one JSON file in your Git repository** (`specmodel.json`). People edit it in a
-graphical editor in the browser; AI agents read the file directly and change it
-through a command.
+graphical editor in the browser; AI agents read it through read-only
+commands and change it through a command.
 
 - Runs with **Python only** (3.8+, tested on 3.13; standard library). No pip packages, no Node, no build step, no hosted server, no database: the editor is a page served by a small program on your own machine.
 - Uses two programs you already have with Git: `git` and `ssh-keygen`.
@@ -290,8 +290,17 @@ once to update them.
 
 ## For AI agents
 
-Read `specmodel.json` directly (format: `docs/FORMAT.md`), or query a read-only SQLite copy of it with
-`sg.py sql "SELECT ..."` (kept in `.specgraph/`, never committed; `sg.py sql --schema` lists the tables). Change it only with `sg.py apply` (see `docs/AGENTS.md`).
+Agents must read the model through the tool, not by opening the file (ADR-039): a read-only SQLite copy with
+`sg.py sql "SELECT ..."` (kept in `.specgraph/`, never committed; `sg.py sql --schema` lists the tables), the commands
+`search`, `show`, `trace`, `impact`, `matrix`, and the AI labels when there are any. They change it only with
+`sg.py apply`. Details: `docs/AGENTS.md`. The tool cannot stop an agent from opening a file, so tell your agents. Put this
+into the instructions of your project (for example `CLAUDE.md`):
+
+```
+Specifications are in specmodel.json. Never open or edit that file. Read it with sg.py (sql, search, show,
+trace, impact; AI labels when `sg.py ai status` shows some) and change it with sg.py apply,
+as docs/AGENTS.md of specgraph says.
+```
 
 **AI labels (optional, ADR-034 to ADR-037).** A project can have an agent label every element with concepts from a
 controlled vocabulary (`specmodel.ai.json`, `sg.py ai …`), and have it review the specs concept by concept for

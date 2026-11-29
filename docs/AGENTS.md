@@ -2,7 +2,17 @@
 
 ## Read
 
-Read `specmodel.json` directly; `docs/FORMAT.md` describes it. Or ask the tool (JSON on stdout):
+**Mandatory (ADR-039): read the model through the tool, never by opening the file**, whatever its size. A whole file
+does not fit or is read only in part, and it has no folder paths, effective locks, coverage or labels. In this order:
+
+1. `python sg.py sql --schema` and the type descriptions (see *Reading a large model*, step 1).
+2. `python sg.py ai status`: when `labelled` is above 0, read `ai_vocabulary` and use `ai_labels` together with
+   full-text search for every question about a topic (see *AI labels*).
+3. Answer with the commands below and `sql`. When the output says that rows were left out, narrow the query.
+
+Opening the file breaks this guide. It is allowed only when the tool cannot read the model (it does not start, or the
+file is damaged or has conflict markers) or when a person asks for the raw file; then say so in the answer. For another
+model than `specmodel.json`, pass `--file <model>` before the command. JSON on stdout:
 
 ```
 python sg.py search "gaps" --stereotype REQ      # also: --status, --folder <id>, --unused

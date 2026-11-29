@@ -19,7 +19,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | STO-05 | The tool works on whatever branch is checked out; there is no branch rule (ADR-024, replaces the configured branch of ADR-009). |
 | STO-06 | People working in parallel can merge: different items or fields merge cleanly, the same field changed twice is surfaced with both values kept. |
 | STO-07 | A session holding an old view is told to reload instead of overwriting newer changes. |
-| STO-08 | Agents read the file as plain JSON and change it through a command. |
+| STO-08 | Agents read the model through read-only commands and change it through a command; the file itself stays plain, readable JSON. |
 
 ## ELM — elements
 

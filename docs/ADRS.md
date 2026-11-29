@@ -718,3 +718,21 @@ listed, hand-edited and unlisted within one push is blocked; an unlisted model a
 ignored; deleted-elements log and AI file of the second model are checked; hooks in the old form check all models; AI
 labels of two models merge, each with its own users; the old driver form is refused;
 paths git cannot list are refused; `audit --all`.
+
+## ADR-039 — Agents must read a model through the tool  · stakes: low · **approved by the owner 2026-11-29**
+**Context.** The guides named opening the JSON file first and the index (ADR-032) second. An agent (Haiku) asked to
+explain `specgraph-model.json` read the JSON file and used neither the index nor `ai status`; it followed the guide.
+Owner decision (2026-11-29): the AI layer was made to be used; the guidance is mandatory, and skipping it is a
+violation.
+**Options.** (a) leave both ways equal; (b) make reading through the tool mandatory in the guides; (c) also block
+opening the file with a hook of one agent product; (d) make the file unreadable without the tool.
+**Decision.** (b).
+1. Agents read a model only through `sg.py` (`sql`, `search`, `show`, `trace`, `impact`, `matrix`, `history`,
+   `validate`, `ai …`), whatever its size. They start with `sql --schema` and `ai status`.
+2. Labels stay optional for a project (ADR-037). When a model has labels, using them for questions about a topic is
+   mandatory for agents; they remain an aid, and the specs answer.
+3. Opening the file is allowed only when the tool cannot read it or a person asks for the raw file, and the agent says so.
+4. The rule is in `docs/AGENTS.md`, in `CLAUDE.md` (a hard rule here) and in `README.md`, with text for other projects.
+**Consequences.** The rule can be broken: a file can always be opened, and nothing detects it. (c) covers one product
+and can be bypassed with a shell; it can be added in a project without changing the tool. (d) would give up plain JSON
+(REQ-STO-01). REQ-STO-08 is reworded.
