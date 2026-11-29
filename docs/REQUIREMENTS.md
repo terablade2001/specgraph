@@ -171,7 +171,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | USE-17 | The properties of an element list the diagrams it is on, those of a diagram the diagrams that show it; double-click opens one there. *From 0.5.0.* |
 | USE-19 | `serve --read-only` opens any readable model without a key and without ssh-agent; the server refuses every change (ADR-042). *From 0.5.0.* |
 | USE-20 | A light shows whether everything is in the model file, and why not; it is hidden in read-only mode. *From 0.5.0.* |
-| USE-21 | Ctrl+~ switches full screen, Ctrl+1 the left and Ctrl+2 the right pane. *From 0.5.0.* |
+| USE-21 | Ctrl+~ switches full screen, Ctrl+1 the left and Ctrl+2 the right pane, also in full screen, which starts without both. *From 0.5.0.* |
 | DOC-05 | An example model, built through the tool's own operations (sample/build_example.py; the smaller demo of sample/build_sample.py serves the browser tests). |
 | DOC-06 | Three commands start a project: init creates the model with the caller as administrator, install-hooks sets up the checks, serve opens the editor. Nothing is installed (CON-STDLIB). |
 

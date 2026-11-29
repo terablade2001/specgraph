@@ -242,10 +242,11 @@ Your browser opens the editor (it only listens on your own machine).
   there.
 - **Search** (top bar): the results are grouped by type; click a group to open it. *Sort by* name, date changed or
   user, ▲ ascending or ▼ descending. While they are shown, everything on a diagram that was not found is drawn
-  transparent (80%; *Others transparent* changes it, 0 = off). The *×* next to *Search*, or Esc in the search
+  transparent (80%; *Others transparent* changes it, 0 = off). The red *×* behind the search text, or Esc in the search
   field, ends the search.
 - **Full screen** (top bar or Ctrl+~): only the top bar and the diagram. *Exit full screen*, Ctrl+~ or Esc ends it.
-- **Panes:** Ctrl+1 hides or shows the left pane, Ctrl+2 the right one.
+- **Panes:** Ctrl+1 hides or shows the left pane, Ctrl+2 the right one. Full screen starts without them; the same keys
+  show them there.
 - **Save light** (bottom right): green when everything is in the model file, red while something is not. Point at it for
   the reason. Saved is not committed: that is git's work.
 - **Read-only** (top bar): while it is ticked, nothing can be changed in this browser, and the browser remembers it.

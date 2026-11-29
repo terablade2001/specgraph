@@ -835,9 +835,10 @@ viewing when the key is missing. (c) would hide a forgotten `ssh-add`: today the
    own question (Leave / Stay); not when the tool does not answer, since waiting would not help then.
 3. **Shortcuts.** Ctrl+~ (the key left of 1, with or without Shift, on any keyboard layout): full screen on and off. Ctrl+1: show
    or hide the left pane, Ctrl+2: the right one; the browser remembers both. The line of a hidden pane stays and brings it
-   back with the mouse. They also work while typing and are named in
+   back with the mouse. Full screen starts without both; there the same keys show them on demand, and leaving it
+   restores what was shown before (owner, 2026-11-30). They also work while typing and are named in
    the tooltips. Ctrl+1 and Ctrl+2 then no longer switch browser tabs while the editor has the keyboard.
-4. **Ending a search.** An *×* next to *Search*, shown only while a search is active, and Esc in the search field: empties the
+4. **Ending a search.** A red *×* right behind the search text, shown only while a search is active, and Esc in the search field: empties the
    search and its filters, closes the results and ends the fading. An empty search without filters does the same, instead
    of listing every element.
 5. **Results in groups.** One group per type, with its number of results, closed at first (open when there is only one). *Sort

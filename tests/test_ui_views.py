@@ -404,10 +404,26 @@ def test_use21_shortcuts(sample, page_for):  # noqa: F811
         pg.keyboard.press(key)
         until(pg, "!!document.fullscreenElement && isFull()")
         assert seen() == [False, False]
-        pg.keyboard.press("Control+Digit1")                                # no pane to hide here
+        for side, want in (("1", [True, False]), ("2", [True, True]), ("1", [False, True]), ("1", [True, True])):   # on demand
+            pg.keyboard.press("Control+Digit" + side)
+            assert seen() == want
+        pg.locator("#tree .row[data-kind=diagram]").first.click()           # and they work there
+        assert pg.evaluate("S.sel.kind") == "diagram" and pg.locator("#props h3").first.is_visible()
+        settle(pg, 500)                                                    # the next click is not a double-click
+        assert not pg.locator("#tabs").is_visible() and not pg.locator("#dtools").is_visible()
         pg.keyboard.press(key)
         until(pg, "!document.fullscreenElement && !isFull()")
         assert seen() == [True, True]
+    # what was hidden outside stays hidden after full screen, whatever was shown in it
+    pg.keyboard.press("Control+Digit1")
+    pg.keyboard.press("Control+Backquote")
+    until(pg, "isFull()")
+    pg.keyboard.press("Control+Digit1")
+    assert seen() == [True, False]
+    pg.keyboard.press("Control+Backquote")
+    until(pg, "!isFull()")
+    assert seen() == [False, True]
+    pg.keyboard.press("Control+Digit1")
     # while typing: the text is saved before its field is hidden
     e = list(sample.load()["diagrams"][d1]["nodes"])[1]
     pg.evaluate("(e) => select('element', e)", e)
@@ -445,6 +461,10 @@ def test_src07_ending_a_search(sample, page_for):  # noqa: F811
         end.wait_for()
         assert pg.evaluate("document.activeElement.id") == "q"              # typing can go on
         assert pg.locator("#canvas [data-kind=node][opacity]").count() > 0
+        pg.mouse.move(700, 500)                                            # not over the button
+        q, x = pg.locator("#q").bounding_box(), end.bounding_box()
+        assert 0 <= x["x"] - q["x"] - q["width"] < 20                       # right behind the search text, and red
+        assert pg.evaluate("getComputedStyle($('btnEndSearch')).backgroundColor") == "rgb(220, 38, 38)"
 
     def ended():
         return end.count() == 0 and pg.locator("#panel").is_hidden() and pg.locator("#canvas [opacity]").count() == 0 \

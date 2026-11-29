@@ -275,14 +275,14 @@ function renderBar() {
   put(clear($('bar')), 
     h('span', { class: 'name', title: 'Version of this tool' }, 'specgraph', h('span', { class: 'ver' }, ' ' + (S.version || ''))),
     h('input', { id: 'q', type: 'search', placeholder: 'Search id, label or text…', value: old.q, onkeydown: (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') endSearch(); },
-      onsearch: (e) => { if (!e.target.value) go(); } }),       // the field's own × or Esc
+      onsearch: (e) => { if (!e.target.value) go(); } }),       // Esc in an engine that empties the field itself
+    S.panel && S.panel.kind === 'search' ? h('button', { id: 'btnEndSearch', title: 'End the search (Esc in the search field)', onclick: endSearch }, '×') : null,
     h('select', { id: 'qst', title: 'Stereotype filter' }, h('option', { value: '' }, 'any type'),
       Object.keys(sts).map((k) => h('option', { value: k, selected: k === old.st }, sts[k].label))),
     h('select', { id: 'qss', title: 'Status filter' }, h('option', { value: '' }, 'any status'),
       Object.keys(stats).map((k) => h('option', { value: k, selected: k === old.ss }, stats[k].label))),
     h('label', { title: 'Only elements that appear on no diagram' }, h('input', { id: 'qun', type: 'checkbox', checked: old.un }), 'unused'),
     h('button', { onclick: go }, 'Search'),
-    S.panel && S.panel.kind === 'search' ? h('button', { id: 'btnEndSearch', title: 'End the search (Esc in the search field)', onclick: endSearch }, '×') : null,
     h('span', { class: 'sp' }),
     h('button', { id: 'btnUndo', disabled: !(S.undo.steps || S.queue.length) || readOnly(), onclick: undo,
       title: S.undo.steps ? 'Undo ' + S.undo.next + ' (Ctrl+Z). ' + S.undo.steps + ' step(s) kept.' : 'Nothing to undo' }, '↶ Undo'),
@@ -1517,6 +1517,7 @@ const isFull = () => document.body.classList.contains('full');
 function setFull(on) {
   if (on && !S.active) return toast('Open a diagram first');
   leaveField();
+  document.body.classList.remove('showleft', 'showright');
   document.body.classList.toggle('full', on);
   if (on) { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); }
   else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -1525,10 +1526,11 @@ function setFull(on) {
 /* A field that is about to be hidden saves what was typed in it. */
 function leaveField() { const a = document.activeElement; if (a && $('props').contains(a)) a.blur(); }
 /* The left and the right pane can be hidden (Ctrl+1, Ctrl+2); kept per browser. Their lines stay and bring them back. */
-const isHidden = (side) => document.body.classList.contains('no' + side);
+/* Full screen starts without them and shows them on demand; that is not kept. */
+const isHidden = (side) => (isFull() ? !document.body.classList.contains('show' + side) : document.body.classList.contains('no' + side));
 function setHidden(side, on) {
-  if (isFull()) return;                                    // there are no panes to hide
-  if (side === 'right') leaveField();
+  if (side === 'right' && on) leaveField();
+  if (isFull()) { document.body.classList.toggle('show' + side, !on); renderMini(); return; }
   document.body.classList.toggle('no' + side, on);
   try { localStorage.setItem('sghide', ['left', 'right'].filter(isHidden).join(' ')); } catch (e) { /* storage refused: for this visit */ }
   if (S.model) renderMini();

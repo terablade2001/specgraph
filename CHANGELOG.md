@@ -30,9 +30,9 @@ model. There is no security review of this version; the next release gets one th
 - **Save light** at the bottom right: green *Saved*, red *Not saved* while a change is being written, while a text typed in the
   properties was not left yet, or when the tool does not answer. Pointing at it says what to do. Hidden in read-only
   mode. Closing the window while something is not saved asks first.
-- **Shortcuts:** Ctrl+~ full screen, Ctrl+1 left pane, Ctrl+2 right pane.
+- **Shortcuts:** Ctrl+~ full screen, Ctrl+1 left pane, Ctrl+2 right pane (also in full screen, which starts without both).
 - **Search results in folded groups** per type, sorted by name, date changed or user, ascending or descending.
-- **Ending a search:** an *×* next to *Search*, or Esc in the search field.
+- **Ending a search:** a red *×* behind the search text, or Esc in the search field.
 
 ### Changed
 
