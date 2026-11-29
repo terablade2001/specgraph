@@ -20,6 +20,9 @@ def git(cwd, *args, check=True, input_=None):
 
 
 def repo_root(cwd):
+    cwd = os.path.abspath(cwd or ".")
+    while not os.path.isdir(cwd) and os.path.dirname(cwd) != cwd:
+        cwd = os.path.dirname(cwd)          # a model may be named in a folder that does not exist (any more)
     code, out = git(cwd, "rev-parse", "--show-toplevel", check=False)
     return out.strip() if code == 0 and out.strip() else None
 

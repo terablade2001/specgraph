@@ -7,6 +7,21 @@ def _label(cfg, kind, key):
     return ((cfg.get(kind) or {}).get(key) or {}).get("label", key)
 
 
+def earlier_version(root, rel, revs):
+    """(commit, model) of the most recent readable version of the model file at `rel` in the history of `revs`, or
+    None. A model that was removed continues from there when it is added again (ADR-040)."""
+    if not root or not revs:
+        return None
+    code, out = gitio.git(root, "log", "--full-history", "-m", "--no-renames", "--diff-filter=AMT", "--format=%H", *revs,
+                          "--", rel, check=False)
+    for commit in dict.fromkeys(out.split() if code == 0 else []):
+        try:
+            return commit, M.parse(gitio.show(root, "%s:%s" % (commit, rel)) or "")
+        except M.ModelError:
+            continue
+    return None
+
+
 def describe(old_model, new_model, eid):
     """Human sentences for what happened to one element between two versions."""
     a = (old_model or {}).get("elements", {}).get(eid)

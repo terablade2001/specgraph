@@ -3,7 +3,7 @@ import json
 import os
 
 from . import MODEL_FILENAME, TOOL_NAME, VERSION
-from . import gitio, model as M, ops as O, query as Q, rules, stamp as S, validate as V
+from . import gitio, history as H, model as M, ops as O, query as Q, rules, stamp as S, validate as V
 
 
 class StoreError(Exception):
@@ -78,17 +78,12 @@ class Store:
         except M.ModelError as exc:
             raise StoreError(str(exc), "unreadable")
 
-    def trusted_users(self):
-        """Users of the last committed version, when there is one."""
+    def committed(self):
+        """The last committed readable version of the model, also when it was removed since (ADR-040):
+        (commit, model) or None."""
         if not self.root:
             return None
-        text = gitio.show(self.root, "HEAD:" + gitio.rel_path(self.root, self.path))
-        if text is None:
-            return None
-        try:
-            return M.parse(text).get("users")
-        except M.ModelError:
-            return None
+        return H.earlier_version(self.root, gitio.rel_path(self.root, self.path), ["HEAD"])
 
     # -- writing -----------------------------------------------------------
     def init(self, user_name):
@@ -100,11 +95,33 @@ class Store:
             key = S.public_key(self.key())  # the key loaded in ssh-agent (or the chosen one)
             model = M.empty_model()
             model["users"][user_name] = {"role": "admin", "keys": [key]}
+            self._check_start(model, user_name, key)
             S.make_stamp(model, user_name, key, "init", [])
         except S.IdentityError as exc:
             raise StoreError(str(exc), "identity")
         M.save(self.path, model)
         return model
+
+    def _check_start(self, model, user_name, key):
+        """`init` where git already has a model of this name (ADR-040): refused where the commit would be."""
+        found = self.committed()
+        if not found:
+            return
+        commit, old = found
+        rel = gitio.rel_path(self.root, self.path)
+        known = S.user_of_key({"users": old.get("users", {})}, key)
+        why = None
+        if known is None:
+            why = "your SSH key is not registered there"
+        elif known != user_name:
+            why = "your key belongs to '%s' there: use --user %s" % (known, known)
+        else:
+            why = "; ".join(rules.check_change([old], model, user_name)) or None
+        if why:
+            raise StoreError("git has an earlier version of %s (commit %s), and a new model under the same name must come "
+                             "from an administrator of it: %s. To continue the earlier one: git checkout %s -- %s. To "
+                             "start a new model, use a new file name." % (rel, commit[:10], why, commit[:10], rel),
+                             "identity")
 
     def apply(self, ops, base=None):
         """Apply operations as the local user. `base` is the stamp id the caller
@@ -226,19 +243,17 @@ class Store:
                 raise StoreError("cannot adopt, the model is invalid: " + "; ".join(e["message"] for e in errs[:5]))
             try:
                 key = self.key()
-                users = self.trusted_users() or model["users"]
+                found = self.committed()
+                users = (found[1].get("users") if found else None) or model["users"]
                 actor = S.user_of_key({"users": users}, S.resolve_key(key, {"users": users}))
                 if not actor:
                     raise StoreError("your SSH key is not a registered user", "identity")
-                old = None
-                if self.root:
-                    text = gitio.show(self.root, "HEAD:" + gitio.rel_path(self.root, self.path))
-                    old = M.parse(text) if text else None
+                old = found[1] if found else None
                 violations = rules.check_change([old], model, actor)
                 if violations:
                     raise StoreError("; ".join(violations), "locked")
                 S.make_stamp(model, actor, key, "adopt", [(model.get("stamp") or {}).get("id")])
-                if old:
+                if old and gitio.show(self.root, "HEAD:" + gitio.rel_path(self.root, self.path)) is not None:
                     self._log_deleted(old, model, actor)
             except S.IdentityError as exc:
                 raise StoreError(str(exc), "identity")

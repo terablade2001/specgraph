@@ -1,10 +1,10 @@
 # Security review of specgraph 0.4.0
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
-- **Date:** 2026-11-23.
-- **Version:** 0.4.0 (not yet released): branch `3-Support_optimized_AI_synergy` at commit `e8a2fcb`, plus the fixes
-  for five findings of this review, committed together with this document. The files and hashes are listed at the
-  end.
+- **Date:** 2026-11-23; updated 2026-11-29.
+- **Version:** 0.4.0 (not yet released), branch `3-Support_optimized_AI_synergy`. First at commit `e8a2fcb` plus the
+  fixes of points 1 to 5; the update covers everything changed up to commit `b3e9f96` plus the fixes of points 16 to
+  19, committed together with this document. The files and hashes are listed at the end.
 - **Builds on:** the review of 0.3.1 (2026-11-21, Claude, model Opus 5.5). Everything changed since 0.3.1 was read
   and tried again; the unchanged files were checked against their 0.3.1 hashes and not re-read line by line.
 - **Question asked:** does the software do harm on purpose (steal data, communicate in secret, run hidden
@@ -26,9 +26,14 @@ merge driver, work packets and findings) contains no network code, starts no pro
 private key, and runs no text from the model or from an agent as a program. Its only new library is Python's own
 `sqlite3`.
 
-**No high- or medium-severity weakness was found.** Five low-severity weaknesses were found and are **fixed in this
-version**, each with a test (points 1 to 5). Two limits are new (points 6 and 7); the limits of 0.3.1 still apply
-(points 8 to 15).
+**No high-severity weakness was found. One medium-severity and eight low-severity weaknesses were found and are fixed in
+this version**, each with a test (points 1 to 5 and 16 to 19). No known weakness is left open; what the tool does not
+protect against by design is in points 6 to 15, 20 and 21. The medium one (point 19, a removed model could be taken over
+when added again) exists since 0.3.1 and the earlier reviews missed it.
+
+**Who this is safe for:** people who trust each other, working on a repository only they can push to, best with a protected
+branch. There the checks mainly catch accidents. **Not safe for:** letting people you do not trust push. They can change the
+tool, its hooks or the history, and whoever opens a repository to them must protect the branch and review every change.
 
 ## What changed since 0.3.1
 
@@ -44,6 +49,10 @@ version**, each with a test (points 1 to 5). Two limits are new (points 6 and 7)
   check the AI file; `install-hooks` configures a second merge driver.
 - Format 3 (`ops.py`, `validate.py`, `merge.py`, `defaults.py`): a description per type, status and link type. The
   editor shows it as a tooltip (`setAttribute`, never as HTML) and edits it in a text area.
+- Update of 2026-11-29: the commit check, the push check and `audit --all` cover every model listed in
+  `.gitattributes` (ADR-038, `audit.py`, `hooks.py`); the merge driver of the AI file gets the merged path from git
+  (`cli.py`, `ai.py`); the index has one more view, `ai status` and `sql --schema` say more, and the error for a missing
+  model names the listed ones (`index.py`, `cli.py`).
 - `sample/build_synthetic.py` (new, not part of the tool): builds large test models; it creates a throwaway key in
   the target folder (ignored by git there) and a private `ssh-agent` that it stops afterwards.
 
@@ -72,15 +81,23 @@ version**, each with a test (points 1 to 5). Two limits are new (points 6 and 7)
    - a malformed AI file: the index, `ai status` and `ai todo` kept working;
    - a finding with 1 000 suggested operations and a 5 000-character quote: stored, nothing run;
    - a model folder named with `#`, a hand-edited model with a self-made administrator, and an index file with
-     altered content: these found points 1 to 3 below; all three now pass.
-3. **Watching what it does.** The 170 tests without a browser were run with a Python audit hook in every Python
-   process they started (including `sg.py` run by git hooks and both merge drivers). Every network call went to
+     altered content: these found points 1 to 3 below. The first two now pass; the third is covered only for an index
+     that is tracked by git (an index altered locally is still used, see point 2).
+   - After the fix of point 19: 4 more probes (an older signed version committed again, an unrelated history, a link in
+     between, renamed away and replaced). The last two are refused; the first two are the limits of point 21.
+   - Update: 10 more probes of the new code (a listed model in a missing folder, paths outside the repository, shell
+     characters in model and merged paths, five ways to hide a line of `.gitattributes`, control characters, a cyclic
+     vocabulary, writing through the new view, removing and re-adding a model): these found points 16 to 19. The same
+     removal was tried on 0.3.1 and works there too.
+3. **Watching what it does.** The tests without a browser (170 at the first review, before its fixes; 204 in the update,
+   with the fixes of points 16 to 18, before that of point 19) were run with a Python audit hook in every Python process they started (including `sg.py` run by git hooks and both merge drivers). Every network call went to
    `127.0.0.1` (the tests' own editor servers). The programs started were `git`, `ssh-keygen`, `ssh-add`,
    `ssh-agent` (started by the tests) and `sg.py` itself. Every file written was inside the tests' temporary
    folders or git's temporary merge files.
 4. **Tests.** All automated tests pass on this version, the browser tests included (Windows 11, Python 3.13,
-   SQLite 3.53, Chrome); five of them were added by this review (`test_sec_*` in `test_ai.py`, `test_index.py`,
-   `test_sql.py`).
+   SQLite 3.53, Chrome); twenty of them were added by this review (`test_sec_*` in `test_ai.py`, `test_index.py`, `test_sql.py`,
+   `test_models.py`, and `test_int06_*` in `test_models.py`). In the update, two of three earlier full runs had failed in a browser test that checked before a
+   slow save had finished; the tests now wait for the save.
 
 ## Findings, points and limits
 
@@ -110,6 +127,29 @@ version**, each with a test (points 1 to 5). Two limits are new (points 6 and 7)
    3.11 and later, a value above 10 MB stops the query (`test_sec_a_query_cannot_build_huge_values`). On older
    Python the 10-second limit and SQLite's own limit remain.
 
+The next four were found and fixed in the update of 2026-11-29; points 16 and 18 are in code added after the first review:
+
+16. **Low: a listed model whose folder is gone blocked everyone.** The new checks asked git about the model's folder; if
+    that did not exist (for example a model removed together with its folder), every commit, push and `audit --all`
+    stopped with an error. **Fix:** the nearest existing folder is used
+    (`test_sec_a_listed_model_whose_folder_is_gone_blocks_nothing`).
+17. **Low: shell characters in a model path ran in the hook.** `install-hooks` writes the model path into the hook in
+    double quotes; a path with `$(...)` or a backtick ran as a command at the next commit (tried). The name must be
+    chosen by the person who runs `install-hooks`, or come from a repository they trust that far. This was part of
+    point 10 before. **Fix:** such a path is refused (`test_chk06_paths_git_cannot_list_are_refused`). Paths with `..` or
+    a drive, which could make the checks look at another repository, are no longer taken from `.gitattributes`
+    (`test_sec_the_list_holds_only_paths_inside_the_repository`).
+18. **Low: control characters from `.gitattributes` were printed.** A line could change the look of the terminal.
+    **Fix:** they are escaped (`test_sec_notes_never_print_control_characters`).
+
+19. **Medium: a removed model could be taken over when added again.** A commit that removes the model file is allowed. A
+    later commit that added a file of the same name was treated as the first version of a model, so its user list was
+    trusted as it was. Tried on 0.3.1 and 0.4.0: an unregistered user added a model with themselves as administrator;
+    commit, push and `audit --all` accepted it with notes only. Anyone who may push could do this, and deleting the file
+    and running `init` again did it by accident. **Fix (ADR-040):** the checks, `adopt` and `init` compare such a model with
+    its last earlier version, also through an unreadable version, a link or a merge, and a model that was ever listed must
+    have its line (`test_int06_*`).
+
 ### New limits
 
 6. **The AI merge trusts the users of both sides.** Like the model merge (ADR-031), the AI merge driver checks each
@@ -125,8 +165,9 @@ version**, each with a test (points 1 to 5). Two limits are new (points 6 and 7)
 8. **Once a bad commit is on the remote, only a full audit finds it** (pre-push checks only new commits). Run
    `sg.py audit` now and then, for example in CI.
 9. **The access token is visible to other programs of the same user** while the editor runs.
-10. **Git hooks and the merge-driver settings contain your paths inside double quotes**; a `"`, `$` or backtick in a
-    path would break them. Only your own folder names are involved.
+10. **Git hooks and the merge-driver settings contain your paths inside double quotes**; a `"`, `$` or backtick in the
+    path of Python or of the tool would break them. Only your own folder names are involved (the model path is checked,
+    point 17).
 11. **The environment decides which programs run** (`SPECGRAPH_SSH_KEYGEN`, `SPECGRAPH_SSH_ADD`, `PATH`).
 12. **What the signatures prove is limited** (ADR-003): they detect edits outside the tool and name a registered
     key; the first version trusts its own user list; the deleted-elements log and the AI log are not signed; the
@@ -137,6 +178,19 @@ version**, each with a test (points 1 to 5). Two limits are new (points 6 and 7)
     and a private `ssh-agent`).
 15. **Stale lock file:** two writers at the same moment after 60 seconds could both proceed (a lost change, not a
     leak). The AI file uses the same lock.
+
+### Limits of the list of models (ADR-038)
+
+20. **The list protects what it lists.** A clone without hooks, hooks that run an older copy of the tool, and
+    `--no-verify` are not stopped at commit; the push check and `audit --all` find it later. A model that is not listed,
+    for example one added under a new name, is not checked.
+
+### Limits of the version history
+
+21. **What git accepts can still bring in other content** (tried): an older version signed by an administrator can be
+    committed again, with the users of that time (`git revert` must work); and merging an unrelated history, or a branch from
+    before the first version, brings that side's own first version, whose user list is trusted. Both are visible in git.
+    In a shallow clone an earlier version may be missing, and a model added again then counts as the first one.
 
 ## Not covered
 
@@ -152,12 +206,12 @@ version**, each with a test (points 1 to 5). Two limits are new (points 6 and 7)
 
 ## Reviewed files
 
-40 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
+41 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
 them against `git ls-files -s`.
 
 | File | Git object id |
 |---|---|
-| `.gitattributes` | `189aa1426a5718cd255a7bfcff523685f2ba36ac` |
+| `.gitattributes` | `edaf7d8eff3e80a52c039e69b9ad10bbac6983ba` |
 | `.gitignore` | `79e7df79c878e7ba22974b15f76ef037ef9aa1c9` |
 | `sample/build_example.py` | `a145d0581a333cefa64d5922a48b124d2e00bacb` |
 | `sample/build_sample.py` | `1d2198c4fc2789e364ee3b7a925e875222d49e8f` |
@@ -165,14 +219,14 @@ them against `git ls-files -s`.
 | `sg.py` | `368f799da2624a4ef9d5d68039b61bce277ad6fd` |
 | `specgraph/__init__.py` | `1979722cbb2e0e503b0066fb3ef646d2fc7c0e8e` |
 | `specgraph/__main__.py` | `8dc43872898801f27d1945e099aac3bdc255c005` |
-| `specgraph/ai.py` | `a1cb2efbb13cf29c50d9a3891b52061236081215` |
-| `specgraph/audit.py` | `6f0bb8fbb09d8b2b184185bca0081e2024ebe69c` |
-| `specgraph/cli.py` | `38a0cd7860eab175e150cd20357f019f6cdce624` |
+| `specgraph/ai.py` | `269e89cb950eba7d149ae8250f10332c716d3ee9` |
+| `specgraph/audit.py` | `7101d68b3020abd56bbc41ed4cd674beaded7cf5` |
+| `specgraph/cli.py` | `9980ec6da519fa29bf86b65b4eccc7eb55b9e5ea` |
 | `specgraph/defaults.py` | `78e6545ddfb929c87ffb9448e9f5fe83768accd1` |
-| `specgraph/gitio.py` | `b7b5a100da84d5d82d85c0094336bf27adf196f2` |
-| `specgraph/history.py` | `0b7372d9dfb88882741ba1058e26d4dd2d399efb` |
-| `specgraph/hooks.py` | `fc8c3dd903499135dfdb3e4bc8378481a89f2d92` |
-| `specgraph/index.py` | `b737f2836be810fa8806ac01f6050a37133ad236` |
+| `specgraph/gitio.py` | `8c649f02191bcb8d3b4dcc37f94e1f05c3d4ee9f` |
+| `specgraph/history.py` | `a798ea78ead91c371a86fe7ce8ba799761704784` |
+| `specgraph/hooks.py` | `250c71c62a600ed6c0eac6417c714b491eef4770` |
+| `specgraph/index.py` | `e5f75c3eb2391a79714033958afeaac06fd2e0e8` |
 | `specgraph/merge.py` | `2c0589dcd40b6d18b4cc22755ff5550f52494854` |
 | `specgraph/model.py` | `1ba7b04b00c28d8e807cc34b009c5fd634eef9a0` |
 | `specgraph/ops.py` | `8f03724e2ca6a97ae2dbef67549fcf4d8f99ff7b` |
@@ -180,20 +234,21 @@ them against `git ls-files -s`.
 | `specgraph/rules.py` | `e2fedf80844b10b5b019c8fe13768b435d550c53` |
 | `specgraph/server.py` | `1f22c58051edd8b5074801f1c754caaa43e9badb` |
 | `specgraph/stamp.py` | `42c0a2897f9632c245efabe7d0479c5ddd685407` |
-| `specgraph/store.py` | `ada2ef076891e86f64455204ac4493e989168b57` |
+| `specgraph/store.py` | `a3f073e97ccf3ae8fdb3fe11804390330ae0bd96` |
 | `specgraph/validate.py` | `5c2a77fd7d971c4ba3b5f9bd12e8a8f83ddd9ff9` |
 | `specgraph/web/app.js` | `6364cc4e9a7c672d861c508938a4528a6a3d097d` |
 | `specgraph/web/favicon.svg` | `8b45d7c799fdde7aa783ce28d9f6c37596926cad` |
 | `specgraph/web/index.html` | `f65a8e5d77865af4bc8348584910f9dc5d124f5e` |
 | `specgraph/web/style.css` | `6148e5f997010c9db90fb2088da9d69bc88bf027` |
 | `tests/conftest.py` | `1555d157ab8f95c6db45a844b8ebc2f2fc7b80d7` |
-| `tests/test_ai.py` | `847328db6ec25af0d8a12fdef63d44ba3fbe3eff` |
+| `tests/test_ai.py` | `43fcb2c3751b485f9f4e373a8e0818906f4f0d94` |
 | `tests/test_changes.py` | `0600fe14ef624d7d2d3345245abf167d54960ea1` |
 | `tests/test_core.py` | `d68a7d9675557753b0c7b4eca29b42bc0ad94d59` |
 | `tests/test_descriptions.py` | `e162f905bddd348400511749fdc80ca032ecb2e4` |
 | `tests/test_example.py` | `c8634f58c44151ad09d8dbac5dbeb93253641816` |
 | `tests/test_index.py` | `6744a62559fcf0ea04f0edbdb2d6630d157b7365` |
-| `tests/test_integrity.py` | `34cbffa602b74d6641b29f345ca4eaf746decb7b` |
+| `tests/test_integrity.py` | `c301f8caa775eadf86292fdf9dfd27792cfa1b39` |
+| `tests/test_models.py` | `a957b85423bdce5292a611ced507cfa931237d52` |
 | `tests/test_sql.py` | `4584ceec86b4dc668720d450bc1a9afe22669642` |
 | `tests/test_synthetic.py` | `1bca8cc586af59f7b05a57e39b04f8f5f8c8c037` |
-| `tests/test_ui.py` | `d17118eaacd36fee4c066b7f00073aac60285113` |
+| `tests/test_ui.py` | `5f60d6fb828ed4a427800e1e536189094ea797ea` |

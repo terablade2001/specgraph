@@ -9,7 +9,9 @@ from . import gitio, model as M
 
 MARK = "# managed by %s" % TOOL_NAME
 ATTRIBUTES = ".gitattributes"
-_UNLISTABLE = re.compile(r'[\s*?\[\]"\\]|^[#!]')      # git would not read such a line as this path
+# Never listed: git would not read the line as this path (space, wildcard, quote, # !), a shell would run part of it
+# inside the hook ($ ` '), it is not inside the repository (.. and drives), or it has control characters.
+_UNLISTABLE = re.compile(r"""[\s*?\[\]"'\\$`:\x00-\x1f\x7f]|^[#!]|(^|/)\.\.(/|$)""")
 
 
 def listed(text):
@@ -52,7 +54,7 @@ def install(store, force=False):
         raise gitio.GitError("not inside a git repository")
     rel = gitio.rel_path(store.root, store.path)
     if _UNLISTABLE.search(rel):
-        raise gitio.GitError("the model path '%s' cannot be listed in %s (spaces, quotes and the characters * ? [ ] \\, "
+        raise gitio.GitError("the model path %r cannot be listed in %s (spaces, quotes and the characters * ? [ ] \\ $ ` :, "
                              "or # and ! at the start, mean something else there); rename the model" % (rel, ATTRIBUTES))
     cmd = _cmd(store)
     _, hooks_dir = gitio.git(store.root, "rev-parse", "--git-path", "hooks")

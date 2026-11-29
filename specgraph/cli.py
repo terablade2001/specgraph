@@ -30,6 +30,12 @@ def cmd_init(store, a):
     name = a.user or (gitio.config_get(store.root, "user.name") or "").strip().replace(" ", ".")
     store.init(name)
     print("created %s with administrator '%s'" % (store.path, name))
+    found = store.committed()
+    if found:
+        rel = gitio.rel_path(store.root, store.path)
+        print("%s: warning: git has an earlier version of %s with %d element(s) (commit %s); this new model replaces it. To "
+              "continue the earlier one instead: git checkout %s -- %s"
+              % (TOOL_NAME, rel, len(found[1].get("elements", {})), found[0][:10], found[0][:10], rel), file=sys.stderr)
 
 
 def cmd_serve(store, a):

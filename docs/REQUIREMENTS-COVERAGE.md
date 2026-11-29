@@ -67,6 +67,7 @@
 | INT-03 | integ `test_int03_sto08_*` |
 | INT-04 | core `test_int04_*` |
 | INT-05 | docs/ADRS.md ADR-003 (a document, not testable) |
+| INT-06 | models `test_int06_*` (12 tests: stranger, ordinary user and administrator; one push and two; missing line; locks; unreadable version in between; merge; AI file; `adopt`; `init`; a first version) |
 | USR-01, USR-02 | integ `test_usr01_*` |
 | LCK-01, LCK-02 | integ `test_lck01_02_*`, (anyone unlocks; the confirmation in CLI and server has no test); ui (bob refused). The unlock dialog in the editor has no automated test |
 | LCK-03 | integ `test_lck03_04_*` (data); ui (badge on diagram, tree, properties) |

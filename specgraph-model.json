@@ -1784,6 +1784,12 @@
      "x": 20,
      "y": 860
     },
+    "79b9441b-12df-4a94-a55a-8f06874e5ad8": {
+     "h": 100,
+     "w": 280,
+     "x": 480,
+     "y": 1300
+    },
     "7fd4cb66-fdb0-414b-b6a6-70efa9e3830b": {
      "h": 100,
      "w": 280,
@@ -1813,6 +1819,12 @@
      "w": 280,
      "x": 20,
      "y": 440
+    },
+    "e89a524e-36ff-4353-af18-b73afe934fa1": {
+     "h": 100,
+     "w": 280,
+     "x": 20,
+     "y": 1300
     },
     "ee4fe0e6-955e-47bb-b874-6425eca790a6": {
      "h": 100,
@@ -2740,11 +2752,20 @@
     "7fbbb2fe-c316-4536-be19-4d0cadd43e8b": {
      "routing": "straight"
     },
+    "9f3fdcb6-41a0-4b13-a108-f442217c3d90": {
+     "routing": "straight"
+    },
+    "b4e46d5b-dd57-4b0c-b63e-37b71926eb8a": {
+     "routing": "straight"
+    },
     "b68bc18d-fb91-46b4-b43b-2be4051d7983": {
      "routing": "straight"
     },
     "c46e8088-a23b-4294-83c9-77ddb569f831": {
      "routing": "straight"
+    },
+    "dfa1cba8-2c71-4a98-8b7f-6a27f2ee879a": {
+     "hidden": true
     },
     "f0cd1503-0c29-4025-9990-8122bac2bffd": {
      "routing": "straight"
@@ -2761,6 +2782,12 @@
    },
    "name": "Identity and integrity",
    "nodes": {
+    "0b83fc96-fdc6-4066-a10f-8c4e2330acfd": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 860
+    },
     "5e20faa4-d056-4e2a-afe4-643de86f5b67": {
      "h": 80,
      "w": 300,
@@ -2820,6 +2847,12 @@
      "w": 300,
      "x": 480,
      "y": 600
+    },
+    "e89a524e-36ff-4353-af18-b73afe934fa1": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 860
     },
     "f1f89770-d634-49ee-8362-fe1422ad65e6": {
      "h": 100,
@@ -4980,6 +5013,19 @@
    "status": "proposed",
    "stereotype": "B-REQ",
    "topic": "Anyone with Python and Git can use it, at no cost and on their own machine"
+  },
+  "0b83fc96-fdc6-4066-a10f-8c4e2330acfd": {
+   "fields": {},
+   "folder": "a1d2343e-e7aa-469c-8209-f7bac0d34150",
+   "label": "REQ-INT-06",
+   "modified": {
+    "at": "2026-11-29T16:24:59Z",
+    "by": "terablade2001"
+   },
+   "notes": "A model that was removed continues when it is added again: only its earlier users may bring it back, and only its earlier administrators may change its users or start it anew (ADR-040).",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A model that was removed continues when it is added again"
   },
   "0be24d8e-e765-4232-80dc-6ab7bfbf7a26": {
    "fields": {
@@ -7454,6 +7500,19 @@
    "stereotype": "ADR",
    "topic": "Deleted elements are recorded in a second file"
   },
+  "bad3401a-f00e-49ff-be93-6669bfe92a71": {
+   "fields": {},
+   "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
+   "label": "RISK-12",
+   "modified": {
+    "at": "2026-11-29T16:24:59Z",
+    "by": "terablade2001"
+   },
+   "notes": "They can change the tool, its hooks or the history. The checks protect against accidents among trusted people; whoever opens the repository must protect the branch and review every change (security review, points 20 and 21).",
+   "status": "open",
+   "stereotype": "RISK",
+   "topic": "People who are not trusted may push to the repository"
+  },
   "bbbc033a-ce9b-46fc-bb82-3c20f22983d6": {
    "fields": {},
    "folder": "7e349577-d8ee-41dc-8675-ad5eb4b59920",
@@ -8207,6 +8266,22 @@
    "stereotype": "REQ",
    "topic": "Only administrators change users and the AI vocabulary, rules and findings"
   },
+  "e89a524e-36ff-4353-af18-b73afe934fa1": {
+   "fields": {
+    "approval": "owner, 2026-11-29",
+    "stakes": "Medium"
+   },
+   "folder": "4135976d-1a3b-4b8c-8c93-45723874dda3",
+   "label": "ADR-040",
+   "modified": {
+    "at": "2026-11-29T16:24:59Z",
+    "by": "terablade2001"
+   },
+   "notes": "Context. Security review of 0.4.0, point 19 (docs/SECURITY-REVIEW.md). The first version of a model is trusted as it\nis, because nothing earlier says who its users are (ADR-003). The checks call a version the first one when no parent\ncommit has the file. So removing the file in one commit and adding one of the same name in a later commit starts over:\nan unregistered person can add a model with themselves as administrator, and commit check, push check and audit\naccept it with a note. Tried on 0.3.1 and 0.4.0. A parent version that cannot be read has the same effect. Anyone who may push\ncan do this. The same happens by accident: someone deletes the file, runs init again under the same name, and the earlier\nusers, locks and elements are gone with a note only. The owner weighs the accident higher than the impostor: the tool is\nmeant for trusted people on a protected repository.\nOptions. (a) leave it and tell people to read the notes; (b) refuse every re-added model; (c) allow removing a model\nonly for administrators (a removed file carries no signature, so this cannot be checked); (d) compare a re-added model\nwith its last earlier version.\nDecision. (d).\n1. Last earlier version. When no parent commit has a readable version of the model file at this path, the checks take the\n   most recent readable version of the same path in the history behind that commit (all sides of merges). Only when there is\n   none is it the first version, trusted as it is (ADR-003).\n2. What is checked. The re-added version is checked against the earlier one like any change: signed by a user of the\n   earlier version, users changed only by an administrator of it, folder locks of others respected. The deleted-elements\n   log is not required, since the whole model was removed in a commit of its own.\n3. Where. check --staged (also when a merge has it on the other side only), audit in all its forms, and the push\n   check. adopt uses the same earlier users, so it refuses where the commit would be refused. init refuses for anyone\n   but an administrator of the earlier version, also before anything is committed, and names the command that brings the\n   earlier model back; for such an administrator it warns. The commit prints how many elements of the earlier version are\n   missing.\n   A model that was ever listed in .gitattributes and is in git must have its line (ADR-038): without it, a model added\n   again would not be checked at all. Commit, push and audit --all check this.\n4. AI file. Its signer and administrators are checked against the users of the earlier model version in the same way.\n5. Message. A refused re-added model says which earlier commit it is compared with, and that a new model needs a new file\n   name or an administrator of the earlier one.\n6. Not changed. Removing a model stays possible for everyone who may commit. File format, stamps, merge and editor are\n   not changed. A new name starts a new history, as today.\nConsequences. The user list can no longer be replaced by removing the file. Someone who wants to start over under the\nsame name needs the key of an administrator of the earlier version, or uses another name; if all those keys are lost, only\nanother name is left. Old histories in which this happened without such a key are now reported by audit. In a shallow\nclone the earlier version may be missing, and the model then counts as the first version, with the note as today. One\nmore git call per commit and for each version without a parent version. What this does not stop (as before, ADR-003): a\nmerge of an unrelated history, or of a branch from before the first version, that brings its own first version of the file;\ncommitting an older version again that an administrator signed (git revert must work); rewriting history; a model under\na new name; anyone who may push and changes the tool itself. Whoever lets people work on a repository whom they do not\ntrust must protect the branch and review the changes there.\nAmends ADR-003 (when a version is the first one) and ADR-038 (a line that is missing).\nRequirement. REQ-INT-06. Tests first: removed and re-added by an unregistered user: refused at commit, at push (in\none push and in two) and by audit; by an ordinary user who makes themselves administrator: refused; by an\nadministrator of the earlier version, also as a fresh model: accepted; locks of others are respected; removed on one\nside of a merge and re-added on the other; an unreadable version in between; a removed model's AI file re-added; adopt\nrefused; a new name and a truly first version still start as today.",
+   "status": "implemented",
+   "stereotype": "ADR",
+   "topic": "A model that was removed continues when it is added again"
+  },
   "e9abb849-7fa1-43a0-b64c-ca4ce535b17a": {
    "fields": {
     "path": "tests/test_index.py"
@@ -8935,6 +9010,12 @@
    "target": "aa226b20-f000-49b3-890b-c7e134769c9a",
    "type": "implements"
   },
+  "0eae6602-4da0-4235-a20e-fdc2e330b505": {
+   "label": "",
+   "source": "5f3b1634-84a2-4bba-805c-06bba952a2c7",
+   "target": "8a11273f-50da-478b-9a97-cd97258fd6e2",
+   "type": "uses"
+  },
   "0f727c68-dfb2-4bae-b9ed-24d954a8c613": {
    "label": "",
    "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
@@ -9049,6 +9130,18 @@
    "target": "d863ea45-664e-4e63-aa67-453542e9bd86",
    "type": "implements"
   },
+  "16c2ba4a-2d2c-49da-a4ec-fa8f94ca3c9d": {
+   "label": "",
+   "source": "8a11273f-50da-478b-9a97-cd97258fd6e2",
+   "target": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
+   "type": "implements"
+  },
+  "16f203bc-06ec-4a4e-bff4-e25816bdfbb2": {
+   "label": "",
+   "source": "5f3b1634-84a2-4bba-805c-06bba952a2c7",
+   "target": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
+   "type": "implements"
+  },
   "17986344-4c3d-43eb-8bef-b82dcd8680c5": {
    "label": "",
    "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
@@ -9062,7 +9155,7 @@
    "type": "implements"
   },
   "17cbcec9-9904-4916-b157-fe194b082f44": {
-   "label": "test_chk06_*",
+   "label": "test_chk06_*, test_sec_*",
    "source": "6ca9eede-170b-4227-891b-6b96f52567a1",
    "target": "bfc891b1-3c40-484f-bb55-94a82a1a113c",
    "type": "verifies"
@@ -9685,6 +9778,12 @@
    "target": "6eeda8c5-489d-4d2c-a72e-29eae0899cf0",
    "type": "implements"
   },
+  "3da78656-ff17-45de-9e04-d22d15854163": {
+   "label": "test_int06_*",
+   "source": "6ca9eede-170b-4227-891b-6b96f52567a1",
+   "target": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
+   "type": "verifies"
+  },
   "3ddc488a-996e-4726-8264-0217712eaa39": {
    "label": "test_agt04_*",
    "source": "aa45fda2-ecb3-4131-98c0-7723813ed172",
@@ -9883,6 +9982,12 @@
    "target": "5ea9612b-92da-4ba4-a110-af6b8f3d95d7",
    "type": "refines"
   },
+  "49e116f6-3a46-4a3e-961f-3f155d213169": {
+   "label": "",
+   "source": "bad3401a-f00e-49ff-be93-6669bfe92a71",
+   "target": "79b9441b-12df-4a94-a55a-8f06874e5ad8",
+   "type": "relates_to"
+  },
   "4a3059da-9dee-4610-8224-79243f068fa0": {
    "label": "",
    "source": "69c51936-5054-49ea-b262-cd5dac6c6cdf",
@@ -9924,6 +10029,12 @@
    "source": "c9b4aa38-1ac0-40e3-bee5-9646b3158eb3",
    "target": "69c51936-5054-49ea-b262-cd5dac6c6cdf",
    "type": "part_of"
+  },
+  "4ba87333-3461-4a73-bedf-2fdb3ddf14b1": {
+   "label": "",
+   "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
+   "target": "8a11273f-50da-478b-9a97-cd97258fd6e2",
+   "type": "uses"
   },
   "4c104dea-0a1b-422c-9162-9c1a882ecf6a": {
    "label": "",
@@ -10921,6 +11032,12 @@
    "target": "3478d63c-45d0-4226-80a1-6b84c2ec94f7",
    "type": "refines"
   },
+  "8cb4c70d-2548-4f3a-85ba-e04818142a2d": {
+   "label": "",
+   "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
+   "target": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
+   "type": "implements"
+  },
   "8cc1afca-f342-413b-9518-d115914272af": {
    "label": "test_src01_02_05_*",
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
@@ -11269,6 +11386,12 @@
    "target": "6a71d7b0-5eb7-4d83-884b-f2bef51585a1",
    "type": "implements"
   },
+  "9f3fdcb6-41a0-4b13-a108-f442217c3d90": {
+   "label": "",
+   "source": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
+   "target": "e1dca5aa-5f88-4a5f-b119-9be8cf21dc1b",
+   "type": "refines"
+  },
   "9f6d39d5-5d7b-497a-934e-06867ac140f2": {
    "label": "test_cli_delete_requires_confirmation",
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
@@ -11599,6 +11722,12 @@
    "target": "b82b04e1-2560-47d9-bee3-480ec86d3a0d",
    "type": "verifies"
   },
+  "b205a402-5cd2-43b9-8970-310a3f8428d9": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
+   "type": "implements"
+  },
   "b23af6e5-7e90-4364-b592-d8e6596d1ab1": {
    "label": "",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
@@ -11640,6 +11769,12 @@
    "source": "e9abb849-7fa1-43a0-b64c-ca4ce535b17a",
    "target": "0f1e678f-87fd-47e0-b1a2-b964e3a657a8",
    "type": "verifies"
+  },
+  "b4e46d5b-dd57-4b0c-b63e-37b71926eb8a": {
+   "label": "",
+   "source": "e89a524e-36ff-4353-af18-b73afe934fa1",
+   "target": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
+   "type": "implements"
   },
   "b551a898-7109-4d90-b56f-601eebe2f60b": {
    "label": "",
@@ -12325,6 +12460,12 @@
    "target": "95ca3d54-0254-4491-8c60-4ebce534f921",
    "type": "implements"
   },
+  "daa6fd58-e49b-4bc0-8cd3-c8045a73739f": {
+   "label": "",
+   "source": "e89a524e-36ff-4353-af18-b73afe934fa1",
+   "target": "73d73f13-033b-46b4-aaa8-bb51da4ec57d",
+   "type": "amends"
+  },
   "daca3713-928c-423b-9ea1-a0475027e1e2": {
    "label": "test_ail09_*",
    "source": "3107afd1-13f6-4ea5-a779-a99bc1ac681b",
@@ -12432,6 +12573,12 @@
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
    "target": "ccc9309b-292e-4750-a5a4-a5af73fce394",
    "type": "verifies"
+  },
+  "dfa1cba8-2c71-4a98-8b7f-6a27f2ee879a": {
+   "label": "",
+   "source": "e89a524e-36ff-4353-af18-b73afe934fa1",
+   "target": "79b9441b-12df-4a94-a55a-8f06874e5ad8",
+   "type": "amends"
   },
   "dfbec757-ded9-4677-bc97-8273b4e5f745": {
    "label": "",
@@ -13030,14 +13177,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T13:10:02Z",
-  "contentHash": "sha256:ab45d38d67bb517e90c1c8dbd46602509f71513cbbf167478c6468bf856cf8d5",
-  "id": "36f798a5-c543-4c24-8159-03ec18889c3a",
-  "op": "batch:element.update,element.update,element.update,element.update,link.create,element.update,element.update,element.update,element.create,link.create,link.create,link.create,link.create,diagram.place,diagra",
+  "at": "2026-11-29T16:24:59Z",
+  "contentHash": "sha256:a56d1788acf1a16cb3709784217f19bea26656b207a0dd44ba0b70169c51c16f",
+  "id": "367f2dc0-036c-40ff-8b39-22329520ddeb",
+  "op": "batch:element.create,element.create,link.create,link.create,link.create,link.create,link.create,diagram.place,diagram.place,diagram.link,diagram.link,diagram.link,diagram.place,diagram.place,link.create,lin",
   "prev": [
-   "4e549af1-db7b-411d-98ef-ca1374393846"
+   "36f798a5-c543-4c24-8159-03ec18889c3a"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQOjvV9iEMnY1BuO3H+pY2Fuc1HK1W02opg3G7QVYyWl/MoFwufWUdu38WM\n04iFPk21tFHdN8gfENJm/7XdFuTwA=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQBFr/Lq+RxC6m3hfww6ZQWIbK2qmtXsMRPGUetdq1GKsPgIn0L+xX7/vkh\nlGykeAgTgf/q+PRFLKViy/2lG97A4=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.4.0",
   "user": "terablade2001"

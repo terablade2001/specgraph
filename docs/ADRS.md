@@ -43,7 +43,7 @@ JavaScript we own. Logic that matters (operations, validation, locks, search, tr
 and is shared by UI, CLI and hooks. The UI redraws whole panels on each change — simple, fine for
 hundreds of elements per diagram, not tuned for thousands.
 
-## ADR-003 — Identity = existing SSH keys; every change carries a signed stamp  · stakes: high
+## ADR-003 — Identity = existing SSH keys; every change carries a signed stamp  · stakes: high · amended by ADR-040
 **Context.** REQ-INT-01/02/05, REQ-USR-01/02. Python's standard library has no public-key signatures.
 **Options.** (a) hash only, no signature; (b) per-user shared secret (HMAC); (c) `cryptography` pip
 package; (d) `ssh-keygen -Y sign/verify`, which ships with Git.
@@ -736,3 +736,50 @@ opening the file with a hook of one agent product; (d) make the file unreadable 
 **Consequences.** The rule can be broken: a file can always be opened, and nothing detects it. (c) covers one product
 and can be bypassed with a shell; it can be added in a project without changing the tool. (d) would give up plain JSON
 (REQ-STO-01). REQ-STO-08 is reworded.
+
+## ADR-040 — A model that was removed continues when it is added again  · stakes: medium · **approved by the owner 2026-11-29**
+**Context.** Security review of 0.4.0, point 19 (`docs/SECURITY-REVIEW.md`). The first version of a model is trusted as it
+is, because nothing earlier says who its users are (ADR-003). The checks call a version the first one when no parent
+commit has the file. So removing the file in one commit and adding one of the same name in a later commit starts over:
+an unregistered person can add a model with themselves as administrator, and commit check, push check and `audit`
+accept it with a note. Tried on 0.3.1 and 0.4.0. A parent version that cannot be read has the same effect. Anyone who may push
+can do this. The same happens by accident: someone deletes the file, runs `init` again under the same name, and the earlier
+users, locks and elements are gone with a note only. The owner weighs the accident higher than the impostor: the tool is
+meant for trusted people on a protected repository.
+**Options.** (a) leave it and tell people to read the notes; (b) refuse every re-added model; (c) allow removing a model
+only for administrators (a removed file carries no signature, so this cannot be checked); (d) compare a re-added model
+with its last earlier version.
+**Decision.** (d).
+1. **Last earlier version.** When no parent commit has a readable version of the model file at this path, the checks take the
+   most recent readable version of the same path in the history behind that commit (all sides of merges). Only when there is
+   none is it the first version, trusted as it is (ADR-003).
+2. **What is checked.** The re-added version is checked against the earlier one like any change: signed by a user of the
+   earlier version, users changed only by an administrator of it, folder locks of others respected. The deleted-elements
+   log is not required, since the whole model was removed in a commit of its own.
+3. **Where.** `check --staged` (also when a merge has it on the other side only), `audit` in all its forms, and the push
+   check. `adopt` uses the same earlier users, so it refuses where the commit would be refused. `init` refuses for anyone
+   but an administrator of the earlier version, also before anything is committed, and names the command that brings the
+   earlier model back; for such an administrator it warns. The commit prints how many elements of the earlier version are
+   missing.
+   A model that was ever listed in `.gitattributes` and is in git must have its line (ADR-038): without it, a model added
+   again would not be checked at all. Commit, push and `audit --all` check this.
+4. **AI file.** Its signer and administrators are checked against the users of the earlier model version in the same way.
+5. **Message.** A refused re-added model says which earlier commit it is compared with, and that a new model needs a new file
+   name or an administrator of the earlier one.
+6. **Not changed.** Removing a model stays possible for everyone who may commit. File format, stamps, merge and editor are
+   not changed. A new name starts a new history, as today.
+**Consequences.** The user list can no longer be replaced by removing the file. Someone who wants to start over under the
+same name needs the key of an administrator of the earlier version, or uses another name; if all those keys are lost, only
+another name is left. Old histories in which this happened without such a key are now reported by `audit`. In a shallow
+clone the earlier version may be missing, and the model then counts as the first version, with the note as today. One
+more git call per commit and for each version without a parent version. **What this does not stop** (as before, ADR-003): a
+merge of an unrelated history, or of a branch from before the first version, that brings its own first version of the file;
+committing an older version again that an administrator signed (`git revert` must work); rewriting history; a model under
+a new name; anyone who may push and changes the tool itself. Whoever lets people work on a repository whom they do not
+trust must protect the branch and review the changes there.
+**Amends** ADR-003 (when a version is the first one) and ADR-038 (a line that is missing).
+**Requirement.** REQ-INT-06. **Tests first:** removed and re-added by an unregistered user: refused at commit, at push (in
+one push and in two) and by `audit`; by an ordinary user who makes themselves administrator: refused; by an
+administrator of the earlier version, also as a fresh model: accepted; locks of others are respected; removed on one
+side of a merge and re-added on the other; an unreadable version in between; a removed model's AI file re-added; `adopt`
+refused; a new name and a truly first version still start as today.

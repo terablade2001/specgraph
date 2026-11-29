@@ -284,6 +284,15 @@ the hooks of everyone check every listed model. A model that is not listed (a pl
 checked. To stop checking a model, remove its line and the file from git in one commit (`git rm --cached` keeps it on
 your disk).
 
+**A removed model** continues when it is added again under the same name (ADR-040): only its earlier users may bring it
+back, and only its earlier administrators may start it anew. To get it back after an accident:
+`git checkout <commit> -- <model>`; the messages of `init` and of the commit check name the commit. A new model needs a
+new file name.
+
+**Who is trusted.** These checks protect against accidents and show changes made outside the tool, among people you trust
+to push. Someone who may push can also change the tool, its hooks or the history. If you let people work on the repository
+whom you do not trust, protect the branch on the git server and review their changes; see `docs/SECURITY-REVIEW.md`.
+
 An old finding that is already on the remote no longer blocks a push; `sg.py audit` still reports it.
 Hooks installed by version 0.2 or older check the whole history on every push: run `python sg.py install-hooks`
 once to update them.

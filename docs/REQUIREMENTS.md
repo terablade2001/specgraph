@@ -112,6 +112,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | INT-03 | Changes by agents also go through the tool (merged into STO-08). |
 | INT-04 | The model is validated: structure, references and configuration rules. |
 | INT-05 | What the integrity mechanism does and does not prove is documented (ADR-003). |
+| INT-06 | A model that was removed continues when it is added again: only its earlier users may bring it back, and only its earlier administrators may change its users or start it anew (ADR-040). |
 
 ## USR — users
 

@@ -199,6 +199,8 @@ After changes: `sg.py validate`, then commit normally. The pre-commit hook runs
 | "ssh-keygen was not found" | Install Git/OpenSSH or set `SPECGRAPH_SSH_KEYGEN` |
 | "signing failed" / "cannot prove that you hold the private key" / "no key is loaded in ssh-agent" | Key not in `ssh-agent`: `ssh-add` (first-time item 5) |
 | "deleted element(s) are not recorded in the staged …deleted.jsonl" | `git add specmodel.deleted.jsonl` |
+| "git has an earlier version of …" / "added again: it continues the version in commit X" | The model was removed and is created again (ADR-040): `git checkout X -- <model>` brings it back; a new model needs a new file name |
+| "its line is missing in .gitattributes" | The model is in git but no hook would check it: `install-hooks` adds the line |
 | "has no author and date" | An element lost its `modified` entry (hand edit or old tool): restore the file from git, or make any change through the tool, which fills it in |
 
 ## Code map

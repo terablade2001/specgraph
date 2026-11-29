@@ -33,6 +33,14 @@ Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.
   `sg.py audit --all` covers every model listed in the audited commits. `install-hooks` refuses model paths that
   git cannot list (spaces, quotes, wildcards). The merge driver of the AI file gets the path of the merged file; the setting
   of an older `install-hooks` is refused, run `install-hooks` again.
+- **Security review updated** (`docs/SECURITY-REVIEW.md`): a listed model whose folder is gone no longer blocks commits
+  and pushes; model paths with shell characters are refused; `.gitattributes` lines outside the repository are ignored
+  and control characters in them are not printed.
+- **A removed model continues when it is added again (ADR-040).** Until now it counted as a new model, so whoever added it
+  became its administrator, by accident or on purpose (since 0.3.1 and before). The commit check, the push check, `audit` and
+  `adopt` now compare it with its last earlier version; `init` refuses for anyone but an administrator of that version, warns
+  one, and names the command that brings it back. A model that was ever listed in `.gitattributes` and is in git must
+  have its line. **After an update, `audit` may report old commits** in which this happened.
 - **AI labels (ADR-034), first part.** An optional second file `specmodel.ai.json` holds a controlled vocabulary of
   concepts, labels per element (keyed by a hash of type, topic, notes and fields) and people's rules, signed like
   the model; `specmodel.ai.log.jsonl` logs every operation. `sg.py ai apply` is its only write path (labels: any

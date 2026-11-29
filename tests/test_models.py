@@ -1,11 +1,12 @@
-"""REQ-CHK-06 (ADR-038): the hooks check every model listed in .gitattributes."""
+"""REQ-CHK-06 (ADR-038): the hooks check every model listed in .gitattributes. REQ-INT-06 (ADR-040): a removed
+model continues when it is added again."""
 import os
 import subprocess
 
 import pytest
 
 from conftest import commit, do, git, pub
-from specgraph import ai as A, audit, gitio, hooks, model as M
+from specgraph import ai as A, audit, gitio, hooks, model as M, stamp as S
 from specgraph.cli import main
 from specgraph.store import Store
 
@@ -237,7 +238,8 @@ def test_chk06_a_missing_model_error_names_the_listed_ones(two, repo, capsys, mo
     assert main(["validate"]) == 2 and "--file" not in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("name", ["my model.json", "m[1].json", "#m.json", "!m.json"])
+@pytest.mark.parametrize("name", ["my model.json", "m[1].json", "#m.json", "!m.json", "a$(x).json", "a`x`.json",
+                                  "a'b.json"])
 def test_chk06_paths_git_cannot_list_are_refused(repo, keys, name):
     s = Store(path=str(repo / name), key=keys["ada"])
     s.init("ada")
@@ -287,3 +289,244 @@ def test_chk06_the_old_ai_driver_setting_is_refused(two, repo, capsys, monkeypat
     assert "install-hooks" in capsys.readouterr().err
     assert main(["ai", "merge-driver", f, f, f, "other.ai.json"]) == 2     # no listed model has this file
     assert open(f, encoding="utf-8").read() == before
+
+
+def test_sec_a_listed_model_whose_folder_is_gone_blocks_nothing(two, remote, repo, capsys):
+    git(repo, "rm", "-q", "-r", "sub")
+    unlist(repo, "sub/second.json")
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "model removed with its folder")
+    assert code == 0, out
+    with open(repo / ATTR, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("nodir/deeper/gone.json text eol=lf merge=specgraph\n")
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "a line for a missing folder")
+    assert code == 0, out
+    code, out = run(repo, "push")
+    assert code == 0, out
+    assert main(["--file", two[0].path, "audit", "--all", "--quiet"]) == 0
+    assert "sub/second.json" in (repo / ".git" / "hooks" / "pre-commit").read_text(encoding="utf-8")   # old hook
+    hand_edit(two[0], "by hand")
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "bad")
+    assert code != 0 and "outside the tool" in out                         # and the others are still checked
+
+
+def test_sec_the_list_holds_only_paths_inside_the_repository():
+    bad = ["../other/m.json", "a/../../m.json", "C:/x/m.json", "a$(x).json", "a`x`.json", "a'b.json", "a\x1bb.json"]
+    paths, wild = hooks.listed("".join("%s merge=specgraph\n" % b for b in bad) + "a..b/ok.json merge=specgraph\n")
+    assert paths == ["a..b/ok.json"] and wild == bad
+
+
+def test_sec_notes_never_print_control_characters(two, repo, capsys, monkeypatch):
+    with open(repo / ATTR, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("a\x1b[31mred.json merge=specgraph\n")
+    git(repo, "add", "-A")
+    monkeypatch.chdir(repo)
+    assert main(["check", "--staged"]) == 0
+    out = capsys.readouterr().out
+    assert "\x1b" not in out and "red.json" in out
+
+
+# -- REQ-INT-06 (ADR-040): a removed model continues when it is added again --------------------------------
+
+def remove(repo, rel="specmodel.json", line=True):
+    git(repo, "rm", "-q", "--cached", rel)
+    if line:
+        unlist(repo, rel)
+        git(repo, "add", ATTR)
+    git(repo, "commit", "-q", "-m", "remove")
+
+
+def fresh(store, who, key, users=None):
+    """Write a new model over the path, as an accident or an impostor would (not through `init`)."""
+    subprocess.run([S.ssh_add(), key], check=True, capture_output=True)
+    m = M.empty_model()
+    m["users"] = users or {who: {"role": "admin", "keys": [pub(key)]}}
+    S.make_stamp(m, who, key, "init", [])
+    M.save(store.path, m)
+
+
+def list_again(repo):
+    with open(repo / ATTR, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("specmodel.json text eol=lf merge=specgraph\n")
+
+
+def test_int06_a_stranger_cannot_take_over_a_removed_model(two, remote, repo, keys, capsys):
+    earlier = git(repo, "rev-parse", "--short=10", "HEAD").strip()
+    remove(repo)
+    git(repo, "push", "-q")                                                # the removal alone is allowed
+    fresh(two[0], "eve", keys["eve"])
+    list_again(repo)
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "take over")
+    assert code != 0 and "specmodel.json: integrity" in out
+    assert earlier in out and "new file name" in out and "administrator" in out
+    git(repo, "commit", "-q", "--no-verify", "-m", "take over")
+    code, out = run(repo, "push")                                          # a second push, after the removal
+    assert code != 0 and "integrity" in out and earlier in out
+    assert main(["--file", two[0].path, "audit", "--quiet"]) == 1
+    assert main(["--file", two[1].path, "audit", "--all", "--quiet"]) == 1
+
+
+def test_int06_removed_and_taken_over_in_one_push(two, remote, repo, keys):
+    remove(repo)
+    fresh(two[0], "eve", keys["eve"])
+    list_again(repo)
+    commit(repo, "take over")
+    code, out = run(repo, "push")
+    assert code != 0 and "specmodel.json" in out and "integrity" in out
+
+
+def test_int06_a_model_added_again_must_have_its_line(two, remote, repo, keys):
+    """Without its line nothing would check it, nor any later change of it."""
+    remove(repo)
+    git(repo, "push", "-q")
+    fresh(two[0], "eve", keys["eve"])
+    git(repo, "add", "specmodel.json")
+    code, out = run(repo, "commit", "-q", "-m", "take over, not listed")
+    assert code != 0 and "integrity" in out and ATTR in out
+    git(repo, "commit", "-q", "--no-verify", "-m", "take over, not listed")
+    code, out = run(repo, "push")
+    assert code != 0 and "integrity" in out and ATTR in out
+    git(repo, "reset", "-q", "--hard", "HEAD^")
+    git(repo, "checkout", "-q", "HEAD^", "--", "specmodel.json")           # an honest restore that forgets the line
+    code, out = run(repo, "commit", "-q", "-m", "restore")
+    assert code != 0 and "integrity" not in out and ATTR in out
+    list_again(repo)
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "restore")
+    assert code == 0, out
+    assert run(repo, "push")[0] == 0
+
+
+def test_int06_a_user_cannot_become_administrator_that_way(two, repo, keys):
+    remove(repo)
+    fresh(two[0], "bob", keys["bob"])
+    list_again(repo)
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "bob takes over")
+    assert code != 0 and "only an administrator may change users" in out
+
+
+def test_int06_an_administrator_may_restore_or_start_again(two, remote, repo, keys, capsys):
+    remove(repo)
+    fresh(two[0], "ada", keys["ada"])
+    list_again(repo)
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-m", "start again")
+    assert code == 0, out
+    assert "added again" in out and "1 element(s)" in out                  # an accident would be noticed
+    code, out = run(repo, "push")
+    assert code == 0, out
+    assert main(["--file", two[0].path, "audit", "--all", "--quiet"]) == 0
+
+
+def test_int06_locks_still_count(two, repo, keys, only_key):
+    only_key(keys["bob"])
+    bob = Store(path=two[0].path, key=keys["bob"])
+    folder = min(two[0].load()["folders"])
+    do(bob, "folder.lock", id=folder)
+    commit(repo, "bob locks")
+    remove(repo)
+    fresh(two[0], "ada", keys["ada"])
+    list_again(repo)
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "start again")
+    assert code != 0 and "locked by bob" in out
+
+
+def test_int06_an_unreadable_version_in_between_changes_nothing(two, repo, keys):
+    (repo / "specmodel.json").write_text("{ not json\n")
+    commit(repo, "broken")
+    fresh(two[0], "eve", keys["eve"])
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "take over")
+    assert code != 0 and "integrity" in out
+    commit(repo, "take over")
+    assert main(["--file", two[0].path, "audit", "--quiet"]) == 1
+
+
+def test_int06_merge_with_a_side_that_removed_it(two, repo, keys):
+    """The version of the other side counts as a parent: no false alarm, and no way around."""
+    git(repo, "switch", "-q", "-c", "side")
+    eid = min(two[0].load()["elements"])
+    do(two[0], "element.update", id=eid, topic="changed on the side")
+    commit(repo, "side")
+    git(repo, "switch", "-q", "docs/specifications")
+    remove(repo, line=False)
+    run(repo, "merge", "--no-commit", "--no-ff", "side")                   # delete against change: a conflict
+    git(repo, "checkout", "-q", "side", "--", "specmodel.json")
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-m", "merge keeps the side's version")
+    assert code == 0 and "bootstrap" not in out, out
+    assert main(["--file", two[0].path, "audit", "--quiet"]) == 0
+    git(repo, "reset", "-q", "--hard", "HEAD^")
+    run(repo, "merge", "--no-commit", "--no-ff", "side")
+    fresh(two[0], "eve", keys["eve"])
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-m", "merge with a forged version")
+    assert code != 0 and "integrity" in out
+
+
+def test_int06_the_ai_file_of_a_removed_model(two, repo, keys):
+    a = two[0]
+    A.AIStore(a).apply([{"op": "ai.vocab.add", "args": {"label": "X", "definition": "x"}}])
+    commit(repo, "vocabulary")
+    git(repo, "rm", "-q", "--cached", "specmodel.ai.json")
+    remove(repo)
+    fresh(a, "eve", keys["eve"])
+    ai = A.AIStore(a).load()
+    ai["vocabulary"]["x"]["definition"] = "eve's"
+    S.make_stamp(ai, "eve", keys["eve"], "forged", [])
+    M.save(A.ai_path(a.path), ai)
+    list_again(repo)
+    git(repo, "add", "-A")
+    code, out = run(repo, "commit", "-q", "-m", "take over")
+    assert code != 0 and "ai: " in out
+    commit(repo, "take over")
+    found = [f for e in audit.audit_history(a) for f in e["findings"]]
+    assert any(f.startswith("ai: ") for f in found)
+
+
+def test_int06_adopt_uses_the_earlier_users(two, repo, keys, only_key):
+    from specgraph.store import StoreError
+    remove(repo)
+    fresh(two[0], "eve", keys["eve"])
+    only_key(keys["eve"])
+    with pytest.raises(StoreError, match="not a registered user"):
+        Store(path=two[0].path, key=keys["eve"]).adopt()
+
+
+def test_int06_init_speaks_up(two, repo, keys, only_key, monkeypatch, capsys):
+    monkeypatch.chdir(repo)
+    earlier = git(repo, "rev-parse", "--short=10", "HEAD").strip()
+    os.remove(two[0].path)                                                 # by accident, not even committed
+    only_key(keys["eve"])
+    assert main(["init", "--user", "eve"]) == 2
+    err = capsys.readouterr().err
+    assert earlier in err and "git checkout" in err and not os.path.exists(two[0].path)
+    remove(repo)
+    only_key(keys["bob"])
+    assert main(["init", "--user", "bob"]) == 2
+    only_key(keys["ada"])
+    assert main(["init", "--user", "someone"]) == 2                        # her key is 'ada' there
+    assert "--user ada" in capsys.readouterr().err
+    assert main(["init", "--user", "ada"]) in (0, None)
+    assert earlier in capsys.readouterr().err                              # allowed, with a warning
+    assert main(["--file", "new.json", "init", "--user", "whoever"]) in (0, None)   # a new name starts new
+    assert "earlier" not in capsys.readouterr().err
+
+
+def test_int06_a_first_version_is_still_the_first(tmp_path, keys, only_key, monkeypatch, capsys):
+    only_key(keys["ada"])
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "config", "user.name", "Ada")
+    git(tmp_path, "config", "user.email", "ada@example.org")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("SPECGRAPH_FILE", raising=False)
+    assert main(["init"]) in (0, None) and main(["install-hooks"]) in (0, None)
+    git(tmp_path, "add", "-A")
+    code, out = run(tmp_path, "commit", "-m", "start")
+    assert code == 0 and "first version" in out and "added again" not in out
+    assert main(["audit"]) == 0
