@@ -39,6 +39,11 @@
 | USE-16 | views `test_use16_*` (button, and leaving the browser's full screen) |
 | USE-17 | views `test_use17_*`; for a diagram `test_dgm16_*` |
 | SRC-06 | views `test_src06_*` (80% and another percentage kept, links, image, nothing found, closing the results). The overview has no test |
+| SRC-07 | views `test_src07_*` (button, Esc, × of the results, empty search, another panel) |
+| SRC-08 | views `test_src08_*` (groups, counts, folding, six orders, kept after a reload) |
+| USE-19 | integ `test_use19_*` (an agent that must not be asked, an unregistered key, outside git, every change refused, bytes kept, hand-edited, unreadable); views `test_use19_*` (switch, banner, a page that skips its own check) |
+| USE-20 | views `test_use20_*` (waiting change, typed text, read-only, no answer, question on closing) |
+| USE-21 | views `test_use21_*` (each on and off, while typing, after a reload, the mouse, Align keys). The browser's tab switching with Ctrl+1 was not tried in a window with several tabs |
 | LNK-01..03 | core `test_lnk01_02_03_*` |
 | TRC-01..03 | core `test_trc01_02_03_*`; ui |
 | TRC-04 | core `test_trc04_matrix`, impact in `test_trc01_*`; ui |

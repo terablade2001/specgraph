@@ -183,6 +183,14 @@ Windows without Git Bash: start the *OpenSSH Authentication Agent* service once 
 type Automatic), then run `ssh-add` in cmd or PowerShell. That agent is shared by all windows and
 survives restarts of the terminal. This path is not covered by the tests.
 
+### Looking at a model without a key
+
+```
+python sg.py --file specgraph-model.json serve --read-only
+```
+
+Opens any model in the editor for viewing. No SSH key, `ssh-agent` or user is needed, and nothing can be changed.
+
 ### Using the editor
 
 Your browser opens the editor (it only listens on your own machine).
@@ -232,9 +240,14 @@ Your browser opens the editor (it only listens on your own machine).
     browser remembers both settings; they are not part of the model.
 - **Right:** properties of the selected item. They list the diagrams an element is on: double-click one to open it
   there.
-- **Search** (top bar): while the results are shown, everything on a diagram that was not found is drawn
-  transparent (80%; *Others transparent* in the results changes it, 0 = off). Close the results to end it.
-- **Full screen** (top bar): only the top bar and the diagram. *Exit full screen* or Esc ends it.
+- **Search** (top bar): the results are grouped by type; click a group to open it. *Sort by* name, date changed or
+  user, ▲ ascending or ▼ descending. While they are shown, everything on a diagram that was not found is drawn
+  transparent (80%; *Others transparent* changes it, 0 = off). The *×* next to *Search*, or Esc in the search
+  field, ends the search.
+- **Full screen** (top bar or Ctrl+~): only the top bar and the diagram. *Exit full screen*, Ctrl+~ or Esc ends it.
+- **Panes:** Ctrl+1 hides or shows the left pane, Ctrl+2 the right one.
+- **Save light** (bottom right): green when everything is in the model file, red while something is not. Point at it for
+  the reason. Saved is not committed: that is git's work.
 - **Read-only** (top bar): while it is ticked, nothing can be changed in this browser, and the browser remembers it.
   It prevents accidents; it does not protect the file.
 - **Undo**: the *Undo* button or Ctrl+Z takes back your last changes in this editor session

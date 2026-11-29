@@ -49,7 +49,7 @@ function get(path, params) {
   return call('GET', path + (q.toString() ? '?' + q : ''));
 }
 function setState(st) {
-  ['model', 'head', 'me', 'locks', 'problems', 'integrity', 'undo', 'version'].forEach((k) => { S[k] = st[k]; });
+  ['model', 'head', 'me', 'locks', 'problems', 'integrity', 'undo', 'version', 'viewOnly', 'file'].forEach((k) => { S[k] = st[k]; });
   const m = S.model;
   S.open = S.open.filter((d) => m.diagrams[d]);
   if (!m.diagrams[S.active]) S.active = S.open[0] || null;
@@ -69,7 +69,7 @@ function send(path, body) {
   return new Promise((done) => { S.queue.push({ path, body, done }); if (!S.sending) sendAll(); });
 }
 async function sendAll() {
-  S.sending = true;
+  S.sending = true; light();
   while (S.queue.length) {
     const q = S.queue.shift();
     let st = null;
@@ -85,7 +85,29 @@ async function sendAll() {
     }
     q.done(st);
   }
-  S.sending = false;
+  S.sending = false; light();
+}
+// ---- save light (ADR-042) --------------------------------------------------
+/* Is a text of the properties typed but not left yet (textIn saves when it is left)? */
+const typed = () => { const a = document.activeElement; return !!(a && a.unsaved && a.unsaved()); };
+const unsaved = () => S.sending || S.queue.length > 0 || typed();
+/* The dot at the bottom right: green when everything is in the model file. It never moves, blinks or pops up. */
+function light() {
+  const el = $('light');
+  el.hidden = !S.model || roOn();
+  const why = S.loadError ? 'The tool does not answer or cannot read the model: ' + S.loadError + '. Changes made now are not saved. Check the terminal where "serve" runs.'
+    : S.sending || S.queue.length ? 'Being written to ' + S.file + ': ' + (S.queue.length + 1) + ' change(s). Wait until this is green before you close the window or stop the tool.'
+      : typed() ? 'The text you are typing is saved when you leave its field (Tab, or click elsewhere).' : null;
+  if (el.hidden || light.was === why + S.file) return;
+  light.was = why + S.file;
+  el.className = why ? 'red' : '';
+  el.title = why || 'Everything is saved in ' + S.file + '. Saved is not committed: git does that.';
+  put(clear(el), h('i', {}), why ? 'Not saved' : 'Saved');
+}
+function bindLight() {
+  ['input', 'focusout', 'focusin'].forEach((n) => document.addEventListener(n, () => setTimeout(light, 0)));
+  // only when there is something to lose; the browser asks its own question
+  window.addEventListener('beforeunload', (e) => { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
 }
 /* The answer to one change does not know the changes still waiting: keep showing where they put things. */
 function showWaiting() {
@@ -170,9 +192,12 @@ const lockOf = (fid) => S.locks[fid] || null;
 const lockedOut = (fid) => { const l = lockOf(fid); return !!l && l.owner !== S.me.user; };
 const readOnly = () => roOn() || !S.me.user || S.integrity.length > 0;
 /* Read-only mode (REQ-USE-15): a switch per browser against accidents, not a protection of the file. */
-function roOn() { try { return localStorage.getItem('sgro') === '1'; } catch (e) { return S.ro === true; } }
+function roOn() { if (S.viewOnly) return true; try { return localStorage.getItem('sgro') === '1'; } catch (e) { return S.ro === true; } }
 function setRo(on) { try { localStorage.setItem('sgro', on ? '1' : '0'); } catch (e) { S.ro = on; } S.drag = null; render(); }
-function refused() { if (roOn()) toast('Read-only is on: untick it in the top bar to change something', true); return roOn(); }
+function refused() {
+  if (roOn()) toast(S.viewOnly ? 'Opened for viewing only: start "serve" without --read-only, with your SSH key, to change something' : 'Read-only is on: untick it in the top bar to change something', true);
+  return roOn();
+}
 function select(kind, id) { S.sel = id ? { kind, id } : null; S.multi = id && (kind === 'element' || kind === 'diagram') ? [id] : []; renderTree(); renderDiagram(); renderProps(); }
 /* What a diagram shows: elements (`nodes`) and other diagrams as boxes (`inner`, ADR-041), both by id. */
 const boxOf = (d, id) => d.nodes[id] || (d.inner || {})[id];
@@ -242,16 +267,22 @@ function renderBar() {
   const warns = S.problems.length - S.problems.filter((p) => p.level === 'error').length;
   const sts = cfg().stereotypes, stats = cfg().statuses;
   const old = { q: ($('q') || {}).value || '', st: ($('qst') || {}).value || '', ss: ($('qss') || {}).value || '', un: ($('qun') || {}).checked };
-  const go = () => doSearch({ q: $('q').value, stereotype: $('qst').value, status: $('qss').value, unused: $('qun').checked ? '1' : '' });
+  const go = () => {
+    const p = { q: $('q').value.trim(), stereotype: $('qst').value, status: $('qss').value, unused: $('qun').checked ? '1' : '' };
+    if (Object.values(p).some(Boolean)) doSearch(p); else endSearch();
+  };
+  const had = $('bar').contains(document.activeElement) && document.activeElement.id;     // the bar is drawn anew
   put(clear($('bar')), 
     h('span', { class: 'name', title: 'Version of this tool' }, 'specgraph', h('span', { class: 'ver' }, ' ' + (S.version || ''))),
-    h('input', { id: 'q', type: 'search', placeholder: 'Search id, label or text…', value: old.q, onkeydown: (e) => { if (e.key === 'Enter') go(); } }),
+    h('input', { id: 'q', type: 'search', placeholder: 'Search id, label or text…', value: old.q, onkeydown: (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') endSearch(); },
+      onsearch: (e) => { if (!e.target.value) go(); } }),       // the field's own × or Esc
     h('select', { id: 'qst', title: 'Stereotype filter' }, h('option', { value: '' }, 'any type'),
       Object.keys(sts).map((k) => h('option', { value: k, selected: k === old.st }, sts[k].label))),
     h('select', { id: 'qss', title: 'Status filter' }, h('option', { value: '' }, 'any status'),
       Object.keys(stats).map((k) => h('option', { value: k, selected: k === old.ss }, stats[k].label))),
     h('label', { title: 'Only elements that appear on no diagram' }, h('input', { id: 'qun', type: 'checkbox', checked: old.un }), 'unused'),
     h('button', { onclick: go }, 'Search'),
+    S.panel && S.panel.kind === 'search' ? h('button', { id: 'btnEndSearch', title: 'End the search (Esc in the search field)', onclick: endSearch }, '×') : null,
     h('span', { class: 'sp' }),
     h('button', { id: 'btnUndo', disabled: !(S.undo.steps || S.queue.length) || readOnly(), onclick: undo,
       title: S.undo.steps ? 'Undo ' + S.undo.next + ' (Ctrl+Z). ' + S.undo.steps + ' step(s) kept.' : 'Nothing to undo' }, '↶ Undo'),
@@ -260,10 +291,12 @@ function renderBar() {
       errs ? h('span', { class: 'badge' }, errs) : warns ? h('span', { class: 'badge', style: 'background:#b45309' }, warns) : h('span', { class: 'badge ok' }, '✓')),
     h('button', { onclick: () => configDialog('stereotypes') }, 'Configure'),
     h('button', { onclick: usersDialog }, 'Users'),
-    h('label', { title: 'Nothing can be changed in this browser until you untick it' },
-      h('input', { id: 'roOn', type: 'checkbox', checked: roOn(), onchange: (e) => setRo(e.target.checked) }), 'Read-only'),
-    h('button', { id: 'btnFull', title: 'Show only the diagram', onclick: () => setFull(!isFull()) }, isFull() ? '⛶ Exit full screen' : '⛶ Full screen'),
-    h('span', { class: 'who' }, S.me.user ? '👤 ' + S.me.user + (S.me.role === 'admin' ? ' (admin)' : '') : '👤 not identified'));
+    h('label', { title: S.viewOnly ? 'Opened with serve --read-only: nothing can be changed' : 'Nothing can be changed in this browser until you untick it' },
+      h('input', { id: 'roOn', type: 'checkbox', checked: roOn(), disabled: !!S.viewOnly, onchange: (e) => setRo(e.target.checked) }), 'Read-only'),
+    h('button', { id: 'btnFull', title: 'Show only the diagram, and back (Ctrl+~)', onclick: () => setFull(!isFull()) }, isFull() ? '⛶ Exit full screen' : '⛶ Full screen'),
+    h('span', { class: 'who' }, S.viewOnly ? '👁 viewing' : S.me.user ? '👤 ' + S.me.user + (S.me.role === 'admin' ? ' (admin)' : '') : '👤 not identified'));
+  if (had && $(had)) $(had).focus();
+  light();
   const b = clear($('banner'));
   if (S.loadError) put(b, h('div', { class: 'err' }, S.loadError));
   if (S.me.error) put(b, h('div', { class: 'err' }, 'Read-only: ', h('code', {}, S.me.error)));
@@ -463,6 +496,7 @@ function textIn(value, save, o) {
   const e = h(o.area ? 'textarea' : 'input', Object.assign({ value: value == null ? '' : value, disabled: o.disabled },
     o.area ? { rows: o.rows || 3 } : { type: o.type || 'text' }));
   const commit = () => { if (e.value !== String(value == null ? '' : value)) save(e.value); };
+  e.unsaved = () => !e.disabled && e.value !== String(value == null ? '' : value);
   e.addEventListener('blur', commit);
   if (!o.area) e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') e.blur(); });
   return e;
@@ -478,7 +512,8 @@ function renderProps() {
       h('p', { class: 'mute' }, 'Right-click folders, elements and the diagram background for actions. Drag elements and diagrams from the tree onto a diagram. ' +
         'Drag items in the tree to move or reorder them. Double-click a folder to open or close it (Ctrl: with all sub-folders, Alt: close all). Drag the lines between the panes to resize them. ' +
         'Drag from the blue dot of a selected element to another element to link them. ' +
-        'Ctrl+click or Shift+click elements, Shift+drag a rectangle, or Ctrl+A for all, to select several; drag one of them to move them all; right-click one of them for Align (left, center, right; top, center, bottom).'));
+        'Ctrl+click or Shift+click elements, Shift+drag a rectangle, or Ctrl+A for all, to select several; drag one of them to move them all; right-click one of them for Align (left, center, right; top, center, bottom). ' +
+        'Ctrl+1 hides or shows the left pane, Ctrl+2 the right one, Ctrl+~ is full screen.'));
     return;
   }
   if (sel.kind === 'element') propsElement(p, sel.id);
@@ -1159,6 +1194,12 @@ function bindCanvas() {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { hideMenu(); if (!$('overlay').hidden) closeModal(); return; }
+    // by the place of the key, so on any keyboard layout; also while typing
+    if (e.ctrlKey && !e.altKey && !e.metaKey && $('overlay').hidden && S.model) {
+      if (e.code === 'Backquote') { e.preventDefault(); if (!e.repeat) setFull(!isFull()); return; }
+      const side = !e.shiftKey && { Digit1: 'left', Digit2: 'right' }[e.code];
+      if (side) { e.preventDefault(); if (!e.repeat) setHidden(side, !isHidden(side)); return; }
+    }
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || !$('overlay').hidden) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
     const num = { Digit1: 'start', Digit2: 'center', Digit3: 'end' }[e.code];
@@ -1214,7 +1255,46 @@ async function showPanel(p) {
     if (p.kind === 'search') { p.data = await get('/api/search', p.params); p.found = new Set(p.data.map((r) => r.id)); }
   } catch (e) { return toast(e.message, true); }
   if (p.kind !== 'search' && isFull()) setFull(false);       // its result is a pane
-  S.panel = p; renderPanel(); renderDiagram();
+  S.panel = p; renderBar(); renderPanel(); renderDiagram();
+}
+function closePanel() { S.panel = null; renderBar(); renderPanel(); renderDiagram(); }
+/* End a search: the field, the filters, the results and the fading (REQ-SRC-07). */
+function endSearch() {
+  if (!$('q')) return;
+  $('q').value = ''; $('qst').value = ''; $('qss').value = ''; $('qun').checked = false;
+  if (S.panel && S.panel.kind === 'search') closePanel();
+}
+/* Sorting of the results (REQ-SRC-08): kept per browser. */
+const SORTS = { name: 'Name', date: 'Date changed', user: 'User' };
+function sorting() {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem('sgsort')); } catch (e) { v = S.sortOnce; }
+  return { by: v && SORTS[v.by] ? v.by : 'name', desc: !!(v && v.desc) };
+}
+function setSorting(change) {
+  const v = Object.assign(sorting(), change);
+  try { localStorage.setItem('sgsort', JSON.stringify(v)); } catch (e) { S.sortOnce = v; }
+  renderPanel();
+}
+function sorted(rows) {
+  const so = sorting(), mod = (r) => (S.model.elements[r.id] || {}).modified || { at: '', by: '' };
+  const key = { name: elName, date: (r) => mod(r).at, user: (r) => mod(r).by }[so.by], cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  return rows.slice().sort((a, b) => (so.desc ? -1 : 1) * cmp(key(a), key(b)) || cmp(elName(a), elName(b)));
+}
+function searchResults(el, p) {
+  const so = sorting(), by = {};
+  p.data.forEach((r) => { (by[r.stereotype] = by[r.stereotype] || []).push(r); });
+  const types = Object.keys(by).sort((a, b) => stOf(a).label.localeCompare(stOf(b).label));
+  p.unfolded = p.unfolded || new Set(types.length === 1 ? types : []);
+  types.forEach((t) => {
+    const open = p.unfolded.has(t);
+    put(el, h('div', { class: 'grp', 'data-type': t, onclick: () => { if (open) p.unfolded.delete(t); else p.unfolded.add(t); renderPanel(); } },
+      open ? '▾ ' : '▸ ', chip(t), ' ' + by[t].length));
+    if (open) sorted(by[t]).forEach((r) => { const mod = (S.model.elements[r.id] || {}).modified;
+      put(el, h('div', { class: 'res', 'data-id': r.id }, elLink(r), h('span', { class: 'mute' }, '  ' + r.folderPath + ' · ' + statusOf(r.status).label + ' · ' + r.id.slice(0, 8) +
+        (mod && so.by !== 'name' ? ' · ' + mod.at.slice(0, 16).replace('T', ' ') + ' UTC by ' + mod.by : '')),
+      h('div', {}, r.diagrams.length ? r.diagrams.filter((d) => S.model.diagrams[d.id]).map((d) => dgBlock(d.id, r.id)) : h('span', { class: 'mute' }, 'on no diagram')))); });
+  });
 }
 const doSearch = (params) => showPanel({ kind: 'search', params });
 const findInDiagrams = (id) => showPanel({ kind: 'search', params: { q: id } });
@@ -1224,14 +1304,16 @@ function renderPanel() {
   el.hidden = $('splitB').hidden = !p;
   if (!p) return;
   clear(el);
-  const head = (t) => put(el, h('h3', {}, t, h('span', { class: 'x', onclick: () => { S.panel = null; renderPanel(); renderDiagram(); } }, '×')));
+  const head = (t) => put(el, h('h3', {}, t, h('span', { class: 'x', onclick: p.kind === 'search' ? endSearch : closePanel }, '×')));
   if (p.kind === 'search') {
     head(['Search results (' + p.data.length + ')', h('label', { class: 'fade', title: 'How transparent the items that were not found are on diagrams; 0 = not at all' }, 'Others transparent ',
       h('input', { id: 'fadeBy', type: 'number', min: 0, max: 100, step: 5, value: String(fadeBy()),
-        onchange: (e) => { const v = parseInt(e.target.value, 10); if (v >= 0 && v <= 100) setFade(v); else e.target.value = String(fadeBy()); } }), '%')]);
+        onchange: (e) => { const v = parseInt(e.target.value, 10); if (v >= 0 && v <= 100) setFade(v); else e.target.value = String(fadeBy()); } }), '%'),
+    h('label', { class: 'opts' }, 'Sort by ', h('select', { id: 'sortBy', onchange: (e) => setSorting({ by: e.target.value }) },
+      Object.keys(SORTS).map((k) => h('option', { value: k, selected: k === sorting().by }, SORTS[k])))),
+    h('button', { id: 'sortDir', title: 'Ascending or descending', onclick: () => setSorting({ desc: !sorting().desc }) }, sorting().desc ? '▼' : '▲')]);
     if (!p.data.length) put(el, h('p', { class: 'mute' }, 'Nothing found.'));
-    p.data.forEach((r) => put(el, h('div', { class: 'res' }, elLink(r), h('span', { class: 'mute' }, '  ' + r.folderPath + ' · ' + statusOf(r.status).label + ' · ' + r.id.slice(0, 8)),
-      h('div', {}, r.diagrams.length ? r.diagrams.filter((d) => S.model.diagrams[d.id]).map((d) => dgBlock(d.id, r.id)) : h('span', { class: 'mute' }, 'on no diagram')))));
+    searchResults(el, p);
   } else if (p.kind === 'trace') {
     head(['Traceability of ', elLink(p.data.element)]);
     const tree = (nodes, depth) => nodes.map((n) => [h('div', { style: 'padding-left:' + depth * 18 + 'px' }, h('span', { class: 'mute' }, ltOf(n.linkType).label + ' '), elLink(n)), tree(n.children, depth + 1)]);
@@ -1434,12 +1516,25 @@ function configDialog(kind, key) {
 const isFull = () => document.body.classList.contains('full');
 function setFull(on) {
   if (on && !S.active) return toast('Open a diagram first');
+  leaveField();
   document.body.classList.toggle('full', on);
   if (on) { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); }
   else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (S.model) render();
 }
+/* A field that is about to be hidden saves what was typed in it. */
+function leaveField() { const a = document.activeElement; if (a && $('props').contains(a)) a.blur(); }
+/* The left and the right pane can be hidden (Ctrl+1, Ctrl+2); kept per browser. Their lines stay and bring them back. */
+const isHidden = (side) => document.body.classList.contains('no' + side);
+function setHidden(side, on) {
+  if (isFull()) return;                                    // there are no panes to hide
+  if (side === 'right') leaveField();
+  document.body.classList.toggle('no' + side, on);
+  try { localStorage.setItem('sghide', ['left', 'right'].filter(isHidden).join(' ')); } catch (e) { /* storage refused: for this visit */ }
+  if (S.model) renderMini();
+}
 function bindFull() {
+  try { (localStorage.getItem('sghide') || '').split(' ').forEach((x) => { if (x === 'left' || x === 'right') document.body.classList.add('no' + x); }); } catch (e) { /* no storage: both shown */ }
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
   window.addEventListener('resize', () => { if (S.model && S.active) renderMini(); });
 }
@@ -1486,6 +1581,7 @@ function bindSplitters() {
     bar.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
+      if (key !== 'splitB') setHidden(key === 'splitL' ? 'left' : 'right', false);
       bar.setPointerCapture(e.pointerId); bar.classList.add('on');
       const at = (ev) => (dim === 'width' ? ev.clientX : ev.clientY), from = at(e), size = $(id).getBoundingClientRect()[dim];
       const move = (ev) => setPane(key, size + sign * (at(ev) - from));
@@ -1516,7 +1612,7 @@ function boot() {
     S.token = sessionStorage.getItem('sgtoken');
   } catch (e) { S.token = m && m[1]; }
   if (!S.token) { put($('banner'), h('div', { class: 'err' }, 'Open the tool with the link printed by "serve" (it carries a one-time access token).')); return; }
-  bindCanvas(); bindMini(); bindSplitters(); bindFull();
+  bindCanvas(); bindMini(); bindSplitters(); bindFull(); bindLight();
   load().then(() => { if (S.model) { Object.keys(S.model.folders).forEach((f) => { if (S.model.folders[f].parent == null) S.expanded.add(f); }); renderTree(); } });
   setInterval(poll, 3000);
 }

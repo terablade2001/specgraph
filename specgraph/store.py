@@ -19,6 +19,7 @@ class Store:
         self.root = gitio.repo_root(os.path.dirname(os.path.abspath(path)) if path else cwd)
         self.path = os.path.abspath(path) if path else os.path.join(self.root or cwd, MODEL_FILENAME)
         self._key = key
+        self.view_only = False   # set by `serve --read-only` (ADR-042): no key is asked for
         self.undo_steps = 0      # set by the editor server (ADR-017); the CLI keeps none
         self._undo = []          # [{before: model, op: text}], newest last
         self._undo_head = None   # stamp id the newest entry leads to
@@ -266,7 +267,9 @@ class Store:
         """Everything the UI needs in one answer."""
         model = self.load()
         return {"model": model, "head": (model.get("stamp") or {}).get("id"),
-                "me": self.me(model), "integrity": S.check_integrity(model, None),
+                "me": {"user": None, "role": None, "error": None} if self.view_only else self.me(model),
+                "viewOnly": self.view_only, "file": os.path.basename(self.path),
+                "integrity": S.check_integrity(model, None),
                 "problems": V.validate(model), "locks": rules.effective_locks(model),
                 "tool": TOOL_NAME, "version": VERSION,
                 "undo": self.undo_state(model)}

@@ -5014,6 +5014,19 @@
    "stereotype": "B-REQ",
    "topic": "Anyone with Python and Git can use it, at no cost and on their own machine"
   },
+  "0b2d7802-5fa5-4ec4-8029-73b22ac0b9ba": {
+   "fields": {},
+   "folder": "4da80c2a-6cf1-4b4b-b710-d1a95aca08a8",
+   "label": "REQ-SRC-07",
+   "modified": {
+    "at": "2026-11-29T22:27:53Z",
+    "by": "terablade2001"
+   },
+   "notes": "A search is ended with a button, with Esc in the search field or with an empty search: field, filters, results and fading go.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "Ending a search"
+  },
   "0b83fc96-fdc6-4066-a10f-8c4e2330acfd": {
    "fields": {},
    "folder": "a1d2343e-e7aa-469c-8209-f7bac0d34150",
@@ -5430,6 +5443,19 @@
    "stereotype": "REQ",
    "topic": "Query output is capped and says what it left out"
   },
+  "24f26841-13cc-4d13-a0d7-53210e7020bf": {
+   "fields": {},
+   "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
+   "label": "REQ-USE-19",
+   "modified": {
+    "at": "2026-11-29T22:27:53Z",
+    "by": "terablade2001"
+   },
+   "notes": "serve --read-only opens any readable model without a key and without ssh-agent; the server refuses every change (ADR-042).",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A model can be viewed without a key"
+  },
   "27170568-1ebb-47b3-b065-d84d7023ac25": {
    "fields": {
     "path": "specmodel.ai.json"
@@ -5457,6 +5483,22 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Lock information is available for the tree and diagrams"
+  },
+  "27eabb68-a157-4689-a058-7d868d8b7f8c": {
+   "fields": {
+    "approval": "owner, 2026-11-30",
+    "stakes": "Medium"
+   },
+   "folder": "9cb2b52e-cf86-43eb-b9db-9f10c6e8a43d",
+   "label": "ADR-042",
+   "modified": {
+    "at": "2026-11-29T22:27:53Z",
+    "by": "terablade2001"
+   },
+   "notes": "Context. Owner requests for 0.5.0 (2026-11-29). Since changes are sent one after the other (REQ-USE-14), the owner sees no\nneed for saving in the background (REQ-USE-18), but wants to see when work is not on disk yet. Looking at a model, for\nexample specgraph-model.json, needs a registered key today, although the file is plain JSON that anyone can read.\nOptions for viewing: (a) as today, a key is required; (b) serve --read-only, started on purpose; (c) serve falls back to\nviewing when the key is missing. (c) would hide a forgotten ssh-add: today the message says what to do.\nDecision. (b), and the editor functions of points 2 to 5.\n1. serve --read-only. Opens any readable model, also outside git, without asking ssh-agent and without proving an\n   identity. The server itself refuses every change (the editor's switch alone would not be enough); no file is written.\n   In the editor *Read-only* is ticked and cannot be unticked, and the top bar says *viewing* instead of a user name. A\n   plain serve without a key stays refused, and its message names --read-only. Signatures are still checked, with the\n   public keys in the model; where ssh-keygen is missing, the editor says that they could not be checked.\n   Everything else of the server stays: 127.0.0.1, token, Host check, fixed files.\n2. Save light. A small dot at the bottom right of the window with one word. Green *Saved*: everything is in the model file.\n   Red *Not saved*: a change is waiting or being written, a text in the properties was typed but not left yet, or the tool does\n   not answer. Pointing at it says which, what to do, and that saved is not committed. No sound, blinking, pop-up or\n   message. Hidden in read-only mode. While a change waits or a text is not left yet, closing the window asks the browser's\n   own question (Leave / Stay); not when the tool does not answer, since waiting would not help then.\n3. Shortcuts. Ctrl+~ (the key left of 1, with or without Shift, on any keyboard layout): full screen on and off. Ctrl+1: show\n   or hide the left pane, Ctrl+2: the right one; the browser remembers both. The line of a hidden pane stays and brings it\n   back with the mouse. They also work while typing and are named in\n   the tooltips. Ctrl+1 and Ctrl+2 then no longer switch browser tabs while the editor has the keyboard.\n4. Ending a search. An *Ã—* next to *Search*, shown only while a search is active, and Esc in the search field: empties the\n   search and its filters, closes the results and ends the fading. An empty search without filters does the same, instead\n   of listing every element.\n5. Results in groups. One group per type, with its number of results, closed at first (open when there is only one). *Sort\n   by* name, date changed or user, ascending or descending, within each group; the browser remembers the choice.\nConsequences. Anyone who has the file can look at it in the editor; they could read it before. whoami, apply, hooks and\naudit do not change. File format and operations do not change. Saving in the background (REQ-USE-18) is withdrawn.\nAmends ADR-021: the editor needs a key for changing, not for viewing. REQ-USE-05 and REQ-USE-06 are reworded.\nRequirements. REQ-USE-19 (viewing without a key), REQ-USE-20 (save light), REQ-USE-21 (shortcuts), REQ-SRC-07 (ending a search),\nREQ-SRC-08 (groups). Tests first: without agent, with an empty agent and with an unregistered key: --read-only opens, every\nPOST is refused and the file keeps its bytes; plain serve is still refused; a hand-edited model is shown with its\nwarning; outside git; the switch cannot be unticked, also with a changed browser setting; light red while a slowed change is\nwritten, green after, red for typed text and for a stopped server, hidden in read-only mode, question on closing only with\nsomething to lose; each shortcut on and off, also in a text field, and Ctrl+Shift+1 still aligns; Ã—, Esc and an empty search; groups,\ncounts, all six orders, kept after a reload.",
+   "status": "implemented",
+   "stereotype": "ADR",
+   "topic": "Viewing without a key, a save light, shortcuts, and search results in groups"
   },
   "2cb033f4-c767-450b-b80c-5042a91d1d80": {
    "fields": {},
@@ -5770,11 +5812,11 @@
    "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
    "label": "REQ-USE-18",
    "modified": {
-    "at": "2026-11-29T17:28:00Z",
+    "at": "2026-11-29T22:27:53Z",
     "by": "terablade2001"
    },
-   "notes": "Owner request (2026-11-29), planned for 0.6.0, design not decided yet. Changes happen in memory and are stored on disk in the background without getting in the way of the user. An icon shows whether a save is pending or everything is saved. When the user closes the browser window before that, a message lets them wait or proceed; after waiting, the window closes by itself. Known limit: browsers show only their own question when a window is closed, and may refuse to let a page close its window.",
-   "status": "proposed",
+   "notes": "Withdrawn by the owner (2026-11-29): changes are sent one after the other (REQ-USE-14) and the save light (REQ-USE-20) shows what is not on disk yet (ADR-042). The request was: changes happen in memory and are saved in the background, with an icon for pending or saved, and a message when the window is closed before that.",
+   "status": "deprecated",
    "stereotype": "REQ",
    "topic": "Changes are kept in memory and saved in the background"
   },
@@ -7376,6 +7418,19 @@
    "stereotype": "ADR",
    "topic": "A merge refuses a side that was edited outside the tool"
   },
+  "a8ccd8a6-f590-4b18-a809-7f2e862d8645": {
+   "fields": {},
+   "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
+   "label": "REQ-USE-20",
+   "modified": {
+    "at": "2026-11-29T22:27:53Z",
+    "by": "terablade2001"
+   },
+   "notes": "A light shows whether everything is in the model file, and why not; it is hidden in read-only mode.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A light shows whether everything is saved"
+  },
   "a94c3679-c3cc-4bbc-9b57-09449f08e5c5": {
    "fields": {
     "path": "."
@@ -7478,13 +7533,13 @@
    "folder": "a1d2343e-e7aa-469c-8209-f7bac0d34150",
    "label": "REQ-USE-06",
    "modified": {
-    "at": "2026-11-29T13:10:02Z",
+    "at": "2026-11-29T22:27:53Z",
     "by": "terablade2001"
    },
-   "notes": "Reading commands need no key.",
+   "notes": "Reading commands and viewing (REQ-USE-19) need no key.",
    "status": "implemented",
    "stereotype": "REQ",
-   "topic": "Changing a model and opening the editor need exactly one key loaded in ssh-agent"
+   "topic": "Changing a model, and opening the editor for it, need exactly one key loaded in ssh-agent"
   },
   "afb18560-eb6a-487b-9de3-1ff100d3bcd1": {
    "fields": {},
@@ -7649,6 +7704,19 @@
    "status": "open",
    "stereotype": "RISK",
    "topic": "People who are not trusted may push to the repository"
+  },
+  "bb17fc3e-b0d7-449d-9b58-7511b9a853c7": {
+   "fields": {},
+   "folder": "4da80c2a-6cf1-4b4b-b710-d1a95aca08a8",
+   "label": "REQ-SRC-08",
+   "modified": {
+    "at": "2026-11-29T22:27:53Z",
+    "by": "terablade2001"
+   },
+   "notes": "Search results are shown in groups per type, folded at first, sorted by name, date changed or user, ascending or descending.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "Search results in sorted groups per type"
   },
   "bbbc033a-ce9b-46fc-bb82-3c20f22983d6": {
    "fields": {},
@@ -7983,6 +8051,19 @@
    "stereotype": "REQ",
    "topic": "An element has a type (called stereotype in the file and the editor), a topic, notes and a status"
   },
+  "cd052d8c-c921-4666-8ca8-36b7febed1b1": {
+   "fields": {},
+   "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
+   "label": "REQ-USE-21",
+   "modified": {
+    "at": "2026-11-29T22:27:53Z",
+    "by": "terablade2001"
+   },
+   "notes": "Ctrl+~ switches full screen, Ctrl+1 the left and Ctrl+2 the right pane.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "Shortcuts for full screen and the panes"
+  },
   "cd29652c-f0b1-4298-bab1-6c901bdec161": {
    "fields": {
     "approval": "awaiting owner's review",
@@ -8074,13 +8155,13 @@
    "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
    "label": "REQ-USE-05",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-11-29T22:27:53Z",
     "by": "terablade2001"
    },
    "notes": "",
    "status": "implemented",
    "stereotype": "REQ",
-   "topic": "The editor opens only for someone who can sign with the registered private key (ADR-021)"
+   "topic": "The editor opens for changing only for someone who can sign with the registered private key (ADR-021)"
   },
   "d76c32cb-570a-4971-8658-7b0c0179eb8c": {
    "fields": {},
@@ -8973,6 +9054,12 @@
    "target": "3478d63c-45d0-4226-80a1-6b84c2ec94f7",
    "type": "refines"
   },
+  "009d7ac4-6d48-4665-a367-3abf69ab6ebd": {
+   "label": "",
+   "source": "0b2d7802-5fa5-4ec4-8029-73b22ac0b9ba",
+   "target": "515c1f82-43f2-4390-bd8f-7c06c6a4ebd9",
+   "type": "refines"
+  },
   "013c0d1d-7f28-4e12-bfc1-1ad59e65f136": {
    "label": "",
    "source": "069c4e68-89fa-4051-be3a-3755ab6b46e2",
@@ -9055,6 +9142,12 @@
    "label": "",
    "source": "cb298e28-694c-4826-a72e-37cbab577eb8",
    "target": "6e533539-4620-43aa-ae81-e286de227447",
+   "type": "implements"
+  },
+  "06925a45-2ea2-4046-b9a1-3aff76dce553": {
+   "label": "",
+   "source": "27eabb68-a157-4689-a058-7d868d8b7f8c",
+   "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
    "type": "implements"
   },
   "0721f77a-6d86-4d50-90cc-e0d005382d39": {
@@ -9386,6 +9479,12 @@
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
    "target": "2448b821-1e6b-4347-9936-9fc247d264bf",
    "type": "implements"
+  },
+  "1bc6f843-bbb9-470d-a00d-ba3756e76fcc": {
+   "label": "test_use21_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "cd052d8c-c921-4666-8ca8-36b7febed1b1",
+   "type": "verifies"
   },
   "1bd1a97e-3852-44ff-869f-8fabc292fded": {
    "label": "",
@@ -9963,6 +10062,12 @@
    "target": "3fa30d3c-d38e-491b-9780-090896fc2a59",
    "type": "verifies"
   },
+  "3e9232e8-d92f-4cc1-840a-2ae14acb8511": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "type": "implements"
+  },
   "3f90d04b-aae4-4fde-a8bf-76328bf79f2c": {
    "label": "",
    "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
@@ -10009,6 +10114,12 @@
    "label": "",
    "source": "ec5be7cf-506d-4362-bd45-17d6b650c242",
    "target": "323432be-a76c-4580-99a5-ef29b565a690",
+   "type": "implements"
+  },
+  "42e38f17-f59b-4436-afd2-6759aa55b5ba": {
+   "label": "",
+   "source": "27eabb68-a157-4689-a058-7d868d8b7f8c",
+   "target": "bb17fc3e-b0d7-449d-9b58-7511b9a853c7",
    "type": "implements"
   },
   "43153033-9e6e-464d-908d-447e21c125b3": {
@@ -10395,6 +10506,12 @@
    "target": "323432be-a76c-4580-99a5-ef29b565a690",
    "type": "implements"
   },
+  "551a6a3b-d430-4335-a96f-a3f17e7b2b62": {
+   "label": "test_use19_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "type": "verifies"
+  },
   "5535734f-9dbf-47c5-be6b-9d8803093fbd": {
    "label": "",
    "source": "15721278-bae9-492a-a047-f48c4dcffc1f",
@@ -10568,6 +10685,12 @@
    "source": "7fac1e38-b602-4d56-aafa-e9ddb5d811bf",
    "target": "3fa30d3c-d38e-491b-9780-090896fc2a59",
    "type": "implements"
+  },
+  "5e604ee5-b9c1-4cb6-9164-3323814056c6": {
+   "label": "",
+   "source": "a8ccd8a6-f590-4b18-a809-7f2e862d8645",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "refines"
   },
   "5f1414a2-9c73-4e74-83f3-37058434f396": {
    "label": "",
@@ -10754,6 +10877,12 @@
    "source": "5f3b1634-84a2-4bba-805c-06bba952a2c7",
    "target": "930e69d4-148c-4325-9f1f-174828da38cb",
    "type": "uses"
+  },
+  "69d070d5-5c59-4864-8fbe-18d896fa82f3": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "a8ccd8a6-f590-4b18-a809-7f2e862d8645",
+   "type": "implements"
   },
   "69f29b09-dc9e-44ed-ad46-9bb9078eb9d4": {
    "label": "",
@@ -11049,6 +11178,12 @@
    "target": "93f76f92-6dd8-442d-a754-4947813cdbb1",
    "type": "refines"
   },
+  "7d02a344-ca63-41a3-a255-ffbdb28c683d": {
+   "label": "",
+   "source": "27eabb68-a157-4689-a058-7d868d8b7f8c",
+   "target": "0b2d7802-5fa5-4ec4-8029-73b22ac0b9ba",
+   "type": "implements"
+  },
   "7d2d9657-2369-4a8b-90ef-2d19c5c48513": {
    "label": "",
    "source": "42e07c10-2662-4080-aa31-a8a4efe2a517",
@@ -11102,6 +11237,12 @@
    "source": "f1f89770-d634-49ee-8362-fe1422ad65e6",
    "target": "e1dca5aa-5f88-4a5f-b119-9be8cf21dc1b",
    "type": "refines"
+  },
+  "7ffe879e-0ccf-4140-9323-118437ce4f23": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "0b2d7802-5fa5-4ec4-8029-73b22ac0b9ba",
+   "type": "implements"
   },
   "80a53431-808f-4a2b-b8b3-5d3b34f76a97": {
    "label": "",
@@ -11361,6 +11502,12 @@
    "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
    "type": "implements"
   },
+  "92801117-4247-4a70-8f37-7427952beb02": {
+   "label": "test_src07_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "0b2d7802-5fa5-4ec4-8029-73b22ac0b9ba",
+   "type": "verifies"
+  },
   "930371ec-1930-445f-8634-53b4a3ff9e98": {
    "label": "",
    "source": "afe48320-609e-41d0-806a-cfc8735adadc",
@@ -11553,11 +11700,23 @@
    "target": "6a71d7b0-5eb7-4d83-884b-f2bef51585a1",
    "type": "implements"
   },
+  "9cd1d220-5cde-4ad6-85e3-42ea5e0724ff": {
+   "label": "",
+   "source": "27eabb68-a157-4689-a058-7d868d8b7f8c",
+   "target": "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b",
+   "type": "amends"
+  },
   "9dbe3f06-debe-4cde-bfcd-2a9a6b667f9b": {
    "label": "",
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
    "target": "d9accd48-bb84-4109-b33e-11741fa94f9a",
    "type": "uses"
+  },
+  "9e08f1b4-9111-4eb6-881c-bdecc9e86dae": {
+   "label": "",
+   "source": "27eabb68-a157-4689-a058-7d868d8b7f8c",
+   "target": "cd052d8c-c921-4666-8ca8-36b7febed1b1",
+   "type": "implements"
   },
   "9e2323ac-8c8f-43be-a472-1ec89368d70c": {
    "label": "test_chk03_*",
@@ -11737,6 +11896,12 @@
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
    "target": "afb18560-eb6a-487b-9de3-1ff100d3bcd1",
+   "type": "implements"
+  },
+  "a76f6ef6-c231-4731-b7c3-2bc4e4d13c38": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "cd052d8c-c921-4666-8ca8-36b7febed1b1",
    "type": "implements"
   },
   "a7af0ede-d0bf-447d-a4d6-7ab3a3b0bd6e": {
@@ -12477,6 +12642,12 @@
    "target": "19741501-440a-4a9b-877f-e73bbff16294",
    "type": "uses"
   },
+  "ccbb1a4a-868b-4449-a0f9-7a676d1e4f99": {
+   "label": "",
+   "source": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "refines"
+  },
   "ccd65e44-7ffc-4ed4-910a-ba2353dda5d0": {
    "label": "test_elm03_*",
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
@@ -12536,6 +12707,12 @@
    "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
    "target": "90e22d76-918a-4baa-b053-b535b89f1e80",
    "type": "uses"
+  },
+  "d146224d-ab15-4e8e-bf8d-8cdd7415db3d": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "bb17fc3e-b0d7-449d-9b58-7511b9a853c7",
+   "type": "implements"
   },
   "d146bbbd-1b47-44aa-87a9-125b79fa8674": {
    "label": "",
@@ -12597,6 +12774,12 @@
    "target": "1326abe0-55a2-4767-9d89-78cbcea4513d",
    "type": "implements"
   },
+  "d365ec98-1f3d-4089-9039-ec40a70fb527": {
+   "label": "",
+   "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
+   "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "type": "implements"
+  },
   "d3a29ebb-7f11-4e34-b48d-e5e8dacd323a": {
    "label": "test_usr01_*",
    "source": "7d27b0a8-14d6-4886-b0c1-c94533731c8e",
@@ -12644,6 +12827,12 @@
    "source": "3107afd1-13f6-4ea5-a779-a99bc1ac681b",
    "target": "2d9447ad-8b23-4ead-b64e-72ae6d95d44e",
    "type": "verifies"
+  },
+  "d60d9563-a5f0-4952-a054-975f7343a43a": {
+   "label": "",
+   "source": "27eabb68-a157-4689-a058-7d868d8b7f8c",
+   "target": "a8ccd8a6-f590-4b18-a809-7f2e862d8645",
+   "type": "implements"
   },
   "d6cf0cb2-6c49-46f9-818b-0a8ed9a6000a": {
    "label": "",
@@ -12717,11 +12906,23 @@
    "target": "65f0f17e-7b0a-411d-a2e0-b81b01235547",
    "type": "implements"
   },
+  "d94aa4d1-2cb7-4e31-a9ed-e82cf525d704": {
+   "label": "",
+   "source": "cd052d8c-c921-4666-8ca8-36b7febed1b1",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "refines"
+  },
   "d974a8fd-dc90-4020-8c6b-3e85dfc46101": {
    "label": "",
    "source": "f3f68d1c-4472-4612-a9f9-7d2d62a1bcb8",
    "target": "79b9441b-12df-4a94-a55a-8f06874e5ad8",
    "type": "relates_to"
+  },
+  "da295af0-19c4-41c8-9ebc-b1c2c5b6fbb5": {
+   "label": "",
+   "source": "bb17fc3e-b0d7-449d-9b58-7511b9a853c7",
+   "target": "515c1f82-43f2-4390-bd8f-7c06c6a4ebd9",
+   "type": "refines"
   },
   "da63169d-ea94-4a4b-9a19-77dbfa4e6e74": {
    "label": "",
@@ -12975,6 +13176,12 @@
    "target": "e6269b36-5831-44b1-bcac-50d28b9be868",
    "type": "implements"
   },
+  "e8c602a9-d447-4fe0-a4db-5987f59c0d26": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "type": "implements"
+  },
   "e92453b3-567c-4de7-a5b6-c3951be46b1a": {
    "label": "",
    "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
@@ -12992,6 +13199,12 @@
    "source": "5f3b1634-84a2-4bba-805c-06bba952a2c7",
    "target": "d9accd48-bb84-4109-b33e-11741fa94f9a",
    "type": "uses"
+  },
+  "e9f130d5-9c9b-4e39-9fb1-f0e5aaaf59eb": {
+   "label": "test_src08_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "bb17fc3e-b0d7-449d-9b58-7511b9a853c7",
+   "type": "verifies"
   },
   "ea0439c2-db9b-4c2d-9faf-09635bd7396b": {
    "label": "",
@@ -13125,11 +13338,23 @@
    "target": "5d4f5aa0-098d-4d47-9f9a-1e221f475d49",
    "type": "implements"
   },
+  "efa0c9a2-5cc1-4716-a683-c733f1065229": {
+   "label": "",
+   "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
+   "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "type": "implements"
+  },
   "efdc347e-7b9e-40c3-8c4f-3531d90f123e": {
    "label": "",
    "source": "3478d63c-45d0-4226-80a1-6b84c2ec94f7",
    "target": "3c1d1b6b-e52d-408c-b943-a122f0130a73",
    "type": "refines"
+  },
+  "f01246e5-2df4-442f-a67a-80067f5c1cb5": {
+   "label": "test_use20_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "a8ccd8a6-f590-4b18-a809-7f2e862d8645",
+   "type": "verifies"
   },
   "f059f96a-7f20-4b5d-9b56-e1481c9ab900": {
    "label": "",
@@ -13401,6 +13626,12 @@
    "target": "d8461292-d0e2-4f66-81a4-80234685f942",
    "type": "implements"
   },
+  "fea5aa99-f759-4ecf-adcd-5c6ce80c8ac2": {
+   "label": "test_use19_*",
+   "source": "7d27b0a8-14d6-4886-b0c1-c94533731c8e",
+   "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "type": "verifies"
+  },
   "fecf2ef8-ba15-4e35-b86e-7f6459d6d4c8": {
    "label": "test_dgm16_*",
    "source": "8f1435b8-8f03-46d9-be3d-a273725fe77b",
@@ -13458,14 +13689,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T17:28:00Z",
-  "contentHash": "sha256:f2a3b7be361b2eb20ceebe5c150702b072d0e409273a7b4650356434ed8e2bdb",
-  "id": "990d1075-1d14-4740-a1e1-2688feb207af",
-  "op": "batch:element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,li",
+  "at": "2026-11-29T22:27:53Z",
+  "contentHash": "sha256:52933a9e5f184bcf1ccb41611d98285ab0de9b78c12f52954adc2d901cb97fe2",
+  "id": "8a5cc017-cbb2-4697-b129-15752dfec96c",
+  "op": "batch:element.create,element.create,element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,li",
   "prev": [
-   "367f2dc0-036c-40ff-8b39-22329520ddeb"
+   "990d1075-1d14-4740-a1e1-2688feb207af"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQFqq/CFAZOa4ZoXlEfay9dkSrSmJKF4c77Id2eF9Vcpw/6nWSqt3QO9E7C\nR0DIT5eLswObCfFXU2W6aIvFcSYgM=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQNysTYFwXx4mcHhmZ89PSy4KifiQdkLgmZAXxRNrskacdQLsj0HU0T+Ja2\nwNY/D5xnhT1vtv2afz66IVRGzSjQA=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.5.0",
   "user": "terablade2001"

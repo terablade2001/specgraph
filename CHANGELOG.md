@@ -3,9 +3,9 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
-## 0.5.0 — 2026-11-29, merged but not released
+## 0.5.0 — 2026-11-30, merged but not released
 
-Design: ADR-041 (approved by the owner 2026-11-29). The file format does not change: 0.4.0 and 0.5.0 can be used on the same
+Design: ADR-041 and ADR-042 (approved by the owner 2026-11-29 and 2026-11-30). The file format does not change: 0.4.0 and 0.5.0 can be used on the same
 model. There is no security review of this version; the next release gets one that covers it.
 
 ### Added
@@ -24,6 +24,19 @@ model. There is no security review of this version; the next release gets one th
 - **Search fades the others:** while search results are shown, everything on a diagram that was not found is 80%
   transparent, links included. The percentage is set in the results pane and kept by the browser. Exported
   images are never faded.
+- **`sg.py serve --read-only` (ADR-042):** look at any model in the editor without an SSH key or `ssh-agent`, also outside
+  git. The server refuses every change, and *Read-only* is ticked and cannot be unticked. Plain `serve` still needs the key,
+  and says so together with this option.
+- **Save light** at the bottom right: green *Saved*, red *Not saved* while a change is being written, while a text typed in the
+  properties was not left yet, or when the tool does not answer. Pointing at it says what to do. Hidden in read-only
+  mode. Closing the window while something is not saved asks first.
+- **Shortcuts:** Ctrl+~ full screen, Ctrl+1 left pane, Ctrl+2 right pane.
+- **Search results in folded groups** per type, sorted by name, date changed or user, ascending or descending.
+- **Ending a search:** an *×* next to *Search*, or Esc in the search field.
+
+### Changed
+
+- An empty search without filters ends the search; it no longer lists every element.
 
 ### Fixed
 

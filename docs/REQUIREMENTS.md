@@ -104,6 +104,8 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | SRC-04 | An element's context menu finds it in all diagrams. |
 | SRC-05 | A list of elements that are not used (not linked or not on a diagram). |
 | SRC-06 | While search results are shown, the items on a diagram that were not found are drawn transparent, by a percentage that can be changed (80 at first). *From 0.5.0.* |
+| SRC-07 | A search is ended with a button, with Esc in the search field or with an empty search: field, filters, results and fading go. *From 0.5.0.* |
+| SRC-08 | Search results are shown in groups per type, folded at first, sorted by name, date changed or user, ascending or descending. *From 0.5.0.* |
 
 ## INT — integrity
 
@@ -154,8 +156,8 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | HST-01 | An element's history is shown in words from Git history. |
 | USE-01 | The editor has an explorer (folder tree), diagrams and a properties panel. |
 | USE-02 | The editor cannot be reached from other machines or used by other web pages (see ADR-002). |
-| USE-05 | The editor opens only for someone who can sign with the registered private key (ADR-021). |
-| USE-06 | Changing a model and opening the editor need exactly one key loaded in ssh-agent. Reading commands need no key. |
+| USE-05 | The editor opens for changing only for someone who can sign with the registered private key (ADR-021). |
+| USE-06 | Changing a model and opening the editor for changing need exactly one key loaded in ssh-agent. Reading commands and viewing (USE-19) need no key. |
 | USE-07 | A folder can be collapsed or expanded together with all its sub-folders. |
 | USE-08 | The widths of the explorer and the properties pane, and the height of the bottom panel, are changed by dragging the line next to them. |
 | USE-09 | In the explorer, a double-click opens a diagram and opens or closes a folder; Ctrl+double-click opens a folder with all its sub-folders, Alt+double-click closes them all. |
@@ -167,6 +169,9 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | USE-15 | With *Read-only* ticked, nothing can be changed in that browser. *From 0.5.0.* |
 | USE-16 | Full screen shows only the top bar and the diagram. *From 0.5.0.* |
 | USE-17 | The properties of an element list the diagrams it is on, those of a diagram the diagrams that show it; double-click opens one there. *From 0.5.0.* |
+| USE-19 | `serve --read-only` opens any readable model without a key and without ssh-agent; the server refuses every change (ADR-042). *From 0.5.0.* |
+| USE-20 | A light shows whether everything is in the model file, and why not; it is hidden in read-only mode. *From 0.5.0.* |
+| USE-21 | Ctrl+~ switches full screen, Ctrl+1 the left and Ctrl+2 the right pane. *From 0.5.0.* |
 | DOC-05 | An example model, built through the tool's own operations (sample/build_example.py; the smaller demo of sample/build_sample.py serves the browser tests). |
 | DOC-06 | Three commands start a project: init creates the model with the caller as administrator, install-hooks sets up the checks, serve opens the editor. Nothing is installed (CON-STDLIB). |
 

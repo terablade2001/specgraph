@@ -135,8 +135,7 @@ def test_use14_quick_changes_are_all_saved(sample, page_for):  # noqa: F811
 
     def nodes():
         return sample.load()["diagrams"][d1]["nodes"]
-    eids = list(nodes())[1:5]
-    # not the first node of the sample: it is in a locked folder
+    eids = [e for e in nodes() if not sample.load()["elements"][e]["notes"]][:4]
     slow(pg)
     pg.evaluate("window.toasts = []; const t0 = toast; toast = (m, e) => { toasts.push([m, !!e]); t0(m, e); };")
     pg.evaluate("""(ids) => { window.seen = [];
@@ -315,3 +314,199 @@ def test_src06_search_fades_the_others(sample, page_for):  # noqa: F811
     pg.reload()
     pg.wait_for_selector("#tree .row")
     assert pg.evaluate("fadeBy()") == 50 and errors == []
+
+
+def light(pg):
+    return pg.evaluate("[$('light').hidden, $('light').className, $('light').textContent, $('light').title]")
+
+
+def test_use19_viewer_in_the_browser(sample, page_for):  # noqa: F811
+    """REQ-USE-19: the viewer says so, Read-only is ticked and cannot be unticked, whatever the browser remembers."""
+    d1 = diagrams(sample)["Numbering"]
+    sample.view_only = True
+    before = open(sample.path, "rb").read()
+    pg, errors = page_for(sample)
+    pg.evaluate("localStorage.setItem('sgro', '0'); openDiagram('%s')" % d1)
+    assert pg.is_checked("#roOn") and pg.locator("#roOn").is_disabled() and "viewing" in pg.inner_text("#bar .who")
+    assert pg.inner_text("#banner") == "" and light(pg)[0] is True
+    e = list(sample.load()["diagrams"][d1]["nodes"])[1]
+    assert pg.evaluate("(e) => op('element.update', { id: e, notes: 'x' })", e) is None
+    assert "viewing only" in pg.inner_text("#toast")
+    pg.evaluate("(e) => { refused = () => false; return op('element.update', { id: e, notes: 'x' }); }", e)   # even past the page's own check
+    settle(pg, 300)
+    assert open(sample.path, "rb").read() == before and errors == []
+
+
+def test_use20_save_light(sample, page_for):  # noqa: F811
+    """REQ-USE-20: green when everything is in the file; red while a change is written, while a text is typed and when the
+    tool does not answer; hidden in read-only mode; closing asks only when there is something to lose."""
+    d1 = diagrams(sample)["Numbering"]
+    pg, errors = page_for(sample)
+    pg.evaluate("(d) => openDiagram(d)", d1)
+    e = list(sample.load()["diagrams"][d1]["nodes"])[1]
+    ok = light(pg)
+    assert ok[:3] == [False, "", "Saved"] and "specmodel.json" in ok[3] and "not committed" in ok[3]
+    asks = "(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; })()"
+    assert pg.evaluate(asks) is False
+    slow(pg, 600)
+    got = pg.evaluate("""(e) => { op('element.update', { id: e, notes: '1' }); op('element.update', { id: e, notes: '2' });
+        const ev = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(ev);
+        return [$('light').className, $('light').title, ev.defaultPrevented]; }""", e)
+    assert got[0] == "red" and "Wait" in got[1] and got[2] is True
+    until(pg, "!S.sending")
+    assert light(pg)[:3] == [False, "", "Saved"] and sample.load()["elements"][e]["notes"] == "2"
+    # text typed in the properties
+    pg.evaluate("(e) => select('element', e)", e)
+    notes = pg.locator("#props textarea").nth(1)
+    notes.click()
+    settle(pg, 100)
+    assert light(pg)[1] == ""
+    pg.keyboard.type("more")
+    until(pg, "$('light').className === 'red'")
+    assert "Tab" in light(pg)[3] and pg.evaluate(asks) is True
+    pg.keyboard.press("Tab")
+    settle(pg, 900)
+    until(pg, "$('light').className === ''")
+    assert "more" in sample.load()["elements"][e]["notes"]
+    # read-only, and a tool that does not answer
+    pg.check("#roOn")
+    assert light(pg)[0] is True
+    pg.uncheck("#roOn")
+    assert light(pg)[:2] == [False, ""]
+    pg.route("**/api/head", lambda route: route.abort())
+    until(pg, "$('light').className === 'red'")
+    assert "does not answer" in light(pg)[3] and pg.evaluate(asks) is False and pg.locator("#toast").is_hidden()
+    pg.unroute("**/api/head")
+    until(pg, "$('light').className === ''")
+    assert errors == []
+
+
+def test_use21_shortcuts(sample, page_for):  # noqa: F811
+    """REQ-USE-21: Ctrl+~ full screen, Ctrl+1 and Ctrl+2 the panes, also while typing; kept by the browser."""
+    d1 = diagrams(sample)["Numbering"]
+    pg, errors = page_for(sample)
+    pg.evaluate("(d) => openDiagram(d)", d1)
+    seen = lambda: [pg.locator(x).is_visible() for x in ("#tree", "#props")]  # noqa: E731
+    pg.keyboard.press("Control+Digit1")
+    assert seen() == [False, True]
+    pg.keyboard.press("Control+Digit2")
+    assert seen() == [False, False] and pg.locator("#splitL").is_visible()
+    pg.reload()
+    pg.wait_for_selector("#bar #q")
+    until(pg, "!!S.model")
+    assert seen() == [False, False]
+    pg.locator("#splitL").dblclick()                                       # the mouse brings a pane back too
+    assert seen() == [True, False]
+    pg.keyboard.press("Control+Digit2")
+    assert seen() == [True, True]
+    pg.evaluate("(d) => openDiagram(d)", d1)
+    for key in ("Control+Backquote", "Control+Shift+Backquote"):
+        pg.keyboard.press(key)
+        until(pg, "!!document.fullscreenElement && isFull()")
+        assert seen() == [False, False]
+        pg.keyboard.press("Control+Digit1")                                # no pane to hide here
+        pg.keyboard.press(key)
+        until(pg, "!document.fullscreenElement && !isFull()")
+        assert seen() == [True, True]
+    # while typing: the text is saved before its field is hidden
+    e = list(sample.load()["diagrams"][d1]["nodes"])[1]
+    pg.evaluate("(e) => select('element', e)", e)
+    pg.locator("#props textarea").nth(1).fill("typed")
+    pg.keyboard.press("Control+Digit2")
+    settle(pg, 500)
+    assert seen() == [True, False] and sample.load()["elements"][e]["notes"] == "typed"
+    pg.keyboard.press("Control+Digit2")
+    pg.locator("#props textarea").nth(1).fill("typed again")
+    pg.keyboard.press("Control+Backquote")
+    settle(pg, 500)
+    assert sample.load()["elements"][e]["notes"] == "typed again" and pg.evaluate("isFull()")
+    pg.keyboard.press("Control+Backquote")
+    until(pg, "!isFull()")
+    # the keys of Align are not taken away
+    two = list(sample.load()["diagrams"][d1]["nodes"])[1:3]
+    pg.evaluate("(ids) => { document.activeElement.blur(); selectNodes(ids); }", two)
+    pg.keyboard.press("Control+Shift+Digit1")
+    settle(pg, 500)
+    n = sample.load()["diagrams"][d1]["nodes"]
+    assert n[two[0]]["x"] == n[two[1]]["x"] and seen() == [True, True] and errors == []
+
+
+def test_src07_ending_a_search(sample, page_for):  # noqa: F811
+    """REQ-SRC-07: the × next to Search, Esc in the field, the × of the results and an empty search all end it."""
+    d1 = diagrams(sample)["Numbering"]
+    pg, errors = page_for(sample)
+    pg.evaluate("(d) => openDiagram(d)", d1)
+    end = pg.locator("#btnEndSearch")
+
+    def search():
+        pg.fill("#q", "Every invoice gets a unique")
+        pg.select_option("#qst", "REQ")
+        pg.press("#q", "Enter")
+        end.wait_for()
+        assert pg.evaluate("document.activeElement.id") == "q"              # typing can go on
+        assert pg.locator("#canvas [data-kind=node][opacity]").count() > 0
+
+    def ended():
+        return end.count() == 0 and pg.locator("#panel").is_hidden() and pg.locator("#canvas [opacity]").count() == 0 \
+            and pg.input_value("#q") == "" and pg.input_value("#qst") == ""
+    assert ended()
+    search()
+    end.click()
+    assert ended()
+    search()
+    pg.press("#q", "Escape")
+    assert ended()
+    search()
+    pg.click("#panel h3 .x")
+    assert ended()
+    search()
+    pg.select_option("#qst", "")
+    pg.fill("#q", "")
+    pg.press("#q", "Enter")
+    assert ended()
+    pg.press("#q", "Enter")                                                # an empty search lists nothing
+    settle(pg, 200)
+    assert ended()
+    search()
+    pg.click("#btnCheck")                                                  # another panel takes its place
+    until(pg, "S.panel.kind === 'check'")
+    assert end.count() == 0 and pg.locator("#canvas [opacity]").count() == 0 and errors == []
+
+
+def test_src08_results_in_groups_and_sorted(sample, page_for):  # noqa: F811
+    """REQ-SRC-08: one folded group per type with its count; sorted by name, date or user, up or down; kept."""
+    m = sample.load()
+    folder = [i for i, f in m["folders"].items() if f["name"] == "Architecture"][0]
+    new = [do(sample, "element.create", stereotype="REQ", topic="zz item %d" % i, label="Z-%d" % i, folder=folder) for i in (2, 10, 1)]
+    pg, errors = page_for(sample)
+    # dates and users as they would be after some work by several people
+    pg.evaluate("""(ids) => { const M = (i, at, by) => { S.model.elements[ids[i]].modified = { at, by }; };
+        M(0, '2026-01-02T00:00:00Z', 'bob'); M(1, '2026-01-03T00:00:00Z', 'ada'); M(2, '2026-01-01T00:00:00Z', 'Cid'); }""", new)
+    pg.evaluate("doSearch({ q: 'numb' })")
+    pg.wait_for_selector("#panel .grp")
+    groups = {g.get_attribute("data-type"): g.inner_text() for g in pg.query_selector_all("#panel .grp")}
+    want = {}
+    for r in pg.evaluate("S.panel.data"):
+        want[r["stereotype"]] = want.get(r["stereotype"], 0) + 1
+    assert len(want) > 1 and set(groups) == set(want) and all(groups[t].endswith(str(n)) for t, n in want.items())
+    assert pg.locator("#panel .res").count() == 0                          # folded at first
+    pg.click("#panel .grp[data-type=REQ]")
+    assert pg.locator("#panel .res").count() == want["REQ"]
+    pg.click("#panel .grp[data-type=REQ]")
+    assert pg.locator("#panel .res").count() == 0
+    pg.evaluate("doSearch({ q: 'zz item' })")
+    until(pg, "S.panel.data.length === 3")
+    rows = lambda: [x.get_attribute("data-id") for x in pg.query_selector_all("#panel .res")]  # noqa: E731
+    z2, z10, z1 = new
+    assert rows() == [z1, z2, z10]                                         # one group is open; 2 comes before 10
+    for by, up in (("name", [z1, z2, z10]), ("date", [z1, z2, z10]), ("user", [z10, z2, z1])):
+        pg.select_option("#sortBy", by)
+        assert rows() == up, by
+        pg.click("#sortDir")
+        assert rows() == up[::-1], by
+        pg.click("#sortDir")
+    assert "2026-01-03 00:00 UTC by ada" in pg.locator("#panel .res").first.inner_text()
+    pg.click("#sortDir")
+    pg.reload()
+    pg.wait_for_selector("#tree .row")
+    assert pg.evaluate("sorting()") == {"by": "user", "desc": True} and errors == []

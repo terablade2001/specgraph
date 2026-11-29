@@ -1,5 +1,7 @@
 """Stamps, users, locks, merge, hooks, audit, history, server."""
 import json
+import shutil
+import time
 import os
 import subprocess
 import sys
@@ -474,6 +476,89 @@ def test_use05_editor_refuses_to_open_without_the_key_in_ssh_agent(ada, eve, key
         auto.apply([{"op": "folder.create", "args": {"name": "x"}}])
     only_key(keys["ada"])
     assert Store(path=ada.path).prove_identity() == "ada"
+
+
+def test_use19_viewing_needs_no_key_and_the_server_refuses_changes(ada, base, keys, repo, tmp_path, only_key, monkeypatch):
+    """REQ-USE-19 (ADR-042): serve --read-only opens without ssh-agent, with an empty agent and with a key nobody knows,
+    also outside git; every change is refused by the server and the file keeps its bytes. Plain serve still needs a key."""
+    import threading
+    from specgraph import server as SV
+    only_key(keys["eve"])
+    with pytest.raises(StoreError, match="serve --read-only"):
+        SV.serve(Store(path=ada.path), 18771, open_browser=False)
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    shutil.copy(ada.path, str(outside / "any.json"))
+    bytes_ = open(ada.path, "rb").read()
+    opened = []
+    real = SV.start
+
+    def started(store, port=0, token=None):
+        httpd, url = real(store, port, token="t")
+        opened.append((httpd, url))
+        return httpd, url
+    monkeypatch.setattr(SV, "start", started)
+
+    def view(path, port):
+        t = threading.Thread(target=SV.serve, args=(Store(path=path), port, False), kwargs={"view_only": True}, daemon=True)
+        t.start()
+        for _ in range(200):
+            if opened:
+                break
+            time.sleep(0.02)
+        httpd, url = opened.pop()
+        return httpd, url.split("#")[0]
+
+    def call(root, path, data=None):
+        req = urllib.request.Request(root + path, data=json.dumps(data).encode() if data is not None else None)
+        req.add_header("X-specgraph-Token", "t")
+        req.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def no_agent():
+        raise AssertionError("the agent was asked")
+    for path in (ada.path, str(outside / "any.json")):
+        monkeypatch.setattr(S, "agent_keys", no_agent)
+        httpd, root = view(path, 18772)
+        try:
+            code, st = call(root, "api/state")
+            assert code == 200 and st["viewOnly"] is True and st["integrity"] == [] and st["me"]["user"] is None and not st["me"]["error"]
+            assert call(root, "api/search?q=")[0] == 200 and call(root, "api/history?id=" + base["r2"])[0] == 200
+            for ep, body in (("api/ops", {"base": st["head"], "confirmed": True, "ops": [{"op": "element.delete", "args": {"id": base["r2"]}}]}),
+                             ("api/undo", {"base": st["head"]}), ("api/adopt", {})):
+                code, out = call(root, ep, body)
+                assert code == 403 and out["code"] == "viewing", ep
+            assert open(path, "rb").read() == bytes_
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+    assert sorted(os.listdir(str(outside))) == ["any.json"]          # no lock, no log, no index left behind
+    # a hand-edited model is shown, with its warning; an unreadable one is not opened
+    with open(str(outside / "any.json"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(bytes_.decode("utf-8").replace('"topic": "', '"topic": "edited ', 1))
+    httpd, root = view(str(outside / "any.json"), 18773)
+    try:
+        assert "does not match its stamp" in call(root, "api/state")[1]["integrity"][0]
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    (outside / "bad.json").write_text("{")
+    with pytest.raises(StoreError):
+        SV.serve(Store(path=str(outside / "bad.json")), 18774, open_browser=False, view_only=True)
+
+
+def test_use19_command_line(ada, monkeypatch):
+    """The option of serve reaches the server."""
+    from specgraph import server as SV
+    got = []
+    monkeypatch.setattr(SV, "serve", lambda store, port, browser, undo, view: got.append((os.path.basename(store.path), browser, view)))
+    assert main(["--file", ada.path, "serve", "--read-only", "--no-browser"]) == 0
+    assert main(["--file", ada.path, "serve", "--no-browser"]) == 0
+    assert got == [("specmodel.json", False, True), ("specmodel.json", False, False)]
 
 
 def test_use06_exactly_one_key_must_be_loaded(ada, keys, only_key):

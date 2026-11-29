@@ -815,7 +815,7 @@ arguments or none: refused; deleting removes the boxes and undo brings them back
 removed; a malformed box is an error; boxes placed on both sides merge; a model without boxes keeps identical bytes; 0.4.0
 keeps the boxes; index table; in the browser: drop, click, double-click, selection rectangle, export.
 
-## ADR-042 — Viewing without a key, a save light, shortcuts, and search results in groups  · stakes: medium (amends ADR-021) · **proposed 2026-11-29, not yet approved**
+## ADR-042 — Viewing without a key, a save light, shortcuts, and search results in groups  · stakes: medium (amends ADR-021) · **approved by the owner 2026-11-30**
 **Context.** Owner requests for 0.5.0 (2026-11-29). Since changes are sent one after the other (REQ-USE-14), the owner sees no
 need for saving in the background (REQ-USE-18), but wants to see when work is not on disk yet. Looking at a model, for
 example `specgraph-model.json`, needs a registered key today, although the file is plain JSON that anyone can read.
@@ -831,9 +831,11 @@ viewing when the key is missing. (c) would hide a forgotten `ssh-add`: today the
 2. **Save light.** A small dot at the bottom right of the window with one word. Green *Saved*: everything is in the model file.
    Red *Not saved*: a change is waiting or being written, a text in the properties was typed but not left yet, or the tool does
    not answer. Pointing at it says which, what to do, and that saved is not committed. No sound, blinking, pop-up or
-   message. Hidden in read-only mode. While it is red, closing the window asks the browser's own question (Leave / Stay).
+   message. Hidden in read-only mode. While a change waits or a text is not left yet, closing the window asks the browser's
+   own question (Leave / Stay); not when the tool does not answer, since waiting would not help then.
 3. **Shortcuts.** Ctrl+~ (the key left of 1, with or without Shift, on any keyboard layout): full screen on and off. Ctrl+1: show
-   or hide the left pane, Ctrl+2: the right one; the browser remembers both. They also work while typing and are named in
+   or hide the left pane, Ctrl+2: the right one; the browser remembers both. The line of a hidden pane stays and brings it
+   back with the mouse. They also work while typing and are named in
    the tooltips. Ctrl+1 and Ctrl+2 then no longer switch browser tabs while the editor has the keyboard.
 4. **Ending a search.** An *×* next to *Search*, shown only while a search is active, and Esc in the search field: empties the
    search and its filters, closes the results and ends the fading. An empty search without filters does the same, instead
@@ -847,6 +849,6 @@ audit do not change. File format and operations do not change. Saving in the bac
 REQ-SRC-08 (groups). **Tests first:** without agent, with an empty agent and with an unregistered key: `--read-only` opens, every
 POST is refused and the file keeps its bytes; plain `serve` is still refused; a hand-edited model is shown with its
 warning; outside git; the switch cannot be unticked, also with a changed browser setting; light red while a slowed change is
-written, green after, red for typed text and for a stopped server, hidden in read-only mode, question on closing only while
-red; each shortcut on and off, also in a text field, and Ctrl+Shift+1 still aligns; ×, Esc and an empty search; groups,
+written, green after, red for typed text and for a stopped server, hidden in read-only mode, question on closing only with
+something to lose; each shortcut on and off, also in a text field, and Ctrl+Shift+1 still aligns; ×, Esc and an empty search; groups,
 counts, all six orders, kept after a reload.

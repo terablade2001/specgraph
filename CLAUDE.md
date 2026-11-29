@@ -107,7 +107,7 @@ Problems a new Windows user typically hits, in order. Check these before anythin
 7. **`whoami` before `init`** fails with "cannot read …specmodel.json". Expected: run `init` first.
 8. **Administrator name** comes from `git config user.name` with spaces turned into dots
    ("Ann Smith" → `Ann.Smith`). Override with `init --user NAME`.
-9. **Editor start-up.** `serve` signs a challenge through the agent first and refuses to open if it
+9. **Editor start-up.** To only look at a model no key is needed: `serve --read-only`. Plain `serve` signs a challenge through the agent first and refuses to open if it
    cannot. A key without a passphrase is only as safe as the file; advise a passphrase.
 10. **"LF will be replaced by CRLF" warnings** on `git add` come from Windows
     `core.autocrlf=true`. `.gitattributes` starts with `* text=auto eol=lf`, which removes
@@ -125,7 +125,7 @@ python sg.py serve           # editor; prints a link with a one-time token
 python sg.py whoami          # which user the local SSH key maps to
 ```
 
-`serve` options: `--port N` (default 8765), `--no-browser`, `--undo N` (undo steps, default 20). Open exactly the printed link;
+`serve` options: `--read-only` (view any model without an SSH key; the server refuses changes, ADR-042), `--port N` (default 8765), `--no-browser`, `--undo N` (undo steps, default 20). Open exactly the printed link;
 without its token the page is refused.
 
 Example model in a throwaway local repo (no remote needed):
