@@ -596,11 +596,23 @@
      "x": 660,
      "y": 300
     },
+    "76bb242f-ed10-476c-9f84-966a5c1b073f": {
+     "h": 100,
+     "w": 280,
+     "x": 20,
+     "y": 440
+    },
     "7d27b0a8-14d6-4886-b0c1-c94533731c8e": {
      "h": 100,
      "w": 280,
      "x": 340,
      "y": 20
+    },
+    "8f1435b8-8f03-46d9-be3d-a273725fe77b": {
+     "h": 100,
+     "w": 280,
+     "x": 980,
+     "y": 300
     },
     "aa45fda2-ecb3-4131-98c0-7723813ed172": {
      "h": 80,
@@ -1335,6 +1347,12 @@
   "2f0df753-38fe-43e1-9d5c-c9ad8f05ec00": {
    "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
    "links": {
+    "01523d4b-7d4b-48fb-982d-fe08406ce9d1": {
+     "routing": "straight"
+    },
+    "06925a45-2ea2-4046-b9a1-3aff76dce553": {
+     "routing": "straight"
+    },
     "2bde7479-5697-41bb-a9a9-36e0ec172a40": {
      "routing": "straight"
     },
@@ -1356,16 +1374,34 @@
     "4ee1b414-bac2-42d0-bb4d-fefa7e080d43": {
      "routing": "straight"
     },
+    "52dc42cb-71d6-4d8d-90e2-4c5b7f2e7e06": {
+     "routing": "straight"
+    },
     "5b2bb514-3f8d-4c59-90e7-c6c0694d2ac8": {
+     "routing": "straight"
+    },
+    "5e604ee5-b9c1-4cb6-9164-3323814056c6": {
      "routing": "straight"
     },
     "60f65057-4d16-44de-bd29-02c38ef30834": {
      "routing": "straight"
     },
+    "7b6e036f-a9fd-40fc-acc6-6059699fad8c": {
+     "routing": "straight"
+    },
     "8cde6687-a886-4083-8c81-9b08c2b2934b": {
      "routing": "straight"
     },
+    "9cd1d220-5cde-4ad6-85e3-42ea5e0724ff": {
+     "hidden": true
+    },
+    "9e08f1b4-9111-4eb6-881c-bdecc9e86dae": {
+     "routing": "straight"
+    },
     "af17e053-8ac2-4046-9e40-4b7aeddd8653": {
+     "routing": "straight"
+    },
+    "af1e68df-20ae-4557-b12e-76b78141988b": {
      "routing": "straight"
     },
     "b6f3bc5d-4bff-45ff-bc0d-75f981c9a6b9": {
@@ -1374,10 +1410,22 @@
     "c6ed04ef-48c2-4d7f-bf81-e4af2e5343e5": {
      "routing": "straight"
     },
+    "c7cac38c-f88f-4f4e-a0cc-9d03bfe13af5": {
+     "routing": "straight"
+    },
     "ca75cc73-5616-4937-be9c-f8cf38990199": {
      "routing": "straight"
     },
+    "ccbb1a4a-868b-4449-a0f9-7a676d1e4f99": {
+     "routing": "straight"
+    },
     "d1c57567-a198-4f1f-970d-117e0a3a32db": {
+     "routing": "straight"
+    },
+    "d60d9563-a5f0-4952-a054-975f7343a43a": {
+     "routing": "straight"
+    },
+    "d94aa4d1-2cb7-4e31-a9ed-e82cf525d704": {
      "routing": "straight"
     },
     "db9f687c-62cf-451e-966e-de72bf10bda3": {
@@ -1407,11 +1455,47 @@
      "x": 980,
      "y": 380
     },
+    "24f26841-13cc-4d13-a0d7-53210e7020bf": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1780
+    },
+    "27eabb68-a157-4689-a058-7d868d8b7f8c": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 1900
+    },
+    "3345d255-dbd6-44d4-812b-10bde0012edf": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1540
+    },
     "3e623b6f-6025-4a9a-93d4-b46607ac2bdf": {
      "h": 100,
      "w": 300,
      "x": 480,
      "y": 840
+    },
+    "41111567-c998-498e-aa42-d4aefc829e63": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 2140
+    },
+    "45d25ee3-acaf-4e26-99c7-9cb3494c0c6c": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1420
+    },
+    "52f44c34-962b-4f11-a8f8-53a5bfa2a450": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1300
     },
     "540128c0-71f0-4a28-ba1b-9921ba29337b": {
      "h": 100,
@@ -1425,6 +1509,12 @@
      "x": 480,
      "y": 720
     },
+    "65f0f17e-7b0a-411d-a2e0-b81b01235547": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1660
+    },
     "85ce8e77-a418-419c-8c3b-a698b7d660ab": {
      "h": 100,
      "w": 260,
@@ -1436,6 +1526,12 @@
      "w": 300,
      "x": 480,
      "y": 620
+    },
+    "a8ccd8a6-f590-4b18-a809-7f2e862d8645": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1900
     },
     "afb18560-eb6a-487b-9de3-1ff100d3bcd1": {
      "h": 100,
@@ -1454,6 +1550,12 @@
      "w": 300,
      "x": 480,
      "y": 1200
+    },
+    "cd052d8c-c921-4666-8ca8-36b7febed1b1": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 2020
     },
     "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b": {
      "h": 100,
@@ -1754,6 +1856,12 @@
      "x": 480,
      "y": 440
     },
+    "27eabb68-a157-4689-a058-7d868d8b7f8c": {
+     "h": 100,
+     "w": 280,
+     "x": 20,
+     "y": 1440
+    },
     "4d350f68-febf-4c60-80ad-02afec82c92b": {
      "h": 100,
      "w": 280,
@@ -1807,6 +1915,12 @@
      "w": 280,
      "x": 480,
      "y": 20
+    },
+    "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b": {
+     "h": 100,
+     "w": 280,
+     "x": 480,
+     "y": 1440
     },
     "d8463065-3cfc-4968-8202-69cccd684178": {
      "h": 100,
@@ -1965,6 +2079,9 @@
   "6ae33b40-8037-46f2-8b96-a374736349bf": {
    "folder": "4da80c2a-6cf1-4b4b-b710-d1a95aca08a8",
    "links": {
+    "009d7ac4-6d48-4665-a367-3abf69ab6ebd": {
+     "routing": "straight"
+    },
     "1457917b-bc89-4ae0-9a72-1c4c464c3cb2": {
      "routing": "straight"
     },
@@ -1974,7 +2091,25 @@
     "37ec363b-3b7e-47f2-bdb1-13fe6ec1e50e": {
      "routing": "straight"
     },
+    "42e38f17-f59b-4436-afd2-6759aa55b5ba": {
+     "routing": "straight"
+    },
+    "5122e696-0680-422d-a72f-73722765543f": {
+     "routing": "straight"
+    },
+    "731224ef-2417-43ac-bd33-57d54f843f06": {
+     "routing": "straight"
+    },
+    "7d02a344-ca63-41a3-a255-ffbdb28c683d": {
+     "routing": "straight"
+    },
     "a47b3bab-13b0-43fe-900f-a0c94d32fde4": {
+     "routing": "straight"
+    },
+    "d1ffee37-436e-493c-afa1-4ad2b3ab4a51": {
+     "routing": "straight"
+    },
+    "da295af0-19c4-41c8-9ebc-b1c2c5b6fbb5": {
      "routing": "straight"
     },
     "ede174cf-4960-4778-a1fb-e5c98992a083": {
@@ -1983,6 +2118,36 @@
    },
    "name": "Search",
    "nodes": {
+    "0b2d7802-5fa5-4ec4-8029-73b22ac0b9ba": {
+     "h": 100,
+     "w": 300,
+     "x": 20,
+     "y": 720
+    },
+    "1b41e83c-0876-487c-acdd-13c7906452c7": {
+     "h": 100,
+     "w": 300,
+     "x": 20,
+     "y": 960
+    },
+    "27eabb68-a157-4689-a058-7d868d8b7f8c": {
+     "h": 100,
+     "w": 260,
+     "x": 520,
+     "y": 780
+    },
+    "3559463c-c11d-4414-b14e-0ec90feb1ad0": {
+     "h": 100,
+     "w": 260,
+     "x": 520,
+     "y": 960
+    },
+    "42ce8139-9a8a-4718-a3af-77527a221ea9": {
+     "h": 100,
+     "w": 300,
+     "x": 20,
+     "y": 600
+    },
     "4353676e-6389-4fd4-b120-a2e959d1eccf": {
      "h": 100,
      "w": 300,
@@ -2012,6 +2177,12 @@
      "w": 300,
      "x": 20,
      "y": 20
+    },
+    "bb17fc3e-b0d7-449d-9b58-7511b9a853c7": {
+     "h": 100,
+     "w": 300,
+     "x": 20,
+     "y": 840
     },
     "e6269b36-5831-44b1-bcac-50d28b9be868": {
      "h": 100,
@@ -2063,6 +2234,12 @@
     "8a157405-eaa6-47df-9094-a59fc946074c": {
      "routing": "straight"
     },
+    "926ffa23-263d-41d9-a295-3e16099d7d2e": {
+     "routing": "straight"
+    },
+    "92eb1a69-2206-4096-8ec7-d7f23bea2400": {
+     "routing": "straight"
+    },
     "94eef506-0d70-42b2-b251-951e01508f10": {
      "routing": "straight"
     },
@@ -2075,6 +2252,9 @@
     "b3acc84b-2092-41f8-9c25-9cdfce7b2a93": {
      "routing": "straight"
     },
+    "ba53b3e4-d062-4c03-b0e1-0f61ec81c2aa": {
+     "routing": "straight"
+    },
     "bcf43823-49cd-45b5-963d-e561334c4710": {
      "routing": "straight"
     },
@@ -2082,6 +2262,9 @@
      "routing": "straight"
     },
     "c305b1b1-6991-44ed-afc0-9069c60e3f14": {
+     "routing": "straight"
+    },
+    "cb7c41b5-90bc-4acf-b58c-d3ce69520b23": {
      "routing": "straight"
     },
     "d31b2f80-41ad-42b3-a68f-f5a936218746": {
@@ -2117,6 +2300,12 @@
      "x": 480,
      "y": 1080
     },
+    "14e0a527-17d0-40d7-b5c3-83d444c2446f": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 1700
+    },
     "1683de84-1208-42d3-b04c-ab7e92973e67": {
      "h": 100,
      "w": 300,
@@ -2128,6 +2317,12 @@
      "w": 300,
      "x": 480,
      "y": 1500
+    },
+    "3559463c-c11d-4414-b14e-0ec90feb1ad0": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 1860
     },
     "36819b07-ac42-4224-93de-1da170d2c916": {
      "h": 100,
@@ -2159,6 +2354,12 @@
      "x": 20,
      "y": 220
     },
+    "540caf8e-39f2-4b5c-917d-924068bc5e70": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1740
+    },
     "59ea774b-99da-40c2-bdd1-7cdccd4b9ac0": {
      "h": 100,
      "w": 300,
@@ -2170,6 +2371,12 @@
      "w": 260,
      "x": 20,
      "y": 800
+    },
+    "69d8f16f-b17f-421a-a65f-152629a91880": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1860
     },
     "6ad5f8a6-ee22-4109-9d17-4227f3f1b8fc": {
      "h": 80,
@@ -3670,6 +3877,9 @@
     "39d7685e-534f-4f6a-90e5-11fac8d87ac6": {
      "routing": "straight"
     },
+    "49e116f6-3a46-4a3e-961f-3f155d213169": {
+     "routing": "straight"
+    },
     "503ed06c-61a6-4f93-9d96-1228172dc6eb": {
      "hidden": true
     },
@@ -3807,6 +4017,12 @@
      "w": 260,
      "x": 20,
      "y": 980
+    },
+    "bad3401a-f00e-49ff-be93-6669bfe92a71": {
+     "h": 100,
+     "w": 280,
+     "x": 480,
+     "y": 1340
     },
     "cad5e528-6713-40f9-89e4-8e95a53f8d5e": {
      "h": 100,
@@ -13815,14 +14031,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T23:01:31Z",
-  "contentHash": "sha256:4fcf1f3edbf1b979bf280a01d77b4e0b3faa1670d386e274d41b30686b357867",
-  "id": "8fba6cbd-a911-47e4-8bd4-d8a395025ef2",
-  "op": "batch:element.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create",
+  "at": "2026-11-29T23:06:37Z",
+  "contentHash": "sha256:bb6b5cb8c8039b8ed5ccdde0c5165c86a2d4910b998ddcf060a86da6d1c15c24",
+  "id": "66bffb5a-2332-4ab7-939b-b2379b917529",
+  "op": "batch:diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.link,diagram.link,diagram.link,diagram.link,diagram.link,diagram.l",
   "prev": [
-   "aa154c10-00ec-4070-953a-c2eb8a30a4d0"
+   "8fba6cbd-a911-47e4-8bd4-d8a395025ef2"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQMgpr0NOtpzbWK0OB9lpXJPKLAhDnBMAKZdWDZ8gRL89o+836WJhLSW3R3\n4tQgCrYoJS8VlrL2vAUSjhpV4NrAA=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQHeQ6//dDXK7mrmrliTNbcm6nJNN+SBN9J+fKQ+VlISw5HynWpCVibcjAd\n2Xz4DV060mKrZneMgktPTd7Px3kAE=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.5.0",
   "user": "terablade2001"
