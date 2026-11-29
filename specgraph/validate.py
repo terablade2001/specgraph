@@ -292,6 +292,16 @@ def validate(model):
                 err("reference", "diagram '%s' shows a missing element %s" % (d["name"], eid[:8]), did)
             if not isinstance(n, dict) or not all(num(n.get(k)) for k in ("x", "y", "w", "h")):
                 err("diagram", "diagram '%s' has a bad layout for %s" % (d["name"], eid[:8]), did)
+        inner = d.get("inner", {})  # boxes of other diagrams (ADR-041)
+        if not isinstance(inner, dict):
+            err("diagram", "diagram '%s' has a bad 'inner' entry" % d["name"], did)
+            inner = {}
+        for other, n in inner.items():
+            if other == did or not isinstance(n, dict) or not all(num(n.get(k)) for k in ("x", "y", "w", "h")):
+                err("diagram", "diagram '%s' has a bad box for diagram %s" % (d["name"], other[:8]), did)
+            elif other not in diagrams:  # 0.4.0 or a merge can leave it behind; it is only not drawn
+                out.append({"level": "warning", "code": "reference", "ref": did, "inner": other,
+                            "message": "diagram '%s' shows a missing diagram %s" % (d["name"], other[:8])})
         for lid, o in d["links"].items():
             if lid not in links:
                 err("reference", "diagram '%s' styles a missing link %s" % (d["name"], lid[:8]), did)

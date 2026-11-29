@@ -61,9 +61,11 @@ textarea { resize: vertical; }
 #panel { height: 230px; flex: none; max-height: 75%; overflow: auto; padding: 6px 10px; background: #fff; }
 #panel h3, #props h3 { margin: 0 0 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
 #panel h3 .x { margin-left: auto; cursor: pointer; }
+#panel .fade { font-weight: 400; display: flex; align-items: center; gap: 3px; margin-left: 14px; }
+#panel .fade input { width: 4.5em; }
 #panel .res { padding: 3px 0; border-bottom: 1px solid #eef0f3; }
-#panel .dg { display: inline-block; margin: 2px 4px 0 0; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--bg); }
-#panel .dg:hover { background: #dbe4ff; }
+.dg { display: inline-block; margin: 2px 4px 0 0; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--bg); }
+.dg:hover { background: #dbe4ff; }
 .cols { display: flex; gap: 24px; }
 .cols > div { flex: 1; min-width: 0; }
 .link { color: var(--accent); cursor: pointer; }
@@ -104,3 +106,4 @@ table.mx td { text-align: center; }
 #menu.flip .submenu { left: auto; right: 100%; }
 #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 8px 14px; border-radius: 5px; z-index: 40; max-width: 80vw; }
 #toast.err { background: var(--bad); }
+body.full #tree, body.full #props, body.full #panel, body.full #tabs, body.full #dtools, body.full .split { display: none; }

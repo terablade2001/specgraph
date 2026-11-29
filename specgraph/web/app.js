@@ -4,7 +4,7 @@
 
 const S = { token: null, model: null, head: null, me: {}, locks: {}, problems: [], integrity: [], treeDrag: null,
             open: [], active: null, sel: null, multi: [], expanded: new Set(), views: {}, drag: null, panel: null,
-            linkType: null, undo: { steps: 0, next: null }, version: '' };
+            linkType: null, undo: { steps: 0, next: null }, version: '', queue: [], sending: false };
 const $ = (id) => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -63,27 +63,66 @@ async function load() {
   catch (e) { S.loadError = e.message; }
   render();
 }
+/* Changes are sent one after the other (REQ-USE-14), each based on the answer to the one before; sent at the
+   same time, the second would be refused because the model had changed. */
+function send(path, body) {
+  return new Promise((done) => { S.queue.push({ path, body, done }); if (!S.sending) sendAll(); });
+}
+async function sendAll() {
+  S.sending = true;
+  while (S.queue.length) {
+    const q = S.queue.shift();
+    let st = null;
+    try {
+      st = await call('POST', q.path, Object.assign({ base: S.head }, q.body));
+      setState(st); showWaiting(); keepTyping(render);
+    } catch (e) {
+      // changes made on a view that turned out to be old are not applied to the new one unseen (REQ-STO-07)
+      const lost = e.code === 'stale' ? S.queue.splice(0) : [];
+      toast(e.message + (lost.length ? ' (' + (lost.length + 1) + ' changes)' : ''), true);
+      await load();
+      lost.forEach((x) => x.done(null));
+    }
+    q.done(st);
+  }
+  S.sending = false;
+}
+/* The answer to one change does not know the changes still waiting: keep showing where they put things. */
+function showWaiting() {
+  S.queue.forEach((q) => (q.body.ops || []).forEach((o) => {
+    const d = o.op === 'diagram.layout' && S.model.diagrams[o.args.diagram], n = d && boxOf(d, o.args.inner || o.args.element);
+    if (n) ['x', 'y', 'w', 'h'].forEach((k) => { if (k in o.args) n[k] = o.args[k]; });
+  }));
+  if (S.drag && S.drag.redo) S.drag.redo();
+}
+/* Draw again without losing a text that is being typed in the properties. */
+function keepTyping(draw) {
+  const inputs = () => Array.from($('props').querySelectorAll('input, textarea'));
+  const a = document.activeElement, i = inputs().indexOf(a), sel = S.sel && S.sel.id;
+  if (i < 0) return draw();
+  const text = a.value;
+  let at = null; try { at = [a.selectionStart, a.selectionEnd]; } catch (e) { /* not a text field */ }
+  draw();
+  const b = inputs()[i];
+  if (!b || b.disabled || sel !== (S.sel && S.sel.id)) return;
+  b.value = text; b.focus();
+  if (at && at[0] != null) try { b.setSelectionRange(at[0], at[1]); } catch (e) { /* not a text field */ }
+}
 /* Apply operations. Returns the results array, or null when refused.
    `confirmed` is set only after the person said yes in a dialog; the server
    refuses to delete an element without it. */
 async function post(ops, confirmed) {
-  try {
-    const st = await call('POST', '/api/ops', confirmed ? { base: S.head, ops, confirmed: true } : { base: S.head, ops });
-    setState(st); render();
-    return st.results;
-  } catch (e) {
-    toast(e.message, true);
-    await load();
-    return null;
-  }
+  if (refused()) return null;
+  const st = await send('/api/ops', confirmed ? { ops, confirmed: true } : { ops });
+  return st && st.results;
 }
 const op = (name, args) => post([{ op: name, args }]);
 /* Take back the last change made in this editor session (the server keeps the steps). */
 async function undo() {
-  if (!S.undo.steps || readOnly()) return toast('Nothing to undo');
-  const what = S.undo.next;
-  try { setState(await call('POST', '/api/undo', { base: S.head })); render(); toast('Undone: ' + what); }
-  catch (e) { toast(e.message, true); await load(); }
+  if (refused()) return;
+  if (readOnly() || !(S.undo.steps || S.sending)) return toast('Nothing to undo');
+  const what = S.sending ? 'the last change' : S.undo.next;
+  if (await send('/api/undo', {})) toast('Undone: ' + what);
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); }
@@ -129,27 +168,42 @@ function folderPath(fid) {
 }
 const lockOf = (fid) => S.locks[fid] || null;
 const lockedOut = (fid) => { const l = lockOf(fid); return !!l && l.owner !== S.me.user; };
-const readOnly = () => !S.me.user || S.integrity.length > 0;
-function select(kind, id) { S.sel = id ? { kind, id } : null; S.multi = id && kind === 'element' ? [id] : []; renderTree(); renderDiagram(); renderProps(); }
-/* The selected nodes of the open diagram, in the order they were selected; the last one is S.sel (ADR-027). */
+const readOnly = () => roOn() || !S.me.user || S.integrity.length > 0;
+/* Read-only mode (REQ-USE-15): a switch per browser against accidents, not a protection of the file. */
+function roOn() { try { return localStorage.getItem('sgro') === '1'; } catch (e) { return S.ro === true; } }
+function setRo(on) { try { localStorage.setItem('sgro', on ? '1' : '0'); } catch (e) { S.ro = on; } S.drag = null; render(); }
+function refused() { if (roOn()) toast('Read-only is on: untick it in the top bar to change something', true); return roOn(); }
+function select(kind, id) { S.sel = id ? { kind, id } : null; S.multi = id && (kind === 'element' || kind === 'diagram') ? [id] : []; renderTree(); renderDiagram(); renderProps(); }
+/* What a diagram shows: elements (`nodes`) and other diagrams as boxes (`inner`, ADR-041), both by id. */
+const boxOf = (d, id) => d.nodes[id] || (d.inner || {})[id];
+const boxIds = (d) => Object.keys(d.inner || {}).filter((id) => S.model.diagrams[id]).concat(Object.keys(d.nodes));
+/* Which of them an operation means. */
+const boxArg = (d, id) => (d.nodes[id] ? { element: id } : { inner: id });
+const removeOps = (ids) => ids.map((id) => ({ op: 'diagram.remove', args: Object.assign({ diagram: S.active }, boxArg(S.model.diagrams[S.active], id)) }));
+/* The selected elements and boxes of the open diagram, in the order they were selected; the last one is S.sel (ADR-027). */
 function selNodes() {
   const d = S.active && S.model.diagrams[S.active];
-  return d ? selElements().filter((id) => d.nodes[id]) : [];
+  return d ? selItems().filter((id) => boxOf(d, id)) : [];
 }
-/* The selected elements, in the order they were selected; the last one is S.sel. The explorer shows all of
-   them; the diagram works on those that are on it (selNodes), whose last one is its reference. */
-function selElements() {
-  if (!S.sel || S.sel.kind !== 'element' || !S.model.elements[S.sel.id]) return [];
+/* The selected elements, and diagrams that are boxes on the open diagram, in the order they were selected; the
+   last one is S.sel. */
+function selItems() {
+  const m = S.model, d = S.active && m.diagrams[S.active];
+  const ok = (id) => m.elements[id] || (d && (d.inner || {})[id] && m.diagrams[id]);
+  if (!S.sel || (S.sel.kind !== 'element' && S.sel.kind !== 'diagram') || !ok(S.sel.id)) return [];
   if (!S.multi.includes(S.sel.id)) return [S.sel.id];
-  return S.multi.filter((id) => S.model.elements[id] && id !== S.sel.id).concat([S.sel.id]);
+  return S.multi.filter((id) => ok(id) && id !== S.sel.id).concat([S.sel.id]);
 }
-/* Ctrl+click or Shift+click, on the diagram or in the explorer: add or remove one element. */
+/* The selected elements: the explorer shows all of them; the diagram works on those that are on it (selNodes). */
+const selElements = () => selItems().filter((id) => S.model.elements[id]);
+/* Ctrl+click or Shift+click, on the diagram or in the explorer: add or remove one. */
 function toggleNode(id) {
-  const cur = selElements();
+  const cur = selItems();
   selectNodes(cur.includes(id) ? cur.filter((x) => x !== id) : cur.concat([id]));
 }
+const kindOf = (id) => (S.model.elements[id] ? 'element' : 'diagram');
 function selectNodes(ids) {
-  S.multi = ids.slice(); S.sel = ids.length ? { kind: 'element', id: ids[ids.length - 1] } : null;
+  S.multi = ids.slice(); S.sel = ids.length ? { kind: kindOf(ids[ids.length - 1]), id: ids[ids.length - 1] } : null;
   renderTree(); renderDiagram(); renderProps();
 }
 /* Align the selected nodes to the last selected one (ADR-027, ADR-028). axis 'x' is horizontal
@@ -159,11 +213,11 @@ const ALIGN = [['x', 'Horizontal', [['start', 'Left', 'Ctrl+Shift+1'], ['center'
                ['y', 'Vertical', [['start', 'Top', 'Alt+Shift+1'], ['center', 'Center', 'Alt+Shift+2'], ['end', 'Bottom', 'Alt+Shift+3']]]];
 function align(axis, where) {
   const ids = selNodes(), d = S.active && S.model.diagrams[S.active];
-  if (ids.length < 2) return toast('Select two or more elements on the diagram first');
-  const ref = d.nodes[ids[ids.length - 1]], size = axis === 'x' ? 'w' : 'h', f = { start: 0, center: 0.5, end: 1 }[where];
+  if (ids.length < 2) return toast('Select two or more items on the diagram first');
+  const ref = boxOf(d, ids[ids.length - 1]), size = axis === 'x' ? 'w' : 'h', f = { start: 0, center: 0.5, end: 1 }[where];
   const line = ref[axis] + ref[size] * f;
-  const ops = ids.slice(0, -1).map((id) => ({ op: 'diagram.layout', args: { diagram: S.active, element: id, [axis]: Math.round(line - d.nodes[id][size] * f) } }))
-    .filter((o) => o.args[axis] !== d.nodes[o.args.element][axis]);
+  const ops = ids.slice(0, -1).map((id) => ({ op: 'diagram.layout', args: Object.assign({ diagram: S.active, [axis]: Math.round(line - boxOf(d, id)[size] * f) }, boxArg(d, id)) }))
+    .filter((o) => o.args[axis] !== boxOf(d, o.args.element || o.args.inner)[axis]);
   if (ops.length) post(ops);
 }
 const alignMenu = () => ['Align', ALIGN.map(([axis, label, wheres]) => [label, wheres.map(([w, l, key]) => [l + ' (' + key + ')', () => align(axis, w)])])];
@@ -199,13 +253,16 @@ function renderBar() {
     h('label', { title: 'Only elements that appear on no diagram' }, h('input', { id: 'qun', type: 'checkbox', checked: old.un }), 'unused'),
     h('button', { onclick: go }, 'Search'),
     h('span', { class: 'sp' }),
-    h('button', { id: 'btnUndo', disabled: !S.undo.steps || readOnly(), onclick: undo,
+    h('button', { id: 'btnUndo', disabled: !(S.undo.steps || S.queue.length) || readOnly(), onclick: undo,
       title: S.undo.steps ? 'Undo ' + S.undo.next + ' (Ctrl+Z). ' + S.undo.steps + ' step(s) kept.' : 'Nothing to undo' }, '↶ Undo'),
     h('button', { onclick: matrixDialog }, 'Matrix'),
     h('button', { id: 'btnCheck', onclick: () => showPanel({ kind: 'check' }) }, 'Check',
       errs ? h('span', { class: 'badge' }, errs) : warns ? h('span', { class: 'badge', style: 'background:#b45309' }, warns) : h('span', { class: 'badge ok' }, '✓')),
     h('button', { onclick: () => configDialog('stereotypes') }, 'Configure'),
     h('button', { onclick: usersDialog }, 'Users'),
+    h('label', { title: 'Nothing can be changed in this browser until you untick it' },
+      h('input', { id: 'roOn', type: 'checkbox', checked: roOn(), onchange: (e) => setRo(e.target.checked) }), 'Read-only'),
+    h('button', { id: 'btnFull', title: 'Show only the diagram', onclick: () => setFull(!isFull()) }, isFull() ? '⛶ Exit full screen' : '⛶ Full screen'),
     h('span', { class: 'who' }, S.me.user ? '👤 ' + S.me.user + (S.me.role === 'admin' ? ' (admin)' : '') : '👤 not identified'));
   const b = clear($('banner'));
   if (S.loadError) put(b, h('div', { class: 'err' }, S.loadError));
@@ -248,7 +305,7 @@ function markDrop(r, zone) {
 function renderTree() {
   const m = S.model, root = clear($('tree'));
   // the other selected nodes of the open diagram: grey; the last selected (S.sel) keeps the blue of 'sel'
-  const also = new Set(selElements().slice(0, -1));
+  const also = new Set(selItems().slice(0, -1));
   const toggle = (e, fid) => {
     e.stopPropagation();
     if (e.shiftKey) return setExpanded(fid, !S.expanded.has(fid));
@@ -257,8 +314,8 @@ function renderTree() {
   };
   const row = (kind, id, depth, parts, dbl) => {
     const r = h('div', Object.assign({
-      class: 'row' + (S.sel && S.sel.kind === kind && S.sel.id === id ? ' sel' : kind === 'element' && also.has(id) ? ' sel2' : ''), style: 'padding-left:' + (6 + depth * 14) + 'px',
-      'data-kind': kind, 'data-id': id, draggable: true,
+      class: 'row' + (S.sel && S.sel.kind === kind && S.sel.id === id ? ' sel' : also.has(id) ? ' sel2' : ''), style: 'padding-left:' + (6 + depth * 14) + 'px',
+      'data-kind': kind, 'data-id': id, draggable: !roOn(),
       ondragstart: (e) => {
         // a selected element takes the whole selection along; anything else moves alone
         const all = selElements(), ids = kind === 'element' && all.length > 1 && all.includes(id) ? all : [id];
@@ -389,7 +446,7 @@ function treeMenu(e, kind, id) {
     items.push(own ? ['Unlock', () => unlockFolder(id)] : ['Lock…', () => lockFolder(id)]);
     items.push(['Delete folder…', () => deleteFolder(id)]);
   } else if (kind === 'diagram') {
-    items.push(['Open', () => openDiagram(id)], ['Delete diagram', () => confirmDialog('Delete diagram "' + m.diagrams[id].name + '"? Its elements stay in the model.', () => op('diagram.delete', { id }))]);
+    items.push(['Open', () => openDiagram(id)], ...(canShow(id) ? [['Place on current diagram', () => placeAtCenter(id)]] : []), null, ['Delete diagram', () => deleteDiagram(id)]);
   } else {
     items.push(['Find in all diagrams', () => findInDiagrams(id)], ['Trace', () => showPanel({ kind: 'trace', id })], ['History', () => showPanel({ kind: 'history', id })]);
     if (S.active && !m.diagrams[S.active].nodes[id]) items.push(['Place on current diagram', () => placeAtCenter(id)]);
@@ -418,7 +475,7 @@ function renderProps() {
   const p = clear($('props')), m = S.model, sel = S.sel;
   if (!sel) {
     put(p, h('h3', {}, 'Properties'), h('p', { class: 'mute' }, 'Select something in the tree or on a diagram.'),
-      h('p', { class: 'mute' }, 'Right-click folders, elements and the diagram background for actions. Drag elements from the tree onto a diagram. ' +
+      h('p', { class: 'mute' }, 'Right-click folders, elements and the diagram background for actions. Drag elements and diagrams from the tree onto a diagram. ' +
         'Drag items in the tree to move or reorder them. Double-click a folder to open or close it (Ctrl: with all sub-folders, Alt: close all). Drag the lines between the panes to resize them. ' +
         'Drag from the blue dot of a selected element to another element to link them. ' +
         'Ctrl+click or Shift+click elements, Shift+drag a rectangle, or Ctrl+A for all, to select several; drag one of them to move them all; right-click one of them for Align (left, center, right; top, center, bottom).'));
@@ -434,6 +491,20 @@ function lockNote(p, fid) {
   if (l) put(p, h('div', { class: 'note' }, '🔒 Locked by ' + l.owner + (l.reason ? ' — ' + l.reason : '') + (l.owner === S.me.user ? ' (you)' : '. You cannot change it.')));
   return readOnly() || lockedOut(fid);
 }
+function alignNote(p) {
+  const ids = selNodes(), what = ids.every((x) => S.model.elements[x]) ? ' elements' : ' items';
+  if (ids.length > 1) put(p, h('div', { class: 'note' }, ids.length + what + ' are selected on the diagram; this one, the last selected, is the reference for alignment.',
+    ALIGN.map(([axis, label, wheres]) => h('div', { class: 'btns' }, h('span', { class: 'mute' }, label + ':'),
+      wheres.map(([w, l, key]) => h('button', { 'data-align': axis + ':' + w, title: key, onclick: () => align(axis, w) }, l))))));
+}
+/* A diagram as a block: double-click opens it and shows `focus` (an element or a diagram on it). */
+const dgBlock = (did, focus) => h('span', { class: 'dg', title: 'Double-click to open and show it there', 'data-diagram': did,
+  ondblclick: () => openDiagram(did, focus) }, '▦ ' + S.model.diagrams[did].name);
+/* The diagrams that show an element or a diagram, as blocks (REQ-USE-17). */
+function shownOn(p, title, id) {
+  const ds = S.model.diagrams, on = Object.keys(ds).filter((did) => boxOf(ds[did], id)).sort((a, b) => ds[a].name.localeCompare(ds[b].name));
+  put(p, h('h3', {}, title), h('div', { class: 'f', id: 'shownOn' }, on.length ? on.map((did) => dgBlock(did, id)) : h('span', { class: 'mute' }, 'on no diagram')));
+}
 function propsElement(p, id) {
   const m = S.model, el = m.elements[id], st = stOf(el.stereotype);
   const up = (args) => {
@@ -446,10 +517,7 @@ function propsElement(p, id) {
     return post(ops);
   };
   put(p, h('h3', {}, chip(el.stereotype), 'Element'), idLine(id));
-  const many = selNodes().length;
-  if (many > 1) put(p, h('div', { class: 'note' }, many + ' elements are selected on the diagram; this one, the last selected, is the reference for alignment.',
-    ALIGN.map(([axis, label, wheres]) => h('div', { class: 'btns' }, h('span', { class: 'mute' }, label + ':'),
-      wheres.map(([w, l, key]) => h('button', { 'data-align': axis + ':' + w, title: key, onclick: () => align(axis, w) }, l))))));
+  alignNote(p);
   const dis = lockNote(p, el.folder);
   put(p, 
     field('Label', textIn(el.label, (v) => up({ label: v }), { disabled: dis })),
@@ -475,8 +543,9 @@ function propsElement(p, id) {
     h('button', { onclick: () => findInDiagrams(id) }, 'Find in diagrams'),
     h('button', { onclick: () => showPanel({ kind: 'trace', id }) }, 'Trace'),
     h('button', { onclick: () => showPanel({ kind: 'history', id }) }, 'History'),
-    S.active && m.diagrams[S.active].nodes[id] ? h('button', { onclick: () => op('diagram.remove', { diagram: S.active, element: id }) }, 'Remove from diagram') : null,
-    h('button', { class: 'danger', onclick: () => deleteElement(id) }, 'Delete from model…')));
+    S.active && m.diagrams[S.active].nodes[id] ? h('button', { disabled: roOn(), onclick: () => op('diagram.remove', { diagram: S.active, element: id }) }, 'Remove from diagram') : null,
+    h('button', { class: 'danger', disabled: roOn(), onclick: () => deleteElement(id) }, 'Delete from model…')));
+  shownOn(p, 'Diagrams', id);
   const links = Object.entries(m.links).filter(([, l]) => l.source === id || l.target === id);
   if (links.length) {
     put(p, h('h3', {}, 'Links'));
@@ -518,19 +587,22 @@ function propsFolder(p, id) {
     field('Path', h('div', {}, folderPath(id))),
     h('div', { class: 'btns' },
       h('button', { onclick: () => findInExplorer('folder', id) }, 'Find in explorer'),
-      f.lock ? h('button', { onclick: () => unlockFolder(id) }, 'Unlock') : h('button', { onclick: () => lockFolder(id) }, 'Lock…'),
-      h('button', { class: 'danger', onclick: () => deleteFolder(id) }, 'Delete folder…')),
+      f.lock ? h('button', { disabled: roOn(), onclick: () => unlockFolder(id) }, 'Unlock') : h('button', { disabled: roOn(), onclick: () => lockFolder(id) }, 'Lock…'),
+      h('button', { class: 'danger', disabled: roOn(), onclick: () => deleteFolder(id) }, 'Delete folder…')),
     h('p', { class: 'mute' }, 'A lock tells others that someone works here: nobody else changes this folder, its sub-folders and everything in them, or links to it, until it is unlocked. Anyone can unlock it after a confirmation.'));
 }
 function propsDiagram(p, id) {
   const d = S.model.diagrams[id];
   put(p, h('h3', {}, '▦ Diagram'), idLine(id));
+  alignNote(p);
   const dis = lockNote(p, d.folder);
   put(p, field('Name', textIn(d.name, (v) => op('diagram.update', { id, name: v }), { disabled: dis })),
     field('Folder', h('div', {}, folderPath(d.folder))),
     h('div', { class: 'btns' }, h('button', { onclick: () => openDiagram(id) }, 'Open'),
       h('button', { onclick: () => findInExplorer('diagram', id) }, 'Find in explorer'),
-      h('button', { class: 'danger', onclick: () => confirmDialog('Delete diagram "' + d.name + '"? Its elements stay in the model.', () => op('diagram.delete', { id })) }, 'Delete diagram')));
+      S.active && (S.model.diagrams[S.active].inner || {})[id] ? h('button', { disabled: roOn(), onclick: () => op('diagram.remove', { diagram: S.active, inner: id }) }, 'Remove from diagram') : null,
+      h('button', { class: 'danger', disabled: roOn(), onclick: () => deleteDiagram(id) }, 'Delete diagram')));
+  shownOn(p, 'Shown on', id);
   const hidden = Object.entries(d.links).filter(([, o]) => o.hidden);
   if (hidden.length) {
     put(p, h('h3', {}, 'Hidden links'));
@@ -546,8 +618,8 @@ function openDiagram(did, focusEl) {
   if (!S.open.includes(did)) S.open.push(did);
   S.active = did;
   if (focusEl) {
-    S.sel = { kind: 'element', id: focusEl };
-    const n = S.model.diagrams[did].nodes[focusEl], r = $('canvas').getBoundingClientRect(), v = view(did);
+    S.sel = { kind: kindOf(focusEl), id: focusEl };
+    const n = boxOf(S.model.diagrams[did], focusEl), r = $('canvas').getBoundingClientRect(), v = view(did);
     if (n) { v.x = r.width / 2 - (n.x + n.w / 2) * v.k; v.y = r.height / 2 - (n.y + n.h / 2) * v.k; }
   } else S.sel = { kind: 'diagram', id: did };
   render();
@@ -648,7 +720,7 @@ function fitOps(eid, el, only) {
 }
 /* Fit to text: the selected nodes of the open diagram, whatever the switch says. */
 function fitToText(ids, quiet) {
-  const ops = [].concat(...ids.map((id) => fitOps(id, S.model.elements[id], S.active)));
+  const ops = [].concat(...ids.filter((id) => S.model.elements[id]).map((id) => fitOps(id, S.model.elements[id], S.active)));
   if (ops.length) post(ops); else if (!quiet) toast('Already fitted');
 }
 function clip(n, toward) {
@@ -699,6 +771,13 @@ function midpoint(pts) {
   return pts[0];
 }
 
+// ---- fading after a search (REQ-SRC-06) -----------------------------------
+/* While search results are shown, everything on a diagram that was not found is drawn transparent. */
+function fadeBy() { let v = S.fade; try { v = localStorage.getItem('sgfade'); } catch (e) { /* no storage: this visit's value */ } v = parseInt(v, 10); return v >= 0 && v <= 100 ? v : 80; }
+function setFade(v) { try { localStorage.setItem('sgfade', String(v)); } catch (e) { S.fade = v; } renderDiagram(); }
+const found = () => (S.panel && S.panel.kind === 'search' && S.panel.found && S.panel.found.size ? S.panel.found : null);
+const faded = (id) => (found() && !found().has(id) ? 1 - fadeBy() / 100 : null);
+
 // ---- diagrams: drawing ----------------------------------------------------
 const hasNotes = (el) => !!(el.notes && el.notes.trim());
 const notesTip = (el) => 'Notes: ' + (el.notes.trim().length > 300 ? el.notes.trim().slice(0, 300) + '…' : el.notes.trim());
@@ -707,7 +786,7 @@ function drawNode(eid, n) {
   if (!el) return null;
   const st = stOf(el.stereotype), sta = statusOf(el.status), w = n.w, hh = n.h;
   const chosen = renderDiagram.chosen || [], sel = chosen.includes(eid), lock = lockOf(el.folder);
-  const g = sv('g', { transform: 'translate(' + n.x + ',' + n.y + ')', 'data-kind': 'node', 'data-id': eid, style: 'cursor:move' });
+  const g = sv('g', { transform: 'translate(' + n.x + ',' + n.y + ')', 'data-kind': 'node', 'data-id': eid, style: 'cursor:move', opacity: faded(eid) });
   const paint = { fill: st.fill, stroke: st.border, 'stroke-width': 1.5 };
   const [ix, iy] = insets(st.shape, w, hh);
   if (st.shape === 'ellipse') put(g, sv('ellipse', Object.assign({ cx: w / 2, cy: hh / 2, rx: w / 2, ry: hh / 2 }, paint)));
@@ -731,16 +810,34 @@ function drawNode(eid, n) {
       sv('text', { x: nx, y: 6, 'font-size': 11, 'text-anchor': 'middle' }, '📜'))); }
   if (sel) put(g, sv('rect', { 'data-ui': 1, x: -5, y: -5, width: w + 10, height: hh + 10, fill: 'none', stroke: '#1d4ed8', 'stroke-width': 1.5,
     'stroke-dasharray': chosen.length > 1 && chosen[chosen.length - 1] !== eid ? '5 3' : null }));
-  if (sel && chosen.length === 1) put(g,
+  if (sel && chosen.length === 1 && !readOnly()) put(g,
     sv('rect', { 'data-ui': 1, 'data-kind': 'resize', 'data-id': eid, x: w - 1, y: hh - 1, width: 10, height: 10, fill: '#1d4ed8', style: 'cursor:nwse-resize' }),
     sv('circle', { 'data-ui': 1, 'data-kind': 'connect', 'data-id': eid, cx: w + 12, cy: hh / 2, r: 7, fill: '#1d4ed8', style: 'cursor:crosshair' },
       sv('title', {}, 'Drag to another element to create a link')));
   return g;
 }
+/* A diagram shown on a diagram (ADR-041): a folder-like box with a tab, unlike any element. */
+function drawInner(did, n) {
+  const d = S.model.diagrams[did], w = n.w, hh = n.h, lock = lockOf(d.folder), chosen = renderDiagram.chosen || [], sel = chosen.includes(did);
+  const g = sv('g', { transform: 'translate(' + n.x + ',' + n.y + ')', 'data-kind': 'inner', 'data-id': did, style: 'cursor:move', opacity: faded(did) });
+  const tab = Math.min(70, w / 2), paint = { fill: '#f3f4f6', stroke: '#374151', 'stroke-width': 1.5 };
+  put(g, sv('title', {}, 'Diagram ' + d.name + ' (' + folderPath(d.folder) + '): double-click to open' + (lock ? ' — locked by ' + lock.owner : '')),
+    sv('path', Object.assign({ d: 'M0,14 V4 Q0,0 4,0 H' + (tab - 8) + ' L' + tab + ',14 Z' }, paint)),
+    sv('rect', Object.assign({ y: 14, width: w, height: hh - 14 }, paint)),
+    sv('text', { x: 6, y: 11, 'font-size': 9, 'font-weight': 600, fill: '#374151' }, 'diagram'));
+  const lines = wrap('▦ ' + d.name, w - 16, Math.max(1, Math.floor((hh - 34) / 15))), top = 14 + (hh - 14 - 14) / 2 - (lines.length - 1) * 7.5 + 4;
+  lines.forEach((t, i) => put(g, sv('text', { x: w / 2, y: top + i * 15, 'font-size': 12, 'text-anchor': 'middle', fill: '#111827' }, t)));
+  put(g, sv('text', { x: w / 2, y: hh - 6, 'font-size': 9, 'text-anchor': 'middle', fill: '#6b7280' }, wrap(folderPath(d.folder), w - 16, 1)[0] || ''));
+  if (lock) put(g, sv('circle', { cx: w - 4, cy: 14, r: 9, fill: '#ffffff', stroke: '#b91c1c' }), sv('text', { x: w - 4, y: 18, 'font-size': 11, 'text-anchor': 'middle' }, '🔒'));
+  if (sel) put(g, sv('rect', { 'data-ui': 1, x: -5, y: -5, width: w + 10, height: hh + 10, fill: 'none', stroke: '#1d4ed8', 'stroke-width': 1.5,
+    'stroke-dasharray': chosen.length > 1 && chosen[chosen.length - 1] !== did ? '5 3' : null }));
+  if (sel && chosen.length === 1 && !readOnly()) put(g, sv('rect', { 'data-ui': 1, 'data-kind': 'resize', 'data-id': did, x: w - 1, y: hh - 1, width: 10, height: 10, fill: '#1d4ed8', style: 'cursor:nwse-resize' }));
+  return g;
+}
 function drawLink(d, lid) {
   const l = S.model.links[lid], lt = ltOf(l.type), o = d.links[lid] || {}, pts = linkPoints(d, lid), n = pts.length;
   const sel = S.sel && S.sel.kind === 'link' && S.sel.id === lid;
-  const g = sv('g', { 'data-kind': 'link', 'data-id': lid });
+  const g = sv('g', { 'data-kind': 'link', 'data-id': lid, opacity: faded(l.source) == null ? faded(l.target) : faded(l.source) });
   const end = arrow(lt.targetArrow, pts[n - 1], pts[n - 2], lt.color), start = arrow(lt.sourceArrow, pts[0], pts[1], lt.color);
   const P = pts.slice(); P[0] = start.trim; P[n - 1] = end.trim;
   const path = 'M' + P.map((p) => p.map((v) => Math.round(v * 10) / 10).join(',')).join(' L');
@@ -757,7 +854,7 @@ function drawLink(d, lid) {
 function renderDiagram() {
   const svg = clear($('canvas')), d = S.active && S.model.diagrams[S.active];
   $('empty').textContent = !d ? 'Double-click a diagram in the tree to open it, or right-click a folder → New diagram.'
-    : Object.keys(d.nodes).length ? '' : 'Empty diagram. Drag elements here from the tree, or right-click here to create one.';
+    : boxIds(d).length ? '' : 'Empty diagram. Drag elements here from the tree, or right-click here to create one.';
   if (!d) return renderMini();
   const v = view(S.active);
   renderDiagram.chosen = selNodes();
@@ -769,7 +866,7 @@ function renderDiagram() {
       sv('rect', { width: '100%', height: '100%', fill: 'url(#grid)', 'pointer-events': 'none' })); }
   const vp = sv('g', { id: 'vp', transform: 'translate(' + v.x + ',' + v.y + ') scale(' + v.k + ')', 'font-family': FONT });
   visibleLinks(d).forEach((lid) => put(vp, drawLink(d, lid)));
-  Object.keys(d.nodes).forEach((eid) => { const g = drawNode(eid, d.nodes[eid]); if (g) put(vp, g); });
+  boxIds(d).forEach((id) => { const g = d.nodes[id] ? drawNode(id, d.nodes[id]) : drawInner(id, d.inner[id]); if (g) put(vp, g); });
   if (S.drag && S.drag.type === 'connect') { const c = centerOf(d.nodes[S.drag.from]);
     put(vp, sv('line', { x1: c[0], y1: c[1], x2: S.drag.to[0], y2: S.drag.to[1], stroke: '#1d4ed8', 'stroke-width': 2, 'stroke-dasharray': '4 3', 'pointer-events': 'none' })); }
   if (S.drag && S.drag.type === 'region' && S.drag.to) { const r = regionRect(S.drag);
@@ -791,7 +888,7 @@ function viewRect() {
 function miniMap(d) {
   const vr = viewRect();
   let x1 = vr[0], y1 = vr[1], x2 = vr[0] + vr[2], y2 = vr[1] + vr[3];
-  if (Object.keys(d.nodes).length) { const b = bounds(d); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h); }
+  if (boxIds(d).length) { const b = bounds(d); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h); }
   const W = MINI.w - 2 * MINI.pad, Hh = MINI.h - 2 * MINI.pad, s = Math.min(W / ((x2 - x1) || 1), Hh / ((y2 - y1) || 1));
   return { s, ox: MINI.pad + (W - (x2 - x1) * s) / 2 - x1 * s, oy: MINI.pad + (Hh - (y2 - y1) * s) / 2 - y1 * s };
 }
@@ -803,10 +900,10 @@ function renderMini() {
   const X = (x) => x * mp.s + mp.ox, Y = (y) => y * mp.s + mp.oy;
   visibleLinks(d).forEach((lid) => { const l = S.model.links[lid], a = centerOf(d.nodes[l.source]), b = centerOf(d.nodes[l.target]);
     put(svg, sv('line', { x1: X(a[0]), y1: Y(a[1]), x2: X(b[0]), y2: Y(b[1]), stroke: '#9ca3af', 'stroke-width': 1 })); });
-  Object.keys(d.nodes).forEach((eid) => { const n = d.nodes[eid], el = S.model.elements[eid];
-    if (!el) return;
-    const st = stOf(el.stereotype);
-    put(svg, sv('rect', { 'data-mini-node': eid, x: X(n.x), y: Y(n.y), width: Math.max(2, n.w * mp.s), height: Math.max(2, n.h * mp.s),
+  boxIds(d).forEach((eid) => { const n = boxOf(d, eid), el = S.model.elements[eid];
+    if (!el && d.nodes[eid]) return;
+    const st = el ? stOf(el.stereotype) : { fill: '#f3f4f6', border: '#374151' };
+    put(svg, sv('rect', { 'data-mini-node': eid, opacity: faded(eid), x: X(n.x), y: Y(n.y), width: Math.max(2, n.w * mp.s), height: Math.max(2, n.h * mp.s),
       fill: st.fill, stroke: st.border, 'stroke-width': 0.75 })); });
   put(svg, sv('rect', { id: 'miniView', x: X(vr[0]), y: Y(vr[1]), width: vr[2] * mp.s, height: vr[3] * mp.s,
     fill: 'rgba(29,78,216,.10)', stroke: '#1d4ed8', 'stroke-width': 1.5, style: 'cursor:move' }));
@@ -854,7 +951,8 @@ function regionRect(g) {
 }
 /* Nodes touching or inside the rectangle, top to bottom then left to right (the last one is the reference). */
 function nodesIn(r) {
-  const nodes = S.model.diagrams[S.active].nodes;
+  const d = S.model.diagrams[S.active], nodes = {};
+  boxIds(d).forEach((id) => { nodes[id] = boxOf(d, id); });
   return Object.keys(nodes).filter((id) => { const n = nodes[id]; return n.x <= r[2] && n.x + n.w >= r[0] && n.y <= r[3] && n.y + n.h >= r[1]; })
     .sort((p, q) => (nodes[p].y - nodes[q].y) || (nodes[p].x - nodes[q].x));
 }
@@ -862,7 +960,7 @@ function nodesIn(r) {
    which is fine for finding your way (use the overview or zoom in). */
 const MIN_ZOOM = 0.02;
 function fit() {
-  const d = S.model.diagrams[S.active], ns = Object.values(d.nodes), r = $('canvas').getBoundingClientRect(), v = view(S.active);
+  const d = S.model.diagrams[S.active], ns = boxIds(d), r = $('canvas').getBoundingClientRect(), v = view(S.active);
   if (!ns.length) { v.x = 40; v.y = 40; v.k = 1; return renderDiagram(); }
   const b = bounds(d), zoom = (W, H) => Math.max(MIN_ZOOM, Math.min(1.5, (W - 60) / (b.w || 1), (H - 60) / (b.h || 1)));
   // with the overview shown, fit beside it or above it, whichever gives the larger picture
@@ -876,7 +974,7 @@ function fit() {
 function bounds(d) {
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   const add = (x, y) => { x1 = Math.min(x1, x); y1 = Math.min(y1, y); x2 = Math.max(x2, x); y2 = Math.max(y2, y); };
-  Object.values(d.nodes).forEach((n) => { add(n.x - 12, n.y - 12); add(n.x + n.w + 12, n.y + n.h + 12); });
+  boxIds(d).forEach((id) => { const n = boxOf(d, id); add(n.x - 12, n.y - 12); add(n.x + n.w + 12, n.y + n.h + 12); });
   visibleLinks(d).forEach((lid) => linkPoints(d, lid).forEach((p) => { add(p[0] - 10, p[1] - 14); add(p[0] + 10, p[1] + 10); }));
   return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
 }
@@ -884,9 +982,17 @@ function placeAtCenter(eid) {
   const r = $('canvas').getBoundingClientRect(), v = view(S.active);
   placeAt(eid, (r.width / 2 - v.x) / v.k - 95, (r.height / 2 - v.y) / v.k - 48);
 }
-function placeAt(eid, x, y) {
+function placeAt(id, x, y) {
   x = snap(x); y = snap(y);
-  op('diagram.place', Object.assign({ diagram: S.active, element: eid, x, y }, autoOn() ? fitSize(S.model.elements[eid], x, y, 190) : {}));
+  if (!S.model.elements[id]) return op('diagram.place', Object.assign({ diagram: S.active, inner: id, x, y }, innerSize(id)));
+  op('diagram.place', Object.assign({ diagram: S.active, element: id, x, y }, autoOn() ? fitSize(S.model.elements[id], x, y, 190) : {}));
+}
+/* Can diagram `id` be put on the open diagram as a box? */
+const canShow = (id) => !!S.active && id !== S.active && !(S.model.diagrams[S.active].inner || {})[id];
+/* A new box is wide enough for its name on two lines. */
+function innerSize(id) {
+  const g = gridNow(), up = (v) => (g.snap ? Math.ceil(v / g.size) * g.size : v);
+  return { w: up(Math.min(400, Math.max(160, Math.ceil(measure('▦ ' + S.model.diagrams[id].name, 12) / 2) + 60))), h: up(80) };
 }
 function bindCanvas() {
   const svg = $('canvas');
@@ -900,49 +1006,56 @@ function bindCanvas() {
     bindCanvas.last = { t: now, x: e.clientX, y: e.clientY };
     if (last && now - last.t < 400 && Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y) < 6) { bindCanvas.last = null; return onDouble(e); }
     svg.setPointerCapture(e.pointerId);
-    if (e.shiftKey) S.drag = { type: 'region', start: pt, to: null, node: t.kind === 'node' ? t.id : null, sx: e.clientX, sy: e.clientY };
-    else if (t.kind === 'node' && (e.ctrlKey || e.metaKey)) toggleNode(t.id);
+    const box = t.kind === 'node' || t.kind === 'inner';
+    if (e.shiftKey) S.drag = { type: 'region', start: pt, to: null, node: box ? t.id : null, sx: e.clientX, sy: e.clientY };
+    else if (box && (e.ctrlKey || e.metaKey)) toggleNode(t.id);
     else if (t.kind === 'connect') S.drag = { type: 'connect', from: t.id, to: pt };
-    else if (t.kind === 'resize') S.drag = { type: 'resize', id: t.id, start: pt, orig: Object.assign({}, d.nodes[t.id]) };
-    else if (t.kind === 'bend') S.drag = { type: 'bend', id: t.id, i: t.i };
-    else if (t.kind === 'node') {
+    else if (t.kind === 'resize') S.drag = { type: 'resize', id: t.id, start: pt, orig: Object.assign({}, boxOf(d, t.id)) };
+    else if (t.kind === 'bend') S.drag = { type: readOnly() ? 'look' : 'bend', id: t.id, ids: [t.id], i: t.i };
+    else if (box) {
       // a selected node drags the whole selection; links whose both ends move take their bend points along
       const cur = selNodes(), ids = cur.includes(t.id) ? cur : [t.id], set = new Set(ids), orig = {}, bends = {};
-      ids.forEach((id) => { orig[id] = Object.assign({}, d.nodes[id]); });
+      ids.forEach((id) => { orig[id] = Object.assign({}, boxOf(d, id)); });
       Object.keys(d.links).forEach((lid) => { const l = S.model.links[lid], o = d.links[lid];
         if (l && o.points && o.points.length && set.has(l.source) && set.has(l.target)) bends[lid] = o.points.map((p) => p.slice()); });
-      S.drag = { type: 'move', id: t.id, ids, start: pt, orig, bends };
-      if (!cur.includes(t.id)) select('element', t.id);
+      S.drag = { type: readOnly() ? 'look' : 'move', id: t.id, ids, start: pt, orig, bends };
+      if (!cur.includes(t.id)) { if (t.kind === 'inner') findInExplorer('diagram', t.id); else select('element', t.id); }
     }
     else if (t.kind === 'link') select('link', t.id);
     else S.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, orig: Object.assign({}, view(S.active)) };
   });
   svg.addEventListener('pointermove', (e) => {
-    const g = S.drag;
-    if (!g || !S.active) return;
-    const pt = toDiagram(e), d = S.model.diagrams[S.active], v = view(S.active);
+    if (!S.drag || !S.active) return;
+    S.drag.redo = () => dragTo(e);                         // a new state of the model meanwhile: see showWaiting
+    dragTo(e);
+    renderDiagram();
+  });
+  function dragTo(e) {
+    const g = S.drag, pt = toDiagram(e), d = S.model.diagrams[S.active], v = view(S.active);
     if (g.type === 'pan') { const dx = e.clientX - g.sx, dy = e.clientY - g.sy; if (Math.abs(dx) + Math.abs(dy) > 3) g.moved = true; v.x = g.orig.x + dx; v.y = g.orig.y + dy; }
     else if (g.type === 'connect') g.to = pt;
-    else if (g.type === 'bend') { d.links[g.id].points[g.i] = [Math.round(pt[0]), Math.round(pt[1])]; g.moved = true; }
+    else if (g.type === 'look') return;
+    else if (g.type === 'bend') { const o = d.links[g.id]; if (!o || !o.points || !o.points[g.i]) { S.drag = null; return; }
+      o.points[g.i] = [Math.round(pt[0]), Math.round(pt[1])]; g.moved = true; }
     else if (g.type === 'region') g.to = pt;
     else {
-      const dx = pt[0] - g.start[0], dy = pt[1] - g.start[1], n = d.nodes[g.id];
+      const dx = pt[0] - g.start[0], dy = pt[1] - g.start[1], n = boxOf(d, g.id);
+      if (!(g.ids || [g.id]).every((id) => boxOf(d, id))) { S.drag = null; return; }      // removed meanwhile
       if (Math.abs(dx) + Math.abs(dy) > 2) g.moved = true;
       if (g.type === 'move') {
         const o = g.orig[g.id], mx = snap(o.x + dx) - o.x, my = snap(o.y + dy) - o.y;
-        g.ids.forEach((id) => { d.nodes[id].x = g.orig[id].x + mx; d.nodes[id].y = g.orig[id].y + my; });
-        Object.keys(g.bends).forEach((lid) => { d.links[lid].points = g.bends[lid].map((p) => [p[0] + mx, p[1] + my]); });
+        g.ids.forEach((id) => { const b = boxOf(d, id); b.x = g.orig[id].x + mx; b.y = g.orig[id].y + my; });
+        Object.keys(g.bends).forEach((lid) => { if (d.links[lid]) d.links[lid].points = g.bends[lid].map((p) => [p[0] + mx, p[1] + my]); });
       }
       else {
         // the side ends on the grid line, but never below the minimum size
         const gs = gridNow(), side = (lo, start, end) => { const s = snap(end) - start;
           return s >= lo ? s : gs.snap ? Math.ceil((start + lo) / gs.size) * gs.size - start : lo; };
         n.w = side(60, g.orig.x, g.orig.x + g.orig.w + dx); n.h = side(40, g.orig.y, g.orig.y + g.orig.h + dy);
-        if (autoOn()) Object.assign(n, fitSize(S.model.elements[g.id], n.x, n.y, n.w));
+        if (autoOn() && d.nodes[g.id]) Object.assign(n, fitSize(S.model.elements[g.id], n.x, n.y, n.w));
       }
     }
-    renderDiagram();
-  });
+  }
   const finish = async (e) => {
     const g = S.drag;
     S.drag = null;
@@ -954,7 +1067,7 @@ function bindCanvas() {
       if (Math.abs(e.clientX - g.sx) + Math.abs(e.clientY - g.sy) < 4) { if (g.node) toggleNode(g.node); else renderDiagram(); return; }
       return selectNodes(nodesIn(regionRect(g)));
     }
-    if (g.type === 'move' && !g.moved) { if (g.ids.length > 1) select('element', g.id); return; }
+    if (g.type === 'look' || (g.type === 'move' && !g.moved)) { if (g.ids.length > 1) select(kindOf(g.id), g.id); return; }
     if (g.type === 'connect') {
       const target = nodeAt(toDiagram(e));
       renderDiagram();
@@ -962,17 +1075,20 @@ function bindCanvas() {
       return;
     }
     if (!g.moved) return;
+    if (g.type === 'bend' ? !d.links[g.id] : !(g.ids || [g.id]).every((id) => boxOf(d, id))) return;      // removed meanwhile
     if (g.type === 'bend') return op('diagram.link', { diagram: S.active, link: g.id, points: d.links[g.id].points });
-    const n = d.nodes[g.id];
-    if (g.type === 'move') return post(g.ids.map((id) => ({ op: 'diagram.layout', args: { diagram: S.active, element: id, x: d.nodes[id].x, y: d.nodes[id].y } }))
-      .concat(Object.keys(g.bends).map((lid) => ({ op: 'diagram.link', args: { diagram: S.active, link: lid, points: d.links[lid].points } }))));
-    op('diagram.layout', { diagram: S.active, element: g.id, w: n.w, h: n.h });
+    const at = (id, keys) => { const b = boxOf(d, id), a = Object.assign({ diagram: S.active }, boxArg(d, id)); keys.forEach((k) => { a[k] = b[k]; }); return { op: 'diagram.layout', args: a }; };
+    if (g.type === 'move') return post(g.ids.map((id) => at(id, ['x', 'y']))
+      .concat(Object.keys(g.bends).filter((lid) => d.links[lid]).map((lid) => ({ op: 'diagram.link', args: { diagram: S.active, link: lid, points: d.links[lid].points } }))));
+    post([at(g.id, ['w', 'h'])]);
   };
   svg.addEventListener('pointerup', finish);
   svg.addEventListener('pointercancel', () => { S.drag = null; load(); });
   function onDouble(e) {
     const t = hit(e), d = S.model.diagrams[S.active], pt = toDiagram(e).map(Math.round);
+    if (t.kind === 'inner') return openDiagram(t.id);
     if (t.kind === 'node') { const a = $('props').querySelector('textarea'); if (a) { a.focus(); a.select(); } }
+    else if (readOnly()) return;
     else if (t.kind === 'bend') { const pts = d.links[t.id].points.slice(); pts.splice(t.i, 1); op('diagram.link', { diagram: S.active, link: t.id, points: pts }); }
     else if (t.kind === 'link') {
       const o = d.links[t.id] || {}, custom = (o.routing || ltOf(S.model.links[t.id].type).routing) === 'custom';
@@ -995,11 +1111,15 @@ function bindCanvas() {
     e.preventDefault();
     if (!S.active) return;
     const t = hit(e), d = S.model.diagrams[S.active], pt = toDiagram(e).map(Math.round);
-    if (t.kind === 'node' || t.kind === 'resize' || t.kind === 'connect') {
+    if (t.kind === 'node' || t.kind === 'inner' || t.kind === 'resize' || t.kind === 'connect') {
       const cur = selNodes();
       if (cur.length > 1 && cur.includes(t.id)) return menu(e, [
         alignMenu(), ['Fit to text', () => fitToText(cur)], null,
-        ['Remove ' + cur.length + ' elements from this diagram', () => post(cur.map((id) => ({ op: 'diagram.remove', args: { diagram: S.active, element: id } })))]]);
+        ['Remove ' + cur.length + (cur.every((id) => d.nodes[id]) ? ' elements' : ' items') + ' from this diagram', () => post(removeOps(cur))]]);
+      if (!d.nodes[t.id]) {
+        select('diagram', t.id);
+        return menu(e, [['Open', () => openDiagram(t.id)], ['Find in explorer', () => findInExplorer('diagram', t.id)], null, ['Remove from this diagram', () => post(removeOps([t.id]))]]);
+      }
       select('element', t.id);
       menu(e, [['Fit to text', () => fitToText([t.id])], ['Find in explorer', () => findInExplorer('element', t.id)], ['Find in all diagrams', () => findInDiagrams(t.id)], ['Trace', () => showPanel({ kind: 'trace', id: t.id })], ['History', () => showPanel({ kind: 'history', id: t.id })], null,
         ['Remove from this diagram', () => op('diagram.remove', { diagram: S.active, element: t.id })], ['Delete from model…', () => deleteElement(t.id)]]);
@@ -1019,6 +1139,10 @@ function bindCanvas() {
     if (!S.active) return;
     let d; try { d = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (x) { return; }
     const pt = toDiagram(e).map(Math.round);
+    if (d.kind === 'diagram' && S.model.diagrams[d.id]) {
+      if (canShow(d.id)) return placeAt(d.id, pt[0] - 80, pt[1] - 40);
+      return toast(d.id === S.active ? 'A diagram cannot be placed on itself' : 'Already on this diagram');
+    }
     if (d.kind !== 'element') return;
     const nodes = S.model.diagrams[S.active].nodes, ids = (d.ids || [d.id]).filter((x) => S.model.elements[x] && !nodes[x]);
     if (!ids.length) return toast((d.ids || []).length > 1 ? 'All of them are already on this diagram' : 'Already on this diagram');
@@ -1040,10 +1164,10 @@ function bindCanvas() {
     const num = { Digit1: 'start', Digit2: 'center', Digit3: 'end' }[e.code];
     if (num && e.shiftKey && (e.altKey !== (e.ctrlKey || e.metaKey))) { e.preventDefault(); return align(e.altKey ? 'y' : 'x', num); }
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'a' && S.active) {
-      e.preventDefault(); return selectNodes(Object.keys(S.model.diagrams[S.active].nodes));
+      e.preventDefault(); return selectNodes(boxIds(S.model.diagrams[S.active]));
     }
     if (e.key === 'Delete' && selNodes().length)
-      post(selNodes().map((id) => ({ op: 'diagram.remove', args: { diagram: S.active, element: id } })));
+      post(removeOps(selNodes()));
   });
   document.addEventListener('pointerdown', (e) => { if (!$('menu').contains(e.target)) hideMenu(); });
 }
@@ -1054,9 +1178,10 @@ function segDist(p, a, b) {
 }
 function exportDiagram(kind) {
   const d = S.model.diagrams[S.active];
-  if (!Object.keys(d.nodes).length) return toast('Nothing to export');
+  if (!boxIds(d).length) return toast('Nothing to export');
   const b = bounds(d), vp = $('vp').cloneNode(true);
   vp.querySelectorAll('[data-ui]').forEach((e) => e.remove());
+  vp.querySelectorAll('[opacity]').forEach((e) => e.removeAttribute('opacity'));    // an image is never faded
   vp.setAttribute('transform', 'translate(' + (-b.x) + ',' + (-b.y) + ')');
   const svg = sv('svg', { xmlns: SVGNS, width: Math.ceil(b.w), height: Math.ceil(b.h), viewBox: '0 0 ' + Math.ceil(b.w) + ' ' + Math.ceil(b.h) },
     sv('rect', { width: '100%', height: '100%', fill: '#ffffff' }), vp);
@@ -1086,9 +1211,10 @@ async function showPanel(p) {
   try {
     if (p.kind === 'trace') p.data = await get('/api/trace', { id: p.id });
     if (p.kind === 'history') p.data = await get('/api/history', { id: p.id });
-    if (p.kind === 'search') p.data = await get('/api/search', p.params);
+    if (p.kind === 'search') { p.data = await get('/api/search', p.params); p.found = new Set(p.data.map((r) => r.id)); }
   } catch (e) { return toast(e.message, true); }
-  S.panel = p; renderPanel();
+  if (p.kind !== 'search' && isFull()) setFull(false);       // its result is a pane
+  S.panel = p; renderPanel(); renderDiagram();
 }
 const doSearch = (params) => showPanel({ kind: 'search', params });
 const findInDiagrams = (id) => showPanel({ kind: 'search', params: { q: id } });
@@ -1098,13 +1224,14 @@ function renderPanel() {
   el.hidden = $('splitB').hidden = !p;
   if (!p) return;
   clear(el);
-  const head = (t) => put(el, h('h3', {}, t, h('span', { class: 'x', onclick: () => { S.panel = null; renderPanel(); } }, '×')));
+  const head = (t) => put(el, h('h3', {}, t, h('span', { class: 'x', onclick: () => { S.panel = null; renderPanel(); renderDiagram(); } }, '×')));
   if (p.kind === 'search') {
-    head('Search results (' + p.data.length + ')');
+    head(['Search results (' + p.data.length + ')', h('label', { class: 'fade', title: 'How transparent the items that were not found are on diagrams; 0 = not at all' }, 'Others transparent ',
+      h('input', { id: 'fadeBy', type: 'number', min: 0, max: 100, step: 5, value: String(fadeBy()),
+        onchange: (e) => { const v = parseInt(e.target.value, 10); if (v >= 0 && v <= 100) setFade(v); else e.target.value = String(fadeBy()); } }), '%')]);
     if (!p.data.length) put(el, h('p', { class: 'mute' }, 'Nothing found.'));
     p.data.forEach((r) => put(el, h('div', { class: 'res' }, elLink(r), h('span', { class: 'mute' }, '  ' + r.folderPath + ' · ' + statusOf(r.status).label + ' · ' + r.id.slice(0, 8)),
-      h('div', {}, r.diagrams.length ? r.diagrams.map((d) => h('span', { class: 'dg', title: 'Double-click to open and show the element', 'data-diagram': d.id,
-        ondblclick: () => openDiagram(d.id, r.id) }, '▦ ' + d.name)) : h('span', { class: 'mute' }, 'on no diagram')))));
+      h('div', {}, r.diagrams.length ? r.diagrams.filter((d) => S.model.diagrams[d.id]).map((d) => dgBlock(d.id, r.id)) : h('span', { class: 'mute' }, 'on no diagram')))));
   } else if (p.kind === 'trace') {
     head(['Traceability of ', elLink(p.data.element)]);
     const tree = (nodes, depth) => nodes.map((n) => [h('div', { style: 'padding-left:' + depth * 18 + 'px' }, h('span', { class: 'mute' }, ltOf(n.linkType).label + ' '), elLink(n)), tree(n.children, depth + 1)]);
@@ -1130,7 +1257,8 @@ function renderPanel() {
     const rest = S.problems.filter((x) => x.code !== 'conflict');
     if (!rest.length) put(el, h('p', {}, '✓ No validation problems.'));
     rest.forEach((x) => put(el, h('div', { class: 'res' }, h('span', { style: 'color:' + (x.level === 'error' ? '#b91c1c' : '#b45309') }, x.level.toUpperCase() + ' '),
-      S.model.elements[x.ref] ? h('span', { class: 'link', onclick: () => select('element', x.ref) }, x.message) : x.message)));
+      S.model.elements[x.ref] ? h('span', { class: 'link', onclick: () => select('element', x.ref) }, x.message) : x.message,
+      x.inner ? h('div', { class: 'btns' }, h('button', { disabled: readOnly(), onclick: () => op('diagram.remove', { diagram: x.ref, inner: x.inner }) }, 'Remove the box')) : null)));
   }
 }
 function describePath(path) {
@@ -1139,7 +1267,7 @@ function describePath(path) {
   return path[0] + (name ? ' "' + name + '"' : '') + (path.length > 2 ? ' → ' + path.slice(2).join('/') : '');
 }
 async function adopt() {
-  try { setState(await call('POST', '/api/adopt', {})); render(); toast('Adopted'); } catch (e) { toast(e.message, true); }
+  if (!refused() && await send('/api/adopt', {})) toast('Adopted');
 }
 
 // ---- menus and dialogs ----------------------------------------------------
@@ -1165,6 +1293,7 @@ function modal(title, body, buttons) {
 }
 function closeModal() { $('overlay').hidden = true; clear($('overlay')); }
 function formDialog(title, fields, onOk) {
+  if (refused()) return;
   const inputs = {};
   const ok = async () => {
     const v = {};
@@ -1176,13 +1305,20 @@ function formDialog(title, fields, onOk) {
 }
 /* `back` re-opens the dialog the question was asked from, when there was one. */
 function confirmDialog(text, fn, back) {
+  if (refused()) return;
   modal('Please confirm', h('p', {}, text), [h('button', { onclick: () => { closeModal(); if (back) back(); } }, 'Cancel'),
     h('button', { class: 'primary', id: 'confirmYes', onclick: () => { closeModal(); fn(); } }, 'Yes')]);
+}
+function deleteDiagram(id) {
+  const n = Object.values(S.model.diagrams).filter((d) => (d.inner || {})[id]).length;
+  confirmDialog('Delete diagram "' + S.model.diagrams[id].name + '"? Its elements stay in the model.' +
+    (n ? ' It is shown as a box on ' + n + ' diagram(s); the box goes too.' : ''), () => op('diagram.delete', { id }));
 }
 function deleteFolder(id) {
   confirmDialog('Delete folder "' + S.model.folders[id].name + '" from the model? Only an empty folder can be deleted.', () => op('folder.delete', { id }));
 }
 async function deleteElement(id) {
+  if (refused()) return;
   let u; try { u = await get('/api/usage', { id }); } catch (e) { return toast(e.message, true); }
   const body = h('div', {}, h('p', {}, 'This deletes "' + elName(u.element) + '" from the whole model, not just from a diagram.'),
     h('b', {}, 'Used on ' + u.diagrams.length + ' diagram(s):'), h('ul', {}, u.diagrams.map((d) => h('li', {}, d.name + ' (' + d.folderPath + ')'))),
@@ -1293,6 +1429,21 @@ function configDialog(kind, key) {
     h('button', { onclick: closeModal }, 'Close'), val ? h('button', { class: 'primary', id: 'cfgSave', disabled: dis, onclick: save }, isNew ? 'Create' : 'Save') : null]);
 }
 
+// ---- full screen (REQ-USE-16) ----------------------------------------------
+/* Only the top bar and the diagram; also the browser's own full screen, where it allows that. */
+const isFull = () => document.body.classList.contains('full');
+function setFull(on) {
+  if (on && !S.active) return toast('Open a diagram first');
+  document.body.classList.toggle('full', on);
+  if (on) { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); }
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (S.model) render();
+}
+function bindFull() {
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isFull()) setFull(false); });
+  window.addEventListener('resize', () => { if (S.model && S.active) renderMini(); });
+}
+
 // ---- resizable panes ------------------------------------------------------
 /* The snap grid (ADR-027): view state kept per browser, the same default for everyone. */
 const GRID_DEFAULT = { size: 20, snap: true };
@@ -1351,9 +1502,10 @@ function bindSplitters() {
 
 // ---- start ----------------------------------------------------------------
 async function poll() {
-  if (S.drag || document.hidden) return;
+  if (S.drag || document.hidden || S.sending) return;
   try {
     const r = await get('/api/head');
+    if (S.sending || S.drag) return;                       // our own change, its answer is on the way
     if (r.head !== S.head || S.loadError) { const active = document.activeElement; if (active && /^(INPUT|TEXTAREA)$/.test(active.tagName) && !S.loadError) return; await load(); toast('The model file changed — reloaded'); }
   } catch (e) { S.loadError = e.message; if (S.model) renderBar(); else render(); }
 }
@@ -1364,7 +1516,7 @@ function boot() {
     S.token = sessionStorage.getItem('sgtoken');
   } catch (e) { S.token = m && m[1]; }
   if (!S.token) { put($('banner'), h('div', { class: 'err' }, 'Open the tool with the link printed by "serve" (it carries a one-time access token).')); return; }
-  bindCanvas(); bindMini(); bindSplitters();
+  bindCanvas(); bindMini(); bindSplitters(); bindFull();
   load().then(() => { if (S.model) { Object.keys(S.model.folders).forEach((f) => { if (S.model.folders[f].parent == null) S.expanded.add(f); }); renderTree(); } });
   setInterval(poll, 3000);
 }

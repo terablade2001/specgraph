@@ -1,5 +1,8 @@
 # Security review of specgraph 0.4.0
 
+> **0.5.0 is not reviewed.** It changed some of the files listed at the end; this document does not cover those.
+> The next release gets a review that does.
+
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
 - **Date:** 2026-11-23; updated 2026-11-29.
 - **Version:** 0.4.0, branch `3-Support_optimized_AI_synergy`. First at commit `e8a2fcb` plus the

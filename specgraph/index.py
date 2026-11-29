@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from . import VERSION
 from . import ai as AI, model as M, query as Q, rules, stamp as S, validate as V
 
-SCHEMA_VERSION = 4       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10)
+SCHEMA_VERSION = 5       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10); 5: diagram_diagrams
 LENGTH_LIMIT = 10_000_000   # largest text or blob a query may build (bytes); Python 3.11+ only
 SWAP_WAIT = 2.0        # seconds to retry the swap while another process holds the old index (Windows)
 
@@ -83,6 +83,9 @@ DOC = [
     ("diagram_elements", "", "which element is shown on which diagram"),
     ("diagram_elements", "diagram", "diagram id"),
     ("diagram_elements", "element", "element id"),
+    ("diagram_diagrams", "", "which diagram is shown as a box on which other diagram (ADR-041)"),
+    ("diagram_diagrams", "diagram", "id of the diagram that shows the box"),
+    ("diagram_diagrams", "inner_diagram", "id of the diagram the box stands for"),
     ("users", "", "people who may change the model"),
     ("users", "name", "user name, as in elements.modified_by and folders.lock_owner"),
     ("users", "role", "admin or user"),
@@ -197,6 +200,7 @@ CREATE TABLE folders (id TEXT PRIMARY KEY, name TEXT, parent TEXT, path TEXT, lo
   lock_reason TEXT, lock_at TEXT, locked_by TEXT, locked_from TEXT);
 CREATE TABLE diagrams (id TEXT PRIMARY KEY, name TEXT, folder TEXT, folder_path TEXT);
 CREATE TABLE diagram_elements (diagram TEXT, element TEXT, PRIMARY KEY (diagram, element));
+CREATE TABLE diagram_diagrams (diagram TEXT, inner_diagram TEXT, PRIMARY KEY (diagram, inner_diagram));
 CREATE TABLE users (name TEXT PRIMARY KEY, role TEXT);
 CREATE TABLE config_stereotypes (key TEXT PRIMARY KEY, label TEXT, description TEXT, label_prefix TEXT,
   statuses TEXT, retired INTEGER);
@@ -385,6 +389,8 @@ def _fill(con, model, info):
         for did, d in sorted(model["diagrams"].items())])
     ins("INSERT INTO diagram_elements VALUES (?, ?)", [
         (did, eid) for did, d in sorted(model["diagrams"].items()) for eid in sorted(d.get("nodes") or {})])
+    ins("INSERT INTO diagram_diagrams VALUES (?, ?)", [
+        (did, other) for did, d in sorted(model["diagrams"].items()) for other in sorted(d.get("inner") or {})])
     ins("INSERT INTO users VALUES (?, ?)", [(n, u.get("role")) for n, u in sorted(model["users"].items())])
     ins("INSERT INTO config_stereotypes VALUES (?,?,?,?,?,?)", [
         (k, s.get("label"), s.get("description", ""), s.get("labelPrefix", ""), _list(s.get("statuses")),

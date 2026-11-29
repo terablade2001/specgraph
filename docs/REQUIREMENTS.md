@@ -60,6 +60,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | DGM-13 | An overview of the whole diagram shows which part is in view; a click there moves the view to that point and dragging its box moves the view. It can be hidden (ADR-028). |
 | DGM-14 | *Fit* and the mouse wheel zoom out down to 2%, so a large diagram fits in the window. |
 | DGM-15 | With *Auto size* on (the default), an element on a diagram is sized to show its whole text without changing a font, and is always wider than tall (width / height above 1.2): when it is created, when its topic, label or type changes, and when its width is dragged. *Fit to text* does the same on demand (ADR-030). |
+| DGM-16 | A diagram can show other diagrams as boxes: a click selects that diagram in the explorer, a double-click opens it. A box is layout only and has no links; a diagram is shown at most once on another and never on itself (ADR-041). *From 0.5.0.* |
 
 ## LNK — links
 
@@ -102,6 +103,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | SRC-03 | A search result can open a diagram with the element centred and selected. |
 | SRC-04 | An element's context menu finds it in all diagrams. |
 | SRC-05 | A list of elements that are not used (not linked or not on a diagram). |
+| SRC-06 | While search results are shown, the items on a diagram that were not found are drawn transparent, by a percentage that can be changed (80 at first). *From 0.5.0.* |
 
 ## INT — integrity
 
@@ -161,6 +163,10 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | USE-11 | An element with notes is marked on the diagram and in the tree; pointing at the mark shows the start of the notes. |
 | USE-12 | The editor has its own icon in the browser tab. |
 | USE-13 | In the explorer, Ctrl+click and Shift+click add or remove elements from the one selection the explorer and the open diagram share; dragging one selected element moves all selected ones (into a folder, before or after an element, onto the diagram). |
+| USE-14 | Changes made in the editor while an earlier one is still being saved are saved too, in order; what they did stays visible and a text being typed is kept. *From 0.5.0.* |
+| USE-15 | With *Read-only* ticked, nothing can be changed in that browser. *From 0.5.0.* |
+| USE-16 | Full screen shows only the top bar and the diagram. *From 0.5.0.* |
+| USE-17 | The properties of an element list the diagrams it is on, those of a diagram the diagrams that show it; double-click opens one there. *From 0.5.0.* |
 | DOC-05 | An example model, built through the tool's own operations (sample/build_example.py; the smaller demo of sample/build_sample.py serves the browser tests). |
 | DOC-06 | Three commands start a project: init creates the model with the caller as administrator, install-hooks sets up the checks, serve opens the editor. Nothing is installed (CON-STDLIB). |
 

@@ -5140,6 +5140,22 @@
    "stereotype": "REQ",
    "topic": "A selection moves as one change"
   },
+  "14e0a527-17d0-40d7-b5c3-83d444c2446f": {
+   "fields": {
+    "approval": "owner, 2026-11-29",
+    "stakes": "Medium"
+   },
+   "folder": "9cb2b52e-cf86-43eb-b9db-9f10c6e8a43d",
+   "label": "ADR-041",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "Context. Owner request for 0.5.0: dropping a diagram from the explorer on an open diagram puts a box there; a click\nselects that diagram in the explorer, a double-click opens it. A diagram stores layout only: nodes, keyed by element id.\nOptions. (a) boxes in nodes next to the elements: every reader of nodes (validation, index, search, 0.4.0) takes\na key for an element, so this needs format 4; (b) an optional entry of its own per diagram, without a new format; (c) the\nsame with format 4; (d) a stereotype for diagrams, so that a diagram is also an element: a second name and place for one\nthing.\nDecision. (b).\n1. Data. diagrams.<id>.inner = { \"<diagram id>\": { \"x\", \"y\", \"w\", \"h\" } }, absent when empty, like order (ADR-024).\n   A diagram is shown at most once on another one and never on itself. Two diagrams may show each other: a box only opens\n   the other diagram, nothing is drawn inside it.\n2. Layout only. A box has no links, status or labels of its own and plays no part in search, traceability, coverage or\n   the AI labels. Links stay between elements.\n3. Operations. diagram.place, diagram.layout and diagram.remove take inner (a diagram id) instead of element;\n   exactly one of the two. No new operation.\n4. Deleting a diagram also removes its boxes, and the confirmation says on how many diagrams it is shown. Locks work as\n   for elements: the diagram that holds the box counts as changed, so it is refused when that one is locked by someone else.\n5. A box of a missing diagram (0.4.0 deleted it, or a merge) is a warning, is not drawn, and is removed with\n   diagram.remove (a button in Check). It does not block a commit. A malformed box is an error.\n6. Editor. The box looks different from elements (a tab with the diagram's icon, name and folder; neutral colours). It\n   can be moved, resized, selected together with elements, aligned and removed, and appears in the overview and in\n   exported images. The properties of a diagram list the diagrams that show it.\n7. Index. New table diagram_diagrams (diagram, inner_diagram); the index version goes up and the index is rebuilt.\nConsequences. Format stays 3 and 0.4.0 keeps working on the same model: it does not draw the boxes, but keeps them when\nit changes or merges the file. Deleting a diagram with 0.4.0 can leave boxes behind (point 5). Agents can see in\nthe index which diagram leads to which.\nRequirement. REQ-DGM-16. Tests first: place, move, resize and remove a box; itself, twice, a missing diagram, both\narguments or none: refused; deleting removes the boxes and undo brings them back; locks; a missing diagram warns and can be\nremoved; a malformed box is an error; boxes placed on both sides merge; a model without boxes keeps identical bytes; 0.4.0\nkeeps the boxes; index table; in the browser: drop, click, double-click, selection rectangle, export.",
+   "status": "implemented",
+   "stereotype": "ADR",
+   "topic": "A diagram can show other diagrams as boxes"
+  },
   "15721278-bae9-492a-a047-f48c4dcffc1f": {
    "fields": {},
    "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
@@ -5551,6 +5567,19 @@
    "stereotype": "REQ",
    "topic": "Locked content can still be viewed and placed on other diagrams; only the lock owner may link to it (ADR-022)"
   },
+  "3345d255-dbd6-44d4-812b-10bde0012edf": {
+   "fields": {},
+   "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
+   "label": "REQ-USE-16",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "Full screen shows only the top bar and the diagram.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "Full screen shows only the top bar and the diagram"
+  },
   "3478d63c-45d0-4226-80a1-6b84c2ec94f7": {
    "fields": {},
    "folder": "54916fa3-8168-437f-a92d-938b4dcce14b",
@@ -5736,6 +5765,19 @@
    "stereotype": "REQ",
    "topic": "Links between elements on a diagram appear from the model"
   },
+  "41111567-c998-498e-aa42-d4aefc829e63": {
+   "fields": {},
+   "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
+   "label": "REQ-USE-18",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "Owner request (2026-11-29), planned for 0.6.0, design not decided yet. Changes happen in memory and are stored on disk in the background without getting in the way of the user. An icon shows whether a save is pending or everything is saved. When the user closes the browser window before that, a message lets them wait or proceed; after waiting, the window closes by itself. Known limit: browsers show only their own question when a window is closed, and may refuse to let a page close its window.",
+   "status": "proposed",
+   "stereotype": "REQ",
+   "topic": "Changes are kept in memory and saved in the background"
+  },
   "411d632c-832a-4b00-b89e-6d051b8524d9": {
    "fields": {},
    "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
@@ -5748,6 +5790,19 @@
    "status": "open",
    "stereotype": "ISSUE",
    "topic": "ADR-001 to ADR-015 still await the owner's review"
+  },
+  "42ce8139-9a8a-4718-a3af-77527a221ea9": {
+   "fields": {},
+   "folder": "4da80c2a-6cf1-4b4b-b710-d1a95aca08a8",
+   "label": "REQ-SRC-06",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "While search results are shown, the items on a diagram that were not found are drawn transparent, by a percentage that can be changed (80 at first).",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "While search results are shown, what was not found is transparent on diagrams"
   },
   "42e07c10-2662-4080-aa31-a8a4efe2a517": {
    "fields": {
@@ -5803,6 +5858,19 @@
    "status": "approved",
    "stereotype": "CONSTRAINT",
    "topic": "The editor never builds HTML from strings"
+  },
+  "45d25ee3-acaf-4e26-99c7-9cb3494c0c6c": {
+   "fields": {},
+   "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
+   "label": "REQ-USE-15",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "With Read-only ticked, nothing can be changed in that browser.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A read-only switch prevents changes in the editor"
   },
   "47bfd4fc-7ecd-4f5b-a920-e5e23bd61f93": {
    "fields": {
@@ -5990,6 +6058,19 @@
    "stereotype": "DOC",
    "topic": "Changelog"
   },
+  "52f44c34-962b-4f11-a8f8-53a5bfa2a450": {
+   "fields": {},
+   "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
+   "label": "REQ-USE-14",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "Changes made in the editor while an earlier one is still being saved are saved too, in order; what they did stays visible and a text being typed is kept.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "Quick changes are saved one after the other"
+  },
   "540128c0-71f0-4a28-ba1b-9921ba29337b": {
    "fields": {
     "approval": "awaiting owner's review",
@@ -6005,6 +6086,19 @@
    "status": "implemented",
    "stereotype": "ADR",
    "topic": "Local Python web server + plain-JavaScript browser UI"
+  },
+  "540caf8e-39f2-4b5c-917d-924068bc5e70": {
+   "fields": {},
+   "folder": "381bf29c-135e-4061-a0cb-cadbd1120b2b",
+   "label": "REQ-DGM-16",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "A diagram can show other diagrams as boxes: a click selects that diagram in the explorer, a double-click opens it. A box is layout only and has no links; a diagram is shown at most once on another and never on itself (ADR-041).",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A diagram can show other diagrams as boxes"
   },
   "591a51e9-aaa2-4e86-9f76-f5b7feb5407c": {
    "fields": {
@@ -6199,6 +6293,19 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Search results list the diagrams that show each element"
+  },
+  "65f0f17e-7b0a-411d-a2e0-b81b01235547": {
+   "fields": {},
+   "folder": "0291e08c-7c09-414e-9926-fef4824cd9af",
+   "label": "REQ-USE-17",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "The properties of an element list the diagrams it is on, those of a diagram the diagrams that show it; double-click opens one there.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The properties list the diagrams that show an element or a diagram"
   },
   "65f7526d-ba51-41d9-9fbc-059f07378a8d": {
    "fields": {
@@ -6488,6 +6595,21 @@
    "status": "implemented",
    "stereotype": "ASSET",
    "topic": "Git hooks, merge drivers and .gitattributes"
+  },
+  "76bb242f-ed10-476c-9f84-966a5c1b073f": {
+   "fields": {
+    "path": "tests/test_ui_views.py"
+   },
+   "folder": "d68cf326-3826-45b1-b375-b20906a44d10",
+   "label": "TEST-UI-VIEWS",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "TEST-E2E",
+   "topic": "Editor functions of 0.5.0 in a real browser"
   },
   "78fd826e-1d97-4a2f-a0c0-f6f675ad47b2": {
    "fields": {},
@@ -6826,6 +6948,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Every change carries a unique, signed stamp with who, when and tool version"
+  },
+  "8f1435b8-8f03-46d9-be3d-a273725fe77b": {
+   "fields": {
+    "path": "tests/test_inner.py"
+   },
+   "folder": "d68cf326-3826-45b1-b375-b20906a44d10",
+   "label": "TEST-INNER",
+   "modified": {
+    "at": "2026-11-29T17:28:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "TEST-INT",
+   "topic": "Diagrams shown on diagrams"
   },
   "8f91d5da-cbce-464d-9b6c-86708ed2505a": {
    "fields": {},
@@ -8842,6 +8979,12 @@
    "target": "4405e362-5118-4743-bc70-3013e2a937df",
    "type": "refines"
   },
+  "01523d4b-7d4b-48fb-982d-fe08406ce9d1": {
+   "label": "",
+   "source": "3345d255-dbd6-44d4-812b-10bde0012edf",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "refines"
+  },
   "01772aa2-6744-468f-856a-11c3db32a7ab": {
    "label": "",
    "source": "f5f22490-53da-451a-9b11-b7163a994b4a",
@@ -8944,6 +9087,12 @@
    "target": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
    "type": "uses"
   },
+  "0a9a7a2e-47c2-4bbd-81cf-9dba0bce9099": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "type": "implements"
+  },
   "0b717e22-3fee-45dc-af71-e4401dfb053d": {
    "label": "",
    "source": "17cb50a8-1652-4ecb-acfe-693267851079",
@@ -8979,6 +9128,12 @@
    "source": "7d27b0a8-14d6-4886-b0c1-c94533731c8e",
    "target": "5cfbf811-9bf4-47c2-b2f6-e78906c4d9ba",
    "type": "verifies"
+  },
+  "0cc6c79f-faa8-4b31-b55b-dcd832507157": {
+   "label": "",
+   "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
+   "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "type": "implements"
   },
   "0ce023c9-543e-43eb-9301-8e2d38053cf9": {
    "label": "",
@@ -9172,6 +9327,12 @@
    "target": "687be752-face-412f-9132-318a54cb73b7",
    "type": "verifies"
   },
+  "1800cf5f-2897-4915-852d-cd8f548abf3a": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "3345d255-dbd6-44d4-812b-10bde0012edf",
+   "type": "implements"
+  },
   "18740c9f-345f-4fda-b184-24671d4165b5": {
    "label": "",
    "source": "0dbe14a5-1c5b-4cef-8466-7988c89dee2d",
@@ -9357,6 +9518,12 @@
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
    "target": "95ca3d54-0254-4491-8c60-4ebce534f921",
    "type": "implements"
+  },
+  "24dd2ece-3fc7-4cc9-82f5-3c7423a3900c": {
+   "label": "test_dgm16_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "type": "verifies"
   },
   "2530c832-f047-4b4f-802e-1446b15a3749": {
    "label": "",
@@ -9916,6 +10083,12 @@
    "target": "6a71d7b0-5eb7-4d83-884b-f2bef51585a1",
    "type": "implements"
   },
+  "4797e3f9-d3e8-4628-a21c-1d6a50fc747e": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "45d25ee3-acaf-4e26-99c7-9cb3494c0c6c",
+   "type": "implements"
+  },
   "47b72f7b-0ca0-4246-bae1-575ab354fe1e": {
    "label": "",
    "source": "73d73f13-033b-46b4-aaa8-bb51da4ec57d",
@@ -10162,6 +10335,12 @@
    "target": "5cfbf811-9bf4-47c2-b2f6-e78906c4d9ba",
    "type": "implements"
   },
+  "52dc42cb-71d6-4d8d-90e2-4c5b7f2e7e06": {
+   "label": "",
+   "source": "52f44c34-962b-4f11-a8f8-53a5bfa2a450",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "refines"
+  },
   "538bdfd7-1bb6-431d-836c-3944f1c8b5bc": {
    "label": "",
    "source": "17cb50a8-1652-4ecb-acfe-693267851079",
@@ -10186,10 +10365,22 @@
    "target": "069c4e68-89fa-4051-be3a-3755ab6b46e2",
    "type": "verifies"
   },
+  "545a12a4-f598-4438-9d1a-ed3c733d4e18": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "42ce8139-9a8a-4718-a3af-77527a221ea9",
+   "type": "implements"
+  },
   "547493b1-8790-47b3-b0c1-1b6dc25c7718": {
    "label": "test_agt06_*",
    "source": "e9abb849-7fa1-43a0-b64c-ca4ce535b17a",
    "target": "c583021a-4a52-4bd5-ab97-bbf0742a0a2b",
+   "type": "verifies"
+  },
+  "549a46c9-4033-4d42-ab77-6eb6bab05fb0": {
+   "label": "test_use17_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "65f0f17e-7b0a-411d-a2e0-b81b01235547",
    "type": "verifies"
   },
   "549a85db-3924-4b90-89cb-a972dd7abc27": {
@@ -10690,6 +10881,12 @@
    "target": "cbb31e9f-0b88-4894-af37-73d62c21fd67",
    "type": "implements"
   },
+  "731224ef-2417-43ac-bd33-57d54f843f06": {
+   "label": "",
+   "source": "42ce8139-9a8a-4718-a3af-77527a221ea9",
+   "target": "515c1f82-43f2-4390-bd8f-7c06c6a4ebd9",
+   "type": "refines"
+  },
   "731e1a57-5029-49b7-bb83-6175555f1539": {
    "label": "",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
@@ -10768,6 +10965,12 @@
    "target": "20b0bde5-42b1-4b16-9160-d2d7566db50c",
    "type": "implements"
   },
+  "790aa1b8-3e92-4d10-8a49-3afdb7170355": {
+   "label": "test_use15_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "45d25ee3-acaf-4e26-99c7-9cb3494c0c6c",
+   "type": "verifies"
+  },
   "797474ab-5eec-44ea-a326-c241247dfc0c": {
    "label": "",
    "source": "0dbe14a5-1c5b-4cef-8466-7988c89dee2d",
@@ -10816,6 +11019,12 @@
    "target": "b2e7052d-1281-4a9d-af88-7068b2c586d5",
    "type": "verifies"
   },
+  "7b6e036f-a9fd-40fc-acc6-6059699fad8c": {
+   "label": "",
+   "source": "45d25ee3-acaf-4e26-99c7-9cb3494c0c6c",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "refines"
+  },
   "7cb29e93-90af-4846-aa65-443a1a729b20": {
    "label": "",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
@@ -10856,6 +11065,12 @@
    "label": "",
    "source": "c9b4aa38-1ac0-40e3-bee5-9646b3158eb3",
    "target": "15978f6b-b8c1-43ba-875a-83c2e2ccabea",
+   "type": "implements"
+  },
+  "7e0b8c05-0fdf-4ddd-be61-240f75b80d70": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "52f44c34-962b-4f11-a8f8-53a5bfa2a450",
    "type": "implements"
   },
   "7e18384e-b08a-41ad-9d67-bc3311e18bf7": {
@@ -11140,6 +11355,12 @@
    "target": "a94c3679-c3cc-4bbc-9b57-09449f08e5c5",
    "type": "documents"
   },
+  "926ffa23-263d-41d9-a295-3e16099d7d2e": {
+   "label": "",
+   "source": "14e0a527-17d0-40d7-b5c3-83d444c2446f",
+   "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "type": "implements"
+  },
   "930371ec-1930-445f-8634-53b4a3ff9e98": {
    "label": "",
    "source": "afe48320-609e-41d0-806a-cfc8735adadc",
@@ -11205,6 +11426,12 @@
    "source": "78fd826e-1d97-4a2f-a0c0-f6f675ad47b2",
    "target": "5ea9612b-92da-4ba4-a110-af6b8f3d95d7",
    "type": "refines"
+  },
+  "968437e4-b170-45ef-8878-5e09d77c3d01": {
+   "label": "",
+   "source": "17cb50a8-1652-4ecb-acfe-693267851079",
+   "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "type": "implements"
   },
   "96e97070-f1e2-4083-bf38-a404ef8032ad": {
    "label": "",
@@ -11650,6 +11877,12 @@
    "target": "d8939d36-9b3c-4bbc-8895-11aa5f201699",
    "type": "implements"
   },
+  "af1e68df-20ae-4557-b12e-76b78141988b": {
+   "label": "",
+   "source": "41111567-c998-498e-aa42-d4aefc829e63",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "refines"
+  },
   "af2c1551-61ac-4981-a328-0d6de3c9b2c8": {
    "label": "",
    "source": "dfda68db-4b0e-45ec-a45f-837f4c549644",
@@ -11836,6 +12069,12 @@
    "target": "da03369e-196c-490d-a11d-86c4a2d567bd",
    "type": "uses"
   },
+  "b7e8419c-8bb5-48ff-aabb-d256931d4e2a": {
+   "label": "test_src06_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "42ce8139-9a8a-4718-a3af-77527a221ea9",
+   "type": "verifies"
+  },
   "b89cb855-841e-4658-ae60-8eb41d56da4b": {
    "label": "",
    "source": "a871bdb5-2f67-43d0-b957-5494d36a5016",
@@ -11883,6 +12122,12 @@
    "source": "c28776d0-e220-40e1-9267-4b4d858bd0cb",
    "target": "bbbc033a-ce9b-46fc-bb82-3c20f22983d6",
    "type": "implements"
+  },
+  "ba53b3e4-d062-4c03-b0e1-0f61ec81c2aa": {
+   "label": "",
+   "source": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "target": "4405e362-5118-4743-bc70-3013e2a937df",
+   "type": "refines"
   },
   "ba60c0d3-7322-449f-88ce-636a1a4eccae": {
    "label": "test_cfg01_*",
@@ -12004,6 +12249,12 @@
    "target": "274699c6-5753-4db8-996b-add3eb15c808",
    "type": "verifies"
   },
+  "c1d35d03-9949-47a5-9216-76aeddc7352e": {
+   "label": "test_use16_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "3345d255-dbd6-44d4-812b-10bde0012edf",
+   "type": "verifies"
+  },
   "c2127d8a-f69f-46d8-9713-854b7da40366": {
    "label": "",
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
@@ -12118,6 +12369,12 @@
    "target": "27170568-1ebb-47b3-b065-d84d7023ac25",
    "type": "documents"
   },
+  "c7cac38c-f88f-4f4e-a0cc-9d03bfe13af5": {
+   "label": "",
+   "source": "65f0f17e-7b0a-411d-a2e0-b81b01235547",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "refines"
+  },
   "c7e7d9fa-cc0d-43d9-8a80-db4ec9a5012b": {
    "label": "",
    "source": "cbb31e9f-0b88-4894-af37-73d62c21fd67",
@@ -12177,6 +12434,12 @@
    "source": "8d99ce34-1701-41ef-a609-9719a608069a",
    "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
    "type": "refines"
+  },
+  "cac49cda-efd2-4321-8b6b-a349f57ecc45": {
+   "label": "test_use14_*",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "52f44c34-962b-4f11-a8f8-53a5bfa2a450",
+   "type": "verifies"
   },
   "cae97432-dc63-489f-b380-5752d9cfcd77": {
    "label": "",
@@ -12446,6 +12709,12 @@
    "label": "",
    "source": "90e22d76-918a-4baa-b053-b535b89f1e80",
    "target": "f1f89770-d634-49ee-8362-fe1422ad65e6",
+   "type": "implements"
+  },
+  "d8e1ac57-6418-486a-8fd1-36475c170acc": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "65f0f17e-7b0a-411d-a2e0-b81b01235547",
    "type": "implements"
   },
   "d974a8fd-dc90-4020-8c6b-3e85dfc46101": {
@@ -12862,6 +13131,12 @@
    "target": "3c1d1b6b-e52d-408c-b943-a122f0130a73",
    "type": "refines"
   },
+  "f059f96a-7f20-4b5d-9b56-e1481c9ab900": {
+   "label": "",
+   "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
+   "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "type": "implements"
+  },
   "f0cd1503-0c29-4025-9990-8122bac2bffd": {
    "label": "",
    "source": "a871bdb5-2f67-43d0-b957-5494d36a5016",
@@ -13126,6 +13401,12 @@
    "target": "d8461292-d0e2-4f66-81a4-80234685f942",
    "type": "implements"
   },
+  "fecf2ef8-ba15-4e35-b86e-7f6459d6d4c8": {
+   "label": "test_dgm16_*",
+   "source": "8f1435b8-8f03-46d9-be3d-a273725fe77b",
+   "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "type": "verifies"
+  },
   "feda6f12-6fb7-4212-93aa-63c7e9c8ae69": {
    "label": "",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
@@ -13177,16 +13458,16 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T16:24:59Z",
-  "contentHash": "sha256:a56d1788acf1a16cb3709784217f19bea26656b207a0dd44ba0b70169c51c16f",
-  "id": "367f2dc0-036c-40ff-8b39-22329520ddeb",
-  "op": "batch:element.create,element.create,link.create,link.create,link.create,link.create,link.create,diagram.place,diagram.place,diagram.link,diagram.link,diagram.link,diagram.place,diagram.place,link.create,lin",
+  "at": "2026-11-29T17:28:00Z",
+  "contentHash": "sha256:f2a3b7be361b2eb20ceebe5c150702b072d0e409273a7b4650356434ed8e2bdb",
+  "id": "990d1075-1d14-4740-a1e1-2688feb207af",
+  "op": "batch:element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,li",
   "prev": [
-   "36f798a5-c543-4c24-8159-03ec18889c3a"
+   "367f2dc0-036c-40ff-8b39-22329520ddeb"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQBFr/Lq+RxC6m3hfww6ZQWIbK2qmtXsMRPGUetdq1GKsPgIn0L+xX7/vkh\nlGykeAgTgf/q+PRFLKViy/2lG97A4=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQFqq/CFAZOa4ZoXlEfay9dkSrSmJKF4c77Id2eF9Vcpw/6nWSqt3QO9E7C\nR0DIT5eLswObCfFXU2W6aIvFcSYgM=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
-  "toolVersion": "0.4.0",
+  "toolVersion": "0.5.0",
   "user": "terablade2001"
  },
  "users": {

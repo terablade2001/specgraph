@@ -783,3 +783,34 @@ one push and in two) and by `audit`; by an ordinary user who makes themselves ad
 administrator of the earlier version, also as a fresh model: accepted; locks of others are respected; removed on one
 side of a merge and re-added on the other; an unreadable version in between; a removed model's AI file re-added; `adopt`
 refused; a new name and a truly first version still start as today.
+
+## ADR-041 — A diagram can show other diagrams as boxes  · stakes: medium · **approved by the owner 2026-11-29**
+**Context.** Owner request for 0.5.0: dropping a diagram from the explorer on an open diagram puts a box there; a click
+selects that diagram in the explorer, a double-click opens it. A diagram stores layout only: `nodes`, keyed by element id.
+**Options.** (a) boxes in `nodes` next to the elements: every reader of `nodes` (validation, index, search, 0.4.0) takes
+a key for an element, so this needs format 4; (b) an optional entry of its own per diagram, without a new format; (c) the
+same with format 4; (d) a stereotype for diagrams, so that a diagram is also an element: a second name and place for one
+thing.
+**Decision.** (b).
+1. **Data.** `diagrams.<id>.inner = { "<diagram id>": { "x", "y", "w", "h" } }`, absent when empty, like `order` (ADR-024).
+   A diagram is shown at most once on another one and never on itself. Two diagrams may show each other: a box only opens
+   the other diagram, nothing is drawn inside it.
+2. **Layout only.** A box has no links, status or labels of its own and plays no part in search, traceability, coverage or
+   the AI labels. Links stay between elements.
+3. **Operations.** `diagram.place`, `diagram.layout` and `diagram.remove` take `inner` (a diagram id) instead of `element`;
+   exactly one of the two. No new operation.
+4. **Deleting** a diagram also removes its boxes, and the confirmation says on how many diagrams it is shown. Locks work as
+   for elements: the diagram that holds the box counts as changed, so it is refused when that one is locked by someone else.
+5. **A box of a missing diagram** (0.4.0 deleted it, or a merge) is a warning, is not drawn, and is removed with
+   `diagram.remove` (a button in Check). It does not block a commit. A malformed box is an error.
+6. **Editor.** The box looks different from elements (a tab with the diagram's icon, name and folder; neutral colours). It
+   can be moved, resized, selected together with elements, aligned and removed, and appears in the overview and in
+   exported images. The properties of a diagram list the diagrams that show it.
+7. **Index.** New table `diagram_diagrams (diagram, inner_diagram)`; the index version goes up and the index is rebuilt.
+**Consequences.** Format stays 3 and 0.4.0 keeps working on the same model: it does not draw the boxes, but keeps them when
+it changes or merges the file. Deleting a diagram with 0.4.0 can leave boxes behind (point 5). Agents can see in
+the index which diagram leads to which.
+**Requirement.** REQ-DGM-16. **Tests first:** place, move, resize and remove a box; itself, twice, a missing diagram, both
+arguments or none: refused; deleting removes the boxes and undo brings them back; locks; a missing diagram warns and can be
+removed; a malformed box is an error; boxes placed on both sides merge; a model without boxes keeps identical bytes; 0.4.0
+keeps the boxes; index table; in the browser: drop, click, double-click, selection rectangle, export.

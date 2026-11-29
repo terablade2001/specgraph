@@ -228,7 +228,8 @@ specgraph/
   cli.py, server.py   command line; local HTTP API
   web/                index.html, style.css, app.js (plain JS, SVG diagrams)
 tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
-                      test_index, test_sql, test_ai, test_models, test_synthetic, test_ui (browser, optional)
+                      test_index, test_sql, test_ai, test_models, test_inner, test_synthetic, test_ui and test_ui_views
+                      (browser, optional)
 docs/                 FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)
 sample/                build_example.py (README example), build_sample.py (demo for the browser tests),
@@ -252,8 +253,10 @@ specmodel.example.json  stored example model (output of build_example.py)
 - `elements.<id>.modified` is set in one place (`ops.touch`, called by `apply_ops`), never by an operation.
 - `specmodel.deleted.jsonl` is append-only and is never read to decide anything except by the
   pre-commit check.
+- A diagram shown on a diagram is a box in its optional `inner` (ADR-041): layout only, never an element, no links.
+- The editor sends one change at a time (`send` in `app.js`); the next is based on the answer to the one before.
 - The order of the explorer is the optional `order` of folders, diagrams and elements, written only by
-  `folder.order` (ADR-024). Open folders and pane sizes are view state of the browser, never model data.
+  `folder.order` (ADR-024). Open folders, pane sizes, read-only, full screen and fading are view state of the browser, never model data.
 - The tool version is `VERSION` in `specgraph/__init__.py` (shown by `--version`, in the editor
   bar and in every stamp). Raise it when behaviour changes.
 

@@ -11,7 +11,7 @@ commands and change it through a command.
 - No third-party code is bundled. Test-only extras: `pytest`, and optionally `playwright`.
 - MIT licensed.
 
-**Status: version 0.4.0, an early release.** It works for the author's own use, and the file format
+**Status: version 0.5.0 (merged, not released; the last release is 0.4.0), an early version.** It works for the author's own use, and the file format
 and commands may still change. It has been run on Windows (Git Bash) with Python 3.13 only; Linux,
 macOS and older Python versions are expected to work but have not been checked. The signing and
 integrity checks have not been reviewed by anyone independent: read ADR-003 in `docs/ADRS.md` for
@@ -203,6 +203,9 @@ Your browser opens the editor (it only listens on your own machine).
 - **Middle:** diagrams. Drag elements in from the tree, or right-click the background to create one there.
   Drag to move, corner handle to resize, blue dot to draw a link to another element.
   Double-click a link to add a bend (user-defined routing). *Delete* key removes from the diagram only.
+  - **Diagrams on a diagram:** drag a diagram from the tree onto the open diagram. Its box looks like a folder
+    with a tab. Click it to select that diagram in the tree, double-click it to open it. It is moved, resized,
+    aligned and removed like an element, and it has no links.
   - **Several elements:** Ctrl+click and Shift+click work in the tree too, and the tree and the diagram share
     the selection. Drag one selected row to move all of them into a folder, between elements, or onto the
     diagram. In the tree the last selected element is blue and the other selected ones grey-green. Ctrl+A selects all. Ctrl+click or Shift+click elements to add or remove them, or hold Shift and drag a rectangle
@@ -227,6 +230,13 @@ Your browser opens the editor (it only listens on your own machine).
     in place of the plain background. When several move, the
     one you drag lands on the grid and the others keep their distance. Alignment is not snapped. The
     browser remembers both settings; they are not part of the model.
+- **Right:** properties of the selected item. They list the diagrams an element is on: double-click one to open it
+  there.
+- **Search** (top bar): while the results are shown, everything on a diagram that was not found is drawn
+  transparent (80%; *Others transparent* in the results changes it, 0 = off). Close the results to end it.
+- **Full screen** (top bar): only the top bar and the diagram. *Exit full screen* or Esc ends it.
+- **Read-only** (top bar): while it is ticked, nothing can be changed in this browser, and the browser remembers it.
+  It prevents accidents; it does not protect the file.
 - **Undo**: the *Undo* button or Ctrl+Z takes back your last changes in this editor session
   (20 steps; `serve --undo N` or `SPECGRAPH_UNDO=N` to change, 0 = off). The list is emptied when
   the editor stops or the file is changed by something else (a command, `git pull`).
@@ -369,7 +379,8 @@ Without them the signing tests are skipped.
   rejects foreign `Host` headers and serves four fixed files. It never executes model content.
 - The tool never reads a private key or a passphrase: signing is done by `ssh-keygen` through `ssh-agent`.
 - What the integrity mechanism does and does not prove: `docs/ADRS.md`, ADR-003.
-- A security review of version 0.4.0, with its findings and limits, is in `docs/SECURITY-REVIEW.md`.
+- A security review of version 0.4.0, with its findings and limits, is in `docs/SECURITY-REVIEW.md`. It does not cover
+  the changes of 0.5.0.
 - Hooks run on each machine and can be skipped, and the pre-push hook checks only new commits, so run
   `python sg.py audit` (whole history) now and then, for example in CI.
 - Found a security problem? Report it through the repository's *Security* tab on GitHub

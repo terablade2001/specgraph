@@ -183,6 +183,9 @@ python sg.py apply '[{"op": "element.update", "args": {"id": "<id>", "status": "
    {"op": "diagram.place",  "args": {"diagram": "<diagram id>", "element": "$0", "x": 100, "y": 100}}]
   ```
 
+  A diagram can also show another diagram as a box that opens it: give `"inner": "<diagram id>"` instead of `"element"` to
+  `diagram.place`, `diagram.layout` or `diagram.remove` (ADR-041). The index lists the boxes in `diagram_diagrams`.
+
 - Output: `{"ok": true, "results": [ids or null, ...], "stamp": "<stamp id>"}`. Exit code 2 with a
   message on stderr when refused (validation, lock, identity).
 - `element.delete` needs `--yes`; without it the command prints where the element is used and exits 3.

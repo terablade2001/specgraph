@@ -1,7 +1,7 @@
 # Requirement → test
 
 `core` = tests/test_core.py, `integ` = tests/test_integrity.py, `changes` = tests/test_changes.py,
-`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `models` = tests/test_models.py, `ui` = tests/test_ui.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
+`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `models` = tests/test_models.py, `inner` = tests/test_inner.py, `ui` = tests/test_ui.py and `views` = tests/test_ui_views.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
 
 | Requirement | Covered by |
 |---|---|
@@ -33,6 +33,12 @@
 | DGM-15 | ui `test_dgm15_*` (topic change resizes on all three diagrams in one undo step, shorter text shrinks the height, dragged width, new element, switched off: no resizing and portrait allowed by hand, Fit to text for one and for a selection). A type or label change resizes through the same code path and has no own test |
 | DGM-09 (Ctrl+A), DGM-14 (overview), DGM-15 (badges, switching on) | ui `test_dgm16_*` (label clear of two badges and of one badge after Fit to text, Fit leaves the overview free, Ctrl+A, switching Auto size on fits only the selection) |
 | USE-13 | ui `test_use13_*` (Ctrl and Shift on rows, an element not on the diagram, removal, the diagram adding its own, plain click resets; a selection dragged onto the diagram, into a folder, before an element) |
+| DGM-16 | inner `test_dgm16_*` (place, move, resize, remove; itself, twice, missing, both or no argument; delete and undo; locks; a missing diagram warns and can be removed; malformed; merge; index); views `test_dgm16_*` (drop, click, double-click, resize, move and align with an element, overview, image, remove, delete). That 0.4.0 keeps the boxes was tried by hand with its code |
+| USE-14 | views `test_use14_*` (four changes at once on a slowed server, undo behind a change, a drag and a text in between; an outside change refuses the waiting ones together) |
+| USE-15 | views `test_use15_*` (drag, keys, commands, dialogs, buttons; kept after a reload) |
+| USE-16 | views `test_use16_*` (button, and leaving the browser's full screen) |
+| USE-17 | views `test_use17_*`; for a diagram `test_dgm16_*` |
+| SRC-06 | views `test_src06_*` (80% and another percentage kept, links, image, nothing found, closing the results). The overview has no test |
 | LNK-01..03 | core `test_lnk01_02_03_*` |
 | TRC-01..03 | core `test_trc01_02_03_*`; ui |
 | TRC-04 | core `test_trc04_matrix`, impact in `test_trc01_*`; ui |

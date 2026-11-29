@@ -363,34 +363,63 @@ def diagram_move(m, a, ctx):
     d["folder"] = a["folder"]
 
 
-@op("diagram.delete", "{id} elements stay in the model.")
+@op("diagram.delete", "{id} elements stay in the model; boxes of this diagram on other diagrams go.")
 def diagram_delete(m, a, ctx):
-    _get(m["diagrams"], a.get("id"), "diagram")
-    del m["diagrams"][a["id"]]
+    did = a.get("id")
+    _get(m["diagrams"], did, "diagram")
+    del m["diagrams"][did]
+    for d in m["diagrams"].values():
+        if did in d.get("inner", {}):
+            _drop_inner(d, did)
 
 
-@op("diagram.place", "{diagram, element, x, y, w?, h?} put an existing element on a diagram.")
+def _drop_inner(d, did):
+    del d["inner"][did]
+    if not d["inner"]:
+        del d["inner"]  # absent when empty (ADR-041)
+
+
+def _is_inner(a):
+    """Does the operation name a diagram on the diagram (ADR-041), or an element on it?"""
+    if ("inner" in a) == ("element" in a):
+        raise OpError("give one of 'element' and 'inner' (a diagram)")
+    return "inner" in a
+
+
+@op("diagram.place", "{diagram, element | inner, x, y, w?, h?} put an existing element, or another diagram as a "
+                     "box (inner: its id), on a diagram.")
 def diagram_place(m, a, ctx):
     d = _get(m["diagrams"], a.get("diagram"), "diagram")
-    _get(m["elements"], a.get("element"), "element")
+    layout = {"x": _int(a, "x"), "y": _int(a, "y"), "w": _int(a, "w", 190, 60, 2000), "h": _int(a, "h", 96, 40, 2000)}
+    if _is_inner(a):
+        _get(m["diagrams"], a["inner"], "diagram")
+        if a["inner"] == a["diagram"]:
+            raise OpError("a diagram cannot be placed on itself")
+        if a["inner"] in d.get("inner", {}):
+            raise OpError("diagram is already on this diagram")
+        d.setdefault("inner", {})[a["inner"]] = layout
+        return
+    _get(m["elements"], a["element"], "element")
     if a["element"] in d["nodes"]:
         raise OpError("element is already on this diagram")
-    d["nodes"][a["element"]] = {"x": _int(a, "x"), "y": _int(a, "y"),
-                                "w": _int(a, "w", 190, 60, 2000), "h": _int(a, "h", 96, 40, 2000)}
+    d["nodes"][a["element"]] = layout
 
 
-@op("diagram.layout", "{diagram, element, x?, y?, w?, h?} move or resize on one diagram.")
+@op("diagram.layout", "{diagram, element | inner, x?, y?, w?, h?} move or resize on one diagram.")
 def diagram_layout(m, a, ctx):
     d = _get(m["diagrams"], a.get("diagram"), "diagram")
-    n = _get(d["nodes"], a.get("element"), "diagram node")
+    n = _get(d.get("inner", {}), a["inner"], "diagram box") if _is_inner(a) else _get(d["nodes"], a["element"], "diagram node")
     for k, lo, hi in (("x", -100000, 100000), ("y", -100000, 100000), ("w", 60, 2000), ("h", 40, 2000)):
         if k in a:
             n[k] = _int(a, k, None, lo, hi)
 
 
-@op("diagram.remove", "{diagram, element} take an element off one diagram; it stays in the model.")
+@op("diagram.remove", "{diagram, element | inner} take an element or a diagram box off one diagram; it stays in the model.")
 def diagram_remove(m, a, ctx):
     d = _get(m["diagrams"], a.get("diagram"), "diagram")
+    if _is_inner(a):
+        _get(d.get("inner", {}), a["inner"], "diagram box")
+        return _drop_inner(d, a["inner"])
     _get(d["nodes"], a.get("element"), "diagram node")
     del d["nodes"][a["element"]]
     for lid in [lid for lid in d["links"] if a["element"] in (
