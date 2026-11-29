@@ -91,7 +91,7 @@ def make_handler(store, token):
             if path == "/api/ops":
                 return {name: fn.doc for name, fn in O.OPS.items()}
             if path == "/api/search":
-                return Q.search(model, q.get("q", ""), q.get("stereotype") or None, q.get("status") or None,
+                return Q.search_all(model, q.get("q", ""), q.get("stereotype") or None, q.get("status") or None,
                                 q.get("folder") or None, q.get("unused") == "1")
             if path in ("/api/usage", "/api/trace", "/api/history") and q.get("id") not in model["elements"]:
                 raise ValueError("unknown element")

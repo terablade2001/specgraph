@@ -507,7 +507,8 @@ def test_src08_results_in_groups_and_sorted(sample, page_for):  # noqa: F811
     groups = {g.get_attribute("data-type"): g.inner_text() for g in pg.query_selector_all("#panel .grp")}
     want = {}
     for r in pg.evaluate("S.panel.data"):
-        want[r["stereotype"]] = want.get(r["stereotype"], 0) + 1
+        t = r.get("stereotype", "@diagram")
+        want[t] = want.get(t, 0) + 1
     assert len(want) > 1 and set(groups) == set(want) and all(groups[t].endswith(str(n)) for t, n in want.items())
     assert pg.locator("#panel .res").count() == 0                          # folded at first
     pg.click("#panel .grp[data-type=REQ]")
@@ -530,3 +531,56 @@ def test_src08_results_in_groups_and_sorted(sample, page_for):  # noqa: F811
     pg.reload()
     pg.wait_for_selector("#tree .row")
     assert pg.evaluate("sorting()") == {"by": "user", "desc": True} and errors == []
+
+
+def test_dgm17_src09_colour_and_search_of_diagrams(sample, page_for):  # noqa: F811
+    """REQ-DGM-17: the box of a diagram is green paper at first and takes the colour set in its properties.
+    REQ-SRC-09: a search finds diagrams too, in a group of their own; a found box is not faded."""
+    dg = diagrams(sample)
+    d1, d2, d3 = dg["Numbering"], dg["Decisions"], dg["Risks"]
+    for i, d in enumerate((d2, d3)):
+        do(sample, "diagram.place", diagram=d1, inner=d, x=20 + 300 * i, y=520, w=200, h=100)
+    pg, errors = page_for(sample)
+    pg.evaluate("(d) => openDiagram(d)", d1)
+
+    def fill(i):
+        return pg.locator('#canvas [data-kind=inner][data-id="%s"] > path' % i).first.get_attribute("fill")
+    assert fill(d2) == fill(d3) == pg.evaluate("PAPER") == "#e4f3e9"
+    pg.evaluate("(d) => findInExplorer('diagram', d)", d2)
+    assert pg.locator("#dgColorOff").is_disabled()
+    pg.locator("#dgColor").fill("#102030")
+    settle(pg, 400)
+    assert sample.load()["diagrams"][d2]["color"] == fill(d2) == "#102030" and fill(d3) == "#e4f3e9"
+    assert pg.locator('#mini [data-mini-node="%s"]' % d2).get_attribute("fill") == "#102030"
+    pg.click("#dgColorOff")
+    settle(pg, 400)
+    assert "color" not in sample.load()["diagrams"][d2] and fill(d2) == "#e4f3e9"
+    # a colour that is not #rrggbb, from a hand edit, never reaches the drawing
+    assert pg.evaluate("paperOf({ color: 'url(http://x.invalid)' }).fill") == "#e4f3e9"
+    # every size of box is drawn, also the smallest
+    for w, hh in ((60, 40), (61, 75), (2000, 2000)):
+        pg.evaluate("([d, w, h]) => { S.model.diagrams[S.active].inner[d].w = w; S.model.diagrams[S.active].inner[d].h = h; renderDiagram(); }", [d3, w, hh])
+        assert "NaN" not in pg.locator('#canvas [data-kind=inner][data-id="%s"]' % d3).inner_html()
+    pg.evaluate("load()")
+    settle(pg, 300)
+    pg.fill("#q", "decisions and what")
+    pg.press("#q", "Enter")
+    until(pg, "!!document.querySelector('#panel .grp')")
+    group = pg.locator("#panel .grp")
+    assert group.count() == 1 and "Diagram 1" in group.inner_text() and pg.locator("#panel .res").count() == 1      # open: the only group
+    assert pg.locator('#panel .res .dg[data-diagram="%s"]' % d1).count() == 1
+
+    def opacity(i):
+        return pg.locator('#canvas [data-kind=inner][data-id="%s"]' % i).get_attribute("opacity")
+    assert opacity(d2) is None and opacity(d3)
+    pg.click("#panel .res .link")
+    settle(pg, 500)
+    assert pg.evaluate("S.sel") == {"kind": "diagram", "id": d2}
+    pg.dblclick("#panel .res .link")
+    assert pg.evaluate("S.active") == d2
+    pg.fill("#q", "")
+    pg.select_option("#qst", "@diagram")
+    pg.press("#q", "Enter")
+    until(pg, "S.panel.data.length === 3")
+    assert pg.locator("#panel .res").count() == 3 and pg.input_value("#qst") == "@diagram"
+    assert pg.locator("#panel .grp").get_attribute("data-type") == "@diagram" and errors == []

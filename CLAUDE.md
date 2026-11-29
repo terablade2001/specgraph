@@ -150,7 +150,7 @@ project's own specifications are in `specgraph-model.json`: pass `--file specgra
 and start with `sg.py --file specgraph-model.json show GUIDE`. How to read well: `docs/AGENTS.md`.
 
 ```
-sg.py search "text" [--stereotype REQ] [--status approved] [--folder <id>] [--unused]
+sg.py search "text" [--stereotype REQ | @diagram] [--status approved] [--folder <id>] [--unused]
 sg.py show <id | id-prefix | label>
 sg.py trace <id>        sg.py impact <id>       sg.py matrix ADR REQ [--types implements]
 sg.py history <id>      sg.py validate
@@ -253,7 +253,8 @@ specmodel.example.json  stored example model (output of build_example.py)
 - `elements.<id>.modified` is set in one place (`ops.touch`, called by `apply_ops`), never by an operation.
 - `specmodel.deleted.jsonl` is append-only and is never read to decide anything except by the
   pre-commit check.
-- A diagram shown on a diagram is a box in its optional `inner` (ADR-041): layout only, never an element, no links.
+- A diagram shown on a diagram is a box in its optional `inner` (ADR-041), in its optional `color` (ADR-043): layout only, never an
+  element, no links.
 - The editor sends one change at a time (`send` in `app.js`); the next is based on the answer to the one before.
 - The order of the explorer is the optional `order` of folders, diagrams and elements, written only by
   `folder.order` (ADR-024). Open folders, pane sizes, read-only, full screen and fading are view state of the browser, never model data.

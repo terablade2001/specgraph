@@ -61,6 +61,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | DGM-14 | *Fit* and the mouse wheel zoom out down to 2%, so a large diagram fits in the window. |
 | DGM-15 | With *Auto size* on (the default), an element on a diagram is sized to show its whole text without changing a font, and is always wider than tall (width / height above 1.2): when it is created, when its topic, label or type changes, and when its width is dragged. *Fit to text* does the same on demand (ADR-030). |
 | DGM-16 | A diagram can show other diagrams as boxes: a click selects that diagram in the explorer, a double-click opens it. A box is layout only and has no links; a diagram is shown at most once on another and never on itself (ADR-041). *From 0.5.0.* |
+| DGM-17 | A diagram has a colour, green when none is set, in which its box is drawn on other diagrams as grid paper (ADR-043). *From 0.5.0.* |
 
 ## LNK — links
 
@@ -106,6 +107,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | SRC-06 | While search results are shown, the items on a diagram that were not found are drawn transparent, by a percentage that can be changed (80 at first). *From 0.5.0.* |
 | SRC-07 | A search is ended with a button, with Esc in the search field or with an empty search: field, filters, results and fading go. *From 0.5.0.* |
 | SRC-08 | Search results are shown in groups per type, folded at first, sorted by name, date changed or user, ascending or descending. *From 0.5.0.* |
+| SRC-09 | A search finds diagrams by name and id, with the diagrams that show them (ADR-043). *From 0.5.0.* |
 
 ## INT — integrity
 

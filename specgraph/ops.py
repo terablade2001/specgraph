@@ -349,9 +349,20 @@ def diagram_create(m, a, ctx):
     return did
 
 
-@op("diagram.update", "{id, name}")
+@op("diagram.update", "{id, name?, color?} color: #rrggbb of its box on other diagrams; null = the default.")
 def diagram_update(m, a, ctx):
-    _get(m["diagrams"], a.get("id"), "diagram")["name"] = _text(a, "name", required=True)
+    d = _get(m["diagrams"], a.get("id"), "diagram")
+    if "name" not in a and "color" not in a:
+        raise OpError("nothing to change: give 'name' or 'color'")
+    if "name" in a:
+        d["name"] = _text(a, "name", required=True)
+    if "color" in a:
+        if a["color"] is None:
+            d.pop("color", None)  # absent = the default (ADR-043)
+        elif isinstance(a["color"], str) and V.COLOR.match(a["color"]):
+            d["color"] = a["color"].lower()
+        else:
+            raise OpError("color must be a colour like #aabbcc")
 
 
 @op("diagram.move", "{id, folder}")

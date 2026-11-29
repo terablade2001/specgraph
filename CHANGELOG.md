@@ -5,7 +5,7 @@ Changes of the tool that a user or an agent can notice, newest first. The versio
 
 ## 0.5.0 — 2026-11-30, merged but not released
 
-Design: ADR-041 and ADR-042 (approved by the owner 2026-11-29 and 2026-11-30). The file format does not change: 0.4.0 and 0.5.0 can be used on the same
+Design: ADR-041 to ADR-043 (approved or chosen by the owner, 2026-11-29 and 2026-11-30). The file format does not change: 0.4.0 and 0.5.0 can be used on the same
 model. There is no security review of this version; the next release gets one that covers it.
 
 ### Added
@@ -16,6 +16,10 @@ model. There is no security review of this version; the next release gets one th
   For agents: `diagram.place`, `diagram.layout` and `diagram.remove` take `inner` (a diagram id) instead of `element`; the
   index has the table `diagram_diagrams`. 0.4.0 keeps the boxes but does not draw them; when it deletes a diagram, its
   boxes stay behind, and **Check** shows a warning with a button that removes them.
+- **Colour of a diagram (ADR-043):** its box is green grid paper at first; the properties of a diagram set another colour.
+  For agents: `diagram.update` takes `color`.
+- **Search finds diagrams** by name and id, in the editor (a group of their own, and *Diagram* as the type) and with
+  `sg.py search`, which returns them after the elements as entries with `"kind": "diagram"`.
 - **Read-only** (top bar): while it is ticked, nothing can be changed in this browser. The browser remembers it. It
   prevents accidents; it does not protect the file.
 - **Full screen** (top bar): only the top bar and the diagram stay, also in the browser's own full screen.

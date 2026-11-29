@@ -211,8 +211,8 @@ Your browser opens the editor (it only listens on your own machine).
 - **Middle:** diagrams. Drag elements in from the tree, or right-click the background to create one there.
   Drag to move, corner handle to resize, blue dot to draw a link to another element.
   Double-click a link to add a bend (user-defined routing). *Delete* key removes from the diagram only.
-  - **Diagrams on a diagram:** drag a diagram from the tree onto the open diagram. Its box looks like a folder
-    with a tab. Click it to select that diagram in the tree, double-click it to open it. It is moved, resized,
+  - **Diagrams on a diagram:** drag a diagram from the tree onto the open diagram. Its box looks like a sheet
+    of grid paper; its colour is set in the properties of that diagram. Click it to select that diagram in the tree, double-click it to open it. It is moved, resized,
     aligned and removed like an element, and it has no links.
   - **Several elements:** Ctrl+click and Shift+click work in the tree too, and the tree and the diagram share
     the selection. Drag one selected row to move all of them into a folder, between elements, or onto the
@@ -240,7 +240,7 @@ Your browser opens the editor (it only listens on your own machine).
     browser remembers both settings; they are not part of the model.
 - **Right:** properties of the selected item. They list the diagrams an element is on: double-click one to open it
   there.
-- **Search** (top bar): the results are grouped by type; click a group to open it. *Sort by* name, date changed or
+- **Search** (top bar): finds elements and diagrams. The results are grouped by type; click a group to open it. *Sort by* name, date changed or
   user, ▲ ascending or ▼ descending. While they are shown, everything on a diagram that was not found is drawn
   transparent (80%; *Others transparent* changes it, 0 = off). The red *×* behind the search text, or Esc in the search
   field, ends the search.

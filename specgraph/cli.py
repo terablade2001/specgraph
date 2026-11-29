@@ -92,7 +92,7 @@ def cmd_show(store, a):
 
 
 def cmd_search(store, a):
-    _out(Q.search(store.load(), a.query, a.stereotype, a.status, a.folder, a.unused))
+    _out(Q.search_all(store.load(), a.query, a.stereotype, a.status, a.folder, a.unused))
 
 
 def cmd_trace(store, a):
@@ -436,9 +436,9 @@ def build_parser():
     add("ops", cmd_ops, "list all operations and their arguments")
     sp = add("show", cmd_show, "show one element and where it is used")
     sp.add_argument("id", help="id, id prefix or label")
-    sp = add("search", cmd_search, "search elements")
+    sp = add("search", cmd_search, "search elements and diagrams")
     sp.add_argument("query", nargs="?", default="")
-    sp.add_argument("--stereotype")
+    sp.add_argument("--stereotype", help="element type key, or %s for diagrams only" % Q.DIAGRAM)
     sp.add_argument("--status")
     sp.add_argument("--folder", help="folder id")
     sp.add_argument("--unused", action="store_true", help="only elements on no diagram")

@@ -15,7 +15,7 @@ file is damaged or has conflict markers) or when a person asks for the raw file;
 model than `specmodel.json`, pass `--file <model>` before the command. JSON on stdout:
 
 ```
-python sg.py search "gaps" --stereotype REQ      # also: --status, --folder <id>, --unused
+python sg.py search "gaps" --stereotype REQ      # also: --status, --folder <id>, --unused; @diagram = diagrams only
 python sg.py show REQ-3d6e7863                     # id, unique id prefix or label
 python sg.py trace REQ-3d6e7863                        # what it traces to / what traces to it
 python sg.py impact CON-9a41c0de                        # everything depending on it

@@ -34,6 +34,7 @@
 | DGM-09 (Ctrl+A), DGM-14 (overview), DGM-15 (badges, switching on) | ui `test_dgm16_*` (label clear of two badges and of one badge after Fit to text, Fit leaves the overview free, Ctrl+A, switching Auto size on fits only the selection) |
 | USE-13 | ui `test_use13_*` (Ctrl and Shift on rows, an element not on the diagram, removal, the diagram adding its own, plain click resets; a selection dragged onto the diagram, into a folder, before an element) |
 | DGM-16 | inner `test_dgm16_*` (place, move, resize, remove; itself, twice, missing, both or no argument; delete and undo; locks; a missing diagram warns and can be removed; malformed; merge; index); views `test_dgm16_*` (drop, click, double-click, resize, move and align with an element, overview, image, remove, delete). That 0.4.0 keeps the boxes was tried by hand with its code |
+| DGM-17 | inner `test_dgm17_*` (set, remove, bad values); views `test_dgm17_*` (default, set, default again, overview, a hand-edited colour, all box sizes). Which drawing it is has no test |
 | USE-14 | views `test_use14_*` (four changes at once on a slowed server, undo behind a change, a drag and a text in between; an outside change refuses the waiting ones together) |
 | USE-15 | views `test_use15_*` (drag, keys, commands, dialogs, buttons; kept after a reload) |
 | USE-16 | views `test_use16_*` (button, and leaving the browser's full screen) |
@@ -41,6 +42,7 @@
 | SRC-06 | views `test_src06_*` (80% and another percentage kept, links, image, nothing found, closing the results). The overview has no test |
 | SRC-07 | views `test_src07_*` (button, Esc, × of the results, empty search, another panel) |
 | SRC-08 | views `test_src08_*` (groups, counts, folding, six orders, kept after a reload) |
+| SRC-09 | inner `test_src09_*` (name, id, filters, folder); views `test_dgm17_src09_*` (group, open, fading, type filter) |
 | USE-19 | integ `test_use19_*` (an agent that must not be asked, an unregistered key, outside git, every change refused, bytes kept, hand-edited, unreadable); views `test_use19_*` (switch, banner, a page that skips its own check) |
 | USE-20 | views `test_use20_*` (waiting change, typed text, read-only, no answer, question on closing) |
 | USE-21 | views `test_use21_*` (each on and off, while typing, after a reload, the mouse, Align keys). The browser's tab switching with Ctrl+1 was not tried in a window with several tabs |

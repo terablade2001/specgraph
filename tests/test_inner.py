@@ -4,7 +4,7 @@ import sqlite3
 import pytest
 
 from conftest import do
-from specgraph import index as I, merge as G, ops as O, stamp as S, validate as V
+from specgraph import index as I, merge as G, ops as O, query as Q, stamp as S, validate as V
 from specgraph.store import StoreError
 
 
@@ -129,3 +129,39 @@ def test_dgm16_index(ada, two):
     db = sqlite3.connect(I.build(ada.path)["path"])
     assert db.execute("SELECT diagram, inner_diagram FROM diagram_diagrams").fetchall() == [(two["d1"], two["d2"])]
     db.close()
+
+
+def test_dgm17_colour(ada, two):
+    """REQ-DGM-17 (ADR-043): an optional colour per diagram; absent = the default; format 3 stays."""
+    do(ada, "diagram.update", id=two["d1"], color="#AABBCC")
+    d = ada.load()["diagrams"][two["d1"]]
+    assert d["color"] == "#aabbcc" and d["name"] == "d1" and ada.load()["formatVersion"] == 3
+    do(ada, "diagram.update", id=two["d1"], name="first")
+    assert ada.load()["diagrams"][two["d1"]]["color"] == "#aabbcc"
+    do(ada, "diagram.update", id=two["d1"], color=None)
+    assert "color" not in ada.load()["diagrams"][two["d1"]]
+    for bad in ("red", "#abc", "", 7, "#aabbcc;x"):
+        with pytest.raises(StoreError, match="colour"):
+            do(ada, "diagram.update", id=two["d1"], color=bad)
+    with pytest.raises(StoreError, match="nothing to change"):
+        do(ada, "diagram.update", id=two["d1"])
+    m = ada.load()
+    for bad in ("red", None, 7, "#aabbcc\n"):
+        m["diagrams"][two["d1"]]["color"] = bad
+        assert [p for p in V.errors(m) if "colour" in p["message"]], bad
+
+
+def test_src09_diagrams_are_searched(ada, two):
+    """REQ-SRC-09: by name and id, with the diagrams that show them; element filters leave them out."""
+    do(ada, "diagram.place", diagram=two["d1"], inner=two["d2"], x=0, y=0)
+    do(ada, "diagram.update", id=two["d2"], name="Invoice flow")
+    m = ada.load()
+    got = Q.search_all(m, "invoice")
+    assert [r["id"] for r in got] == [two["r1"], two["d2"]]
+    assert got[1] == {"kind": "diagram", "id": two["d2"], "name": "Invoice flow", "folder": two["F"], "folderPath": "Billing",
+                      "match": "name", "diagrams": [{"id": two["d1"], "name": "d1", "folderPath": "Billing"}]}
+    assert Q.search_all(m, two["d3"][:13])[0]["match"] == "id"
+    assert [r["name"] for r in Q.search_all(m, "", stereotype="@diagram")] == ["Invoice flow", "d1", "d3"]
+    assert len(Q.search_all(m, "", folder=two["F"])) == 4
+    for f in (dict(stereotype="REQ"), dict(status="approved"), dict(unused=True)):
+        assert not [r for r in Q.search_all(m, "invoice", **f) if r.get("kind")], f

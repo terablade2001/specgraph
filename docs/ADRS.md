@@ -853,3 +853,20 @@ warning; outside git; the switch cannot be unticked, also with a changed browser
 written, green after, red for typed text and for a stopped server, hidden in read-only mode, question on closing only with
 something to lose; each shortcut on and off, also in a text field, and Ctrl+Shift+1 still aligns; ×, Esc and an empty search; groups,
 counts, all six orders, kept after a reload.
+
+## ADR-043 — Diagrams: grid paper with a colour, and found by a search  · stakes: low · **owner's request and choice 2026-11-30**
+**Context.** Owner: the box of a diagram looked like a folder and should look like design paper, green at first, in a colour that
+can be changed; and diagrams should be found like other items. Six drawings were shown; the owner chose "folded grid paper
+with a drawing mark". Links to and between diagrams were considered and dropped for now by the owner: they would need format 4
+and would give drawings a meaning in traceability.
+**Decision.**
+1. **Colour.** Optional `diagrams.<id>.color` (`#rrggbb`), absent = the default green; set with `diagram.update` (`null` removes
+   it) and in the properties. Lines, fold, grid and text are derived from it. Like `inner` and `order` it needs no new format:
+   0.4.0 keeps it and ignores it.
+2. **Box.** Grid paper with a folded corner, a small drawing and the name on a light plate, so it is readable on any colour.
+3. **Search.** The editor and `sg.py search` also return diagrams, by name and id, after the elements, as entries with
+   `"kind": "diagram"` and the diagrams that show them. Entries of elements do not change. A filter by type, status or *unused*
+   leaves diagrams out; `@diagram` as the type returns only them. In the editor they are the last group; a found box is
+   not faded.
+**Consequences.** A script that reads `sg.py search` without a filter must expect entries with `kind`.
+**Requirements.** REQ-DGM-17 (colour), REQ-SRC-09 (search).

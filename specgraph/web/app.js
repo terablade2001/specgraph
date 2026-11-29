@@ -274,10 +274,11 @@ function renderBar() {
   const had = $('bar').contains(document.activeElement) && document.activeElement.id;     // the bar is drawn anew
   put(clear($('bar')), 
     h('span', { class: 'name', title: 'Version of this tool' }, 'specgraph', h('span', { class: 'ver' }, ' ' + (S.version || ''))),
-    h('input', { id: 'q', type: 'search', placeholder: 'Search id, label or text…', value: old.q, onkeydown: (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') endSearch(); },
+    h('input', { id: 'q', type: 'search', placeholder: 'Search id, label, name or text…', value: old.q, onkeydown: (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') endSearch(); },
       onsearch: (e) => { if (!e.target.value) go(); } }),       // Esc in an engine that empties the field itself
     S.panel && S.panel.kind === 'search' ? h('button', { id: 'btnEndSearch', title: 'End the search (Esc in the search field)', onclick: endSearch }, '×') : null,
     h('select', { id: 'qst', title: 'Stereotype filter' }, h('option', { value: '' }, 'any type'),
+      h('option', { value: '@diagram', selected: old.st === '@diagram' }, '▦ Diagram'),
       Object.keys(sts).map((k) => h('option', { value: k, selected: k === old.st }, sts[k].label))),
     h('select', { id: 'qss', title: 'Status filter' }, h('option', { value: '' }, 'any status'),
       Object.keys(stats).map((k) => h('option', { value: k, selected: k === old.ss }, stats[k].label))),
@@ -632,6 +633,9 @@ function propsDiagram(p, id) {
   alignNote(p);
   const dis = lockNote(p, d.folder);
   put(p, field('Name', textIn(d.name, (v) => op('diagram.update', { id, name: v }), { disabled: dis })),
+    field('Colour of its box on other diagrams', h('div', { class: 'btns', style: 'margin:0' },
+      h('input', { id: 'dgColor', type: 'color', value: hex(d.color, PAPER), disabled: dis, style: 'width:60px;height:26px;padding:1px', onchange: (e) => op('diagram.update', { id, color: e.target.value }) }),
+      h('button', { id: 'dgColorOff', disabled: dis || !d.color, onclick: () => op('diagram.update', { id, color: null }) }, 'Default'))),
     field('Folder', h('div', {}, folderPath(d.folder))),
     h('div', { class: 'btns' }, h('button', { onclick: () => openDiagram(id) }, 'Open'),
       h('button', { onclick: () => findInExplorer('diagram', id) }, 'Find in explorer'),
@@ -851,19 +855,43 @@ function drawNode(eid, n) {
       sv('title', {}, 'Drag to another element to create a link')));
   return g;
 }
-/* A diagram shown on a diagram (ADR-041): a folder-like box with a tab, unlike any element. */
+/* The colours of a diagram's box (ADR-043), all from one: the paper, its lines, the plate behind the name (always light, so
+   that the name is readable on any colour) and the text that stands on the paper itself. */
+const PAPER = '#e4f3e9';
+function paperOf(d) {
+  const fill = hex(d.color, PAPER), rgb = [1, 3, 5].map((i) => parseInt(fill.slice(i, i + 2), 16));
+  const css = (f) => '#' + rgb.map((v) => Math.round(Math.max(0, Math.min(255, f(v)))).toString(16).padStart(2, '0')).join('');
+  const mix = (to, part) => css((v) => v + (to - v) * part);
+  // the same hue, stronger: further away from white, at most as far as a clear line needs
+  const most = Math.max(1, 200 / Math.max(1, ...rgb.map((v) => 255 - v)));
+  const deep = (k, dim) => css((v) => (255 - (255 - v) * Math.min(k, most)) * dim);
+  const dark = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11 < 120;
+  return dark ? { fill, line: mix(0, 0.6), grid: mix(255, 0.2), fold: mix(255, 0.3), plate: mix(255, 0.85), ink: '#ffffff' }
+    : { fill, line: deep(99, 0.75), grid: deep(2, 0.98), fold: deep(2.6, 0.95), plate: mix(255, 0.6), ink: deep(99, 0.35) };
+}
+/* A diagram shown on a diagram (ADR-041): a sheet of grid paper with a folded corner and a small drawing on it. */
 function drawInner(did, n) {
   const d = S.model.diagrams[did], w = n.w, hh = n.h, lock = lockOf(d.folder), chosen = renderDiagram.chosen || [], sel = chosen.includes(did);
   const g = sv('g', { transform: 'translate(' + n.x + ',' + n.y + ')', 'data-kind': 'inner', 'data-id': did, style: 'cursor:move', opacity: faded(did) });
-  const tab = Math.min(70, w / 2), paint = { fill: '#f3f4f6', stroke: '#374151', 'stroke-width': 1.5 };
+  const c = paperOf(d), f = Math.min(22, w / 4, hh / 3), sheet = 'M0,0 H' + (w - f) + ' L' + w + ',' + f + ' V' + hh + ' H0 Z', grid = [];
+  // the grid of a very large box is wider, so that it has at most 40 lines each way
+  const step = Math.max(10, Math.ceil(Math.max(w, hh) / 400) * 10);
+  for (let x = step; x < w; x += step) grid.push('M' + x + ',' + Math.max(0, x - (w - f)) + ' V' + hh);
+  for (let y = step; y < hh; y += step) grid.push('M0,' + y + ' H' + (y < f ? w - f + y : w));
   put(g, sv('title', {}, 'Diagram ' + d.name + ' (' + folderPath(d.folder) + '): double-click to open' + (lock ? ' — locked by ' + lock.owner : '')),
-    sv('path', Object.assign({ d: 'M0,14 V4 Q0,0 4,0 H' + (tab - 8) + ' L' + tab + ',14 Z' }, paint)),
-    sv('rect', Object.assign({ y: 14, width: w, height: hh - 14 }, paint)),
-    sv('text', { x: 6, y: 11, 'font-size': 9, 'font-weight': 600, fill: '#374151' }, 'diagram'));
-  const lines = wrap('▦ ' + d.name, w - 16, Math.max(1, Math.floor((hh - 34) / 15))), top = 14 + (hh - 14 - 14) / 2 - (lines.length - 1) * 7.5 + 4;
-  lines.forEach((t, i) => put(g, sv('text', { x: w / 2, y: top + i * 15, 'font-size': 12, 'text-anchor': 'middle', fill: '#111827' }, t)));
-  put(g, sv('text', { x: w / 2, y: hh - 6, 'font-size': 9, 'text-anchor': 'middle', fill: '#6b7280' }, wrap(folderPath(d.folder), w - 16, 1)[0] || ''));
-  if (lock) put(g, sv('circle', { cx: w - 4, cy: 14, r: 9, fill: '#ffffff', stroke: '#b91c1c' }), sv('text', { x: w - 4, y: 18, 'font-size': 11, 'text-anchor': 'middle' }, '🔒'));
+    sv('path', { d: sheet, fill: c.fill }), sv('path', { d: grid.join(' '), fill: 'none', stroke: c.grid, 'stroke-width': 0.6 }),
+    sv('path', { d: sheet, fill: 'none', stroke: c.line, 'stroke-width': 1.5 }),
+    sv('path', { d: 'M' + (w - f) + ',0 V' + f + ' H' + w + ' Z', fill: c.fold, stroke: c.line, 'stroke-width': 1.5 }));
+  const box = { fill: c.plate, stroke: c.line, 'stroke-width': 1 }, room = hh >= 76 && w >= 100;
+  if (room) put(g, sv('g', { 'data-mark': 'drawing' }, sv('path', { d: 'M28,14 H40', stroke: c.line, 'stroke-width': 1 }),
+    sv('rect', Object.assign({ x: 8, y: 8, width: 20, height: 12 }, box)), sv('rect', Object.assign({ x: 40, y: 8, width: 20, height: 12 }, box))));
+  const top = room ? 26 : 6, foot = hh >= 60 ? 18 : 6, most = Math.max(1, Math.floor((hh - top - foot - 8) / 15));
+  const lines = wrap(d.name, w - 28, most), ph = lines.length * 15 + 8, pw = Math.min(w - 12, Math.max(...lines.map((t) => measure(t, 12))) + 20);
+  const py = top + Math.max(0, (hh - top - foot - ph) / 2);
+  put(g, sv('rect', Object.assign({ x: (w - pw) / 2, y: py, width: pw, height: ph }, box)));
+  lines.forEach((t, i) => put(g, sv('text', { x: w / 2, y: py + 15.5 + i * 15, 'font-size': 12, 'text-anchor': 'middle', fill: '#111827' }, t)));
+  if (hh >= 60) put(g, sv('text', { x: w / 2, y: hh - 6, 'font-size': 9, 'text-anchor': 'middle', fill: c.ink }, wrap(folderPath(d.folder), (w - 16) * 1.3, 1)[0] || ''));
+  if (lock) put(g, sv('circle', { cx: 2, cy: 2, r: 9, fill: '#ffffff', stroke: '#b91c1c' }), sv('text', { x: 2, y: 6, 'font-size': 11, 'text-anchor': 'middle' }, '🔒'));
   if (sel) put(g, sv('rect', { 'data-ui': 1, x: -5, y: -5, width: w + 10, height: hh + 10, fill: 'none', stroke: '#1d4ed8', 'stroke-width': 1.5,
     'stroke-dasharray': chosen.length > 1 && chosen[chosen.length - 1] !== did ? '5 3' : null }));
   if (sel && chosen.length === 1 && !readOnly()) put(g, sv('rect', { 'data-ui': 1, 'data-kind': 'resize', 'data-id': did, x: w - 1, y: hh - 1, width: 10, height: 10, fill: '#1d4ed8', style: 'cursor:nwse-resize' }));
@@ -937,7 +965,7 @@ function renderMini() {
     put(svg, sv('line', { x1: X(a[0]), y1: Y(a[1]), x2: X(b[0]), y2: Y(b[1]), stroke: '#9ca3af', 'stroke-width': 1 })); });
   boxIds(d).forEach((eid) => { const n = boxOf(d, eid), el = S.model.elements[eid];
     if (!el && d.nodes[eid]) return;
-    const st = el ? stOf(el.stereotype) : { fill: '#f3f4f6', border: '#374151' };
+    const paper = el ? null : paperOf(S.model.diagrams[eid]), st = el ? stOf(el.stereotype) : { fill: paper.fill, border: paper.line };
     put(svg, sv('rect', { 'data-mini-node': eid, opacity: faded(eid), x: X(n.x), y: Y(n.y), width: Math.max(2, n.w * mp.s), height: Math.max(2, n.h * mp.s),
       fill: st.fill, stroke: st.border, 'stroke-width': 0.75 })); });
   put(svg, sv('rect', { id: 'miniView', x: X(vr[0]), y: Y(vr[1]), width: vr[2] * mp.s, height: vr[3] * mp.s,
@@ -1027,7 +1055,7 @@ const canShow = (id) => !!S.active && id !== S.active && !(S.model.diagrams[S.ac
 /* A new box is wide enough for its name on two lines. */
 function innerSize(id) {
   const g = gridNow(), up = (v) => (g.snap ? Math.ceil(v / g.size) * g.size : v);
-  return { w: up(Math.min(400, Math.max(160, Math.ceil(measure('▦ ' + S.model.diagrams[id].name, 12) / 2) + 60))), h: up(80) };
+  return { w: up(Math.min(400, Math.max(160, Math.ceil(measure(S.model.diagrams[id].name, 12) / 2) + 70))), h: up(100) };
 }
 function bindCanvas() {
   const svg = $('canvas');
@@ -1278,19 +1306,23 @@ function setSorting(change) {
 }
 function sorted(rows) {
   const so = sorting(), mod = (r) => (S.model.elements[r.id] || {}).modified || { at: '', by: '' };
-  const key = { name: elName, date: (r) => mod(r).at, user: (r) => mod(r).by }[so.by], cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-  return rows.slice().sort((a, b) => (so.desc ? -1 : 1) * cmp(key(a), key(b)) || cmp(elName(a), elName(b)));
+  const name = (r) => (r.kind === 'diagram' ? r.name : elName(r)), key = { name, date: (r) => mod(r).at, user: (r) => mod(r).by }[so.by], cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  return rows.slice().sort((a, b) => (so.desc ? -1 : 1) * cmp(key(a), key(b)) || cmp(name(a), name(b)));
 }
 function searchResults(el, p) {
-  const so = sorting(), by = {};
-  p.data.forEach((r) => { (by[r.stereotype] = by[r.stereotype] || []).push(r); });
-  const types = Object.keys(by).sort((a, b) => stOf(a).label.localeCompare(stOf(b).label));
+  const so = sorting(), by = {}, dg = '@diagram';
+  p.data.forEach((r) => { if (r.kind === 'diagram' && !S.model.diagrams[r.id]) return; const t = r.kind === 'diagram' ? dg : r.stereotype; (by[t] = by[t] || []).push(r); });
+  const types = Object.keys(by).sort((a, b) => (a === dg) - (b === dg) || stOf(a).label.localeCompare(stOf(b).label));     // diagrams last
   p.unfolded = p.unfolded || new Set(types.length === 1 ? types : []);
   types.forEach((t) => {
     const open = p.unfolded.has(t);
     put(el, h('div', { class: 'grp', 'data-type': t, onclick: () => { if (open) p.unfolded.delete(t); else p.unfolded.add(t); renderPanel(); } },
-      open ? '▾ ' : '▸ ', chip(t), ' ' + by[t].length));
-    if (open) sorted(by[t]).forEach((r) => { const mod = (S.model.elements[r.id] || {}).modified;
+      open ? '▾ ' : '▸ ', t === dg ? '▦ Diagram' : chip(t), ' ' + by[t].length));
+    if (open && t === dg) sorted(by[t]).forEach((r) => put(el, h('div', { class: 'res', 'data-id': r.id }, '▦ ',
+      h('span', { class: 'link', title: 'Double-click to open', onclick: (e) => treeClick(e, 'diagram', r.id, () => openDiagram(r.id)) }, S.model.diagrams[r.id].name),
+      h('span', { class: 'mute' }, '  ' + r.folderPath + ' · ' + r.id.slice(0, 8)),
+      h('div', {}, r.diagrams.filter((d) => S.model.diagrams[d.id]).map((d) => dgBlock(d.id, r.id))))));
+    else if (open) sorted(by[t]).forEach((r) => { const mod = (S.model.elements[r.id] || {}).modified;
       put(el, h('div', { class: 'res', 'data-id': r.id }, elLink(r), h('span', { class: 'mute' }, '  ' + r.folderPath + ' · ' + statusOf(r.status).label + ' · ' + r.id.slice(0, 8) +
         (mod && so.by !== 'name' ? ' · ' + mod.at.slice(0, 16).replace('T', ' ') + ' UTC by ' + mod.by : '')),
       h('div', {}, r.diagrams.length ? r.diagrams.filter((d) => S.model.diagrams[d.id]).map((d) => dgBlock(d.id, r.id)) : h('span', { class: 'mute' }, 'on no diagram')))); });

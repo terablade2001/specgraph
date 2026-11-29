@@ -12,9 +12,9 @@ def folder_path(model, fid):
 
 
 def diagrams_of(model, eid):
-    """All diagrams an element is used in (REQ-SRC-02)."""
+    """All diagrams that show an element (REQ-SRC-02) or a diagram (ADR-041)."""
     return sorted(({"id": did, "name": d["name"], "folderPath": folder_path(model, d["folder"])}
-                   for did, d in model["diagrams"].items() if eid in d["nodes"]),
+                   for did, d in model["diagrams"].items() if eid in d["nodes"] or eid in d.get("inner", {})),
                   key=lambda d: (d["name"], d["id"]))
 
 
@@ -32,6 +32,23 @@ def _in_folder(model, fid, root):
         seen.add(fid)
         fid = (model["folders"].get(fid) or {}).get("parent")
     return False
+
+
+DIAGRAM = "@diagram"  # in place of a stereotype: search diagrams only (a stereotype key starts with a letter)
+
+
+def search_all(model, q="", stereotype=None, status=None, folder=None, unused=False):
+    """REQ-SRC-09: elements, then diagrams. A filter that only elements can meet leaves the diagrams out."""
+    out = [] if stereotype == DIAGRAM else search(model, q, stereotype, status, folder, unused)
+    if status or unused or stereotype not in (None, "", DIAGRAM):
+        return out
+    q, hits = (q or "").strip().lower(), []
+    for did, d in model["diagrams"].items():
+        match = "all" if not q else "id" if did.lower().startswith(q) else "name" if q in d["name"].lower() else None
+        if match and (not folder or _in_folder(model, d["folder"], folder)):
+            hits.append({"kind": "diagram", "id": did, "name": d["name"], "folder": d["folder"],
+                         "folderPath": folder_path(model, d["folder"]), "match": match, "diagrams": diagrams_of(model, did)})
+    return out + sorted(hits, key=lambda r: (r["match"] != "id", r["name"], r["id"]))
 
 
 def search(model, q="", stereotype=None, status=None, folder=None, unused=False):
