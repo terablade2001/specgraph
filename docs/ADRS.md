@@ -32,7 +32,7 @@ adding an item never shifts other lines, which is what makes merges clean. Order
 by id, not by meaning — people read it through the tool, agents by key. Changing this later means
 a format migration (`formatVersion` exists for that).
 
-## ADR-002 — Local Python web server + plain-JavaScript browser UI  · stakes: high
+## ADR-002 — Local Python web server + plain-JavaScript browser UI  · stakes: high · amended by ADR-029
 **Context.** REQ-USE-01..04; owner constraints: start from a Python script, nothing non-Python to
 install, no licence risk.
 **Options.** (a) tkinter desktop app; (b) Python + pip GUI/web framework; (c) Python standard-library
@@ -69,7 +69,7 @@ op, prev, contentHash}` signed with your key. Private keys never enter the tool.
 **Consequences.** No passwords, no new accounts. Needs `ssh-keygen` on the machine (present with Git
 on Linux, macOS and Git for Windows). Passphrase-protected keys must be in `ssh-agent`.
 
-## ADR-004 — Model-aware three-way merge; conflicts stay in the file for a person  · stakes: high
+## ADR-004 — Model-aware three-way merge; conflicts stay in the file for a person  · stakes: high · amended by ADR-031
 **Context.** REQ-STO-06, REQ-ELM-03, REQ-LCK-06. A text merge of one JSON file conflicts constantly
 (at least on the stamp).
 **Options.** (a) rely on git's text merge; (b) file per item (forbidden by REQ-STO-02); (c) custom

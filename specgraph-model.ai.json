@@ -98,6 +98,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "0790ed470d147f41380c4ca36105997e20f83acaed35a0ee5e90f2e49f3789a4": {
+   "by": "terablade2001",
+   "elements": [
+    "bfc891b1-3c40-484f-bb55-94a82a1a113c"
+   ],
+   "labels": [
+    "commit-and-push-checks",
+    "git-integration"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "07e40436f9472f7b029b5c93c5e8df6cfc7aee09eb8a647bfd524ccedeb5d61a": {
    "by": "terablade2001",
    "elements": [
@@ -205,6 +217,17 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "13eeffa5daabe22ffbd2f94f73bc5d2ef82f47844fd32d7caf4b397135a9aedc": {
+   "by": "terablade2001",
+   "elements": [
+    "fe93614e-0acc-4bae-955a-165f8934a5d9"
+   ],
+   "labels": [
+    "installation-and-environment"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "162655593557e097616a44bc9d1787578246476480ab7fda51cb4dd018100026": {
    "by": "terablade2001",
    "elements": [
@@ -250,6 +273,26 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "1a9e11c2586c9f5ae582920e9ea089f29a1e1df6ce1090d2f77d18031f39f0ea": {
+   "by": "terablade2001",
+   "elements": [
+    "ccc9309b-292e-4750-a5a4-a5af73fce394"
+   ],
+   "labels": [],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "1ae90bbf8e8f686e962b21aa5065c2aae9d73821058894cedecb3189a378b134": {
+   "by": "terablade2001",
+   "elements": [
+    "c585695e-3421-4846-ad0b-975c10919384"
+   ],
+   "labels": [
+    "customization"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "1b128aa2611cbd434d81b5cbfd272b6499ee98a46be33ab5275e481d3c6de36e": {
    "by": "terablade2001",
    "elements": [
@@ -271,6 +314,19 @@
     "locking"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "1b862acc3fb68c6848bed4a0db4b30244de1732d5a95a936ade53c164c3d1f5a": {
+   "by": "terablade2001",
+   "elements": [
+    "17e5f7a3-d8e4-47d2-a404-e23ed962a459"
+   ],
+   "labels": [
+    "commit-and-push-checks",
+    "git-integration",
+    "tamper-detection"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "1b9dee7946868db8b8b0c051560067f4da5a054ac39b5544fd62e95655320af8": {
@@ -318,6 +374,17 @@
     "owner-approval"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "1e1c1a2d839beb540d2008e407d590a100e253171b94349d96a8dc3cde2557e3": {
+   "by": "terablade2001",
+   "elements": [
+    "35878c6a-ae76-441e-9ae0-371003b8c7f6"
+   ],
+   "labels": [
+    "querying-at-scale"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "1ee6ea9de112f1dcd57d75dd48d811298abd6820f50188a15e350f9df3f4452a": {
@@ -412,6 +479,17 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "244964a87e70d8d621bbb58e348e264a558f06ca0ce5d45220bed8c7e51840d2": {
+   "by": "terablade2001",
+   "elements": [
+    "a7c18304-a2f3-4bc3-b862-186bdb80fae6"
+   ],
+   "labels": [
+    "traceability"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "24f22e4634dd94214e52bc6eecc646174fcf75ef9f96f2bfd53fe69fefd91624": {
    "by": "terablade2001",
    "elements": [
@@ -467,6 +545,17 @@
     "file-format"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "2964024768bf05ec1ddc33727b16950f7ecb2b86729349e0cb6b874388f1a821": {
+   "by": "terablade2001",
+   "elements": [
+    "e7ac6195-752b-4dab-96f9-efc122a4e246"
+   ],
+   "labels": [
+    "permissions"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "29ca39212a173db478403f3a8870ab8121718706a3d990973f8a28bdffbb7cbc": {
@@ -685,6 +774,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "3912b5bcb675531555b488576a906f4d1b597f0ede297e1351dc1dfd9120cadc": {
+   "by": "terablade2001",
+   "elements": [
+    "d8939d36-9b3c-4bbc-8895-11aa5f201699"
+   ],
+   "labels": [
+    "attack-surface",
+    "local-operation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "3936f77d1ed170b14af56b39497bf2d42ea2a7b83adb0d0d55492b62e0f260af": {
    "by": "terablade2001",
    "elements": [
@@ -828,6 +929,30 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "45b06a30afbd076d97eb7916b02d3b97e25ec96252b82150a3ee1aad525b884c": {
+   "by": "terablade2001",
+   "elements": [
+    "c2d79216-504b-48d4-9af2-d38774bc068e"
+   ],
+   "labels": [
+    "ai-labelling",
+    "permissions"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "46173eae57a4e4678bb6374d02eb0587d8af352d6e07b2b9015f02f77f596771": {
+   "by": "terablade2001",
+   "elements": [
+    "aa226b20-f000-49b3-890b-c7e134769c9a"
+   ],
+   "labels": [
+    "customization",
+    "documentation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "46b1bd6317f75d4f96ca2cb31ee6f2256dcc5667f6d7c0229b54154a5f4a90c3": {
    "by": "terablade2001",
    "elements": [
@@ -838,6 +963,19 @@
     "file-format"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "4913599f64a0be750ed3c06d31c5a1be3e4aa930b41cd74628e7ce015eb3e4f6": {
+   "by": "terablade2001",
+   "elements": [
+    "2d9447ad-8b23-4ead-b64e-72ae6d95d44e"
+   ],
+   "labels": [
+    "ai-labelling",
+    "commit-and-push-checks",
+    "permissions"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "4aa6891118f4cf505f2d0522f9310ee0a3c947705d79f4fa25a4873dcad80df5": {
@@ -1004,6 +1142,17 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "58d28ed616559f061f4a6b86bcdcf5d3cda477a705867e722e74a8b8ac8a56e3": {
+   "by": "terablade2001",
+   "elements": [
+    "d46e358a-55e5-4ae4-a362-143abddc36fa"
+   ],
+   "labels": [
+    "identifiers"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "594462d747797cb5903a79f3f948661c96143241612e3e2044a24e28774f49f1": {
    "by": "terablade2001",
    "elements": [
@@ -1014,6 +1163,17 @@
     "tamper-detection"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "59b8de2d73f633e492a08d2c9d87eb94d2e1c5e33a65caa8835f5dfbebef33a1": {
+   "by": "terablade2001",
+   "elements": [
+    "1683de84-1208-42d3-b04c-ab7e92973e67"
+   ],
+   "labels": [
+    "diagram-drawing"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "5aeb589f78bd73c5a8cc405fa1c2198b64686d7a2ad05de47b03fcb99b28c308": {
@@ -1051,6 +1211,17 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "5e8222a6a8953f0202b4919176b76c39faad996ff7bb9d1a8192256d0ef36da3": {
+   "by": "terablade2001",
+   "elements": [
+    "f2b25c17-8a1c-43ed-b6cd-2c68f73f15f2"
+   ],
+   "labels": [
+    "export-and-sharing"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "5f06b0476c325f0debc1b9c643529f774e6379d88f3b88d537a79a8d26bf17f1": {
    "by": "terablade2001",
    "elements": [
@@ -1082,6 +1253,18 @@
     "finding-content"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "62e69c0f23199bf1a5f50612bf816d96a3439ac73bc8281dc356194087607165": {
+   "by": "terablade2001",
+   "elements": [
+    "48247d9f-9e58-4b35-94c9-bd55600dc8f7"
+   ],
+   "labels": [
+    "locking",
+    "testing"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "6742a7f2336200e5b269be837bcc0783b74a82155dd794c09e8c7d020d4f510b": {
@@ -1189,6 +1372,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "6d1bbb0626f83c04734d8f60a39a23862c56ceae860e19c7883ac95bb1675b6e": {
+   "by": "terablade2001",
+   "elements": [
+    "1ba1b1c0-ec72-4169-aa42-a5e755848ce2"
+   ],
+   "labels": [
+    "traceability",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "6dd0d1b0008e62cc37ab623671daa48a4ef9b61d24df7f51e42bd6ec9f3ca6d8": {
    "by": "terablade2001",
    "elements": [
@@ -1199,6 +1394,19 @@
     "permissions"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "6ea19e5d04da9c174a2db15174f0853e674c511ccb7d642c13a069864f7d39c1": {
+   "by": "terablade2001",
+   "elements": [
+    "f2464e95-5da9-4cd8-989c-21ec198d4ea2"
+   ],
+   "labels": [
+    "customization",
+    "owner-approval",
+    "simplicity-and-scope"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "6fbef80ecd06f96043ed4e73345a33a4c45ba70b2e61e6e1d6b525e026ee5e1a": {
@@ -1453,6 +1661,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "857cb0cd259bd87659e087e1f4801c57e33867a4f66531190b32c5ff81099007": {
+   "by": "terablade2001",
+   "elements": [
+    "d76c32cb-570a-4971-8658-7b0c0179eb8c"
+   ],
+   "labels": [
+    "agent-use",
+    "data-loss-protection"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "85a368b5641db98d4a482476f70167a5c158a54858e9faaf25187eeca0b05090": {
    "by": "terablade2001",
    "elements": [
@@ -1580,6 +1800,17 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "90549ec26bade115681efbfb10ab6fa70ffacf15ad19f8d3bfd3bd3bc8964b85": {
+   "by": "terablade2001",
+   "elements": [
+    "082fdaaa-fb52-4715-a515-decfd09b03d5"
+   ],
+   "labels": [
+    "agent-use"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "90b4c5497b3b27a5554c154d01a4252c222d1796b0faa793f333a294540cdbf8": {
    "by": "terablade2001",
    "elements": [
@@ -1626,6 +1857,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "963b757c3cc0780afbea1b9602d65de2ac311e5452c538132fb7040658e0767d": {
+   "by": "terablade2001",
+   "elements": [
+    "c1569848-406c-4f7c-a4fb-c7c14bee5601"
+   ],
+   "labels": [
+    "commit-and-push-checks",
+    "tamper-detection"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "9649fa98e4679b4822df37aa4094d408176792bb723c7f5f913b8df97e5526cc": {
    "by": "terablade2001",
    "elements": [
@@ -1660,6 +1903,18 @@
     "finding-content"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "9964489e617b70f2f146f6a8f15c7d4db3ba03e3db52f8ccf30502e186859530": {
+   "by": "terablade2001",
+   "elements": [
+    "3d6ac96d-99e9-470b-a348-a475a3232e96"
+   ],
+   "labels": [
+    "export-and-sharing",
+    "installation-and-environment"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "9c3ba38191752656b82a2eb9453dd2a189eacced8a9bf3e55262b105a41032b7": {
@@ -1899,6 +2154,31 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "ae9f3278b84ddb2a0a1c5633aec01a0ce3272e372c77f1acb7f6e2b63c883fa8": {
+   "by": "terablade2001",
+   "elements": [
+    "9b88bdfa-7812-48c9-adba-82600abf3ddf"
+   ],
+   "labels": [
+    "agent-use",
+    "ai-labelling",
+    "finding-content"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "af1c0d1ed9b1264e01e89c3f761a2622df993ec1ec29584b2c7c796f0f30fb70": {
+   "by": "terablade2001",
+   "elements": [
+    "3b86bd14-c193-49fd-b16b-ab8effefcbb2"
+   ],
+   "labels": [
+    "export-and-sharing",
+    "installation-and-environment"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "b12ba1316c3ce1df2d7db1658f38868a3a5a4f939c0ad63a45cf7cf8acf4b232": {
    "by": "terablade2001",
    "elements": [
@@ -2037,6 +2317,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "b8caed1a8faa2eef5be2a846417da047bce4a438f1d254fadb11ea976c9523e5": {
+   "by": "terablade2001",
+   "elements": [
+    "f5f22490-53da-451a-9b11-b7163a994b4a"
+   ],
+   "labels": [
+    "customization",
+    "permissions"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "ba1030168350370ec457cfd76efd3c76017f50b860b9996af8a678f5af764438": {
    "by": "terablade2001",
    "elements": [
@@ -2079,6 +2371,19 @@
     "querying-at-scale"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "bc9ade56428268118504795e060b069a93221eb478c47c311c6e182c797eb9de": {
+   "by": "terablade2001",
+   "elements": [
+    "c8435289-59b4-49ed-b2b4-b39d9bb99528"
+   ],
+   "labels": [
+    "diagram-drawing",
+    "owner-approval",
+    "simplicity-and-scope"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "bd0a6f81781bf6aff4f81fd7cad0a6d75fb4a436aafefe77e0d71b116c33e4e3": {
@@ -2357,6 +2662,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "cd30a4813cd4e1998d3250683a302f983a57789ef9e3a7737c92494c609f76a1": {
+   "by": "terablade2001",
+   "elements": [
+    "3e34bf60-e05f-49bc-8f64-27f3387a4c08"
+   ],
+   "labels": [
+    "editor-interaction",
+    "testing"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "cd7b62023881ee3dba0d3e4de29244112b155a05381eca43e93eaad7a0bcd679": {
    "by": "terablade2001",
    "elements": [
@@ -2381,6 +2698,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "ce1320860402f461ec797c4faedff5f661aad4eac491cc83f322468ad8f00198": {
+   "by": "terablade2001",
+   "elements": [
+    "ac570e90-b7e3-4f37-a3b0-b23183dc63a1"
+   ],
+   "labels": [
+    "installation-and-environment",
+    "signing"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "ce4faf04e4423b5521181a1d9c4e65fe18b5bc4749da39ad880061bd93702cce": {
    "by": "terablade2001",
    "elements": [
@@ -2402,6 +2731,18 @@
     "installation-and-environment"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "d2202dda68ae21453b7d0a8535e682bec68cc178757b1a0260f85ff6017ad6f9": {
+   "by": "terablade2001",
+   "elements": [
+    "fdfe75ae-479d-498b-8b53-484f78e19037"
+   ],
+   "labels": [
+    "customization",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "d32fde1873a1c466a564e725020384d6466e10e7ef67afe187d02f705733b37f": {
@@ -2566,6 +2907,28 @@
     "single-source-of-truth"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "dce9dfa6938acae922c9994a0ac172acdfae8bd5d239d7be27745692715bbe84": {
+   "by": "terablade2001",
+   "elements": [
+    "20b0bde5-42b1-4b16-9160-d2d7566db50c"
+   ],
+   "labels": [
+    "editor-interaction"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "de2705b11f2d767d8a5b06357d5a2f8b84cec85aa552f1fbfef91f049d6e8f99": {
+   "by": "terablade2001",
+   "elements": [
+    "15978f6b-b8c1-43ba-875a-83c2e2ccabea"
+   ],
+   "labels": [
+    "customization"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "df81ce5ff4c57f9bb67d505940ee8a275eeb649c8d2f237fcb725f81fdb2413e": {
@@ -3008,14 +3371,14 @@
  "promptVersion": 2,
  "rules": {},
  "stamp": {
-  "at": "2026-11-29T12:33:34Z",
-  "contentHash": "sha256:ef44ff3320ba4d121c703260ea9ef71149c9a0996d2141acee67ec3b406f480f",
-  "id": "9924a35b-91fd-430e-96a7-1fd4f55a99c2",
+  "at": "2026-11-29T13:10:45Z",
+  "contentHash": "sha256:addef161cf58d8b0f793e209238502e5dd464ae6a5d253f103c88f0b8214cc42",
+  "id": "1bf43431-4755-4a37-ba4a-509dc577cccd",
   "op": "batch:ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.la",
   "prev": [
-   "538ceaf6-8bd1-4e7e-bca6-199967567e0a"
+   "abcb1eb5-2b15-41d5-a6a6-8afef55b0258"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQE2ktCtmYCQ2MwYFdBW2MtW1CGzuAVm1qAkI+momAORJX3ReYdbDfLmChY\n1Rbbi1TSFwx+1N0roPdDYhiH4MaQg=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQHjdVBcTJYqNVfYaOruZQG84WQj499zkp+tm+iwWM1LsxDJOZAFkvzU5RD\nK1qkTA7EGKea2hc7/m5rbxsuRGJA8=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.4.0",
   "user": "terablade2001"

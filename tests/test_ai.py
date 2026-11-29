@@ -308,6 +308,14 @@ def test_ail06_commit_check_refuses_vocabulary_change_by_a_non_admin(repo, ada, 
     assert any("administrator" in f for e in report for f in e["findings"])
 
 
+def test_ail06_commit_check_refuses_findings_by_a_non_admin(repo, ada, keys, world):
+    fid = _finding(ada, "gap", [world["r2"]], ["The kiosk takes coins"])
+    commit(repo, "finding")
+    _forge(ada, keys, "bob", lambda ai: ai["findings"].pop(fid))
+    git(repo, "add", "-A")
+    assert any("administrator" in f for f in audit.check_staged(ada)[0])
+
+
 def test_ail06_commit_check_refuses_a_hand_edited_ai_file(repo, ada, world):
     commit(repo, "vocabulary")
     path = A.ai_path(ada.path)

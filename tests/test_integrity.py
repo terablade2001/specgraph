@@ -266,6 +266,21 @@ def test_chk01_02_hooks_run_locally(ada, base, repo, monkeypatch, only_key):
     assert p.returncode != 0 and "outside the tool" in p.stderr
 
 
+def test_doc06_a_project_starts_with_init_and_install_hooks(tmp_path, keys, monkeypatch, only_key):
+    """REQ-DOC-06: init and install-hooks are enough for a first checked commit (serve: test_use05_*)."""
+    only_key(keys["ada"])
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "config", "user.name", "Ada Lovelace")
+    git(tmp_path, "config", "user.email", "ada@example.org")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("SPECGRAPH_FILE", raising=False)
+    assert main(["init"]) in (0, None) and main(["install-hooks"]) in (0, None)
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "start")                           # the hook passes
+    m = M.load(str(tmp_path / "specmodel.json"))
+    assert m["users"]["Ada.Lovelace"]["role"] == "admin" and S.check_integrity(m) == []
+
+
 def test_chk03_audit_finds_bypassed_rules(ada, bob, eve, base, repo, keys):
     """REQ-CHK-03: history audit reports integrity, lock and identity violations."""
     commit(repo, "c1 ok")
