@@ -4,13 +4,19 @@ import os
 import subprocess
 
 
+# Settings of a repository that would make git start other programs while the tool only reads (security review 0.5.0)
+QUIET = ["-c", "core.fsmonitor=false", "-c", "log.showSignature=false"]
+# While an untrusted repository may be looked at (`serve --read-only`): no fetching of missing objects either
+OFFLINE = {"GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "none", "GIT_TERMINAL_PROMPT": "0"}
+
+
 class GitError(Exception):
     pass
 
 
 def git(cwd, *args, check=True, input_=None):
     try:
-        p = subprocess.run(["git"] + list(args), cwd=cwd, capture_output=True, input=input_,
+        p = subprocess.run(["git"] + QUIET + list(args), cwd=cwd, capture_output=True, input=input_,
                            stdin=None if input_ is not None else subprocess.DEVNULL)
     except OSError as exc:
         raise GitError("cannot run git: %s" % exc)

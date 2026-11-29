@@ -201,7 +201,7 @@ function refused() {
 function select(kind, id) { S.sel = id ? { kind, id } : null; S.multi = id && (kind === 'element' || kind === 'diagram') ? [id] : []; renderTree(); renderDiagram(); renderProps(); }
 /* What a diagram shows: elements (`nodes`) and other diagrams as boxes (`inner`, ADR-041), both by id. */
 const boxOf = (d, id) => d.nodes[id] || (d.inner || {})[id];
-const boxIds = (d) => Object.keys(d.inner || {}).filter((id) => S.model.diagrams[id]).concat(Object.keys(d.nodes));
+const boxIds = (d) => Object.keys(d.inner || {}).filter((id) => S.model.diagrams[id] && d.inner[id]).concat(Object.keys(d.nodes));
 /* Which of them an operation means. */
 const boxArg = (d, id) => (d.nodes[id] ? { element: id } : { inner: id });
 const removeOps = (ids) => ids.map((id) => ({ op: 'diagram.remove', args: Object.assign({ diagram: S.active }, boxArg(S.model.diagrams[S.active], id)) }));
@@ -698,12 +698,14 @@ function wrap(text, maxW, maxLines) {
   const words = String(text).split(/\s+/), lines = [];
   let cur = '';
   for (const w of words) {
+    if (lines.length > maxLines) break;
     const t = cur ? cur + ' ' + w : w;
     if (measure(t, 12) <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
   }
   if (cur) lines.push(cur);
   if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/.{0,2}$/, '…'); }
-  return lines.map((l) => { while (l.length > 2 && measure(l, 12) > maxW) l = l.slice(0, -2) + '…'; return l; });
+  return lines.map((l) => { l = l.slice(0, 1000);       // a box is at most 2000 wide; a very long word would take minutes to fit
+    while (l.length > 2 && measure(l, 12) > maxW) l = l.slice(0, -2) + '…'; return l; });
 }
 const centerOf = (n) => [n.x + n.w / 2, n.y + n.h / 2];
 /* Room the lock and notes badges take at the right end of the top line (badges: 0, 1 or 2). */

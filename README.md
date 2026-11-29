@@ -6,6 +6,9 @@ Requirements, decisions, risks, tests – any types you define – with typed li
 graphical editor in the browser. AI agents read them with queries and change them with commands. Every change is signed,
 and the history is Git.
 
+> **specgraph is a requirements and traceability model. It is not a task or agent orchestrator.** It holds what must be true,
+> why, and how that is checked. It does not plan work, run agents or call a language model.
+
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
@@ -139,7 +142,10 @@ Everything in detail, for you and your agent: [docs/AGENTS.md](docs/AGENTS.md).
   can also change the tool or the history: protect the branch if you need more. What the signatures prove and do not
   prove: ADR-003 in [docs/ADRS.md](docs/ADRS.md).
 - **Security.** The editor listens only on your machine, needs a one-time token and never runs content of a model. The tool never
-  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.4.0, not yet 0.5.0.
+  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.5.0.
+- **Repositories you do not trust.** `serve --read-only` starts no program that such a repository names. Other commands start
+  none of the known ones, but Git itself obeys the settings in its `.git` folder: do not work in an unpacked or shared one
+  you do not trust. A clone made by you is fine.
 - **Hooks can be skipped.** Run `python sg.py audit --all` now and then; it checks the whole history.
 - **Never edit the model file by hand.** If it happens: `git checkout -- specmodel.json`, or `python sg.py adopt` to take
   responsibility for the change.

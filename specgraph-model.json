@@ -3934,6 +3934,12 @@
      "x": 20,
      "y": 20
     },
+    "06273bca-3518-437e-b024-9be24b63fc13": {
+     "h": 100,
+     "w": 280,
+     "x": 480,
+     "y": 1460
+    },
     "1dddf775-9f4b-434e-9b32-d5d25a565353": {
      "h": 100,
      "w": 280,
@@ -5186,6 +5192,19 @@
    "status": "implemented",
    "stereotype": "ADR",
    "topic": "Ids and labels"
+  },
+  "06273bca-3518-437e-b024-9be24b63fc13": {
+   "fields": {},
+   "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
+   "label": "RISK-13",
+   "modified": {
+    "at": "2026-11-29T23:57:43Z",
+    "by": "terablade2001"
+   },
+   "notes": "A folder that was unpacked or shared can carry git settings that a clone never has. The tool switches off those known to start programs while reading, and serve --read-only fetches nothing; git may have others, and other commands still fetch for a partial clone (security review, points 22 and 26).",
+   "status": "open",
+   "stereotype": "RISK",
+   "topic": "The git settings of a repository that is not trusted start programs"
   },
   "069c4e68-89fa-4051-be3a-3755ab6b46e2": {
    "fields": {},
@@ -8287,10 +8306,10 @@
    "folder": "a55c39c1-66bf-497f-ad41-fd752ff3942a",
    "label": "CON-SCOPE",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-11-29T23:57:43Z",
     "by": "terablade2001"
    },
-   "notes": "Not in scope unless the owner asks: real-time collaboration, hosted servers, import or export of other tools' formats, full UML/SysML, mobile use, generated documents or files kept in the repository, MCP server, baselines, automatic diagram layout.",
+   "notes": "Not in scope unless the owner asks: real-time collaboration, hosted servers, import or export of other tools' formats, full UML/SysML, mobile use, generated documents or files kept in the repository, MCP server, baselines, automatic diagram layout.\nspecgraph is a requirements and traceability model, not a task or agent orchestrator: it does not plan work, run agents or call a language model (owner, 2026-11-30).",
    "status": "approved",
    "stereotype": "CONSTRAINT",
    "topic": "Simplicity first: every feature needs a justification"
@@ -13263,6 +13282,12 @@
    "target": "65f0f17e-7b0a-411d-a2e0-b81b01235547",
    "type": "implements"
   },
+  "d92154d1-2177-41ec-9a00-2846ea0e3b76": {
+   "label": "",
+   "source": "06273bca-3518-437e-b024-9be24b63fc13",
+   "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "type": "relates_to"
+  },
   "d94aa4d1-2cb7-4e31-a9ed-e82cf525d704": {
    "label": "",
    "source": "cd052d8c-c921-4666-8ca8-36b7febed1b1",
@@ -14070,14 +14095,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T23:27:39Z",
-  "contentHash": "sha256:4235bfe9f1b28a59a8f7fce68cc455f6f0e46753151d9a581befb0ee27671fc3",
-  "id": "0bf56c39-1df1-4283-a8a1-33b286430c85",
-  "op": "batch:element.create,element.update,link.create,link.create,link.delete,link.create,diagram.place,diagram.link,diagram.link,diagram.link",
+  "at": "2026-11-29T23:57:43Z",
+  "contentHash": "sha256:c2d30d33d0a420c0e29c28c6b9929c762e61888a733eda5b05606c216c9d3a92",
+  "id": "3e88e5b7-90f9-46c4-8b17-647cbdce53cf",
+  "op": "batch:element.create,link.create,diagram.place,element.update",
   "prev": [
-   "66bffb5a-2332-4ab7-939b-b2379b917529"
+   "0bf56c39-1df1-4283-a8a1-33b286430c85"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQBGsc1M+9YJjpdL6JqZuoCZZUHveSYHr3BvXeJObUH8r3acozxyzoihSc7\nQqB2QmxqIhgPeSLLtUh04h+al5XwU=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQPqEJhdbonybOkOd46lglXWcuC2ktxSTxvBWPhWkTvBxqIOUaG9aQZ4TSp\nGCJVbYmrMA+0wISJXB+ghk7F90dg4=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.5.0",
   "user": "terablade2001"

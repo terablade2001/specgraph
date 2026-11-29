@@ -551,6 +551,100 @@ def test_use19_viewing_needs_no_key_and_the_server_refuses_changes(ada, base, ke
         SV.serve(Store(path=str(outside / "bad.json")), 18774, open_browser=False, view_only=True)
 
 
+def _program(tmp_path, name):
+    """A program that leaves a mark when git starts it: (mark, command)."""
+    mark, script = str(tmp_path / ("ran-" + name)).replace("\\", "/"), str(tmp_path / (name + ".sh")).replace("\\", "/")
+    with open(script, "w", newline="\n") as fh:
+        fh.write("#!/bin/sh\necho ran > '%s'\n" % mark)
+    os.chmod(script, 0o755)
+    return mark, script
+
+
+def test_sec_reading_starts_no_program_named_by_the_repository(ada, base, repo, tmp_path, capsys):
+    """Security review 0.5.0: a repository that is not a clone (unpacked, shared) can carry settings that make git start
+    programs. Reading a model (history, sql, audit) must not start them."""
+    commit(repo, "one")
+    head, body = git(repo, "cat-file", "commit", "HEAD").split("\n\n", 1)
+    signed = head + "\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n iQ==\n -----END PGP SIGNATURE-----\n\n" + body
+    sha = subprocess.run(["git", "hash-object", "-t", "commit", "-w", "--stdin"], input=signed.encode(), cwd=repo, capture_output=True, check=True)
+    git(repo, "reset", "-q", "--soft", sha.stdout.decode().strip())
+    gpg, fsm = _program(tmp_path, "gpg"), _program(tmp_path, "fsmonitor")
+    git(repo, "config", "log.showSignature", "true")
+    git(repo, "config", "gpg.program", gpg[1])
+    git(repo, "config", "core.fsmonitor", "sh " + fsm[1])
+    git(repo, "log", "-1")                                                 # git itself does start it
+    assert os.path.exists(gpg[0])
+    os.remove(gpg[0])
+    for args in (["history", base["r2"]], ["sql", "select 1"], ["audit"], ["check", "--staged"], ["validate"]):
+        main(["--file", ada.path] + args)
+        assert not os.path.exists(gpg[0]) and not os.path.exists(fsm[0]), args
+
+
+def test_sec_the_viewer_fetches_nothing(ada, base, repo, tmp_path):
+    """A repository may claim that missing objects are to be fetched, with a program of its choice. The viewer of
+    `serve --read-only`, which may look at any model, does not fetch; the settings end with it."""
+    import threading
+    from specgraph import gitio, server as SV
+    commit(repo, "one")
+    blob = git(repo, "rev-parse", "HEAD:specmodel.json").strip()
+    mark = str(tmp_path / "ran-fetch").replace("\\", "/")
+    for k, v in (("core.repositoryformatversion", "1"), ("extensions.partialClone", "o"), ("remote.o.url", str(tmp_path).replace("\\", "/")),
+                 ("remote.o.promisor", "true"), ("remote.o.uploadpack", "echo ran > '%s'; false" % mark)):
+        git(repo, "config", k, v)
+    path = os.path.join(repo, ".git", "objects", blob[:2], blob[2:])
+    os.chmod(path, 0o600)
+    os.remove(path)
+    before = {k: os.environ.get(k) for k in gitio.OFFLINE}
+    real, opened = SV.start, []
+
+    def started(store, port=0, token=None):
+        opened.append(real(store, port, token="t"))
+        return opened[-1]
+    SV.start = started
+    try:
+        t = threading.Thread(target=SV.serve, args=(Store(path=ada.path), 18781, False), kwargs={"view_only": True}, daemon=True)
+        t.start()
+        while not opened or os.environ.get("GIT_ALLOW_PROTOCOL") != "none":
+            time.sleep(0.02)
+        req = urllib.request.Request(opened[0][1].split("#")[0] + "api/history?id=" + base["r2"])
+        req.add_header("X-specgraph-Token", "t")
+        with urllib.request.urlopen(req) as r:
+            assert r.status == 200
+        assert not os.path.exists(mark)
+        opened[0][0].shutdown()
+        t.join(10)
+    finally:
+        SV.start = real
+    assert {k: os.environ.get(k) for k in gitio.OFFLINE} == before
+
+
+def test_sec_a_damaged_model_is_answered_not_dropped(ada, base, tmp_path):
+    """A model that is damaged in a way nobody thought of gives an error message; the server goes on."""
+    import threading
+    m = json.load(open(ada.path, encoding="utf-8"))
+    for did, change in (("a", lambda d: d.update(name=7)), ("b", lambda d: d.update(folder=[1]))):
+        bad = json.loads(json.dumps(m))
+        f = next(iter(bad["folders"]))
+        bad["diagrams"] = {did: {"name": "n", "folder": f, "nodes": {}, "links": {}}}
+        change(bad["diagrams"][did])
+        path = str(tmp_path / "bad.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(bad, fh)
+        st = Store(path=path)
+        st.view_only = True
+        httpd, url = start(st, 18785, token="t")
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            req = urllib.request.Request(url.split("#")[0] + "api/search?q=n")
+            req.add_header("X-specgraph-Token", "t")
+            with pytest.raises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(req)
+            assert e.value.code == 400
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+
 def test_use19_command_line(ada, monkeypatch):
     """The option of serve reaches the server."""
     from specgraph import server as SV

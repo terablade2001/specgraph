@@ -1,14 +1,11 @@
-# Security review of specgraph 0.4.0
-
-> **0.5.0 is not reviewed.** It changed some of the files listed at the end; this document does not cover those.
+# Security review of specgraph 0.5.0
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
-- **Date:** 2026-11-23; updated 2026-11-29.
-- **Version:** 0.4.0, branch `3-Support_optimized_AI_synergy`. First at commit `e8a2fcb` plus the
-  fixes of points 1 to 5; the update covers everything changed up to commit `b3e9f96` plus the fixes of points 16 to
-  19, committed together with this document. The files and hashes are listed at the end.
-- **Builds on:** the review of 0.3.1 (2026-11-21, Claude, model Opus 5.5). Everything changed since 0.3.1 was read
-  and tried again; the unchanged files were checked against their 0.3.1 hashes and not re-read line by line.
+- **Date:** 2026-11-30 (0.5.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
+- **Version:** 0.5.0, branch `5-Editor_improvements_and_diagrams_in_diagrams`, commit `4e6de77` plus the fixes of points 22 to 25,
+  committed together with this document. The files and hashes are listed at the end.
+- **Builds on:** the reviews of 0.3.1 and 0.4.0 (Claude, model Opus 5.5). Everything changed since 0.4.0 was read and tried; the
+  unchanged files were checked against their 0.4.0 hashes and not read again line by line.
 - **Question asked:** does the software do harm on purpose (steal data, communicate in secret, run hidden
   code), and does it have security weaknesses?
 
@@ -18,26 +15,36 @@
 - It is **not a cryptographic signature**. An AI model holds no signing key. The statement is tied to the
   code by the file hashes at the end. If a file's hash differs, this review does not cover that file.
 - It is **not a certification, a guarantee or an independent audit**. Claude models wrote this code, the same
-  model version wrote most of the 0.4.0 changes and this review. No human security specialist has reviewed it.
+  model version wrote most of the changes of 0.4.0 and 0.5.0 and this review. No human security specialist has reviewed it.
 - A review can show that problems were not found. It cannot prove that none exist.
 
 ## Result
 
-**No harmful behaviour was found.** The new code (the SQLite index and `sql` command, the AI labels file, its
-merge driver, work packets and findings) contains no network code, starts no program other than `git`, reads no
-private key, and runs no text from the model or from an agent as a program. Its only new library is Python's own
-`sqlite3`.
+**No harmful behaviour was found.** The changes of 0.5.0 contain no network code, start no program other than `git`,
+`ssh-keygen` and `ssh-add`, read no private key, and run no text from a model as a program. No library was added.
 
-**No high-severity weakness was found. One medium-severity and eight low-severity weaknesses were found and are fixed in
-this version**, each with a test (points 1 to 5 and 16 to 19). No known weakness is left open; what the tool does not
-protect against by design is in points 6 to 15, 20 and 21. The medium one (point 19, a removed model could be taken over
-when added again) exists since 0.3.1 and the earlier reviews missed it.
+**No high-severity weakness was found. One medium-severity and three low-severity weaknesses were found in 0.5.0 and are fixed**,
+each with a test (points 22 to 25). The medium one (point 22) also exists in 0.4.0, and the earlier reviews missed it. The nine
+weaknesses of the review of 0.4.0 (points 1 to 5 and 16 to 19) remain fixed. No known weakness is left open; what the tool does not
+protect against by design is in points 6 to 15, 20, 21 and 26.
 
 **Who this is safe for:** people who trust each other, working on a repository only they can push to, best with a protected
 branch. There the checks mainly catch accidents. **Not safe for:** letting people you do not trust push. They can change the
 tool, its hooks or the history, and whoever opens a repository to them must protect the branch and review every change.
 
-## What changed since 0.3.1
+## What changed since 0.4.0
+
+- `serve --read-only` (ADR-042; `server.py`, `store.py`, `cli.py`): opens any readable model without a key. The server refuses every
+  POST after checking token and host; `state` does not ask `ssh-agent`. This is new exposure: until now a model opened in the
+  editor only for someone registered in it, so models from strangers were rarely shown.
+- Diagrams on diagrams and their colour (ADR-041, ADR-043; `ops.py`, `validate.py`, `index.py`): two optional entries of a diagram,
+  `inner` and `color`, checked in the operations and in validation; one more table in the index.
+- Search also returns diagrams (`query.py`).
+- The page (`app.js`, `style.css`, `index.html`): queue of changes, read-only switch, save light, full screen, panes, shortcuts,
+  grouped search, fading, drawing of the boxes. No string-built HTML; colours pass the `#rrggbb` check; new browser settings hold
+  no model data.
+
+## What changed in 0.4.0 (since 0.3.1)
 
 - `specgraph/index.py` (new): builds a derived SQLite database from the model in `.specgraph/` next to it, and runs
   one read-only query for `sg.py sql`: database opened read-only, `PRAGMA query_only`, an authorizer that allows
@@ -62,15 +69,34 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 
 | Area | Finding |
 |---|---|
-| Network | Unchanged: only the local editor server on `127.0.0.1`. The new code opens no connection. |
+| Network | Unchanged: only the local editor server on `127.0.0.1`. The new code opens no connection; `serve --read-only` also keeps git from fetching. |
 | Programs it starts | `git`, `ssh-keygen`, `ssh-add` (argument lists, no shell); through git its own hooks and **two** merge drivers, which run `sg.py`. Nothing else. |
 | Files it reads | As in 0.3.1, plus the AI file and its log, the derived index in `.specgraph/`, and files an agent or user passes to `ai apply --ops-file`. |
-| Files it writes | As in 0.3.1, plus: `.specgraph/` next to the model (the index, its temporary build file and a `.gitignore` with `*`), the AI file and its log (only through `ai apply`, `ai resolve` or the merge driver), packet files given with `--out`, and the `.gitattributes` lines and merge-driver setting for the AI file (only on `install-hooks`). |
+| Files it writes | `serve --read-only` writes nothing. Otherwise as in 0.3.1, plus: `.specgraph/` next to the model (the index, its temporary build file and a `.gitignore` with `*`), the AI file and its log (only through `ai apply`, `ai resolve` or the merge driver), packet files given with `--out`, and the `.gitattributes` lines and merge-driver setting for the AI file (only on `install-hooks`). |
 | Secrets | Unchanged: no private key or passphrase is read; signing goes through `ssh-agent`. |
 | Dynamic code | None in the new code. Text from the model and from agents is stored, compared or shown, never run. A finding's `ops` is a suggestion stored as data; the tool never runs it. |
 | Dependencies | Python standard library only (`sqlite3` is part of it). |
 
-## How it was checked
+## How 0.5.0 was checked
+
+1. **Reading the code.** All changes since 0.4.0 in `specgraph/` were read (about 130 added lines of Python and 420 of the page) and
+   searched for network, process, file, environment, dynamic-code and string-built-HTML calls.
+2. **Trials** (written for this review, not kept in the repository):
+   - A repository with hostile settings for eight programs (signature check, pager, file monitor, diff, text conversion, two
+     filters, upload program), read through the viewer and six commands: this found point 22. After the fix, none was started.
+   - 26 hostile or damaged models in the viewer, in Chrome and through nine requests each: markup and control characters in every
+     name, colours with CSS, boxes with text, huge, negative or missing sizes, names of JavaScript's own properties, missing
+     parts, cycles, forged stamps. No script ran, nothing was requested from another host, no file changed, and the server kept
+     answering. This found points 23 and 24. A damaged model can still show an incomplete page.
+   - 15 requests to get around the viewer (other methods, paths, headers, no or a wrong token, foreign host): none changed
+     anything; the file and its folder were the same afterwards.
+3. **Watching what it does.** The 242 tests without a browser were run with a Python audit hook in every Python process they
+   started. Every connection went to `127.0.0.1`. The programs started were `git`, `ssh-keygen`, `ssh-add`, `ssh-agent` (by the
+   tests) and Python. Every file written was inside the tests' or the tool's temporary folders or git's merge files.
+4. **Tests.** All 271 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). Four were added by this
+   review (`test_sec_*` in `test_integrity.py` and `test_ui_views.py`).
+
+## How 0.4.0 was checked
 
 1. **Reading the code.** Everything changed since 0.3.1 was read (`git diff` against 0.3.1, about 1 800 added lines
    of Python, plus the page change). The new modules were searched for every network, process, file, environment,
@@ -152,7 +178,31 @@ The next four were found and fixed in the update of 2026-11-29; points 16 and 18
     its last earlier version, also through an unreadable version, a link or a merge, and a model that was ever listed must
     have its line (`test_int06_*`).
 
-### New limits
+The next four were found and fixed in the review of 0.5.0:
+
+22. **Medium: reading a model could start programs named by the repository.** Git obeys the settings in `.git/config`. A clone never
+    carries them, but a folder that was unpacked or shared can. Tried: `log.showSignature` with `gpg.program` ran a program on
+    `history`, `audit` and the history in the editor; `core.fsmonitor` ran one on `sql` and the commit check; a repository that claims
+    to be a partial clone ran its `uploadpack` when an object was missing. The code of 0.4.0 does the same. It became more likely with
+    `serve --read-only`, which invites to look at any model. **Fix:** every git call switches the first two off; `serve --read-only`
+    also forbids fetching (`test_sec_reading_starts_no_program_named_by_the_repository`, `test_sec_the_viewer_fetches_nothing`).
+    See point 26 for what remains.
+23. **Low: a very long word stopped the page.** Fitting a word of 300 000 characters into a box took minutes. Only the tab of the
+    person who opens such a model is affected. **Fix:** words are cut first
+    (`test_sec_a_very_long_name_does_not_stop_the_page`).
+24. **Low: some damaged models made the server drop a request** and print a traceback. **Fix:** it answers with an error
+    (`test_sec_a_damaged_model_is_answered_not_dropped`).
+25. **Low: a colour with a line break at its end was accepted** by validation (`$` matches before one). The page has its own, stricter
+    check, so nothing came through. **Fix:** exact match (`test_dgm17_colour`).
+
+### Limit of reading other people's repositories
+
+26. **Git decides what it starts.** The settings known to start programs while reading are switched off (point 22), but a later
+    version of git may have others, and commands other than `serve --read-only` still fetch missing objects of a partial clone with
+    the program its settings name. Git hooks, filters and drivers run when *you* commit or check out there. Do not work in a
+    repository folder that you did not clone yourself and do not trust.
+
+### New limits in 0.4.0
 
 6. **The AI merge trusts the users of both sides.** Like the model merge (ADR-031), the AI merge driver checks each
    side's signature against the users known on either side and in the working file, and signs the result as the
@@ -197,7 +247,8 @@ The next four were found and fixed in the update of 2026-11-29; points 16 and 18
 ## Not covered
 
 - Python, SQLite, Git, OpenSSH and the browser themselves.
-- Linux and macOS: everything was run on Windows 11 with Python 3.13, SQLite 3.53, Git for Windows and Chrome.
+- Linux and macOS: everything was run on Windows 11 with Python 3.13, SQLite 3.53, Git for Windows 2.45 and Chrome.
+- `pip install uv` and what `uv` installs (the README's start): programs of others.
 - The language models agents use, and the agents' own tools; what an agent does outside `sg.py` is outside this
   review.
 - `evals/` (evaluation scripts and recorded results, not part of the tool) beyond checking that no private key is
@@ -208,7 +259,7 @@ The next four were found and fixed in the update of 2026-11-29; points 16 and 18
 
 ## Reviewed files
 
-41 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
+43 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
 them against `git ls-files -s`.
 
 | File | Git object id |
@@ -219,29 +270,29 @@ them against `git ls-files -s`.
 | `sample/build_sample.py` | `1d2198c4fc2789e364ee3b7a925e875222d49e8f` |
 | `sample/build_synthetic.py` | `3028996e4fd00b42fdf2713e07fb632cb07ced65` |
 | `sg.py` | `368f799da2624a4ef9d5d68039b61bce277ad6fd` |
-| `specgraph/__init__.py` | `1979722cbb2e0e503b0066fb3ef646d2fc7c0e8e` |
+| `specgraph/__init__.py` | `e208c3a061b199f997addf284b988977bb8f1c2f` |
 | `specgraph/__main__.py` | `8dc43872898801f27d1945e099aac3bdc255c005` |
 | `specgraph/ai.py` | `269e89cb950eba7d149ae8250f10332c716d3ee9` |
 | `specgraph/audit.py` | `7101d68b3020abd56bbc41ed4cd674beaded7cf5` |
-| `specgraph/cli.py` | `9980ec6da519fa29bf86b65b4eccc7eb55b9e5ea` |
+| `specgraph/cli.py` | `0f39488fc84f875fb02be24971d29aaadc6c7eaf` |
 | `specgraph/defaults.py` | `78e6545ddfb929c87ffb9448e9f5fe83768accd1` |
-| `specgraph/gitio.py` | `8c649f02191bcb8d3b4dcc37f94e1f05c3d4ee9f` |
+| `specgraph/gitio.py` | `9e93d2ef08b304a4f842c1397b6999c38e669ce3` |
 | `specgraph/history.py` | `a798ea78ead91c371a86fe7ce8ba799761704784` |
 | `specgraph/hooks.py` | `250c71c62a600ed6c0eac6417c714b491eef4770` |
-| `specgraph/index.py` | `e5f75c3eb2391a79714033958afeaac06fd2e0e8` |
+| `specgraph/index.py` | `7589366f90ea603eb9a0cbedd88b4cf5b97ff975` |
 | `specgraph/merge.py` | `2c0589dcd40b6d18b4cc22755ff5550f52494854` |
 | `specgraph/model.py` | `1ba7b04b00c28d8e807cc34b009c5fd634eef9a0` |
-| `specgraph/ops.py` | `8f03724e2ca6a97ae2dbef67549fcf4d8f99ff7b` |
-| `specgraph/query.py` | `9e6309872dcd4da72a4eeee37d2b718d1f4d33b2` |
+| `specgraph/ops.py` | `044659c154f2fe4ea847af1aa574598384a9a78f` |
+| `specgraph/query.py` | `a1e3d094877889a48f1a2e2fd426356103319a32` |
 | `specgraph/rules.py` | `e2fedf80844b10b5b019c8fe13768b435d550c53` |
-| `specgraph/server.py` | `1f22c58051edd8b5074801f1c754caaa43e9badb` |
+| `specgraph/server.py` | `8f2e06deca1727e3012f2b4bdf588e4ab7048821` |
 | `specgraph/stamp.py` | `42c0a2897f9632c245efabe7d0479c5ddd685407` |
-| `specgraph/store.py` | `a3f073e97ccf3ae8fdb3fe11804390330ae0bd96` |
-| `specgraph/validate.py` | `5c2a77fd7d971c4ba3b5f9bd12e8a8f83ddd9ff9` |
-| `specgraph/web/app.js` | `6364cc4e9a7c672d861c508938a4528a6a3d097d` |
+| `specgraph/store.py` | `6aabbc3365b25b80aa7ada1f933735fabe6186d4` |
+| `specgraph/validate.py` | `e2090b28abbf31f016bf09c2d07e5a8f90d7654a` |
+| `specgraph/web/app.js` | `2bf0fa6acc16ef53b9271765076fa1bae08777ca` |
 | `specgraph/web/favicon.svg` | `8b45d7c799fdde7aa783ce28d9f6c37596926cad` |
-| `specgraph/web/index.html` | `f65a8e5d77865af4bc8348584910f9dc5d124f5e` |
-| `specgraph/web/style.css` | `6148e5f997010c9db90fb2088da9d69bc88bf027` |
+| `specgraph/web/index.html` | `476c8da013a01f9df740ebdfa42dfae584a90969` |
+| `specgraph/web/style.css` | `c21f7e2413b5b03de31610cb09aefa0b0f8c5c23` |
 | `tests/conftest.py` | `1555d157ab8f95c6db45a844b8ebc2f2fc7b80d7` |
 | `tests/test_ai.py` | `43fcb2c3751b485f9f4e373a8e0818906f4f0d94` |
 | `tests/test_changes.py` | `0600fe14ef624d7d2d3345245abf167d54960ea1` |
@@ -249,8 +300,10 @@ them against `git ls-files -s`.
 | `tests/test_descriptions.py` | `e162f905bddd348400511749fdc80ca032ecb2e4` |
 | `tests/test_example.py` | `c8634f58c44151ad09d8dbac5dbeb93253641816` |
 | `tests/test_index.py` | `6744a62559fcf0ea04f0edbdb2d6630d157b7365` |
-| `tests/test_integrity.py` | `c301f8caa775eadf86292fdf9dfd27792cfa1b39` |
+| `tests/test_inner.py` | `1f2825c5d591fa627b04b8db1820eb3e272faa4a` |
+| `tests/test_integrity.py` | `5357eec4c8beb073f5267a8617e332417b63b406` |
 | `tests/test_models.py` | `a957b85423bdce5292a611ced507cfa931237d52` |
 | `tests/test_sql.py` | `4584ceec86b4dc668720d450bc1a9afe22669642` |
 | `tests/test_synthetic.py` | `1bca8cc586af59f7b05a57e39b04f8f5f8c8c037` |
 | `tests/test_ui.py` | `5f60d6fb828ed4a427800e1e536189094ea797ea` |
+| `tests/test_ui_views.py` | `bb65a93950ba527e134349108a04dba33e791f7c` |

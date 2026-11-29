@@ -7,7 +7,8 @@ rules, risks, tests, ideas, …) and typed links between them, kept as a linked 
 **one JSON file in the Git repo** (`specmodel.json`). People edit it in a local browser
 editor; agents read it through the tool's read-only commands and change it through a command.
 
-Simplicity is a primary goal. This is not a general UML tool. Every feature beyond
+It is a requirements and traceability model, not a task or agent orchestrator. Simplicity is a primary goal. This is not a
+general UML tool. Every feature beyond
 `docs/` requirements needs a justification.
 
 ## Hard rules
@@ -286,5 +287,5 @@ specmodel.example.json  stored example model (output of build_example.py)
 
 ## Not in scope (do not build unless asked)
 
-Real-time collaboration, hosted servers, import/export of other tools' formats, full UML/SysML, mobile use,
+Planning of tasks or orchestration of agents, real-time collaboration, hosted servers, import/export of other tools' formats, full UML/SysML, mobile use,
 generated documents or files kept in the repository (the derived index of ADR-032 lives outside git), MCP server, baselines, automatic diagram layout.

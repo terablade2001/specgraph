@@ -585,3 +585,14 @@ def test_dgm17_src09_colour_and_search_of_diagrams(sample, page_for):  # noqa: F
     until(pg, "S.panel.data.length === 3")
     assert pg.locator("#panel .res").count() == 3 and pg.input_value("#qst") == "@diagram"
     assert pg.locator("#panel .grp").get_attribute("data-type") == "@diagram" and errors == []
+
+
+def test_sec_a_very_long_name_does_not_stop_the_page(sample, page_for):  # noqa: F811
+    """Security review 0.5.0: a model from anywhere may hold a word of any length; drawing it took minutes."""
+    dg = diagrams(sample)
+    do(sample, "diagram.place", diagram=dg["Numbering"], inner=dg["Decisions"], x=20, y=520)
+    pg, errors = page_for(sample)
+    took = pg.evaluate("""([a, b]) => { S.model.diagrams[b].name = 'x'.repeat(300000);
+        S.model.elements[Object.keys(S.model.diagrams[a].nodes)[0]].topic = 'y'.repeat(300000);
+        const t = performance.now(); openDiagram(a); return performance.now() - t; }""", [dg["Numbering"], dg["Decisions"]])
+    assert took < 5000 and errors == []

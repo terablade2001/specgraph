@@ -6,7 +6,18 @@ Changes of the tool that a user or an agent can notice, newest first. The versio
 ## 0.5.0 — 2026-11-30
 
 Design: ADR-041 to ADR-043 (approved or chosen by the owner, 2026-11-29 and 2026-11-30). The file format does not change: 0.4.0 and 0.5.0 can be used on the same
-model. The security review does not cover this version yet.
+model. The security review (`docs/SECURITY-REVIEW.md`) covers this version.
+
+### Security
+
+Found by the security review, each with a test:
+
+- **Medium:** a repository that is not a clone made by you (unpacked or shared) can name programs in its settings, and git
+  started them while the tool only read a model (`history`, `sql`, `audit`, the commit check, the history in the editor). 0.4.0 has
+  it too. The tool now switches off the settings concerned, and `serve --read-only` lets git fetch nothing.
+- **Low:** a very long word in a name or topic stopped the editor page for minutes.
+- **Low:** some damaged models made the server drop a request instead of answering with an error.
+- **Low:** a colour with a line break at its end was accepted.
 
 ### Added
 

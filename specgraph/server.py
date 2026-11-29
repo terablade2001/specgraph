@@ -79,7 +79,7 @@ def make_handler(store, token):
                 self._send(200, self._get(url.path, q))
             except StoreError as exc:
                 self._send(409, {"error": str(exc), "code": exc.code})
-            except (KeyError, ValueError) as exc:
+            except (KeyError, ValueError, TypeError, AttributeError) as exc:  # or a damaged model
                 self._send(400, {"error": "bad request: %s" % exc})
 
         def _get(self, path, q):
@@ -183,6 +183,9 @@ def serve(store, port=8765, open_browser=True, undo=DEFAULT_UNDO, view_only=Fals
             raise StoreError("%s\nTo look at the model without a key: serve --read-only" % exc, exc.code)
         store.undo_steps = max(0, min(undo, 1000))
     httpd, url = start(store, port)
+    was = {k: os.environ.get(k) for k in gitio.OFFLINE}
+    if view_only:
+        os.environ.update(gitio.OFFLINE)  # any model may be looked at, so its repository is not trusted
     print("%s %s running. Open:\n  %s\nPress Ctrl+C to stop." % (
         TOOL_NAME, "viewer (read-only)" if view_only else "editor", url))
     if open_browser:
@@ -193,3 +196,8 @@ def serve(store, port=8765, open_browser=True, undo=DEFAULT_UNDO, view_only=Fals
         print("\nstopped")
     finally:
         httpd.server_close()
+        for k, v in was.items() if view_only else ():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
