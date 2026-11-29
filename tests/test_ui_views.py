@@ -215,6 +215,7 @@ def test_use15_read_only(sample, page_for):  # noqa: F811
     assert node.bounding_box() == b and pg.evaluate("selNodes()") == [e]          # selected, not moved
     assert pg.locator("#canvas [data-kind=resize], #canvas [data-kind=connect]").count() == 0
     assert pg.locator("#props textarea").first.is_disabled() and pg.locator("#btnUndo").is_disabled()
+    assert pg.evaluate("[...document.querySelectorAll('#props input, #props select, #props textarea')].every((f) => getComputedStyle(f).backgroundColor === 'rgb(229, 231, 235)')")
     pg.keyboard.press("Delete")
     pg.keyboard.press("Control+z")
     pg.evaluate("(e) => Promise.all([op('element.update', { id: e, notes: 'x' }), undo(), adopt(), deleteElement(e)])", e)

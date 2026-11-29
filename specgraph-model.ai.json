@@ -3471,6 +3471,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "f27b1cf3ac46967ce9557162a0843db9a98ce9d30df2e68872580e41a2322f51": {
+   "by": "terablade2001",
+   "elements": [
+    "e3d8ceb1-11d2-4642-aac6-f3990acd0366"
+   ],
+   "labels": [
+    "documentation",
+    "editor-interaction",
+    "installation-and-environment"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "f4aa3f7973b74fbf5585ac969cf2bd60fa3e8e28789917b6724b1dc8b74b3bf4": {
    "by": "terablade2001",
    "elements": [
@@ -3564,6 +3577,19 @@
     "single-source-of-truth"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "fa78c2164c060abb3d9f05607a6990c280317d191358688ecc8e93b9e63c1524": {
+   "by": "terablade2001",
+   "elements": [
+    "c82a17ba-38f7-4cd4-962a-005dc55e57e1"
+   ],
+   "labels": [
+    "agent-use",
+    "documentation",
+    "installation-and-environment"
+   ],
+   "model": "Claude Opus 5.5",
    "v": 1
   },
   "fa831f67546cb4f57b983c4f267805bc067abbe651795096e91a58c5fa9b6a14": {
@@ -3664,14 +3690,14 @@
  "promptVersion": 2,
  "rules": {},
  "stamp": {
-  "at": "2026-11-29T23:08:18Z",
-  "contentHash": "sha256:7e01eacb79b31bea3bf7767d42166d1f1e3543ddaf3662fc6ae27ee4d15173d7",
-  "id": "fd8f52b3-0047-4935-9a58-8bd975d09f2c",
-  "op": "batch:ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.la",
+  "at": "2026-11-29T23:28:37Z",
+  "contentHash": "sha256:3b79e93c28aa27552ae08c62d9ef1178fcaa99ee9e499185852728803240f530",
+  "id": "43e033ac-82af-4eb3-9399-d695fe3971e6",
+  "op": "batch:ai.label.set,ai.label.set",
   "prev": [
-   "7ad85a80-6573-46c5-b7d1-accf0657816b"
+   "fd8f52b3-0047-4935-9a58-8bd975d09f2c"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQEzgyXkFphahpyONIOUKyqfuX2+8DMTrOHHFDEJCB7Q4XHBT9ufDcqyCSf\nC6slciI56ttnRG+8XJ+k8AQSXwKA0=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQLIbIqj9WLGPXpbChv930wjuLxZEgLb+qWcozTmHGsmcKbObHSysHdo3Ve\nEbX889jCZIv69cPOBf/JfqikdomAY=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.5.0",
   "user": "terablade2001"

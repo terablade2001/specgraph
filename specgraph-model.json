@@ -1080,10 +1080,10 @@
     "0b938342-2b45-4345-941b-d65b36a53582": {
      "routing": "straight"
     },
-    "3fbd8657-f6f7-4666-9f8d-0ef96c322122": {
+    "2afdae08-448a-4a65-96e5-4d16d834ffff": {
      "routing": "straight"
     },
-    "447b17ce-0e6a-45f7-9f91-462bfcf64997": {
+    "3fbd8657-f6f7-4666-9f8d-0ef96c322122": {
      "routing": "straight"
     },
     "48407e29-a29f-4380-8b6f-ca73122cdc7c": {
@@ -1129,6 +1129,12 @@
      "routing": "straight"
     },
     "c7c2c2dc-52a1-4721-a5b6-485f9f106ff0": {
+     "routing": "straight"
+    },
+    "de687a02-ed35-489c-903e-3d2f23f13934": {
+     "routing": "straight"
+    },
+    "e44d43fb-546e-46e1-ad15-a8ba77376cd6": {
      "routing": "straight"
     },
     "f1714ec3-4727-4d1b-9bdd-26e1303b85b3": {
@@ -1292,6 +1298,12 @@
      "w": 260,
      "x": 600,
      "y": 540
+    },
+    "e3d8ceb1-11d2-4642-aac6-f3990acd0366": {
+     "h": 80,
+     "w": 280,
+     "x": 20,
+     "y": 1380
     },
     "e4c0d234-08a5-4c0a-86b5-462a7013fc3a": {
      "h": 80,
@@ -8164,13 +8176,13 @@
    "folder": "3bbd0504-88ea-4eb7-a446-187c981fcf3b",
    "label": "DOC-README",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-11-29T23:27:39Z",
     "by": "terablade2001"
    },
    "notes": "",
    "status": "implemented",
    "stereotype": "DOC",
-   "topic": "User guide"
+   "topic": "Start page: first steps, what the tool does, how to use the AI layer"
   },
   "c8435289-59b4-49ed-b2b4-b39d9bb99528": {
    "fields": {},
@@ -8646,6 +8658,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Parallel labelling merges without a person"
+  },
+  "e3d8ceb1-11d2-4642-aac6-f3990acd0366": {
+   "fields": {
+    "path": "docs/GUIDE.md"
+   },
+   "folder": "3bbd0504-88ea-4eb7-a446-187c981fcf3b",
+   "label": "DOC-GUIDE",
+   "modified": {
+    "at": "2026-11-29T23:27:39Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "DOC",
+   "topic": "User guide: setup, editor, branches, checks"
   },
   "e4c0d234-08a5-4c0a-86b5-462a7013fc3a": {
    "fields": {
@@ -9996,6 +10023,12 @@
    "target": "d76c32cb-570a-4971-8658-7b0c0179eb8c",
    "type": "implements"
   },
+  "2afdae08-448a-4a65-96e5-4d16d834ffff": {
+   "label": "",
+   "source": "e3d8ceb1-11d2-4642-aac6-f3990acd0366",
+   "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
+   "type": "documents"
+  },
   "2b3be044-cd31-4eb7-80a1-13d08f81f29e": {
    "label": "",
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
@@ -10421,12 +10454,6 @@
    "source": "f1799205-0e06-4e41-a3e7-b0515705e2ac",
    "target": "ef04fcca-5343-47ad-b7c3-c97712dc2654",
    "type": "implements"
-  },
-  "447b17ce-0e6a-45f7-9f91-462bfcf64997": {
-   "label": "",
-   "source": "c82a17ba-38f7-4cd4-962a-005dc55e57e1",
-   "target": "3478d63c-45d0-4226-80a1-6b84c2ec94f7",
-   "type": "documents"
   },
   "44c65088-9067-409d-9963-ad11ca478394": {
    "label": "",
@@ -13368,6 +13395,12 @@
    "target": "e7ac6195-752b-4dab-96f9-efc122a4e246",
    "type": "verifies"
   },
+  "de687a02-ed35-489c-903e-3d2f23f13934": {
+   "label": "",
+   "source": "c82a17ba-38f7-4cd4-962a-005dc55e57e1",
+   "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
+   "type": "documents"
+  },
   "df007839-432c-4d95-8efc-6558d3b8c4b7": {
    "label": "",
    "source": "5002dd1f-7170-4008-8f8f-b9798951d009",
@@ -13439,6 +13472,12 @@
    "source": "930e69d4-148c-4325-9f1f-174828da38cb",
    "target": "17e5f7a3-d8e4-47d2-a404-e23ed962a459",
    "type": "implements"
+  },
+  "e44d43fb-546e-46e1-ad15-a8ba77376cd6": {
+   "label": "",
+   "source": "e3d8ceb1-11d2-4642-aac6-f3990acd0366",
+   "target": "3478d63c-45d0-4226-80a1-6b84c2ec94f7",
+   "type": "documents"
   },
   "e506c284-ff0e-49bb-9775-a707a826e7dc": {
    "label": "",
@@ -14031,14 +14070,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T23:06:37Z",
-  "contentHash": "sha256:bb6b5cb8c8039b8ed5ccdde0c5165c86a2d4910b998ddcf060a86da6d1c15c24",
-  "id": "66bffb5a-2332-4ab7-939b-b2379b917529",
-  "op": "batch:diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.place,diagram.link,diagram.link,diagram.link,diagram.link,diagram.link,diagram.l",
+  "at": "2026-11-29T23:27:39Z",
+  "contentHash": "sha256:4235bfe9f1b28a59a8f7fce68cc455f6f0e46753151d9a581befb0ee27671fc3",
+  "id": "0bf56c39-1df1-4283-a8a1-33b286430c85",
+  "op": "batch:element.create,element.update,link.create,link.create,link.delete,link.create,diagram.place,diagram.link,diagram.link,diagram.link",
   "prev": [
-   "8fba6cbd-a911-47e4-8bd4-d8a395025ef2"
+   "66bffb5a-2332-4ab7-939b-b2379b917529"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQHeQ6//dDXK7mrmrliTNbcm6nJNN+SBN9J+fKQ+VlISw5HynWpCVibcjAd\n2Xz4DV060mKrZneMgktPTd7Px3kAE=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQBGsc1M+9YJjpdL6JqZuoCZZUHveSYHr3BvXeJObUH8r3acozxyzoihSc7\nQqB2QmxqIhgPeSLLtUh04h+al5XwU=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.5.0",
   "user": "terablade2001"

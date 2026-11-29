@@ -3,10 +3,10 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
-## 0.5.0 — 2026-11-30, merged but not released
+## 0.5.0 — 2026-11-30
 
 Design: ADR-041 to ADR-043 (approved or chosen by the owner, 2026-11-29 and 2026-11-30). The file format does not change: 0.4.0 and 0.5.0 can be used on the same
-model. There is no security review of this version; the next release gets one that covers it.
+model. The security review does not cover this version yet.
 
 ### Added
 
@@ -20,6 +20,8 @@ model. There is no security review of this version; the next release gets one th
   For agents: `diagram.update` takes `color`.
 - **Search finds diagrams** by name and id, in the editor (a group of their own, and *Diagram* as the type) and with
   `sg.py search`, which returns them after the elements as entries with `"kind": "diagram"`.
+- **Documentation:** a shorter `README.md` with a two-minute start, pictures of `specgraph-model.json`, and when to build and check
+  the vocabulary and the labels of the AI layer. The details moved to `docs/GUIDE.md`.
 - **Read-only** (top bar): while it is ticked, nothing can be changed in this browser. The browser remembers it. It
   prevents accidents; it does not protect the file.
 - **Full screen** (top bar): only the top bar and the diagram stay, also in the browser's own full screen.
@@ -49,6 +51,7 @@ model. There is no security review of this version; the next release gets one th
   meanwhile, and a text being typed in the properties is kept. When someone else changed the file, the waiting changes
   are refused together, and the message says how many.
 - The editor no longer says "The model file changed — reloaded" about its own change.
+- Fields that cannot be edited have a grey background.
 - Nodes and bends could be dragged in the editor when it was read-only; the drag was refused only at the end.
 
 ## 0.4.0 — 2026-11-29

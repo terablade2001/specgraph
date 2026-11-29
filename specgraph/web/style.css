@@ -10,6 +10,7 @@ button.danger { color: var(--bad); border-color: #e5b4b4; }
 button:disabled { opacity: .5; cursor: default; }
 input[type=text], input[type=number], input[type=date], input[type=search], select, textarea { border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; background: #fff; width: 100%; }
 textarea { resize: vertical; }
+input:disabled, select:disabled, textarea:disabled { background: #e5e7eb; color: #4b5563; opacity: 1; }
 #bar { display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: #1f2937; color: #fff; flex-wrap: wrap; }
 #bar .name { font-weight: 700; margin-right: 6px; }
 #bar .ver { font-weight: 400; font-size: 11px; opacity: .7; }

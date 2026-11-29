@@ -137,8 +137,7 @@ python sg.py --file /tmp/example/specmodel.json serve
 
 `specmodel.example.json` (repository root) is the stored output of that script, signed by a
 throwaway key: readable with `--file`, not editable. Never edit it by hand; to change the example,
-change `sample/build_example.py`, run it, copy its `specmodel.json` over the stored file and retake
-`docs/img/*.png` (README). `sample/build_sample.py` is the smaller demo used by the browser tests.
+change `sample/build_example.py`, run it and copy its `specmodel.json` over the stored file. `sample/build_sample.py` is the smaller demo used by the browser tests.
 
 Environment variables: `SPECGRAPH_FILE` (model path), `SPECGRAPH_SQL_LIMIT` / `SPECGRAPH_SQL_WIDTH` (row and cell caps of `sg.py sql`, from 0.4.0),
 `SPECGRAPH_SSH_KEYGEN` / `SPECGRAPH_SSH_ADD` (paths to ssh-keygen / ssh-add), `SPECGRAPH_UNDO` (undo steps of the editor). 
@@ -230,9 +229,9 @@ specgraph/
 tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
                       test_index, test_sql, test_ai, test_models, test_inner, test_synthetic, test_ui and test_ui_views
                       (browser, optional)
-docs/                 FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
+docs/                 GUIDE.md, FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)
-sample/                build_example.py (README example), build_sample.py (demo for the browser tests),
+sample/                build_example.py (stored example), build_sample.py (demo for the browser tests),
                       build_synthetic.py (large seeded model for the evaluations)
 evals/                agent evaluations: questions, scoring, recorded baseline (not part of the tool)
 specmodel.example.json  stored example model (output of build_example.py)
@@ -271,7 +270,8 @@ specmodel.example.json  stored example model (output of build_example.py)
 - New operation: add it in `ops.py` with a doc string, cover it in tests, and it appears
   in `sg.py ops` and the API automatically.
 - Format change: bump `formatVersion`, write a migration, update `docs/FORMAT.md`.
-- Keep `README.md`, `docs/FORMAT.md` and `docs/AGENTS.md` in step with behaviour.
+- Keep `README.md` (short), `docs/GUIDE.md` (the details), `docs/FORMAT.md` and `docs/AGENTS.md` in step with behaviour. The
+  pictures of the README show `specgraph-model.json` in `serve --read-only`.
 - Add every change a user or agent can notice to `CHANGELOG.md`, under the version that carries it.
 
 ## Known limits
