@@ -20,6 +20,12 @@ Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.
 
 ### Added
 
+- **The hooks check every model of the repository (ADR-038).** Every model with a `merge=specgraph` line in
+  `.gitattributes` (`install-hooks` writes it) is checked at commit and push, whichever model `install-hooks` last ran
+  for; installed hooks need no update. Removing such a line while the model is in git is refused.
+  `sg.py audit --all` covers every model listed in the audited commits. `install-hooks` refuses model paths that
+  git cannot list (spaces, quotes, wildcards). The merge driver of the AI file gets the path of the merged file; the setting
+  of an older `install-hooks` is refused, run `install-hooks` again.
 - **AI labels (ADR-034), first part.** An optional second file `specmodel.ai.json` holds a controlled vocabulary of
   concepts, labels per element (keyed by a hash of type, topic, notes and fields) and people's rules, signed like
   the model; `specmodel.ai.log.jsonl` logs every operation. `sg.py ai apply` is its only write path (labels: any

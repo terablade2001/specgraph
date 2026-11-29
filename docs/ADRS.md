@@ -99,7 +99,7 @@ normally: they were legitimate when made.
 history. Deleting an element is refused if that would alter a locked diagram or a link owned by a
 locked element.
 
-## ADR-006 — Local checks: git hooks plus an after-the-fact audit  · stakes: medium · amended by ADR-025
+## ADR-006 — Local checks: git hooks plus an after-the-fact audit  · stakes: medium · amended by ADR-025 and ADR-038
 **Context.** REQ-CHK-01..03.
 **Decision.** `install-hooks` writes `pre-commit` (`check --staged`) and `pre-push` (`audit`), and
 never overwrites a foreign hook without `--force`. `audit` replays the same checks for every commit
@@ -581,7 +581,7 @@ relabelled. A person without an AI agent loses nothing: their edits only make la
 AI file. Labels can be wrong; they are a retrieval aid, and the agent guide tells agents to combine them with
 full-text search and links.
 
-## ADR-035 — Merging the AI file  · stakes: high · **approved by the owner 2026-11-22**
+## ADR-035 — Merging the AI file  · stakes: high · **approved by the owner 2026-11-22** · amended by ADR-038
 **Context.** The AI file (ADR-034) lives in git and is changed on every branch where someone labels; vocabulary and
 rules change rarely and only by administrators. A plain text merge would conflict on every parallel labelling pass.
 There is no branch rule (ADR-024), so "main's vocabulary wins" from the draft plan is not available (owner, Q3).
@@ -662,3 +662,59 @@ them; (c) drop Layer 2.
 **Consequences.** Projects that do not label lose nothing. Projects that do get stable concept search at a one-off
 cost and a small upkeep. The decision is revisited if a measurement on a real model, or at 10 000 elements, shows a
 different balance.
+
+---
+
+# Added 2026-11-29 — approved by the owner
+
+## ADR-038 — The hooks check every model listed in .gitattributes  · stakes: medium · **approved by the owner 2026-11-29**
+**Context.** `install-hooks` writes one model path into `pre-commit`, `pre-push` and the AI merge driver. Running it
+for a second model of the same repository replaces the first, without a message. Tried 2026-11-29: after installing
+for model A and then B, a hand edit of A was committed without a finding. A user cannot choose the model per commit
+either, and should not have to: a commit must be checked for every model it changes. Merging the model files already
+works for several models, because that driver gets its files from git.
+**Options.** (a) leave it and document "one model per repository"; (b) one hook line per model, kept in each clone
+(a clone where someone forgot one model does not check it); (c) recognise models by content, checking every JSON file
+whose `format` is `specgraph-model` (this would also check stored examples and test models, which are signed by
+throwaway keys and fail when rebuilt); (d) the list that already exists: the lines `<path> … merge=specgraph` that
+`install-hooks` writes to the repository's `.gitattributes`, committed and the same for everyone.
+**Decision.** (d).
+1. **Which models.** A model is *listed* when the `.gitattributes` in the root of the repository has a line for its
+   path with `merge=specgraph`. `install-hooks` adds the line for the model of the call (`--file`), as today, and
+   leaves the others. Lines are read as exact paths. `install-hooks` refuses a model path (inside the repository) with
+   a space, a wildcard or a quote character, because git would not read its line as that path. Files that are not
+   listed (stored examples, playgrounds) are not checked, unless named with `--file`.
+2. **Commit.** `sg.py check --staged` covers every model listed in the staged `.gitattributes` or in the one of `HEAD`,
+   plus the one of an explicit `--file`, and runs today's check on each: model, deleted-elements log and AI file. It is
+   silent about a listed model that the commit does not change or that does not exist. Findings name the model; one
+   finding blocks the commit.
+3. **A line cannot be removed while its model is tracked.** A commit that removes the line of a model, while the model
+   file stays in git, is a finding. To stop checking a model, remove the file from git in the same commit
+   (`git rm --cached` keeps it on disk). A merge commit is compared with each parent: a line either parent has must
+   stay.
+4. **Push.** `sg.py audit --push` reads the list in every pushed commit that changes `.gitattributes`, in its parents
+   and at the pushed tips, adds the model of an explicit `--file`, and audits each of these models over the pushed
+   commits (ADR-025). The rule of point 3 is checked there too, so it also holds when the commit hook
+   was skipped or missing.
+5. **By hand.** `sg.py check` (without `--staged`) and `sg.py audit` stay about one model. `sg.py audit --all` covers
+   every model that was listed in any commit of the audited range, and the rule of point 3.
+6. **Hooks of older versions need no new installation.** They call `check --staged` and `audit --push` with one
+   `--file`; the new tool checks all listed models in these calls anyway. Hooks keep this form, which also works with
+   an older copy of the tool on another branch.
+7. **AI merge driver.** Installed as `ai merge-driver %O %A %B %P`, without a model path; the model is the listed one
+   whose AI file is `%P`. An old driver setting (no `%P`) cannot say which file is merged and is always refused: git
+   reports a conflict, and the message says to run `install-hooks` (owner decision: force it here, not for the hooks).
+8. **Not changed.** File format, stamps, locks, identity, the checks themselves, and which model a command opens.
+**Consequences.** Nobody chooses models per commit, and a second model is protected as soon as its line is committed.
+Wherever hooks of any version are installed and run the tool of this version, all listed models are checked. Not
+covered, as today: a clone without hooks, a commit with `--no-verify` (the pre-push check then finds it, and a full
+`audit --all` later), and hooks that run an older copy of the tool outside the repository. Renaming a model file means
+removing one and listing another: it starts a new history, as today. A push costs one history walk per listed model.
+Links between models stay impossible.
+**Amends** ADR-006 (what the hooks run) and ADR-035 (how the driver finds the users).
+**Requirement.** REQ-CHK-06. **Tests first:** two models, a hand edit of either is blocked at commit and at push; a
+removed line is blocked at commit, at push (commit hook skipped) and in a merge, and allowed when the file leaves git;
+listed, hand-edited and unlisted within one push is blocked; an unlisted model and a listed but missing one are
+ignored; deleted-elements log and AI file of the second model are checked; hooks in the old form check all models; AI
+labels of two models merge, each with its own users; the old driver form is refused;
+paths git cannot list are refused; `audit --all`.

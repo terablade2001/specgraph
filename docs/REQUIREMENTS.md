@@ -140,6 +140,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | CHK-03 | A history audit reports integrity, lock and identity violations. |
 | CHK-04 | The audit run by hand checks the whole history, or only the commits from one given commit to another, both included (ADR-025). |
 | CHK-05 | The pre-push hook checks only the commits that the remote does not have yet. |
+| CHK-06 | The hooks check every listed model that a commit or push changes; nobody chooses a model. *From 0.4.0 (ADR-038).* |
 
 ## HST, USE, DOC
 

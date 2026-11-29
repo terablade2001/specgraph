@@ -276,6 +276,13 @@ element shows it in words ("status Proposed → Validated, by bob, 2026-11-13").
 | `git push` (hook) | `sg.py audit --push`: only the commits being pushed that the remote does not have yet |
 | any time | `sg.py audit` reports every commit of the history that broke a rule, even if hooks were skipped |
 | any time | `sg.py audit <from> <to>` checks only the commits from `<from>` to `<to>`, both included (`<to>` defaults to `HEAD`) |
+| any time | `sg.py audit --all` checks every listed model (see below), and finds lines removed from `.gitattributes` |
+
+**Several models in one repository.** Choose one per command with `--file` (or `SPECGRAPH_FILE`). Run
+`python sg.py --file <model> install-hooks` once per model and commit `.gitattributes`: it lists the model there, and
+the hooks of everyone check every listed model. A model that is not listed (a playground, a stored example) is not
+checked. To stop checking a model, remove its line and the file from git in one commit (`git rm --cached` keeps it on
+your disk).
 
 An old finding that is already on the remote no longer blocks a push; `sg.py audit` still reports it.
 Hooks installed by version 0.2 or older check the whole history on every push: run `python sg.py install-hooks`

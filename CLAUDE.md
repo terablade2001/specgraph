@@ -167,7 +167,8 @@ sg.py apply '[{"op": "element.update", "args": {"id": "<id>", "status": "approve
 - `element.delete` needs `--yes`; without it, usage is printed and the exit code is 3.
 - Exit code 2 = refused (validation, lock, identity); read stderr.
 - `sg.py audit` checks the whole history; `sg.py audit <from> <to>` only that range (both included). The
-  pre-push hook checks only the commits being pushed (ADR-025).
+  pre-push hook checks only the commits being pushed (ADR-025). The hooks check every model listed in
+  `.gitattributes` (ADR-038); `audit` one model, `audit --all` all listed ones.
 - A folder lock by another user blocks changes to everything under it, and new links to it
   (ADR-022). A lock means "someone is working there". Do not work around it. Anyone may
   unlock (`folder.unlock`, `--yes` for another user's lock), but never do that on your own:
@@ -210,7 +211,7 @@ specgraph/
   store.py            the single write path: load → check → ops → rules → stamp → save;
                       undo (editor only) and the deleted-elements log
   merge.py            model-aware three-way merge, conflicts
-  audit.py            checks for staged file and for branch history
+  audit.py            checks for staged files and for branch history, of every listed model (ADR-038)
   history.py          element history from git
   ai.py               AI labels (ADR-034): the second file, its write path, staleness, the change check
   index.py            the derived SQLite index (ADR-032): built from the file, never a source of truth;
@@ -219,7 +220,7 @@ specgraph/
   cli.py, server.py   command line; local HTTP API
   web/                index.html, style.css, app.js (plain JS, SVG diagrams)
 tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
-                      test_index, test_sql, test_ai, test_synthetic, test_ui (browser, optional)
+                      test_index, test_sql, test_ai, test_models, test_synthetic, test_ui (browser, optional)
 docs/                 FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)
 sample/                build_example.py (README example), build_sample.py (demo for the browser tests),

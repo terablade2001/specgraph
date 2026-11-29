@@ -237,12 +237,19 @@ def cmd_ai_todo(store, a):
 
 def cmd_ai_merge_driver(store, a):
     from . import ai as AI
+    if not a.path:                           # configured by an older install-hooks: which model is it? (ADR-038)
+        raise StoreError("the AI merge driver of this clone is outdated; run 'install-hooks', then merge again")
+    root = gitio.repo_root(os.getcwd())
+    rel = AI.model_of(root, a.path) if root else None
+    if rel is None:
+        raise StoreError("no model listed in %s has the AI file %s" % (hooks.ATTRIBUTES, a.path))
+    of = Store(path=os.path.join(root, *rel.split("/")))
     try:
         texts = []
         for p in (a.base, a.ours, a.theirs):
             with open(p, "r", encoding="utf-8") as fh:
                 texts.append(fh.read())
-        merged, conflicts = AI.merge_texts(texts[0], texts[1], texts[2], AI.merge_users(store), store.key())
+        merged, conflicts = AI.merge_texts(texts[0], texts[1], texts[2], AI.merge_users(of), store.key())
     except (M.ModelError, S.IdentityError, OSError) as exc:
         print("%s: cannot merge the AI file: %s" % (TOOL_NAME, exc), file=sys.stderr)
         return 2
@@ -303,7 +310,7 @@ def cmd_check(store, a):
     if a.staged:
         if not store.root:
             raise StoreError("not inside a git repository")
-        findings, notes = A.check_staged(store)
+        findings, notes = A.check_staged_models(store, named=bool(a.file))
     else:
         with open(store.path, "r", encoding="utf-8") as fh:
             text = fh.read()
@@ -325,29 +332,34 @@ def cmd_audit(store, a):
     if not store.root:
         raise StoreError("not inside a git repository")
     if a.push is not None:
-        revs = A.push_revs(store, a.push, sys.stdin.read().splitlines())
-        if revs is None:
+        pushed = A.push_revs(store, a.push, sys.stdin.read().splitlines())
+        if pushed is None:
             return 0
-        report = A.audit_history(store, revs=revs)
-    elif a.commits:
+        report = A.audit_models(store, pushed[1], pushed[0], named=bool(a.file))
+    else:
         if len(a.commits) > 2:
             raise StoreError("audit takes at most two commits: <from> [<to>]")
-        report = A.audit_history(store, revs=A.range_revs(*a.commits))
-    else:
-        report = A.audit_history(store, a.rev, a.since)
+        last = a.commits[-1] if len(a.commits) == 2 else "HEAD" if a.commits else a.rev
+        if a.commits:
+            revs = A.range_revs(*a.commits)
+        else:
+            revs = ["%s..%s" % (a.since, a.rev)] if a.since else [a.rev]
+        report = A.audit_models(store, revs, [last], named=bool(a.file)) if a.all else A.audit_history(store, revs=revs)
     bad = 0
     for e in report:
         if e["findings"]:
             bad += 1
         if a.quiet and not e["findings"]:
             continue
-        print("%s %s %s  %s" % ("FAIL" if e["findings"] else "ok  ", e["commit"][:10], e["date"][:10], e["author"]))
+        print("%s %s %s  %s%s" % ("FAIL" if e["findings"] else "ok  ", e["commit"][:10], e["date"][:10], e["author"],
+                                  "  " + e["model"] if "model" in e else ""))
         for f in e["findings"]:
             print("      " + f)
         for n in e["notes"]:
             print("      note: " + n)
     if not a.quiet or bad:
-        print("%d commit(s) checked, %d with findings" % (len(report), bad))
+        print("%d commit(s) checked, %d with findings" % (
+            len({e["commit"] for e in report}), len({e["commit"] for e in report if e["findings"]})))
     return 1 if bad else 0
 
 
@@ -475,6 +487,7 @@ def build_parser():
     mp.add_argument("base")
     mp.add_argument("ours")
     mp.add_argument("theirs")
+    mp.add_argument("path", nargs="?")
     sp = add("check", cmd_check, "all checks on the working or staged file (used by hooks)")
     sp.add_argument("--staged", action="store_true")
     sp = add("audit", cmd_audit, "check every commit of the branch history, or the commits <from> to <to> "
@@ -482,6 +495,8 @@ def build_parser():
     sp.add_argument("commits", nargs="*", metavar="commit", help="<from> [<to>]")
     sp.add_argument("--push", metavar="REMOTE", help="(used by the pre-push hook) check only the commits "
                     "being pushed, read from stdin as git gives them")
+    sp.add_argument("--all", action="store_true", help="every model listed in .gitattributes in the audited commits, "
+                    "not only the one of --file; and lines removed there (ADR-038)")
     sp.add_argument("--rev", default="HEAD")
     sp.add_argument("--since", help="only commits after this revision")
     sp.add_argument("--quiet", action="store_true")

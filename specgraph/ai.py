@@ -734,6 +734,22 @@ def merge_texts(base_text, ours_text, theirs_text, users, key):
     return merged, conflicts
 
 
+def model_of(root, path):
+    """The listed model (working file, HEAD or the side being merged) whose AI file is `path` (ADR-038), or None."""
+    from . import gitio, hooks
+    texts = [gitio.show(root, "%s:%s" % (r, hooks.ATTRIBUTES)) for r in ("HEAD", "MERGE_HEAD")]
+    try:
+        with open(os.path.join(root, hooks.ATTRIBUTES), "r", encoding="utf-8") as fh:
+            texts.append(fh.read())
+    except OSError:
+        pass
+    for text in texts:
+        for rel in hooks.listed(text)[0]:
+            if hooks.ai_rel(rel) == path:
+                return rel
+    return None
+
+
 def merge_users(store):
     """Users trusted while merging: those of the model at HEAD, at MERGE_HEAD and in the working file."""
     from . import gitio

@@ -1,7 +1,7 @@
 # Requirement → test
 
 `core` = tests/test_core.py, `integ` = tests/test_integrity.py, `changes` = tests/test_changes.py,
-`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `ui` = tests/test_ui.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
+`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `models` = tests/test_models.py, `ui` = tests/test_ui.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
 
 | Requirement | Covered by |
 |---|---|
@@ -76,6 +76,7 @@
 | CHK-03 | integ `test_chk03_*` |
 | CHK-04 | integ `test_chk04_*` (whole history, a range with and without a finding, the first commit, `<from>` up to HEAD) |
 | CHK-05 | integ `test_chk05_*` (old finding on the remote does not block, new branch, new finding blocks, branch deletion) |
+| CHK-06 | models `test_chk06_*` (15 tests: the list, commit and push checks of every listed model with its log and AI file, removed lines at commit, merge and push, unlisted and missing models, wildcard lines, old hooks, unlistable paths, AI files of two models merged with their own users, old driver setting refused, `audit --all`) |
 | HST-01 | integ `test_sto04_hst01_*` |
 | USE-01 | ui |
 | USE-02 | integ `test_use02_*` |
