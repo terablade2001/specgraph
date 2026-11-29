@@ -118,6 +118,17 @@ A project may keep a vocabulary of concepts and per-element labels in `specmodel
 `SELECT e.label, e.topic FROM ai_labels a JOIN elements e ON e.id = a.element WHERE a.label = 'accessibility'` finds
 elements by concept even when their words differ. Labels find, specs answer: `stale = 1` means possibly outdated,
 an element may be unlabelled, and labels can be wrong, so combine them with full-text search and links.
+
+**Answering "everything about X":** read the whole `ai_vocabulary` with its definitions (do not only search it for the
+word X), choose every concept that fits, and include the narrower ones (`parent`). Say in the answer which concepts
+you included.
+
+```sql
+SELECT DISTINCT e.label, e.topic FROM ai_labels a
+JOIN elements e ON e.id = a.element JOIN ai_vocabulary v ON v.key = a.label
+WHERE v.key = 'accessibility' OR v.parent = 'accessibility';
+```
+
 `python sg.py ai status` shows how much is labelled; `python sg.py ai ops` lists the operations of
 `python sg.py ai apply` (vocabulary and rules: administrators only).
 
