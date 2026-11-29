@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from . import VERSION
 from . import ai as AI, model as M, query as Q, rules, stamp as S, validate as V
 
-SCHEMA_VERSION = 3       # 2: AI labels (ADR-034); 3: findings (ADR-036)
+SCHEMA_VERSION = 4       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10)
 LENGTH_LIMIT = 10_000_000   # largest text or blob a query may build (bytes); Python 3.11+ only
 SWAP_WAIT = 2.0        # seconds to retry the swap while another process holds the old index (Windows)
 
@@ -138,8 +138,19 @@ DOC = [
     ("ai_vocabulary", "parent", "broader concept (key); NULL at the top"),
     ("ai_vocabulary", "retired", "1 = not used for new labels"),
     ("ai_vocabulary", "replaced_by", "JSON list of the keys that replace a merged or split concept; NULL otherwise"),
-    ("ai_labels", "", "AI labels of elements: a retrieval aid assigned by an agent, never a source of truth; "
-                      "combine with full-text search and links"),
+    ("v_concepts", "", "everything about a subject: the elements of a concept and of all its narrower concepts, one row "
+                       "each: SELECT label, topic, via FROM v_concepts WHERE concept = 'KEY'. Read all definitions in "
+                       "ai_vocabulary first and use every concept that fits. Combine with full-text search and links"),
+    ("v_concepts", "concept", "concept key, see ai_vocabulary.key"),
+    ("v_concepts", "element", "element id"),
+    ("v_concepts", "label", "element label"),
+    ("v_concepts", "stereotype", "element type key"),
+    ("v_concepts", "status", "element status key"),
+    ("v_concepts", "topic", "element topic"),
+    ("v_concepts", "via", "the concepts (this one or narrower) the element is labelled with, comma-separated"),
+    ("v_concepts", "stale", "1 = all these labels are possibly outdated"),
+    ("ai_labels", "", "AI labels of elements as assigned, without narrower concepts (for a subject use v_concepts): a "
+                      "retrieval aid assigned by an agent, never a source of truth"),
     ("ai_labels", "element", "element id"),
     ("ai_labels", "label", "concept key, see ai_vocabulary.key"),
     ("ai_labels", "stale", "1 = possibly outdated: the element or the concept changed since it was labelled"),
@@ -156,8 +167,8 @@ DOC = [
     ("ai_finding_elements", "quote", "text quoted from that element"),
 ]
 FTS_DOC = [
-    ("elements_fts", "", "full-text search (FTS5, stemmed, accents ignored): WHERE elements_fts MATCH 'word*'; "
-                         "ORDER BY rank. Only when meta fts is not 'none'"),
+    ("elements_fts", "", "full-text search (FTS5, stemmed, accents ignored): SELECT label, topic FROM elements_fts "
+                         "WHERE elements_fts MATCH 'word* OR other' ORDER BY rank; only when meta fts is not 'none'"),
     ("elements_fts", "id", "element id (not searched)"),
     ("elements_fts", "label", "element label"),
     ("elements_fts", "topic", "element topic"),
@@ -165,8 +176,9 @@ FTS_DOC = [
     ("elements_fts", "fields", "the element's text field values"),
 ]
 TRIGRAM_DOC = [
-    ("elements_trigram", "", "substring search (FTS5 trigram) over the same columns: MATCH 'abc' finds any "
-                             "3+ character piece. Only when meta fts is 'fts5+trigram'"),
+    ("elements_trigram", "", "search for any piece of 3 or more characters (FTS5 trigram): SELECT label, topic FROM "
+                             "elements_trigram WHERE elements_trigram MATCH 'abc' ORDER BY rank; only when meta fts is "
+                             "'fts5+trigram'"),
     ("elements_trigram", "id", "element id (not searched)"),
     ("elements_trigram", "label", "element label"),
     ("elements_trigram", "topic", "element topic"),
@@ -218,6 +230,16 @@ CREATE VIEW v_links AS
          d.topic AS target_topic
   FROM links l LEFT JOIN elements s ON s.id = l.source LEFT JOIN elements d ON d.id = l.target
   LEFT JOIN config_link_types t ON t.key = l.type;
+CREATE VIEW v_concepts AS
+  WITH RECURSIVE below(concept, key) AS (
+    SELECT key, key FROM ai_vocabulary
+    UNION SELECT b.concept, v.key FROM below b JOIN ai_vocabulary v ON v.parent = b.key)
+  SELECT c.concept, e.id AS element, e.label, e.stereotype, e.status, e.topic,
+         group_concat(c.label) AS via, min(c.stale) AS stale
+  FROM (SELECT b.concept, a.element, a.label, a.stale FROM below b JOIN ai_labels a ON a.label = b.key
+        ORDER BY b.concept, a.element, a.label) c
+  JOIN elements e ON e.id = c.element
+  GROUP BY c.concept, e.id;
 """
 STEMMED = "porter unicode61 remove_diacritics 2"
 

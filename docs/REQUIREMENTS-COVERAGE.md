@@ -58,6 +58,7 @@
 | AIL-06 | ai `test_ail06_*` (commit check and audit: vocabulary changed by a non-admin, hand-edited file; labels by any user pass; `.gitattributes`) |
 | AIL-07 | ai `test_ail07_*` (labels as a cache, vocabulary and rules per key, same key on both sides; two clones labelling in parallel merge through the driver with a signed result and a clean audit; hand-edited side refused; `ai resolve` without the driver) |
 | AIL-09 | ai `test_ail09_*` (quoted evidence stored with hashes, index rows, stale after a change, the model untouched; five kinds of refusal; dismissed never back, open duplicates refused, close; admin only; review packet by concept, children, limit and later concepts; merge: dismissal wins) |
+| AIL-10 | ai `test_ail10_*` (narrower concepts over two levels, one row per element, stale; `ai status` concepts and hint, `sql --schema` text and examples that run) |
 | AIL-08 | ai `test_ail08_*` (one log line per operation with reason, confidence, model, stamp) |
 | SRC-01, SRC-02, SRC-05 | core `test_src01_02_05_*`; ui |
 | SRC-03, SRC-04 | ui |
@@ -76,7 +77,7 @@
 | CHK-03 | integ `test_chk03_*` |
 | CHK-04 | integ `test_chk04_*` (whole history, a range with and without a finding, the first commit, `<from>` up to HEAD) |
 | CHK-05 | integ `test_chk05_*` (old finding on the remote does not block, new branch, new finding blocks, branch deletion) |
-| CHK-06 | models `test_chk06_*` (15 tests: the list, commit and push checks of every listed model with its log and AI file, removed lines at commit, merge and push, unlisted and missing models, wildcard lines, old hooks, unlistable paths, AI files of two models merged with their own users, old driver setting refused, `audit --all`) |
+| CHK-06 | models `test_chk06_*` (16 tests: the error for a missing model names the listed ones, the list, commit and push checks of every listed model with its log and AI file, removed lines at commit, merge and push, unlisted and missing models, wildcard lines, old hooks, unlistable paths, AI files of two models merged with their own users, old driver setting refused, `audit --all`) |
 | HST-01 | integ `test_sto04_hst01_*` |
 | USE-01 | ui |
 | USE-02 | integ `test_use02_*` |

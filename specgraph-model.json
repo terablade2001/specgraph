@@ -3043,6 +3043,9 @@
     "4425d5be-8a8a-47f1-a9d8-ec3eb79bd8e9": {
      "routing": "straight"
     },
+    "597a90a9-b97e-4c1f-8c40-fcdbf3909518": {
+     "routing": "straight"
+    },
     "5e122b4d-23da-4730-a880-d004922b6c64": {
      "routing": "straight"
     },
@@ -3153,6 +3156,12 @@
      "w": 300,
      "x": 480,
      "y": 380
+    },
+    "9b88bdfa-7812-48c9-adba-82600abf3ddf": {
+     "h": 80,
+     "w": 300,
+     "x": 480,
+     "y": 1120
     },
     "b11ba8bf-8683-4bfd-b5a8-45cf7de0baf0": {
      "h": 100,
@@ -6971,6 +6980,19 @@
    "stereotype": "ADR",
    "topic": "Branch rule"
   },
+  "9b88bdfa-7812-48c9-adba-82600abf3ddf": {
+   "fields": {},
+   "folder": "79099a56-8396-4bfd-83ee-757551a32640",
+   "label": "REQ-AIL-10",
+   "modified": {
+    "at": "2026-11-29T12:50:38Z",
+    "by": "terablade2001"
+   },
+   "notes": "The tool's own output leads an agent to the labels: one query gives everything about a subject, narrower concepts included, and ai status and sql --schema say so.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The tool's own output leads an agent to the labels"
+  },
   "9c298c51-8d6a-4d0d-9808-2e36721abcea": {
    "fields": {
     "path": "docs/REQUIREMENTS-COVERAGE.md"
@@ -9995,6 +10017,12 @@
    "target": "f522459d-fddc-4a48-beee-795ff96e23f3",
    "type": "uses"
   },
+  "597a90a9-b97e-4c1f-8c40-fcdbf3909518": {
+   "label": "",
+   "source": "9b88bdfa-7812-48c9-adba-82600abf3ddf",
+   "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
+   "type": "refines"
+  },
   "599aa8ae-de4d-427b-8267-8c7a6369029e": {
    "label": "",
    "source": "a9e4c3db-1584-4ff6-86b9-ac5147f3a181",
@@ -10127,6 +10155,12 @@
    "target": "a3dee16c-8b7c-4611-9afb-615167fa9536",
    "type": "verifies"
   },
+  "60c1ccb7-ecc1-40e8-94e6-6b7a29937d3c": {
+   "label": "",
+   "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
+   "target": "9b88bdfa-7812-48c9-adba-82600abf3ddf",
+   "type": "implements"
+  },
   "60f55397-228e-41c9-8d08-5c670013dcde": {
    "label": "",
    "source": "b11ba8bf-8683-4bfd-b5a8-45cf7de0baf0",
@@ -10198,6 +10232,12 @@
    "source": "aba505aa-f96c-4fd7-8995-cccda26b76cd",
    "target": "8c6f32c2-1b6f-40e1-900a-df7b161493f3",
    "type": "refines"
+  },
+  "64c80ca6-423f-4fe4-8040-a43d164100c8": {
+   "label": "test_ail10_*",
+   "source": "3107afd1-13f6-4ea5-a779-a99bc1ac681b",
+   "target": "9b88bdfa-7812-48c9-adba-82600abf3ddf",
+   "type": "verifies"
   },
   "6525dfe4-5044-4990-ae57-01957fdc69b2": {
    "label": "",
@@ -12419,6 +12459,12 @@
    "target": "4353676e-6389-4fd4-b120-a2e959d1eccf",
    "type": "implements"
   },
+  "eee1be77-7192-41cf-9d41-1a0d32bbac9d": {
+   "label": "",
+   "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
+   "target": "9b88bdfa-7812-48c9-adba-82600abf3ddf",
+   "type": "implements"
+  },
   "ef3fff06-d964-464f-ad03-747d6605ad1a": {
    "label": "",
    "source": "928c036f-34f7-4f70-a268-ca62ef588a87",
@@ -12740,14 +12786,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T12:16:13Z",
-  "contentHash": "sha256:67c693b237f6262a8184b7e2803db07c12b17ece83abf979739494c7925305bb",
-  "id": "93ce5652-6781-4f7a-860d-2017028a8871",
-  "op": "batch:link.delete,element.update,element.move",
+  "at": "2026-11-29T12:50:38Z",
+  "contentHash": "sha256:d7854a99bab72e6149eaf9bb822ddd6658f986ab1ef53fdda897df7993c5efa8",
+  "id": "a83cec4e-b899-4a9a-a9a6-fdc56c2088e2",
+  "op": "batch:element.create,link.create,link.create,link.create,link.create,diagram.place,diagram.link",
   "prev": [
-   "ae9093e0-56d9-4395-aad7-30bc4e39b3b9"
+   "93ce5652-6781-4f7a-860d-2017028a8871"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQF/H2TIvY+z+AcMYtq1sT2msAze6HeU3gBp7MPQTqY9bRFCJ9fd2KZcaws\nPLU5T/bV3wDrPsC8LkBrVEElqhrgY=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQMNE43yuIwwPNDLSeRS4ma+pEChKOYaOzcLWSjLPUHNJ3oMYORX0Dh2IYB\nu9IFB2scFRJM3Xp8/pbu246L/7Pw0=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.4.0",
   "user": "terablade2001"

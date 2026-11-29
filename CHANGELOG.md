@@ -12,6 +12,10 @@ Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.
 - **Agents must read a model through the tool, not by opening the file (ADR-039).** `docs/AGENTS.md`, `README.md` and
   `CLAUDE.md` say so, in which order to start (`sql --schema`, `ai status`) and when an exception is allowed.
   `docs/AGENTS.md` also says how to answer "everything about X" with labels: narrower concepts included, and named.
+- **The tool's output leads agents to the labels.** The index has the view `v_concepts`: everything about a concept,
+  narrower concepts included. `ai status` lists the concepts and says how to use them, and `sql --schema` gives a
+  working example for `v_concepts` and for both full-text tables.
+- When the model file does not exist, the error names the models listed in `.gitattributes`.
 - **Format version 3: every stereotype, status and link type has a description.** Write in it what the type means
   in your project (Configure → the type → *Description*); people see it as a tooltip and agents read it from the
   file. New models start with short generic descriptions of the initial types. An older model is read as before

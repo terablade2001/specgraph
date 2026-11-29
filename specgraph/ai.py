@@ -22,6 +22,23 @@ KINDS = ("missing-link", "gap", "contradiction", "duplicate", "terminology", "mi
 QUOTE_MIN = 12
 
 
+SUBJECT_HINT = ("Everything about a subject: choose every fitting concept by its definition (sql \"SELECT key, parent, "
+                "definition FROM ai_vocabulary\" --limit 0 --width 0), not only one with the same word, then: sql \"SELECT "
+                "label, topic, via FROM v_concepts WHERE concept IN ('KEY', ...)\" --limit 0; narrower concepts are "
+                "included. Add full-text search, and say which concepts you used.")
+
+
+def concept_tree(vocabulary):
+    """{concept: [its narrower concepts]} of the active vocabulary; a narrower one that has none of its own is listed
+    under its parent only."""
+    active = {k: v.get("parent") for k, v in sorted(vocabulary.items()) if not v.get("retired")}
+    below = {}
+    for key, parent in active.items():
+        if parent in active:
+            below.setdefault(parent, []).append(key)
+    return {k: below.get(k, []) for k, parent in active.items() if k in below or parent not in active}
+
+
 class AIError(Exception):
     """An AI operation is not allowed or its arguments are wrong."""
 
@@ -902,7 +919,7 @@ class AIStore:
         n = len(model["elements"])
         if ai is None:
             return {"file": False, "elements": n, "vocabulary": 0, "retired": 0, "vocabVersion": 0, "labelled": 0,
-                    "stale": 0, "unlabelled": n, "rules": 0}
+                    "stale": 0, "unlabelled": n, "rules": 0, "concepts": {}}
         got = element_labels(ai, model)
         stale = sum(1 for _, s in got.values() if s)
         return {"file": True, "elements": n,
@@ -910,4 +927,5 @@ class AIStore:
                 "retired": sum(1 for v in ai["vocabulary"].values() if v.get("retired")),
                 "vocabVersion": ai["vocabVersion"], "labelled": len(got) - stale, "stale": stale,
                 "unlabelled": n - len(got), "rules": len(ai["rules"]),
+                "concepts": concept_tree(ai["vocabulary"]), "hint": SUBJECT_HINT,
                 "integrity": S.check_integrity(ai, model["users"]) or "ok"}

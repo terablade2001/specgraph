@@ -224,6 +224,19 @@ def test_chk06_hooks_of_older_versions_check_all_models(two, repo):
     assert code != 0 and "specmodel.json: integrity" in out
 
 
+def test_chk06_a_missing_model_error_names_the_listed_ones(two, repo, capsys, monkeypatch):
+    os.rename(repo / "specmodel.json", repo / "other.json")
+    monkeypatch.chdir(repo)
+    for cmd in (["sql", "--schema"], ["ai", "status"], ["validate"], ["--file", "typo.json", "search", "x"]):
+        assert main(cmd) == 2
+        err = capsys.readouterr().err
+        assert "cannot read" in err and "--file sub/second.json" in err and "specmodel.json:" not in err.split("--file")[-1]
+    monkeypatch.chdir(repo / "sub")
+    assert main(["validate"]) == 2 and "--file second.json" in capsys.readouterr().err
+    (repo / ATTR).unlink()
+    assert main(["validate"]) == 2 and "--file" not in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("name", ["my model.json", "m[1].json", "#m.json", "!m.json"])
 def test_chk06_paths_git_cannot_list_are_refused(repo, keys, name):
     s = Store(path=str(repo / name), key=keys["ada"])

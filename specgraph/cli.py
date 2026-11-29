@@ -511,6 +511,21 @@ def build_parser():
     return p
 
 
+def _other_models(path):
+    """Listed models (ADR-038) that exist, as arguments of --file, when the model at `path` does not exist."""
+    root = gitio.repo_root(os.getcwd())
+    if os.path.exists(path) or not root:
+        return ""
+    try:
+        with open(os.path.join(root, hooks.ATTRIBUTES), "r", encoding="utf-8") as fh:
+            rels = hooks.listed(fh.read())[0]
+    except OSError:
+        return ""
+    there = [os.path.join(root, *r.split("/")) for r in rels]
+    names = ["--file " + os.path.relpath(p).replace(os.sep, "/") for p in there if os.path.exists(p)]
+    return ". Models of this repository (the option goes before the command): " + ", ".join(names) if names else ""
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -518,9 +533,11 @@ def main(argv=None):
         except (AttributeError, ValueError):
             pass
     a = build_parser().parse_args(argv)
+    store = None
     try:
         store = Store(a.file)
         return a.fn(store, a) or 0
     except (StoreError, M.ModelError, gitio.GitError, S.IdentityError) as exc:
-        print("%s: %s" % (TOOL_NAME, exc), file=sys.stderr)
+        hint = _other_models(store.path) if store and str(exc).startswith("cannot read") else ""
+        print("%s: %s%s" % (TOOL_NAME, exc, hint), file=sys.stderr)
         return 2

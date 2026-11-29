@@ -240,6 +240,46 @@ def test_ail05_index_has_vocabulary_and_labels_with_staleness(ada, world):
     assert I.ensure(ada.path)["built"] is False
 
 
+def test_ail10_a_concept_includes_its_narrower_concepts(ada, world):
+    """Everything about a subject in one query, and with which concepts it was found."""
+    keys = ai_do(ada, op("ai.vocab.add", label="Money", definition="Money in general."),
+                 op("ai.vocab.add", label="Cash", definition="Coins and notes.", parent=world["pay"]),
+                 op("ai.vocab.update", key=world["pay"], parent="$0"))
+    money, cash, pay = keys[0], keys[1], world["pay"]
+    label(ada, world["r1"], cash)
+    label(ada, world["r2"], pay, cash)
+    label(ada, world["r3"], world["rep"])
+    db = I.ensure(ada.path)["path"]
+    sql = "SELECT element, via, stale FROM v_concepts WHERE concept=? ORDER BY element"
+    both = sorted([(world["r1"], cash, 0), (world["r2"], ",".join(sorted([pay, cash])), 0)])
+    assert rows(db, sql, pay) == both                                # one row per element, two levels down too
+    assert rows(db, sql, money) == both
+    assert rows(db, sql, cash) == sorted([(world["r1"], cash, 0), (world["r2"], cash, 0)])
+    m = ada.load()["elements"][world["r2"]]
+    assert rows(db, "SELECT label, stereotype, status, topic FROM v_concepts WHERE concept=? AND element=?", pay,
+                world["r2"]) == [(m["label"], "REQ", m["status"], m["topic"])]
+    do(ada, "element.update", id=world["r1"], topic="changed")
+    assert rows(I.ensure(ada.path)["path"], "SELECT stale FROM v_concepts WHERE concept=? AND element=?", money,
+                world["r1"]) == [(1,)]
+
+
+def test_ail10_the_tools_own_output_says_how_to_use_labels(ada, world, capsys):
+    from specgraph.cli import main
+    cash = ai_do(ada, op("ai.vocab.add", label="Cash", definition="Coins.", parent=world["pay"]))[0]
+    ai_do(ada, op("ai.vocab.retire", key=world["rep"]))
+    st = A.AIStore(ada).status()
+    assert st["concepts"] == {world["auth"]: [], world["pay"]: [cash]}     # active ones, narrower under their parent
+    assert "v_concepts" in st["hint"] and "definition" in st["hint"]
+    assert main(["--file", ada.path, "sql", "--schema"]) == 0
+    out = capsys.readouterr().out
+    assert "v_concepts: " in out and "everything about" in out
+    for table in ("elements_fts", "elements_trigram"):
+        line = next((x for x in out.splitlines() if x.startswith(table + ": ")), None)
+        if line is not None:                                              # the example in the description works
+            example = line[line.index("SELECT"):].split(";")[0]
+            I.query(I.ensure(ada.path)["path"], example)
+
+
 def test_ail05_labels_are_not_used_by_validation(ada, world):
     before = V.validate(ada.load())
     label(ada, world["r1"], world["auth"])
