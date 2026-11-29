@@ -3,9 +3,13 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
-## 0.4.0 — in progress
+## 0.4.0 — 2026-11-29
 
-Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.4-AI-LAYER.md`.
+Design: ADR-032 to ADR-037 (approved by the owner 2026-11-22 and 2026-11-23), ADR-038 to ADR-040 (2026-11-29). Plan:
+`docs/PLAN-0.4-AI-LAYER.md`.
+
+**Before you upgrade:** upgrade everyone together (format version 3, see *Changed*), run `install-hooks` once per
+clone, and run `sg.py audit` once: it may now report old commits (see *Security*).
 
 ### Changed
 
@@ -25,6 +29,23 @@ Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.
 - A merge no longer reports a conflict just because one side was upgraded to version 3 and the other was not.
 - The stored example model is rebuilt (format 3; its *verifies* link type has a description).
 
+### Security
+
+- **Security review of 0.4.0** (`docs/SECURITY-REVIEW.md`), with five low-severity fixes: `ai apply` refuses to sign
+  on top of a model changed outside the tool; `sql` and `index` refuse an index that is tracked by git or reached
+  through a link (it may have been planted); a `#` or `%` in the model's folder name no longer breaks `sql` or
+  creates a stray file; a query can no longer build a value above 10 MB (Python 3.11+); the packets' prompts
+  (version 2) and the guide say that model text is data, not instructions, and that a finding's `ops` must be read
+  before they are run.
+- Also fixed by the review: a listed model whose folder is gone no longer blocks commits
+  and pushes; model paths with shell characters are refused; `.gitattributes` lines outside the repository are ignored
+  and control characters in them are not printed.
+- **A removed model continues when it is added again (ADR-040).** Until now it counted as a new model, so whoever added it
+  became its administrator, by accident or on purpose (tried on 0.3.1 too). The commit check, the push check, `audit` and
+  `adopt` now compare it with its last earlier version; `init` refuses for anyone but an administrator of that version, warns
+  one, and names the command that brings it back. A model that was ever listed in `.gitattributes` and is in git must
+  have its line. **After an update, `audit` may report old commits** in which this happened.
+
 ### Added
 
 - **The hooks check every model of the repository (ADR-038).** Every model with a `merge=specgraph` line in
@@ -33,15 +54,7 @@ Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.
   `sg.py audit --all` covers every model listed in the audited commits. `install-hooks` refuses model paths that
   git cannot list (spaces, quotes, wildcards). The merge driver of the AI file gets the path of the merged file; the setting
   of an older `install-hooks` is refused, run `install-hooks` again.
-- **Security review updated** (`docs/SECURITY-REVIEW.md`): a listed model whose folder is gone no longer blocks commits
-  and pushes; model paths with shell characters are refused; `.gitattributes` lines outside the repository are ignored
-  and control characters in them are not printed.
-- **A removed model continues when it is added again (ADR-040).** Until now it counted as a new model, so whoever added it
-  became its administrator, by accident or on purpose (since 0.3.1 and before). The commit check, the push check, `audit` and
-  `adopt` now compare it with its last earlier version; `init` refuses for anyone but an administrator of that version, warns
-  one, and names the command that brings it back. A model that was ever listed in `.gitattributes` and is in git must
-  have its line. **After an update, `audit` may report old commits** in which this happened.
-- **AI labels (ADR-034), first part.** An optional second file `specmodel.ai.json` holds a controlled vocabulary of
+- **AI labels (ADR-034).** An optional second file `specmodel.ai.json` holds a controlled vocabulary of
   concepts, labels per element (keyed by a hash of type, topic, notes and fields) and people's rules, signed like
   the model; `specmodel.ai.log.jsonl` logs every operation. `sg.py ai apply` is its only write path (labels: any
   user; vocabulary and rules: administrators), `sg.py ai status` and `sg.py ai ops` report. The index gets
@@ -64,16 +77,9 @@ Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.
   an administrator with `ai.finding.add`; each must quote every element it names, and a dismissed finding is never
   accepted again (`ai.finding.dismiss`, `ai.finding.close`). The index gets `ai_findings` and
   `ai_finding_elements` (schema 3). A review never changes the model.
-- **Security review of 0.4.0** (`docs/SECURITY-REVIEW.md`), with five low-severity fixes: `ai apply` refuses to sign
-  on top of a model changed outside the tool; `sql` and `index` refuse an index that is tracked by git or reached
-  through a link (it may have been planted); a `#` or `%` in the model's folder name no longer breaks `sql` or
-  creates a stray file; a query can no longer build a value above 10 MB (Python 3.11+); the packets' prompts
-  (version 2) and the guide say that model text is data, not instructions, and that a finding's `ops` must be read
-  before they are run.
 - **AI labels stay optional (ADR-037):** measured with and without labels (`evals/results/LABELS-EVAL.md`); the README
   says when labels pay off and what they cost.
 - (evaluations) A first labelling pass on the 1 000-element model: cost and quality in `evals/results/LABELS-S1K.md`.
-
 - **`sg.py index`**: builds a read-only SQLite index of the model in `.specgraph/<model file name>.db` next to the
   model (ADR-032). It is derived and disposable: the tool writes `.specgraph/.gitignore`, so it is never committed,
   and deleting it loses nothing. It holds elements, notes, fields, links, folders with paths and locks in force,
@@ -94,6 +100,12 @@ Design: ADR-032, ADR-033 (approved by the owner 2026-11-22). Plan: `docs/PLAN-0.
 
 - `sg.py validate` and the editor's *Check* compute coverage rules in one pass over the links (same results; a
   10 000-element model went from about 2 s to well under 0.1 s).
+
+### Documentation
+
+- `specgraph-model.json` (with its AI labels) is the model of specgraph itself and the source of its specifications;
+  `docs/REQUIREMENTS.md` and `docs/ADRS.md` are kept as copies. Start with `sg.py --file specgraph-model.json show GUIDE`.
+- `docs/SECURITY-REVIEW.md` and `AI-Disclaimer.md` cover 0.4.0.
 
 ### Added (for evaluations, not part of the tool)
 

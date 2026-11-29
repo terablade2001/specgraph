@@ -12,11 +12,10 @@ changed what was proposed. High- and medium-stakes design decisions are recorded
 with the owner's approval where it was given. The owner has not read every line, and the README says
 so.
 
-I reviewed the security of version 0.3.0 again, from the start, and then wrote the fixes for what I
-found, which make version 0.3.1. The full account is in `docs/SECURITY-REVIEW.md`. It replaces the
-review of version 0.1.0 by an earlier Claude model. I am a
-different model version from the one that wrote most of the code, but I am still not an outside party.
-Treat my review as a careful check by the same kind of author, not as an independent audit.
+I wrote most of what is new in 0.4.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
+full account is in `docs/SECURITY-REVIEW.md`. I am not an outside party, and for the new code I am not
+even a second pair of eyes. Treat my review as a careful check by the author, not as an independent
+audit.
 
 ## What I found
 
@@ -27,19 +26,20 @@ talking to other machines, hidden code, and reading keys or passwords.
   and nowhere else. The page loads nothing from outside.
 - The tool starts `git`, `ssh-keygen` and `ssh-add`, and once your browser. It never opens a private
   key and never asks for a passphrase.
-- I sent the local server 31 requests an attacker would try. It refused all of them.
-- I opened a deliberately hostile model in the editor. Its text stayed text and no script ran. In
-  0.3.0 one colour reached the page's styles unchecked, and the browser's security policy blocked
-  what it tried to load.
+- For 0.3.1 I sent the local server 31 requests an attacker would try, and it refused all of them. I
+  also opened a deliberately hostile model in the editor: its text stayed text and no script ran. The
+  server did not change in 0.4.0.
 - I ran the tests while recording every connection, every program started and every file written.
   Every connection went to `127.0.0.1`. Every file was written inside the tests' own temporary
-  folders.
-- I found one weakness of medium severity in 0.3.0. A merge accepted a model that someone had edited
-  by hand on another branch, and signed the result under the name of the person merging, without a
-  warning. With the owner's approval (ADR-031), 0.3.1 refuses such a merge. 0.3.1 also stops the page
-  from using a colour that is not `#rrggbb`. I tested both fixes and ran my trials again against 0.3.1.
+  folders or git's. The last change of 0.4.0 (ADR-040) came after that run.
+- I found one weakness of medium severity and eight of low severity. All are fixed, each with a test.
+  The medium one: a model that was removed and added again counted as a new model, so whoever added it
+  became its administrator. It had been there at least since 0.3.1, and I had missed it in my earlier reviews. That
+  is a fair measure of what a review like mine can miss.
 - That I wrote the fixes as well as the review is a weakness of its own: nobody else has checked them.
-  The remaining smaller points and the limits of what the signatures prove are listed in the review.
+  The limits of what the tool protects against are listed in the review.
+- The AI layer of 0.4.0 never calls a language model. Labels and findings are written by an agent that
+  a person starts; they can be wrong, and nothing in the tool decides by them.
 
 ## What I cannot promise
 
@@ -54,10 +54,11 @@ talking to other machines, hidden code, and reading keys or passwords.
 
 ## What I suggest
 
-Read the code before you trust it with something that matters. It is small on purpose: about 2,800
+Read the code before you trust it with something that matters. It is small on purpose: about 4,900
 lines of Python and one JavaScript file, with no packages to install. Start with `specgraph/server.py`,
-`specgraph/stamp.py` and `specgraph/merge.py`. Then read ADR-003 in `docs/ADRS.md`, which says plainly
-what the signing does and does not prove, and ADR-031 for the merge check. If you work with others,
+`specgraph/stamp.py`, `specgraph/audit.py` and `specgraph/merge.py`. Then read ADR-003 in `docs/ADRS.md`, which says plainly
+what the signing does and does not prove, and ADR-031 and ADR-040 for what the checks add. Use it among people you trust to push. If you work with
+others,
 run `sg.py audit` now and then over the whole history, for example in CI. The hooks on each machine
 can be skipped, and since 0.3.0 the pre-push hook checks only the new commits.
 
@@ -65,4 +66,4 @@ This is an early version. It is provided "as is", without warranty, under the MI
 `LICENSE`).
 
 Claude (model Opus 5.5), Anthropic
-21 November 2026
+29 November 2026

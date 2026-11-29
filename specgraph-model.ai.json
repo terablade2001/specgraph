@@ -206,6 +206,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "107e4142289f5d76de03cb985adac1c7cd568dcb32d2ba9e0703347de0dd6ead": {
+   "by": "terablade2001",
+   "elements": [
+    "bad3401a-f00e-49ff-be93-6669bfe92a71"
+   ],
+   "labels": [
+    "attack-surface",
+    "trust"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "12e9d261bfcf4ae3ff6051288ce8912d05f00de1bbb6ce648307aad5af6e8ccb": {
    "by": "terablade2001",
    "elements": [
@@ -904,6 +916,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "41117f88e910963b1fa2a2e3c32873b44ee9ac34d2e894781da2139cdba76ec7": {
+   "by": "terablade2001",
+   "elements": [
+    "0b83fc96-fdc6-4066-a10f-8c4e2330acfd"
+   ],
+   "labels": [
+    "data-loss-protection",
+    "permissions",
+    "tamper-detection"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "451bf0285e506bdf695c1913b2e41d5aa7ab0e7779273081a3a851d57fc19eab": {
    "by": "terablade2001",
    "elements": [
@@ -1047,6 +1072,19 @@
     "trust"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "4ffdfc5438b997227fba5045d2796358cad27c7bb3a072133466b0c554e4d304": {
+   "by": "terablade2001",
+   "elements": [
+    "e89a524e-36ff-4353-af18-b73afe934fa1"
+   ],
+   "labels": [
+    "data-loss-protection",
+    "permissions",
+    "tamper-detection"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "502b8dff410db6320557ec0c556184ef479a5fee1bec4236650d018b011a67b6": {
@@ -3371,14 +3409,14 @@
  "promptVersion": 2,
  "rules": {},
  "stamp": {
-  "at": "2026-11-29T13:10:45Z",
-  "contentHash": "sha256:addef161cf58d8b0f793e209238502e5dd464ae6a5d253f103c88f0b8214cc42",
-  "id": "1bf43431-4755-4a37-ba4a-509dc577cccd",
-  "op": "batch:ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.la",
+  "at": "2026-11-29T16:33:13Z",
+  "contentHash": "sha256:571e292e1d9fdd71f5af8973c5deb6d4d52cee46a3b11dd20515dc4eec8cdd0f",
+  "id": "7ad85a80-6573-46c5-b7d1-accf0657816b",
+  "op": "batch:ai.label.set,ai.label.set,ai.label.set",
   "prev": [
-   "abcb1eb5-2b15-41d5-a6a6-8afef55b0258"
+   "1bf43431-4755-4a37-ba4a-509dc577cccd"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQHjdVBcTJYqNVfYaOruZQG84WQj499zkp+tm+iwWM1LsxDJOZAFkvzU5RD\nK1qkTA7EGKea2hc7/m5rbxsuRGJA8=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQA81VibQQIEyptdWrVVHDBCh7NokOg31q5xCQw1lymb+YvNePRyMz5JAWy\nTfN2ToeolZBydWVEoh3i3vRhCDgQM=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.4.0",
   "user": "terablade2001"

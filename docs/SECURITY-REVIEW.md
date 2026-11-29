@@ -2,7 +2,7 @@
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
 - **Date:** 2026-11-23; updated 2026-11-29.
-- **Version:** 0.4.0 (not yet released), branch `3-Support_optimized_AI_synergy`. First at commit `e8a2fcb` plus the
+- **Version:** 0.4.0, branch `3-Support_optimized_AI_synergy`. First at commit `e8a2fcb` plus the
   fixes of points 1 to 5; the update covers everything changed up to commit `b3e9f96` plus the fixes of points 16 to
   19, committed together with this document. The files and hashes are listed at the end.
 - **Builds on:** the review of 0.3.1 (2026-11-21, Claude, model Opus 5.5). Everything changed since 0.3.1 was read
