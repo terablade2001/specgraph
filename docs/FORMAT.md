@@ -1,4 +1,4 @@
-# Model file format (version 2)
+# Model file format (version 3)
 
 One UTF-8 JSON file, `specmodel.json`. Readable without the tool; **written only by the tool**.
 
@@ -58,15 +58,18 @@ element's `modified`, and a merge keeps our value without a conflict.
 Keys of stereotypes, statuses, link types and fields start with a letter and contain letters, digits, `_` and `-`
 (at most 40 characters), for example `B-REQ`.
 
-- `stereotypes.<KEY>`: `label, fill, border, icon, shape (rect|rounded|hexagon|ellipse), labelPrefix,
+- `stereotypes.<KEY>`: `label, description, fill, border, icon, shape (rect|rounded|hexagon|ellipse), labelPrefix,
   statuses (list of status keys or null = all), fields, retired`.
   `fields.<key>`: `{ label, type: string|text|number|boolean|enum|date, options? }`.
-- `statuses.<key>`: `label, color, symbol, order, retired`.
-- `linkTypes.<key>`: `label, lineStyle (solid|dashed|dotted), color, sourceArrow, targetArrow
+- `statuses.<key>`: `label, description, color, symbol, order, retired`.
+- `linkTypes.<key>`: `label, description, lineStyle (solid|dashed|dotted), color, sourceArrow, targetArrow
   (none|open|triangle|hollow-triangle|diamond|hollow-diamond), showLabel, routing, traceable
   (optional, missing = true), sources, targets (lists of stereotype keys or null = any), retired`.
 - `coverageRules.<key>`: `description, stereotype, statuses, linkType, direction (incoming|outgoing), other`.
 - `retired: true` entries still display on existing items but cannot be used for new ones.
+- `description` (stereotypes, statuses, link types; ADR-033): free text, at most 2 000 characters, `""` when nobody
+  wrote one. It says what the type means in this project, for people and agents. The tool stores and shows it and
+  never interprets it. Coverage rules have their own `description` (the rule in words, at most 500 characters).
 
 ## Traceability
 
@@ -96,6 +99,12 @@ After a merge where both sides changed the same value: `conflicts` is a list of
 `{ path: [...], base, ours, theirs }` with each side as `{ present, value }`. Our value stays in
 place until a person chooses. A model with conflicts fails validation and cannot be committed.
 
+## Older versions
+
+Version 2 had no `description` on stereotypes, statuses and link types. The tool still reads such a file; the first
+change through the tool (or a merge) writes it back as version 3 and adds `description: ""` where it is missing.
+A tool before 0.4.0 refuses a version-3 file ("unsupported formatVersion").
+
 ## Version 1 files
 
 Version 1 had no `modified`. The tool still reads such a file. The first change made through the
@@ -119,3 +128,50 @@ the stamp that was in force. A copy of the tool from before this change refuses 
   removes an element without its line. `.gitattributes` merges it with `merge=union`, so two
   branches never conflict in it.
 - It is not signed. It is an index for people; the proof is git history.
+
+## The derived index (`.specgraph/`, ADR-032)
+
+`sg.py sql` and `sg.py index` keep a read-only SQLite copy of the model in `.specgraph/<model file name>.db` next
+to the model file, for example `.specgraph/specmodel.json.db`. It is **not part of the format**:
+
+- It is derived from the model file only, rebuilt when the file's bytes, the index schema or the tool version
+  change, and never read to decide a change. The model file stays the only source of truth.
+- The tool writes `.specgraph/.gitignore` (`*`), so the folder is never committed. Deleting it loses nothing.
+- Deleted elements are not in it. `sg.py sql --schema` lists its tables and what every column holds.
+
+## AI labels (`specmodel.ai.json`, ADR-034)
+
+An optional second file next to the model, written only by `sg.py ai apply`. Without it the tool works as before.
+
+```
+{ "format": "specgraph-ai", "formatVersion": 1, "vocabVersion": 3, "promptVersion": 1,
+  "vocabulary": { "<key>": { "label", "definition", "parent"?, "retired"?, "replacedBy"?: [keys], "changed": 2 } },
+  "labels":     { "<elementHash>": { "v": 3, "labels": [keys], "by": "<user>", "model": "<LLM name>",
+                                     "elements": [ids] } },
+  "rules":      { "<id>": { "element", "label", "kind": "never" | "always", "reason", "by", "at" } },
+  "findings":   { "<id>": { "kind", "elements": [ids], "hashes": [...], "evidence": [{ "element", "quote" }],
+                            "suggestion", "ops"?: [...], "by", "at", "model" } },
+  "dismissed":  { "<kind>:<sorted ids>": { "kind", "elements", "reason", "by", "at" } },
+  "stamp":      { ...as the model's, verified against the model's users... } }
+```
+
+- `elementHash` = sha256 of the compact sorted JSON of `{stereotype, topic, notes, fields}` of an element: a status
+  change or a move keeps its labels.
+- An element's labels are **current** when the entry for its hash exists, every label is active with
+  `changed <= v`, and its rules hold; otherwise they are **stale** (shown, marked as possibly outdated).
+- Vocabulary and rules change only by an administrator; any registered user sets labels. Every vocabulary batch
+  raises `vocabVersion`; `changed` moves only when a concept is retired, merged, split or redefined.
+- `specmodel.ai.log.jsonl`: one line per operation (who, when, which, reason, confidence, model), append-only,
+  `merge=union`, never read by the tool to decide anything.
+- Labels are a retrieval aid. Validation, coverage, locks and every other decision ignore them.
+- `findings` (ADR-036): problems an AI review found in the specs, kinds `missing-link`, `gap`, `contradiction`,
+  `duplicate`, `terminology`, `misplaced`. Each element named is quoted (12+ characters of its own text). A dismissed
+  finding (same kind and elements) is never accepted again; a closed one is removed (the log keeps it). A finding is
+  stale when an element's content hash changed since. Recorded, dismissed and closed by administrators only; the
+  model is never changed by a review; `ops` is a suggestion for a person to run. Older AI files without these keys
+  are read as empty.
+- Merging (ADR-035, `merge=specgraph-ai` set by `install-hooks`): `labels` union per hash (same hash, different
+  entries: the higher `v` wins, equal `v` drops the entry); `vocabulary` and `rules` three-way per key (both sides
+  changed a key: the higher `vocabVersion` wins, equal is a conflict kept as ours and reported); `vocabVersion` = the
+  higher, plus one when both sides changed the vocabulary differently. `sg.py ai resolve` after a merge without the
+  driver.

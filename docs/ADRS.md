@@ -32,7 +32,7 @@ adding an item never shifts other lines, which is what makes merges clean. Order
 by id, not by meaning — people read it through the tool, agents by key. Changing this later means
 a format migration (`formatVersion` exists for that).
 
-## ADR-002 — Local Python web server + plain-JavaScript browser UI  · stakes: high
+## ADR-002 — Local Python web server + plain-JavaScript browser UI  · stakes: high · amended by ADR-029
 **Context.** REQ-USE-01..04; owner constraints: start from a Python script, nothing non-Python to
 install, no licence risk.
 **Options.** (a) tkinter desktop app; (b) Python + pip GUI/web framework; (c) Python standard-library
@@ -43,7 +43,7 @@ JavaScript we own. Logic that matters (operations, validation, locks, search, tr
 and is shared by UI, CLI and hooks. The UI redraws whole panels on each change — simple, fine for
 hundreds of elements per diagram, not tuned for thousands.
 
-## ADR-003 — Identity = existing SSH keys; every change carries a signed stamp  · stakes: high
+## ADR-003 — Identity = existing SSH keys; every change carries a signed stamp  · stakes: high · amended by ADR-040
 **Context.** REQ-INT-01/02/05, REQ-USR-01/02. Python's standard library has no public-key signatures.
 **Options.** (a) hash only, no signature; (b) per-user shared secret (HMAC); (c) `cryptography` pip
 package; (d) `ssh-keygen -Y sign/verify`, which ships with Git.
@@ -69,7 +69,7 @@ op, prev, contentHash}` signed with your key. Private keys never enter the tool.
 **Consequences.** No passwords, no new accounts. Needs `ssh-keygen` on the machine (present with Git
 on Linux, macOS and Git for Windows). Passphrase-protected keys must be in `ssh-agent`.
 
-## ADR-004 — Model-aware three-way merge; conflicts stay in the file for a person  · stakes: high
+## ADR-004 — Model-aware three-way merge; conflicts stay in the file for a person  · stakes: high · amended by ADR-031
 **Context.** REQ-STO-06, REQ-ELM-03, REQ-LCK-06. A text merge of one JSON file conflicts constantly
 (at least on the stamp).
 **Options.** (a) rely on git's text merge; (b) file per item (forbidden by REQ-STO-02); (c) custom
@@ -99,7 +99,7 @@ normally: they were legitimate when made.
 history. Deleting an element is refused if that would alter a locked diagram or a link owned by a
 locked element.
 
-## ADR-006 — Local checks: git hooks plus an after-the-fact audit  · stakes: medium · amended by ADR-025
+## ADR-006 — Local checks: git hooks plus an after-the-fact audit  · stakes: medium · amended by ADR-025 and ADR-038
 **Context.** REQ-CHK-01..03.
 **Decision.** `install-hooks` writes `pre-commit` (`check --staged`) and `pre-push` (`audit`), and
 never overwrites a foreign hook without `--force`. `audit` replays the same checks for every commit
@@ -144,7 +144,7 @@ diagram layout is out of scope; positions are plain numbers so a layouter can be
 MIT (owner's choice). No third-party source is included; runtime needs only Python, git and OpenSSH.
 
 ## ADR-014 — Deliberately not built  · stakes: low
-Status transition rules (MAY in REQ-CFG-03), and everything listed under "Not in scope" in `CLAUDE.md`.
+Status transition rules (MAY in REQ-CFG-03), and everything listed under "Not in scope" in `CLAUDE.md`. Amended by ADR-032 (2026-11-22): a derived index outside git is allowed; generated files kept in the repository are still not built.
 
 ## ADR-015 — Keeping the future open  · stakes: low
 - Generators and indexes: stereotypes, typed links and stable ids let a generator read the file as is.
@@ -420,3 +420,366 @@ commits between them, so it cannot tell whose change is whose.
 forger who adds their own key to their side and signs with it still passes this check, as with the working file;
 the commit hook and `audit` catch that, because they verify against the previous commit's user list (ADR-003).
 Merges of versions written by the tool are unchanged.
+
+---
+
+# Added 2026-11-22 — for 0.4.0, approved by the owner
+
+Plan and reasons: `docs/PLAN-0.4-AI-LAYER.md`. Measurements: `evals/results/BASELINE.md`.
+
+## ADR-032 — A derived SQLite index and a read-only `sql` command for agents  · stakes: high · **approved by the owner 2026-11-22**
+**Context.** Agents read the model as JSON, or through `search`/`show`/`trace`/`impact`/`matrix`/`validate`. The
+baseline (Sonnet, 2026-11-22) answers every question one of these commands covers, at every size. Questions without
+a command (elements without links, links into locked folders, near-duplicates, counts over the whole model) cost
+90–145K tokens at 1 000 elements and fail at 10 000 (mean F1 0.85), where `validate` and `search ""` print more than
+an agent can read and agents fall back to forbidden workarounds. A 10K-element model is about 7 MB, roughly 2M
+tokens: reading the file is no longer an option. `CLAUDE.md` lists "index generation" as not in scope; ADR-015 kept
+the door open for an index that reads the file as it is.
+**Options.** (a) more query commands, one per kind of question; (b) a digest file of the model; (c) an MCP server;
+(d) a graph database; (e) a derived SQLite database (Python's `sqlite3`, standard library) plus one command that runs
+a read-only query and caps its output; (f) embeddings.
+**Decision.** (e).
+1. **What it is.** `<model folder>/.specgraph/<model file name>.db`, built from the model file by `specgraph/index.py`.
+   It is derived and disposable: never committed (the tool writes `.specgraph/.gitignore` with `*`), never edited,
+   never read to decide anything a change depends on, and never a source of truth. Deleting it loses nothing.
+2. **When it is built.** `sg.py index` builds it. `sg.py sql` rebuilds it first when it is stale. Stale = the sha256
+   of the model file's bytes, the index schema version or the tool version differs from what the index records. No
+   rebuild after `apply`, and the editor server never builds it.
+3. **How.** One transaction into a temporary file in `.specgraph/`, then `os.replace` over the old one (retried
+   briefly on Windows while a reader holds it). Readers never see a half-built index.
+4. **Content.** Elements (summary), their notes and custom fields, links, folders with paths and effective locks,
+   diagrams and which elements they show, users and roles, the configuration (stereotypes, statuses, link types,
+   fields, coverage rules, with their descriptions, ADR-033), coverage violations computed by
+   `validate.coverage_violations`, a full-text index (FTS5) when the Python build has one, and a table describing
+   every column. Deleted elements are not indexed (ADR-018: the log is not read to decide anything). Logic stays in
+   Python: folder paths, effective locks and coverage come from the existing code, not from SQL re-implementations.
+5. **`sg.py sql "<query>"`.** Opens the index read-only three ways: URI `mode=ro`, `PRAGMA query_only`, and an
+   authorizer that allows reading only (no `ATTACH`, no writes, no schema change, no pragma that writes); extension
+   loading stays off; a time limit stops a runaway query. Output is capped, says how many rows were left out, and
+   is text or `--json`. The caps are configurable (owner, 2026-11-22): `--limit N` (rows) and `--width N`
+   (characters a cell) per call, `SPECGRAPH_SQL_LIMIT` and `SPECGRAPH_SQL_WIDTH` for the environment, defaults 50
+   and 200 (like `--undo` / `SPECGRAPH_UNDO`). 0 means no cap.
+   `sg.py sql --schema` prints the tables and what each column means, from the index itself.
+6. **Integrity.** The index is built even when the model's stamp does not match (reading is allowed today too);
+   it records that and `sql` prints a warning line.
+7. The existing query commands stay as they are. No other new query command: one is added only when the
+   evaluations show agents repeatedly getting the same query wrong.
+**Consequences.** One new standard-library dependency (`sqlite3`, part of CPython). An extra folder `.specgraph/`
+next to the model, outside git. The model file stays the only source of truth; the write path (`Store.apply`) does
+not change. A Python build without FTS5 still builds the index, without full-text search (`LIKE` still works). Agents
+must write SQL; `docs/AGENTS.md` gets a short guide. `CLAUDE.md` "Not in scope" changes from "index generation" to
+"generated documents or files kept in the repository" (the derived index is allowed). ADR-014 is amended accordingly.
+
+## ADR-033 — Every stereotype, status and link type has a description; format version 3  · stakes: high (format change) · **approved by the owner 2026-11-22**
+**Context.** An agent knows the keys of a model (`REQ`, `approved`, `implements`) but not what they mean in this
+project. Owner decision (2026-11-22): a free-text description per type, always present, empty when nobody wrote one.
+Coverage rules already have `description` (max 500 characters).
+**Decision.**
+1. `config.stereotypes.<K>`, `config.statuses.<K>` and `config.linkTypes.<K>` get `description`: text, at most 2 000
+   characters, required in format 3, `""` when empty. The tool stores it and shows it; it never interprets it.
+2. `formatVersion` becomes 3. A version-1 or -2 file is still read; the first change through the tool (and a merge)
+   upgrades it in `ops.upgrade`, adding `description: ""` where it is missing. `config.put` sets `""` on a new entry
+   without one. Tools before 0.4.0 refuse a version-3 file ("unsupported formatVersion"), as with ADR-016.
+3. The default configuration (ADR-020) ships short generic descriptions for its stereotypes, statuses and link types
+   (owner decision, 2026-11-22). Existing models keep `""` until someone writes one.
+4. Editor: one *Description* text area in the configuration dialog for the three kinds; shown as the tooltip of a
+   type in the explorer.
+5. No glossary feature (owner decision, 2026-11-22). A project that wants one models it with its own stereotype and
+   says so in that stereotype's description.
+**Consequences.** Every model written by 0.4.0 needs 0.4.0 or later: everyone working on one repository upgrades
+together (CHANGELOG and README say so). The upgrade adds one line per stereotype, status and link type, once. The
+merge of a version-2 and a version-3 side upgrades the result. Descriptions are part of the model: signed, merged per
+entry like the rest of the configuration, and changeable by any user (REQ-CFG-01).
+
+---
+
+# Added 2026-11-22 — Layer 2 of 0.4.x (AI labels), approved by the owner
+
+Gate decision and reasons: `docs/PLAN-0.4-AI-LAYER.md` (Phase 6, §5 Q3–Q11). Measurements: `evals/results/INDEX.md`.
+
+## ADR-034 — AI labels: a controlled vocabulary and per-element labels in a second, signed file  · stakes: high (new file, new write path) · **approved by the owner 2026-11-22**
+**Context.** With the index (ADR-032) agents answer structural questions at any size. What remains is retrieval by
+meaning: an agent finds what it has words for. At 1 000 and 10 000 elements, 3 of 11 missed concept elements were
+true meaning misses ("a resident downloads all data held about them" is never called personal data), and finding
+requirements that say the same thing in other words (Q11) is not a query at all. The owner decided (2026-11-22) to
+build AI labels: a controlled vocabulary of concepts that an agent assigns to elements once, so later agents filter
+exactly (`WHERE label = 'personal-data'`) instead of re-reading text. Principles kept from the draft plan: the model
+stays the human-owned source of truth; labels find, specs answer; labels are AI-owned metadata (people ask an agent,
+they do not edit labels by hand); specgraph never calls a language model and stays standard-library only.
+**Options.** (a) labels inside `specmodel.json` (every relabelling would be a model change, signed, locked, merged
+and shown as a spec change); (b) an unsigned side file (anyone could change the admin-only vocabulary unnoticed);
+(c) a second file next to the model, written only by the tool and signed like the model; (d) embeddings (heavy
+dependencies, weak for exact filtering; rejected in the draft plan).
+**Decision.** (c).
+1. **Files.** `<model base>.ai.json` next to the model (`specmodel.ai.json`) and `<model base>.ai.log.jsonl`. Both
+   tracked in git; both `linguist-generated` (`install-hooks` adds the attributes). Canonical serialization as the
+   model (sorted keys, LF). The tool creates the AI file on the first AI operation; without it everything works as
+   in 0.4.0.
+2. **Content of the AI file.** `format: "specgraph-ai"`, `formatVersion: 1`, `vocabVersion` (whole number, raised by
+   every vocabulary change), `promptVersion` (of the prompt text the tool ships), and:
+   - `vocabulary`: `{<label key>: {label, definition, parent?, retired?, changed}}`. Keys follow the configuration
+     key rule; `definition` one line, at most 300 characters; `parent` an existing key (two levels at most);
+     `changed` = the `vocabVersion` at which the entry was added or its meaning last changed. Target 100–200
+     entries; retired entries stay so old labels can be read.
+   - `labels`: `{<elementHash>: {v: <vocabVersion>, labels: [keys], by: <user>, model: <text>, elements: [ids]}}`.
+     `model` is the name of the language model the agent reports; it is recorded, not checked. `elements` (added in
+     implementation, Phase 7) lists the elements labelled with that content, so an element whose content changed
+     still shows its last labels, as stale.
+   - `rules`: `{<id>: {element, label, kind: "never" | "always", reason, by, at}}`: people's corrections ("never
+     label REQ-12 security"), applied by every later labelling.
+   - `stamp`: the same mechanism as the model (`stamp.make_stamp` / `check_integrity`), verified against the user
+     list of the model file. The signer must be a registered user of the model.
+   Findings and dismissed findings (Phase 11) are added by an amendment of this ADR when that phase is designed.
+3. **Element hash** (owner, Q5). `elementHash` = sha256 of the canonical JSON of `{stereotype, topic, notes,
+   fields}`. Status, folder, label, links, `modified` and `order` are left out: they do not change what an element is
+   about, so a status change or a move keeps its labels. Elements with the same content share an entry (labels are a
+   cache keyed by content). A label entry is **current** for an element when its hash matches and every label in it
+   is active and unchanged since the entry was made (`changed <= v`); otherwise the element's labels are **stale**.
+   So a vocabulary change makes stale only the elements carrying a label it retired, merged, split or redefined.
+   Adding a label makes nothing stale; to apply a new label to elements already labelled, an administrator asks for
+   a pass over them (`ai todo --label-new` lists the elements an agent should reconsider, by full-text match on the
+   new label's words, or `--all`).
+4. **One write path:** `sg.py ai apply '<ops>'`, mirroring `apply`: load both files, check integrity, apply the
+   operations, check who may change what on the difference of the two AI file states (one function, shared by the
+   tool, the commit hook and the audit), sign, save, append to the log. Operations:
+   - `ai.label.set {element, hash, labels, reason?, confidence?}` — any registered user (agents run as a user).
+     Refused when `hash` is not the element's current hash, a label is not an active vocabulary key, or a rule
+     forbids it; an `always` rule adds its label. Same labels again → no change (idempotent).
+   - `ai.vocab.add/update/retire/merge/split` and `ai.rule.set/delete` — **administrators only** (owner, Q3). Each
+     vocabulary change raises `vocabVersion` and sets `changed` on the entries it touches; a merge or split
+     rewrites nothing in `labels`, it only makes the entries carrying the old keys stale.
+   - `ai.gc` — administrators: drop label entries whose hash no current element has.
+   AI operations do not touch spec content, so folder locks (ADR-022) do not apply to them.
+5. **The log** `specmodel.ai.log.jsonl`: one line per operation (who, when, which, reason, confidence, model, a run
+   summary). Append-only, `merge=union`, not signed, never read by the tool to decide anything (like ADR-018).
+6. **Work packets for agents** (the tool prepares, the agent thinks, the tool checks):
+   - `sg.py ai todo [--limit N]`: JSON with the prompt text, the active vocabulary, the rules, and the elements whose
+     labels are stale or missing (label, type, topic, notes, fields, hash), each with up to 10 neighbours over
+     traceable links, 1 hop, given **light**: label, type, topic and their current labels only (owner, Q6, adjusted
+     for cost). Default `--limit 1000` elements (about 25K tokens of synthetic text), because the fixed cost of an
+     agent run (about 55K tokens in Claude Code) dominates small packets.
+   - `sg.py ai todo --vocab`: for building or revising the vocabulary when no agent can read every element (owner,
+     Q10): counts per type and folder, the existing vocabulary with label counts, and samples of topics per folder
+     and type, capped. The agent proposes `ai.vocab.*` operations; only an administrator can apply them.
+   - `sg.py ai status`: counts of current, stale and unlabelled elements, vocabulary size and version.
+   `docs/AGENTS.md` describes a labelling pass. Which models to use is the user's choice (owner, 2026-11-22): the
+   guide recommends a cheaper model for routine labelling and a stronger one for vocabulary work and reviews, and
+   names the assumption made for this project's evaluations (Sonnet for labelling, Opus as the stronger model),
+   to be changed if the cost is too high. The tool records the model name; it does not choose it.
+7. **Index** (ADR-032 amended): the freshness key adds the sha256 of the AI file; new tables `ai_vocabulary(key,
+   label, definition, parent, retired)` and `ai_labels(element, label, stale)`, one row per element and label,
+   `stale = 1` when the entry is not current; `columns_doc` describes them. The log is not indexed. Labels are never
+   used by validation, coverage, locks or any decision of the tool.
+8. **Checks.** `sg.py check --staged`, the pre-commit hook and `audit` also check a staged or committed AI file: the
+   stamp matches, the signer is a registered user of the model, and vocabulary and rules changed only by an
+   administrator. Putting AI changes in their own commits is documented advice, not enforced (owner, Q7).
+**Consequences.** One more tracked file, about 100 bytes per labelled element (about 1 MB at 10 000 elements) and a
+log that grows with every pass; `ai.gc` and `linguist-generated` keep it manageable. Cost is borne by whoever runs
+the agent: a first pass reads every element once (about 240K tokens of text at 10 000 synthetic elements; real notes
+are usually longer), plus about 55K per agent run; afterwards only changed elements and their neighbours are
+relabelled. A person without an AI agent loses nothing: their edits only make labels stale. Older tools ignore the
+AI file. Labels can be wrong; they are a retrieval aid, and the agent guide tells agents to combine them with
+full-text search and links.
+
+## ADR-035 — Merging the AI file  · stakes: high · **approved by the owner 2026-11-22** · amended by ADR-038
+**Context.** The AI file (ADR-034) lives in git and is changed on every branch where someone labels; vocabulary and
+rules change rarely and only by administrators. A plain text merge would conflict on every parallel labelling pass.
+There is no branch rule (ADR-024), so "main's vocabulary wins" from the draft plan is not available (owner, Q3).
+**Options.** (a) text merge; (b) always keep one side; (c) a merge driver that treats labels as a cache and the
+vocabulary as configuration.
+**Decision.** (c), `merge=specgraph-ai` in `.gitattributes` (`install-hooks` adds it), with `sg.py ai resolve` for a
+merge that ran without the driver.
+1. Each side must pass the integrity check of ADR-031 (stamp matches, signed by a registered user of that side's
+   model); otherwise nothing is written and the file is left conflicted with a message naming the side.
+2. `labels`: union per element hash. Same hash on both sides with different entries: the entry with the higher `v`
+   wins; equal `v` → the entry is dropped (the element becomes stale and is labelled again later). Never a conflict.
+3. `vocabulary` and `rules`: three-way per key against the base. A key changed on one side takes that side. A key
+   changed on both sides differently takes the side with the higher `vocabVersion`; with equal versions it is a
+   **conflict**: the driver keeps ours for that key, lists the conflict and exits non-zero, and an administrator
+   settles it with `ai.vocab.update` before committing.
+4. `vocabVersion` of the result: the higher of the two when only one side changed the vocabulary; one more than the
+   higher when both did. Each vocabulary entry keeps the `changed` of the side it came from, so only labels that
+   touch a changed entry become stale.
+5. The merged file is signed by the person merging, as the model's merge driver does. The log merges with
+   `merge=union`.
+**Consequences.** Parallel labelling never needs a person. Administrators changing the same vocabulary key on two
+branches with the same version is the only conflict. After a merge with vocabulary changes on both sides, the next
+`ai todo` relabels the affected elements. The merge driver for the model (ADR-031) is unchanged.
+
+## ADR-036 — Findings: an agent reviews the specs through the labels  · stakes: medium · **approved by the owner 2026-11-22**
+**Context.** ADR-034 left findings for the review phase. Labels group elements by concept across folders, so an
+agent can read one concept's elements together and spot problems the folder tree hides: requirements that say the
+same thing, a concept with requirements but no tests, contradicting statements, the same thing named three ways, an
+element that sits apart from its neighbours. Labels derive from the specs, so a finding that only cites labels would
+be circular; and a finding nobody acts on must not come back on every run.
+**Options.** (a) print findings only, keep nothing; (b) store them in the AI file, signed and checked; (c) write them
+into the model as ISSUE elements.
+**Decision.** (b). The model is never changed by a review; (c) would turn an agent's opinion into spec content.
+1. **Packet:** `sg.py ai review [--label KEY] [--limit N] --out FILE`: per concept (all, or one), its elements with
+   type, status, folder path, topic, notes and fields, the traceable links among them and light links outward, the
+   open findings and dismissed signatures for those elements, and a prompt. Concepts are taken largest first; `--limit`
+   caps elements per packet (default 300).
+2. **Findings in the AI file:** `findings: {<id>: {kind, elements: [ids], hashes: [element hashes when found],
+   evidence: [{element, quote}], suggestion, ops?, by, at, model}}` and `dismissed: {<signature>: {kind, elements,
+   reason, by, at}}`. Kinds: `missing-link`, `gap`, `contradiction`, `duplicate`, `terminology`, `misplaced`.
+   `ops` is an optional `sg.py apply` batch a person may run; the tool never runs it.
+3. **Checks on `ai.finding.add`:** every listed element exists; at least one quote per listed element, each quote at
+   least 12 characters and found (case and spacing ignored) in that element's topic, notes or field values — evidence
+   from the specs, not from labels; two or more elements for `missing-link`, `duplicate` and `contradiction`; refused
+   when the signature (kind + sorted element ids) was dismissed, or an open finding has the same signature.
+4. **Lifecycle:** `ai.finding.dismiss {id, reason}` moves it to `dismissed` (never raised again);
+   `ai.finding.close {id, note?}` removes a finding that was acted on (the log keeps it). A finding whose elements'
+   hashes changed is shown as stale (possibly already fixed).
+5. **Who:** `ai.finding.*` operations are administrators only, so findings and dismissals enter git only through an
+   administrator (draft plan: "anyone runs locally, only the maintainer commits"). Anyone can run `ai review` and
+   read or act on what the agent reports.
+6. **Index:** `ai_findings(id, kind, suggestion, stale)` and `ai_finding_elements(finding, element, quote)`;
+   `columns_doc` describes them.
+7. **Merge** (ADR-035 extended): `findings` and `dismissed` three-way per key like `rules`; a finding dismissed on
+   one branch and kept on the other ends dismissed.
+**Consequences.** The AI file grows with open findings; closing and dismissing keep it small, the log keeps history.
+Reviews cost tokens per concept, so they are run on request, not on every change. Findings are advice: nothing in the
+tool reads them to decide anything.
+
+## ADR-037 — AI labels stay optional; the guide tells agents to use them when present  · stakes: medium · **approved by the owner 2026-11-23**
+**Context.** Phase 12 (`evals/results/LABELS-EVAL.md`): on the 1 000-element model, agents with labels found 87% of the
+concept elements that never use the concept's words (33 of 38, steady between runs), against 37% without (14 of 38,
+spread from 0 to 100% per concept); mean F1 on concept questions 0.95–0.97 against 0.84–0.86. Near-duplicates and all
+structural questions do not need labels. Labels cost tokens: ~470K for a first pass at 1 000 elements (vocabulary
+with Opus, labels with Sonnet), ~3.4M estimated at 10 000, ~130K per vocabulary revision; answering costs ~5K more
+per concept question. Remaining errors are judgement about the question, not retrieval.
+**Options.** (a) labels on by default: `init` creates an AI file and the guide makes labelling part of every change;
+(b) optional: a project decides to label, the tool and guide support it, and agents use labels when the index has
+them; (c) drop Layer 2.
+**Decision.** (b).
+1. The tool never requires an AI file; everything works without one (as tested since Phase 7).
+2. `docs/AGENTS.md` keeps telling agents to read `ai_vocabulary` and use `ai_labels` together with full-text search
+   when the index has labels, and how to run labelling, revision and review passes.
+3. `README.md` says when labels pay off: large models, searches by meaning across folders, people asking "everything
+   about X"; and what they cost, with the measured numbers.
+4. Labelling is run on request (or by a project's own automation), never by the tool or its hooks; stale labels never
+   block a change.
+**Consequences.** Projects that do not label lose nothing. Projects that do get stable concept search at a one-off
+cost and a small upkeep. The decision is revisited if a measurement on a real model, or at 10 000 elements, shows a
+different balance.
+
+---
+
+# Added 2026-11-29 — approved by the owner
+
+## ADR-038 — The hooks check every model listed in .gitattributes  · stakes: medium · **approved by the owner 2026-11-29**
+**Context.** `install-hooks` writes one model path into `pre-commit`, `pre-push` and the AI merge driver. Running it
+for a second model of the same repository replaces the first, without a message. Tried 2026-11-29: after installing
+for model A and then B, a hand edit of A was committed without a finding. A user cannot choose the model per commit
+either, and should not have to: a commit must be checked for every model it changes. Merging the model files already
+works for several models, because that driver gets its files from git.
+**Options.** (a) leave it and document "one model per repository"; (b) one hook line per model, kept in each clone
+(a clone where someone forgot one model does not check it); (c) recognise models by content, checking every JSON file
+whose `format` is `specgraph-model` (this would also check stored examples and test models, which are signed by
+throwaway keys and fail when rebuilt); (d) the list that already exists: the lines `<path> … merge=specgraph` that
+`install-hooks` writes to the repository's `.gitattributes`, committed and the same for everyone.
+**Decision.** (d).
+1. **Which models.** A model is *listed* when the `.gitattributes` in the root of the repository has a line for its
+   path with `merge=specgraph`. `install-hooks` adds the line for the model of the call (`--file`), as today, and
+   leaves the others. Lines are read as exact paths. `install-hooks` refuses a model path (inside the repository) with
+   a space, a wildcard or a quote character, because git would not read its line as that path. Files that are not
+   listed (stored examples, playgrounds) are not checked, unless named with `--file`.
+2. **Commit.** `sg.py check --staged` covers every model listed in the staged `.gitattributes` or in the one of `HEAD`,
+   plus the one of an explicit `--file`, and runs today's check on each: model, deleted-elements log and AI file. It is
+   silent about a listed model that the commit does not change or that does not exist. Findings name the model; one
+   finding blocks the commit.
+3. **A line cannot be removed while its model is tracked.** A commit that removes the line of a model, while the model
+   file stays in git, is a finding. To stop checking a model, remove the file from git in the same commit
+   (`git rm --cached` keeps it on disk). A merge commit is compared with each parent: a line either parent has must
+   stay.
+4. **Push.** `sg.py audit --push` reads the list in every pushed commit that changes `.gitattributes`, in its parents
+   and at the pushed tips, adds the model of an explicit `--file`, and audits each of these models over the pushed
+   commits (ADR-025). The rule of point 3 is checked there too, so it also holds when the commit hook
+   was skipped or missing.
+5. **By hand.** `sg.py check` (without `--staged`) and `sg.py audit` stay about one model. `sg.py audit --all` covers
+   every model that was listed in any commit of the audited range, and the rule of point 3.
+6. **Hooks of older versions need no new installation.** They call `check --staged` and `audit --push` with one
+   `--file`; the new tool checks all listed models in these calls anyway. Hooks keep this form, which also works with
+   an older copy of the tool on another branch.
+7. **AI merge driver.** Installed as `ai merge-driver %O %A %B %P`, without a model path; the model is the listed one
+   whose AI file is `%P`. An old driver setting (no `%P`) cannot say which file is merged and is always refused: git
+   reports a conflict, and the message says to run `install-hooks` (owner decision: force it here, not for the hooks).
+8. **Not changed.** File format, stamps, locks, identity, the checks themselves, and which model a command opens.
+**Consequences.** Nobody chooses models per commit, and a second model is protected as soon as its line is committed.
+Wherever hooks of any version are installed and run the tool of this version, all listed models are checked. Not
+covered, as today: a clone without hooks, a commit with `--no-verify` (the pre-push check then finds it, and a full
+`audit --all` later), and hooks that run an older copy of the tool outside the repository. Renaming a model file means
+removing one and listing another: it starts a new history, as today. A push costs one history walk per listed model.
+Links between models stay impossible.
+**Amends** ADR-006 (what the hooks run) and ADR-035 (how the driver finds the users).
+**Requirement.** REQ-CHK-06. **Tests first:** two models, a hand edit of either is blocked at commit and at push; a
+removed line is blocked at commit, at push (commit hook skipped) and in a merge, and allowed when the file leaves git;
+listed, hand-edited and unlisted within one push is blocked; an unlisted model and a listed but missing one are
+ignored; deleted-elements log and AI file of the second model are checked; hooks in the old form check all models; AI
+labels of two models merge, each with its own users; the old driver form is refused;
+paths git cannot list are refused; `audit --all`.
+
+## ADR-039 — Agents must read a model through the tool  · stakes: low · **approved by the owner 2026-11-29**
+**Context.** The guides named opening the JSON file first and the index (ADR-032) second. An agent (Haiku) asked to
+explain `specgraph-model.json` read the JSON file and used neither the index nor `ai status`; it followed the guide.
+Owner decision (2026-11-29): the AI layer was made to be used; the guidance is mandatory, and skipping it is a
+violation.
+**Options.** (a) leave both ways equal; (b) make reading through the tool mandatory in the guides; (c) also block
+opening the file with a hook of one agent product; (d) make the file unreadable without the tool.
+**Decision.** (b).
+1. Agents read a model only through `sg.py` (`sql`, `search`, `show`, `trace`, `impact`, `matrix`, `history`,
+   `validate`, `ai …`), whatever its size. They start with `sql --schema` and `ai status`.
+2. Labels stay optional for a project (ADR-037). When a model has labels, using them for questions about a topic is
+   mandatory for agents; they remain an aid, and the specs answer.
+3. Opening the file is allowed only when the tool cannot read it or a person asks for the raw file, and the agent says so.
+4. The rule is in `docs/AGENTS.md`, in `CLAUDE.md` (a hard rule here) and in `README.md`, with text for other projects.
+**Consequences.** The rule can be broken: a file can always be opened, and nothing detects it. (c) covers one product
+and can be bypassed with a shell; it can be added in a project without changing the tool. (d) would give up plain JSON
+(REQ-STO-01). REQ-STO-08 is reworded.
+
+## ADR-040 — A model that was removed continues when it is added again  · stakes: medium · **approved by the owner 2026-11-29**
+**Context.** Security review of 0.4.0, point 19 (`docs/SECURITY-REVIEW.md`). The first version of a model is trusted as it
+is, because nothing earlier says who its users are (ADR-003). The checks call a version the first one when no parent
+commit has the file. So removing the file in one commit and adding one of the same name in a later commit starts over:
+an unregistered person can add a model with themselves as administrator, and commit check, push check and `audit`
+accept it with a note. Tried on 0.3.1 and 0.4.0. A parent version that cannot be read has the same effect. Anyone who may push
+can do this. The same happens by accident: someone deletes the file, runs `init` again under the same name, and the earlier
+users, locks and elements are gone with a note only. The owner weighs the accident higher than the impostor: the tool is
+meant for trusted people on a protected repository.
+**Options.** (a) leave it and tell people to read the notes; (b) refuse every re-added model; (c) allow removing a model
+only for administrators (a removed file carries no signature, so this cannot be checked); (d) compare a re-added model
+with its last earlier version.
+**Decision.** (d).
+1. **Last earlier version.** When no parent commit has a readable version of the model file at this path, the checks take the
+   most recent readable version of the same path in the history behind that commit (all sides of merges). Only when there is
+   none is it the first version, trusted as it is (ADR-003).
+2. **What is checked.** The re-added version is checked against the earlier one like any change: signed by a user of the
+   earlier version, users changed only by an administrator of it, folder locks of others respected. The deleted-elements
+   log is not required, since the whole model was removed in a commit of its own.
+3. **Where.** `check --staged` (also when a merge has it on the other side only), `audit` in all its forms, and the push
+   check. `adopt` uses the same earlier users, so it refuses where the commit would be refused. `init` refuses for anyone
+   but an administrator of the earlier version, also before anything is committed, and names the command that brings the
+   earlier model back; for such an administrator it warns. The commit prints how many elements of the earlier version are
+   missing.
+   A model that was ever listed in `.gitattributes` and is in git must have its line (ADR-038): without it, a model added
+   again would not be checked at all. Commit, push and `audit --all` check this.
+4. **AI file.** Its signer and administrators are checked against the users of the earlier model version in the same way.
+5. **Message.** A refused re-added model says which earlier commit it is compared with, and that a new model needs a new file
+   name or an administrator of the earlier one.
+6. **Not changed.** Removing a model stays possible for everyone who may commit. File format, stamps, merge and editor are
+   not changed. A new name starts a new history, as today.
+**Consequences.** The user list can no longer be replaced by removing the file. Someone who wants to start over under the
+same name needs the key of an administrator of the earlier version, or uses another name; if all those keys are lost, only
+another name is left. Old histories in which this happened without such a key are now reported by `audit`. In a shallow
+clone the earlier version may be missing, and the model then counts as the first version, with the note as today. One
+more git call per commit and for each version without a parent version. **What this does not stop** (as before, ADR-003): a
+merge of an unrelated history, or of a branch from before the first version, that brings its own first version of the file;
+committing an older version again that an administrator signed (`git revert` must work); rewriting history; a model under
+a new name; anyone who may push and changes the tool itself. Whoever lets people work on a repository whom they do not
+trust must protect the branch and review the changes there.
+**Amends** ADR-003 (when a version is the first one) and ADR-038 (a line that is missing).
+**Requirement.** REQ-INT-06. **Tests first:** removed and re-added by an unregistered user: refused at commit, at push (in
+one push and in two) and by `audit`; by an ordinary user who makes themselves administrator: refused; by an
+administrator of the earlier version, also as a fresh model: accepted; locks of others are respected; removed on one
+side of a merge and re-added on the other; an unreadable version in between; a removed model's AI file re-added; `adopt`
+refused; a new name and a truly first version still start as today.

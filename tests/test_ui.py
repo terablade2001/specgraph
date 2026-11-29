@@ -30,6 +30,18 @@ def sample(tmp_path, keys):
     return store
 
 
+def settle(pg, ms):
+    """Wait `ms`, then until no change the page sent is still being saved (signing can be slow), then let it redraw."""
+    pg.wait_for_timeout(ms)
+    for _ in range(100):
+        if not pg.pending:
+            break
+        pg.wait_for_timeout(100)
+        if not pg.pending:
+            pg.wait_for_timeout(200)
+    assert not pg.pending, "a save took more than 10 s: %s" % pg.pending
+
+
 @pytest.fixture
 def page_for(sample):
     opened = []
@@ -42,6 +54,10 @@ def page_for(sample):
         pg = browser.new_page(viewport={"width": 1500, "height": 900})
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.pending = []                                     # POST requests on their way, see settle()
+        pg.on("request", lambda r: pg.pending.append(r) if r.method == "POST" else None)
+        for done in ("requestfinished", "requestfailed"):
+            pg.on(done, lambda r: pg.pending.remove(r) if r in pg.pending else None)
         pg.goto(url)
         pg.wait_for_selector("#tree .row")
         for _ in range(3):
@@ -109,7 +125,7 @@ def test_editor_end_to_end(sample, page_for):
     assert abs(box["x"] + box["width"] / 2 - (cb["x"] + cb["width"] / 2)) < 15  # centred in view
     # REQ-ELM-05: edit once in the properties panel
     pg.select_option("#props select >> nth=0", "implemented")
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     assert sample.load()["elements"][by["REQ-002"]]["status"] == "implemented"
     # REQ-DGM-02: move by dragging
     before = dict(m["diagrams"][dg["Decisions"]]["nodes"][by["REQ-002"]])
@@ -117,7 +133,7 @@ def test_editor_end_to_end(sample, page_for):
     pg.mouse.down()
     pg.mouse.move(box["x"] + 240, box["y"] + 70, steps=5)
     pg.mouse.up()
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     after = sample.load()["diagrams"][dg["Decisions"]]["nodes"][by["REQ-002"]]
     assert (after["x"], after["y"]) == (before["x"] + 200, before["y"] + 30)
     assert sample.load()["diagrams"][dg["Numbering"]]["nodes"][by["REQ-002"]] == m["diagrams"][dg["Numbering"]]["nodes"][by["REQ-002"]]
@@ -135,7 +151,7 @@ def test_editor_end_to_end(sample, page_for):
     pg.click("#menu >> text=New RISK here")
     pg.fill(".modal input", "Created from the UI")
     pg.press(".modal input", "Enter")
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     m2 = sample.load()
     new = [i for i, e in m2["elements"].items() if e["topic"] == "Created from the UI"][0]
     assert new in m2["diagrams"][dg["Decisions"]]["nodes"]
@@ -146,13 +162,13 @@ def test_editor_end_to_end(sample, page_for):
     pg.mouse.down()
     pg.mouse.move(tb["x"] + 30, tb["y"] + 30, steps=6)
     pg.mouse.up()
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     m2 = sample.load()
     made = [i for i, l in m2["links"].items() if l["source"] == new and l["target"] == by["REQ-002"]]
     assert len(made) == 1 and m2["links"][made[0]]["type"] == "depends_on"
     # REQ-DGM-04: user-defined routing on this diagram only, via the properties panel
     pg.select_option("#props select >> nth=1", "straight")
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     assert sample.load()["diagrams"][dg["Decisions"]]["links"][made[0]] == {"routing": "straight"}
     free = pg.evaluate("""(lid) => { const p = document.querySelector('#canvas g[data-kind=link][data-id="' + lid + '"] path[data-ui]');
         const m = p.getScreenCTM(), n = p.getTotalLength();
@@ -161,15 +177,15 @@ def test_editor_end_to_end(sample, page_for):
           if (g && g.getAttribute('data-id') === lid) return [x, y]; }
         return null; }""", made[0])
     pg.mouse.dblclick(free[0], free[1])
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     o = sample.load()["diagrams"][dg["Decisions"]]["links"][made[0]]
     assert o["routing"] == "custom" and len(o["points"]) == 1
     # REQ-ELM-06: Delete key only removes from the diagram; model delete asks and shows usage
     nb = pg.query_selector('#canvas g[data-kind=node][data-id="%s"]' % new).bounding_box()
     pg.mouse.click(nb["x"] + nb["width"] / 2, nb["y"] + nb["height"] / 2)
-    pg.wait_for_timeout(450)  # not a double-click with the previous one
+    settle(pg, 450)  # not a double-click with the previous one
     pg.keyboard.press("Delete")
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     m2 = sample.load()
     assert new in m2["elements"] and new not in m2["diagrams"][dg["Decisions"]]["nodes"]
     # REQ-SRC-05: unused list
@@ -198,9 +214,12 @@ def test_editor_end_to_end(sample, page_for):
     pg.click(".modal >> text=Link types")
     pg.click(".modal >> text=+ new")
     pg.fill(".modal .form input[type=text]", "verifies")
+    pg.fill(".modal .form textarea", "The test proves the target.")          # REQ-CFG-09
     pg.click("#cfgSave")
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     assert "verifies" in sample.load()["config"]["linkTypes"]
+    assert sample.load()["config"]["linkTypes"]["verifies"]["description"] == "The test proves the target."
+    assert pg.get_attribute(".modal .list .row.sel", "title") == "The test proves the target."
     pg.click(".modal >> text=Close")
     # REQ-TRC-04: matrix
     pg.click("#bar >> text=Matrix")
@@ -252,7 +271,7 @@ def test_tree_order_collapse_and_pane_sizes(sample, page_for):
         pg.mouse.move(b["x"] + 60, y, steps=6)
         pg.mouse.move(b["x"] + 62, y, steps=2)
         pg.mouse.up()
-        pg.wait_for_timeout(500)
+        settle(pg, 500)
 
     # REQ-FLD-03: an element before another one of the same folder
     num = folder["Numbering"]
@@ -327,9 +346,9 @@ def test_use09_10_explorer_double_click_and_find(sample, page_for):
     def twice(loc, mods=None):
         # two separate clicks as a person makes them; the first one re-draws the tree
         loc.click(modifiers=mods or [])
-        pg.wait_for_timeout(120)
+        settle(pg, 120)
         loc.click(modifiers=mods or [])
-        pg.wait_for_timeout(200)
+        settle(pg, 200)
 
     twice(row("diagram", dg["Risks"]).locator(".t"))
     assert pg.evaluate("S.active") == dg["Risks"]
@@ -354,7 +373,7 @@ def test_use09_10_explorer_double_click_and_find(sample, page_for):
     pg.evaluate("(d) => openDiagram(d)", dg["Risks"])
     pg.locator('#canvas [data-kind=node][data-id="%s"]' % eid).first.click(button="right")
     pg.click("#menu >> text=Find in explorer")
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
 
     def shown_in_tree(kind, id_):
         return pg.evaluate("""([k, i]) => { const r = document.querySelector('#tree .row[data-kind=' + k + '][data-id="' + i + '"]');
@@ -405,7 +424,7 @@ def test_dgm09_10_select_several_move_and_align(sample, page_for):
     def click(i, mods=None):
         pg.mouse.move(*centre(i))
         node(i).click(position={"x": 20, "y": 30}, modifiers=mods or [])
-        pg.wait_for_timeout(450)                                      # not a double-click
+        settle(pg, 450)                                      # not a double-click
 
     # REQ-DGM-09: Ctrl+click adds and removes
     click(r1)
@@ -423,7 +442,7 @@ def test_dgm09_10_select_several_move_and_align(sample, page_for):
     pg.mouse.move(x + 60, y + 40, steps=5)
     assert pg.locator('#canvas [data-kind=link][data-id="%s"] path' % imp).first.get_attribute("d") != path0
     pg.mouse.up()
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     after = nodes()
     dx, dy = after[r1]["x"] - before[r1]["x"], after[r1]["y"] - before[r1]["y"]
     assert dx > 0 and dy > 0
@@ -442,12 +461,12 @@ def test_dgm09_10_select_several_move_and_align(sample, page_for):
     pg.mouse.move(k["x"] + 10, k["y"] + 10, steps=5)
     pg.mouse.up()
     pg.keyboard.up("Shift")
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
     assert sorted(chosen()) == sorted([a1, k1])
     # REQ-DGM-11: align to the last selected node, from the Align submenu, the keyboard and the properties
     do(sample, "diagram.layout", diagram=d1, element=r1, w=250, h=120)     # sizes differ: left, centre, right differ
     pg.evaluate("load()")
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
     click(r1)
     click(k1, ["Control"])
     click(a1, ["Control"])
@@ -457,7 +476,7 @@ def test_dgm09_10_select_several_move_and_align(sample, page_for):
         do(sample, "diagram.layout", diagram=d1, element=r1, x=13, y=7)
         do(sample, "diagram.layout", diagram=d1, element=k1, x=900, y=650)
         pg.evaluate("load()")
-        pg.wait_for_timeout(300)
+        settle(pg, 300)
 
     edge = {("x", "start"): lambda n: n["x"], ("x", "center"): lambda n: n["x"] + n["w"] / 2,
             ("x", "end"): lambda n: n["x"] + n["w"], ("y", "start"): lambda n: n["y"],
@@ -474,25 +493,25 @@ def test_dgm09_10_select_several_move_and_align(sample, page_for):
         for label in path[:-1]:
             pg.hover("#menu .sub >> text=%s" % label)
         pg.click("#menu .submenu >> text=%s" % path[-1])
-        pg.wait_for_timeout(400)
+        settle(pg, 400)
         assert aligned(axis, where), path
     for key, axis, where in (("Control+Shift+Digit1", "x", "start"), ("Control+Shift+Digit2", "x", "center"),
                              ("Control+Shift+Digit3", "x", "end"), ("Alt+Shift+Digit1", "y", "start"),
                              ("Alt+Shift+Digit2", "y", "center"), ("Alt+Shift+Digit3", "y", "end")):
         scatter()
         pg.keyboard.press(key)
-        pg.wait_for_timeout(400)
+        settle(pg, 400)
         assert aligned(axis, where), key
     for axis, where in (("x", "center"), ("y", "start")):
         scatter()
         pg.click('#props button[data-align="%s:%s"]' % (axis, where))
-        pg.wait_for_timeout(400)
+        settle(pg, 400)
         assert aligned(axis, where), (axis, where)
     assert pg.locator("#props .note").inner_text().startswith("3 elements are selected")
     pg.locator("#canvas").click(position={"x": 5, "y": 5})                # leave the properties pane
     pg.evaluate("(ids) => selectNodes(ids)", [r1, k1, a1])
     pg.keyboard.press("Delete")
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     assert set(nodes()) == set(before) - {r1, k1, a1}
     assert set(sample.load()["elements"]) == set(m["elements"])          # still in the model
     assert errors == [] and not V.errors(sample.load())
@@ -528,7 +547,7 @@ def test_dgm12_snap_to_grid(sample, page_for):
         pg.mouse.down()
         pg.mouse.move(x + dx, y + dy, steps=5)
         pg.mouse.up()
-        pg.wait_for_timeout(500)
+        settle(pg, 500)
 
     # move: one node, then a selection keeps its spacing and the dragged one lands on the grid
     drag(node(r1), 37, 23)
@@ -546,7 +565,7 @@ def test_dgm12_snap_to_grid(sample, page_for):
     assert on(n[r1]["x"] + n[r1]["w"]) and on(n[r1]["y"] + n[r1]["h"])
     # create: dropped from the tree
     pg.locator('#tree .row[data-kind=element][data-id="%s"]' % r3).drag_to(pg.locator("#canvas"), target_position={"x": 333, "y": 211})
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     n = nodes()
     assert r3 in n and on(n[r3]["x"]) and on(n[r3]["y"])
     # kept by the browser; with snap off nothing is rounded
@@ -569,7 +588,7 @@ def test_elm07_type_change_in_the_editor_shows_the_new_label(sample, page_for):
     pg, errors = page_for(sample)
     pg.evaluate("(i) => select('element', i)", eid)
     pg.select_option('#props .f:has(label:text-is("Stereotype")) select', "REQ")
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     assert sample.load()["elements"][eid]["label"] == want
     assert pg.input_value('#props .f:has(label:text-is("Label")) input') == want
     assert want in pg.locator('#tree .row[data-kind=element][data-id="%s"]' % eid).inner_text()
@@ -600,7 +619,7 @@ def test_dgm13_overview_moves_the_view(sample, page_for):
 
     # a click on k1 in the overview brings k1 to the middle of the canvas
     pg.mouse.click(*centre(pg.locator('#mini [data-mini-node="%s"]' % k1)))
-    pg.wait_for_timeout(200)
+    settle(pg, 200)
     x, y = centre(pg.locator('#canvas [data-kind=node][data-id="%s"]' % k1).first)
     assert abs(x - mid[0]) < 12 and abs(y - mid[1]) < 12
     # dragging the box moves it and the view with it
@@ -662,7 +681,7 @@ def test_dgm08_14_copy_to_clipboard_and_zoom_out_far(sample, page_for):
     pg.mouse.move(canvas["x"] + 300, canvas["y"] + 300)
     for _ in range(30):
         pg.mouse.wheel(0, 300)
-    pg.wait_for_timeout(200)
+    settle(pg, 200)
     assert pg.evaluate("view(S.active).k") == 0.02
     assert errors == []
 
@@ -683,7 +702,7 @@ def test_dgm09_use11_12_shift_click_notes_mark_and_icon(sample, page_for):
 
     def click(i, mods=None):
         node(i).click(position={"x": 20, "y": 30}, modifiers=mods or [])
-        pg.wait_for_timeout(450)
+        settle(pg, 450)
 
     click(r1)
     click(r2, ["Shift"])
@@ -698,11 +717,11 @@ def test_dgm09_use11_12_shift_click_notes_mark_and_icon(sample, page_for):
     assert badge(r1).count() == 0 and tree_mark(r1).count() == 0
     do(sample, "element.update", id=r1, notes="Asked by the auditors.")
     pg.evaluate("load()")
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
     assert badge(r1).count() == 1 and tree_mark(r1).count() == 1
     do(sample, "element.update", id=r1, notes="   ")
     pg.evaluate("load()")
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
     assert badge(r1).count() == 0                                          # blank notes are no notes
     # the tab icon
     icon = pg.evaluate("""async () => { const l = document.querySelector('link[rel=icon]'), r = await fetch(l.href);
@@ -736,7 +755,7 @@ def test_dgm15_auto_size_keeps_text_visible_and_landscape(sample, page_for):
     pg.evaluate("(i) => select('element', i)", a1)
     pg.fill('#props .f:has(label:text-is("Topic")) textarea', long_topic)
     pg.locator("#canvas").click(position={"x": 5, "y": 5})                 # leave the field: saved
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     sizes = on_diagrams(a1)
     assert len(sizes) == 3 and all(landscape(n) for n in sizes.values()), sizes
     assert all(n["h"] > 96 for n in sizes.values())                          # grew to show the text
@@ -745,20 +764,20 @@ def test_dgm15_auto_size_keeps_text_visible_and_landscape(sample, page_for):
     pg.evaluate("(i) => select('element', i)", a1)
     pg.fill('#props .f:has(label:text-is("Topic")) textarea', "Use a sequence")
     pg.locator("#canvas").click(position={"x": 5, "y": 5})
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     short = on_diagrams(a1)[d1]
     assert short["h"] < sizes[d1]["h"] and short["w"] == sizes[d1]["w"] and landscape(short)
     # dragging the width: the height follows, and it never turns portrait
     pg.evaluate("(i) => select('element', i)", r2)
     do(sample, "element.update", id=r2, topic=long_topic)
     pg.evaluate("load()")
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
     h = pg.locator('#canvas [data-kind=resize][data-id="%s"]' % r2).bounding_box()
     pg.mouse.move(h["x"] + 5, h["y"] + 5)
     pg.mouse.down()
     pg.mouse.move(h["x"] - 150, h["y"] + 200, steps=5)
     pg.mouse.up()
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     n = on_diagrams(r2)[d1]
     assert landscape(n) and shows_all(r2), n
     # a new element is created at its fitted size
@@ -770,7 +789,7 @@ def test_dgm15_auto_size_keeps_text_visible_and_landscape(sample, page_for):
     pg.click("#menu >> text=New RISK here")
     pg.fill(".modal input", long_topic)
     pg.press(".modal input", "Enter")
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     new = [i for i, e in sample.load()["elements"].items() if e["topic"] == long_topic and e["stereotype"] == "RISK"][0]
     n = on_diagrams(new)[d1]
     assert landscape(n) and n["h"] > 96 and shows_all(new), n
@@ -780,7 +799,7 @@ def test_dgm15_auto_size_keeps_text_visible_and_landscape(sample, page_for):
     pg.evaluate("(i) => select('element', i)", a1)
     pg.fill('#props .f:has(label:text-is("Topic")) textarea', long_topic)
     pg.locator("#canvas").click(position={"x": 5, "y": 5})
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     assert on_diagrams(a1) == before and not shows_all(a1)
     pg.evaluate("(i) => select('element', i)", r2)
     h = pg.locator('#canvas [data-kind=resize][data-id="%s"]' % r2).bounding_box()
@@ -788,17 +807,17 @@ def test_dgm15_auto_size_keeps_text_visible_and_landscape(sample, page_for):
     pg.mouse.down()
     pg.mouse.move(h["x"] - 120, h["y"] + 300, steps=5)
     pg.mouse.up()
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     assert not landscape(on_diagrams(r2)[d1])                                # portrait on purpose
     # Fit to text works with the switch off, for one element or a selection
     pg.locator('#canvas [data-kind=node][data-id="%s"]' % a1).first.click(button="right", position={"x": 20, "y": 30})
     pg.click("#menu >> text=Fit to text")
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     assert landscape(on_diagrams(a1)[d1]) and shows_all(a1)
     pg.evaluate("(ids) => selectNodes(ids)", [a1, r2])
     pg.locator('#canvas [data-kind=node][data-id="%s"]' % r2).first.click(button="right", position={"x": 20, "y": 30})
     pg.click("#menu >> text=Fit to text")
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     assert landscape(on_diagrams(r2)[d1]) and shows_all(r2)
     assert errors == [] and not V.errors(sample.load())
 
@@ -827,10 +846,10 @@ def test_dgm16_badges_fit_room_select_all_and_switching_auto_size_on(sample, pag
     do(sample, "element.update", id=br1, label="CONSTRAINT-LONG-LABEL-0001")
     m = sample.load()
     pg.evaluate("load()")
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
     pg.locator('#canvas [data-kind=node][data-id="%s"]' % br1).first.click(button="right", position={"x": 60, "y": 50})
     pg.click("#menu >> text=Fit to text")
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     assert clear_of_badges(br1)
     # Fit: no node under the overview
     pg.click("#dtools >> text=Fit")
@@ -853,7 +872,7 @@ def test_dgm16_badges_fit_room_select_all_and_switching_auto_size_on(sample, pag
     pg.evaluate("(ids) => selectNodes(ids)", [r1])
     before = nodes()
     pg.check("#autoSize")
-    pg.wait_for_timeout(400)
+    settle(pg, 400)
     after = nodes()
     assert after[r1]["w"] / after[r1]["h"] > 1.2 and after[r1] != before[r1]
     assert {i: n for i, n in after.items() if i != r1} == {i: n for i, n in before.items() if i != r1}
@@ -898,7 +917,7 @@ def test_use13_ctrl_and_shift_click_in_the_explorer(sample, page_for):
     row(r3).click()
     row(r4).click(modifiers=["Control"])
     row(r4).drag_to(pg.locator("#canvas"), target_position={"x": 400, "y": 600})
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     n = sample.load()["diagrams"][d1]["nodes"]
     assert r3 in n and r4 in n and n[r3]["y"] == n[r4]["y"] and n[r3]["x"] + n[r3]["w"] < n[r4]["x"]
     # ... and into another folder
@@ -907,7 +926,7 @@ def test_use13_ctrl_and_shift_click_in_the_explorer(sample, page_for):
     row(r4).click(modifiers=["Shift"])
     pg.locator('#tree .row[data-kind=folder][data-id="%s"] .t' % arch).hover()
     row(r3).drag_to(pg.locator('#tree .row[data-kind=folder][data-id="%s"]' % arch))
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     els = sample.load()["elements"]
     assert els[r3]["folder"] == arch and els[r4]["folder"] == arch
     # ... and before another element of that folder, as a block in their order
@@ -917,7 +936,7 @@ def test_use13_ctrl_and_shift_click_in_the_explorer(sample, page_for):
     row(r3).click()
     row(r4).click(modifiers=["Control"])
     row(r4).drag_to(pg.locator('#tree .row[data-kind=element][data-id="%s"]' % first), target_position={"x": 60, "y": 2})
-    pg.wait_for_timeout(500)
+    settle(pg, 500)
     assert O.tree_order(sample.load(), "elements", arch)[:3] == [r3, r4, first]
     assert errors == [] and not V.errors(sample.load())
 
@@ -942,7 +961,7 @@ def test_sec_colours_from_a_hand_edited_model_never_reach_a_style(sample, page_f
     pg.on("request", lambda r: asked.append(r.url))
     d = next(iter(m["diagrams"]))
     pg.evaluate("openDiagram('%s')" % d)
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
     styles = pg.evaluate("[...document.querySelectorAll('[style]')].map(e => e.getAttribute('style')).join(' ')")
     paints = pg.evaluate("[...document.querySelectorAll('#canvas [fill], #canvas [stroke]')]"
                          ".map(e => (e.getAttribute('fill') || '') + (e.getAttribute('stroke') || '')).join(' ')")

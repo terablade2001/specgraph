@@ -5,7 +5,7 @@
 A graph of specifications: elements of any user-defined type (requirements, decisions,
 rules, risks, tests, ideas, …) and typed links between them, kept as a linked model in
 **one JSON file in the Git repo** (`specmodel.json`). People edit it in a local browser
-editor; agents read the file directly and change it through a command.
+editor; agents read it through the tool's read-only commands and change it through a command.
 
 Simplicity is a primary goal. This is not a general UML tool. Every feature beyond
 `docs/` requirements needs a justification.
@@ -15,6 +15,10 @@ Simplicity is a primary goal. This is not a general UML tool. Every feature beyo
 1. **Never edit `specmodel.json` by hand** (no Edit/Write, no sed, no scripts writing it).
    Change it only with `sg.py apply`. A hand edit breaks the signed stamp: the tool goes
    read-only for everyone and the commit hook and history audit report it.
+   **Never read a model file directly either** (no Read, cat, grep or script on `specmodel.json`,
+   `specgraph-model.json` or any other model), whatever its size. Read it with the commands under
+   *Reading the model* (ADR-039). Before answering from a model run `sg.py sql --schema` and
+   `sg.py ai status`; when it has labels, use them. Say so if you had to break this rule, and why.
 2. **Standard library only.** No pip packages, no Node/npm, no build step, no bundled
    third-party code. Runtime needs only Python, `git` and `ssh-keygen`.
 3. **Licence is MIT.** Do not copy code from elsewhere into the project.
@@ -136,18 +140,25 @@ throwaway key: readable with `--file`, not editable. Never edit it by hand; to c
 change `sample/build_example.py`, run it, copy its `specmodel.json` over the stored file and retake
 `docs/img/*.png` (README). `sample/build_sample.py` is the smaller demo used by the browser tests.
 
-Environment variables: `SPECGRAPH_FILE` (model path),
+Environment variables: `SPECGRAPH_FILE` (model path), `SPECGRAPH_SQL_LIMIT` / `SPECGRAPH_SQL_WIDTH` (row and cell caps of `sg.py sql`, from 0.4.0),
 `SPECGRAPH_SSH_KEYGEN` / `SPECGRAPH_SSH_ADD` (paths to ssh-keygen / ssh-add), `SPECGRAPH_UNDO` (undo steps of the editor). 
 
 ## Reading the model
 
-Read `specmodel.json` directly; the format is in `docs/FORMAT.md`. Or query (JSON output):
+Mandatory for agents (ADR-039): read a model only through these commands, never by opening the file. This
+project's own specifications are in `specgraph-model.json`: pass `--file specgraph-model.json` before the command,
+and start with `sg.py --file specgraph-model.json show GUIDE`. How to read well: `docs/AGENTS.md`.
 
 ```
 sg.py search "text" [--stereotype REQ] [--status approved] [--folder <id>] [--unused]
 sg.py show <id | id-prefix | label>
 sg.py trace <id>        sg.py impact <id>       sg.py matrix ADR REQ [--types implements]
 sg.py history <id>      sg.py validate
+sg.py sql "SELECT ..."   # read-only SQL on the index .specgraph/<model file>.db (ADR-032); sql --schema
+sg.py index             # rebuild that index now (sql rebuilds it by itself when stale)
+sg.py ai status | ops   # AI labels (ADR-034); changed only with sg.py ai apply; ai resolve after a merge
+sg.py ai todo [--vocab] --out packet.json   # work packet for a labelling agent (docs/AGENTS.md)
+sg.py ai review --out review.json           # review packet: findings about the specs (ADR-036)
 ```
 
 ## Changing the model
@@ -162,7 +173,8 @@ sg.py apply '[{"op": "element.update", "args": {"id": "<id>", "status": "approve
 - `element.delete` needs `--yes`; without it, usage is printed and the exit code is 3.
 - Exit code 2 = refused (validation, lock, identity); read stderr.
 - `sg.py audit` checks the whole history; `sg.py audit <from> <to>` only that range (both included). The
-  pre-push hook checks only the commits being pushed (ADR-025).
+  pre-push hook checks only the commits being pushed (ADR-025). The hooks check every model listed in
+  `.gitattributes` (ADR-038); `audit` one model, `audit --all` all listed ones.
 - A folder lock by another user blocks changes to everything under it, and new links to it
   (ADR-022). A lock means "someone is working there". Do not work around it. Anyone may
   unlock (`folder.unlock`, `--yes` for another user's lock), but never do that on your own:
@@ -187,6 +199,8 @@ After changes: `sg.py validate`, then commit normally. The pre-commit hook runs
 | "ssh-keygen was not found" | Install Git/OpenSSH or set `SPECGRAPH_SSH_KEYGEN` |
 | "signing failed" / "cannot prove that you hold the private key" / "no key is loaded in ssh-agent" | Key not in `ssh-agent`: `ssh-add` (first-time item 5) |
 | "deleted element(s) are not recorded in the staged …deleted.jsonl" | `git add specmodel.deleted.jsonl` |
+| "git has an earlier version of …" / "added again: it continues the version in commit X" | The model was removed and is created again (ADR-040): `git checkout X -- <model>` brings it back; a new model needs a new file name |
+| "its line is missing in .gitattributes" | The model is in git but no hook would check it: `install-hooks` adds the line |
 | "has no author and date" | An element lost its `modified` entry (hand edit or old tool): restore the file from git, or make any change through the tool, which fills it in |
 
 ## Code map
@@ -205,15 +219,21 @@ specgraph/
   store.py            the single write path: load → check → ops → rules → stamp → save;
                       undo (editor only) and the deleted-elements log
   merge.py            model-aware three-way merge, conflicts
-  audit.py            checks for staged file and for branch history
+  audit.py            checks for staged files and for branch history, of every listed model (ADR-038)
   history.py          element history from git
+  ai.py               AI labels (ADR-034): the second file, its write path, staleness, the change check
+  index.py            the derived SQLite index (ADR-032): built from the file, never a source of truth;
+                      the read-only query of `sql` (authorizer, time limit, caps)
   hooks.py            installs git hooks and merge driver
   cli.py, server.py   command line; local HTTP API
   web/                index.html, style.css, app.js (plain JS, SVG diagrams)
-tests/                test_core, test_integrity, test_changes, test_example, test_ui (browser, optional)
+tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
+                      test_index, test_sql, test_ai, test_models, test_synthetic, test_ui (browser, optional)
 docs/                 FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)
-sample/                build_example.py (README example), build_sample.py (demo for the browser tests)
+sample/                build_example.py (README example), build_sample.py (demo for the browser tests),
+                      build_synthetic.py (large seeded model for the evaluations)
+evals/                agent evaluations: questions, scoring, recorded baseline (not part of the tool)
 specmodel.example.json  stored example model (output of build_example.py)
 ```
 
@@ -263,4 +283,4 @@ specmodel.example.json  stored example model (output of build_example.py)
 ## Not in scope (do not build unless asked)
 
 Real-time collaboration, hosted servers, import/export of other tools' formats, full UML/SysML, mobile use,
-index generation, MCP server, baselines, automatic diagram layout.
+generated documents or files kept in the repository (the derived index of ADR-032 lives outside git), MCP server, baselines, automatic diagram layout.

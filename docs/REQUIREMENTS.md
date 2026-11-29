@@ -19,19 +19,19 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | STO-05 | The tool works on whatever branch is checked out; there is no branch rule (ADR-024, replaces the configured branch of ADR-009). |
 | STO-06 | People working in parallel can merge: different items or fields merge cleanly, the same field changed twice is surfaced with both values kept. |
 | STO-07 | A session holding an old view is told to reload instead of overwriting newer changes. |
-| STO-08 | Agents read the file as plain JSON and change it through a command. |
+| STO-08 | Agents read the model through read-only commands and change it through a command; the file itself stays plain, readable JSON. |
 
 ## ELM — elements
 
 | ID | Requirement |
 |---|---|
-| ELM-01 | An element has a stereotype, a topic, notes and a status. |
+| ELM-01 | An element has a type (called stereotype in the file and the editor), a topic, notes and a status. |
 | ELM-02 | An element gets a generated label that is unique: the type prefix plus the first 8 characters of its id (ADR-023). |
 | ELM-03 | Internal ids are random and need no coordination between people. |
 | ELM-04 | The status of an element is one of the configured statuses. |
 | ELM-05 | An element exists once in the model and may appear on several diagrams. |
 | ELM-06 | Removing an element from a diagram keeps it; deleting shows where it is used and removes its links. |
-| ELM-07 | Changing the stereotype of an element gives it a new generated label of the new type, unless a label is given in the same change (ADR-026). |
+| ELM-07 | Changing the type of an element gives it a new generated label of the new type, unless a label is given in the same change (ADR-026). |
 
 ## FLD — folders
 
@@ -49,7 +49,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | DGM-02 | Elements can be placed, moved, resized and linked by dragging. |
 | DGM-03 | Each diagram has its own layout; an element appears at most once per diagram. |
 | DGM-04 | Link routing is straight, automatic or user-defined, and can be overridden per diagram. |
-| DGM-05 | Elements show their stereotype and status visually. |
+| DGM-05 | Elements show their type and status visually. |
 | DGM-06 | A link's look follows its link type. |
 | DGM-07 | Links between elements on a diagram appear from the model. |
 | DGM-08 | A diagram can be exported as an image (SVG and PNG file) or copied to the clipboard as an image, from the *Export* menu of the diagram tools. |
@@ -67,7 +67,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 |---|---|
 | LNK-01 | Links are typed. |
 | LNK-02 | Links belong to the model, not to a diagram. |
-| LNK-03 | A link type can restrict the stereotypes of its source and target. |
+| LNK-03 | A link type can restrict the element types of its source and target. |
 
 ## TRC — traceability
 
@@ -76,21 +76,22 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | TRC-01 | Traceability follows links over several levels. |
 | TRC-02 | Traceability uses the model, not diagrams. |
 | TRC-03 | A link type can opt out of traceability. |
-| TRC-04 | A matrix of stereotype × stereotype for chosen link types, and impact analysis (downstream). |
+| TRC-04 | A matrix of element type × element type for chosen link types, and impact analysis (downstream). |
 | TRC-05 | Coverage rules are configurable and violations are reported. |
 
 ## CFG — configuration
 
 | ID | Requirement |
 |---|---|
-| CFG-01 | Stereotypes can be added and changed through the tool. |
+| CFG-01 | Element types can be added and changed through the tool. |
 | CFG-02 | Statuses can be added and changed through the tool. |
-| CFG-03 | Which statuses a stereotype allows is configurable (status transition rules: optional, not built). |
-| CFG-04 | Stereotypes can have typed custom fields. |
+| CFG-03 | Which statuses an element type allows is configurable (status transition rules: optional, not built). |
+| CFG-04 | Element types can have typed custom fields. |
 | CFG-05 | Link types can be added and changed through the tool. |
 | CFG-06 | Data refers to configuration by stable key, never by display label. |
 | CFG-07 | A configuration entry that is in use cannot be deleted, but can be retired: existing data stays valid and editable, new use is refused. |
-| CFG-08 | A default configuration ships with the tool (stereotypes, statuses, link types; see ADR-020); everything in it can be edited. |
+| CFG-08 | A default configuration ships with the tool (element types, statuses, link types; see ADR-020); everything in it can be edited. |
+| CFG-09 | Every element type, status and link type has a free-text description (empty when not written) that the tool stores and shows but never interprets; older models get empty descriptions on their first change (ADR-033). *From 0.4.0.* |
 
 ## SRC — search
 
@@ -108,16 +109,17 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 |---|---|
 | INT-01 | Every change carries a unique, signed stamp with who, when and tool version. |
 | INT-02 | A change that bypassed the tool is detected. |
-| INT-03 | Changes by agents also go through the tool. |
+| INT-03 | Changes by agents also go through the tool (merged into STO-08). |
 | INT-04 | The model is validated: structure, references and configuration rules. |
 | INT-05 | What the integrity mechanism does and does not prove is documented (ADR-003). |
+| INT-06 | A model that was removed continues when it is added again: only its earlier users may bring it back, and only its earlier administrators may change its users or start it anew (ADR-040). |
 
 ## USR — users
 
 | ID | Requirement |
 |---|---|
 | USR-01 | Users are names with existing SSH public keys; no passwords. |
-| USR-02 | There is an administrator role. |
+| USR-02 | There is an administrator role: only administrators change users and, in the AI file, vocabulary, rules and findings. Any registered user may change the rest, except content locked by someone else. |
 
 ## LCK — locks
 
@@ -139,16 +141,19 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | CHK-03 | A history audit reports integrity, lock and identity violations. |
 | CHK-04 | The audit run by hand checks the whole history, or only the commits from one given commit to another, both included (ADR-025). |
 | CHK-05 | The pre-push hook checks only the commits that the remote does not have yet. |
+| CHK-06 | The hooks check every listed model that a commit or push changes; nobody chooses a model. A model is listed by its line in the root .gitattributes; install-hooks writes it and refuses a path that git cannot list (ADR-038). *From 0.4.0.* |
+| CHK-07 | A model's line in .gitattributes cannot be removed while the model is in git: a commit, a merge or a push that does so is refused (ADR-038). |
+| CHK-08 | A full audit can cover every model that was listed in any audited commit, and the lines removed (audit --all, ADR-038). |
 
 ## HST, USE, DOC
 
 | ID | Requirement |
 |---|---|
 | HST-01 | An element's history is shown in words from Git history. |
-| USE-01 | The editor has a folder tree, diagrams and a properties panel. |
-| USE-02 | The editor server is local only (see ADR-002). |
+| USE-01 | The editor has an explorer (folder tree), diagrams and a properties panel. |
+| USE-02 | The editor cannot be reached from other machines or used by other web pages (see ADR-002). |
 | USE-05 | The editor opens only for someone who can sign with the registered private key (ADR-021). |
-| USE-06 | The tool runs only when exactly one key is loaded in ssh-agent. |
+| USE-06 | Changing a model and opening the editor need exactly one key loaded in ssh-agent. Reading commands need no key. |
 | USE-07 | A folder can be collapsed or expanded together with all its sub-folders. |
 | USE-08 | The widths of the explorer and the properties pane, and the height of the bottom panel, are changed by dragging the line next to them. |
 | USE-09 | In the explorer, a double-click opens a diagram and opens or closes a folder; Ctrl+double-click opens a folder with all its sub-folders, Alt+double-click closes them all. |
@@ -156,7 +161,40 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | USE-11 | An element with notes is marked on the diagram and in the tree; pointing at the mark shows the start of the notes. |
 | USE-12 | The editor has its own icon in the browser tab. |
 | USE-13 | In the explorer, Ctrl+click and Shift+click add or remove elements from the one selection the explorer and the open diagram share; dragging one selected element moves all selected ones (into a folder, before or after an element, onto the diagram). |
-| DOC-05 | A demo model, built through the tool's own operations. |
+| DOC-05 | An example model, built through the tool's own operations (sample/build_example.py; the smaller demo of sample/build_sample.py serves the browser tests). |
+| DOC-06 | Three commands start a project: init creates the model with the caller as administrator, install-hooks sets up the checks, serve opens the editor. Nothing is installed (CON-STDLIB). |
+
+## CMD — commands for agents
+
+| ID | Requirement |
+|---|---|
+| CMD-01 | A batch of changes is applied completely or not at all; a refusal says why, and deleting an element needs a confirmation. |
+
+## AGT — reading by agents (0.4.0, ADR-032)
+
+| ID | Requirement |
+|---|---|
+| AGT-01 | A derived index of the model can be built; it lives next to the model outside git, is never a source of truth, and deleting it loses nothing. |
+| AGT-02 | The index is rebuilt when the model file, its AI labels file, the index schema or the tool version changed, and not otherwise; a reader never sees a half-built index. |
+| AGT-03 | An agent can run a SQL query on the index; anything that would write, attach another database or change the schema is refused. |
+| AGT-04 | Query output is capped in rows and cell length (configurable per call and by environment; defaults 50 rows, 200 characters), says how much was left out, and is available as text or JSON. |
+| AGT-05 | The index describes its own tables and columns, and carries the model's configuration with its descriptions. |
+| AGT-06 | The index works without full-text search when the Python build lacks it, and says which search it has. |
+
+## AIL — AI labels (0.4.x, ADR-034, ADR-035)
+
+| ID | Requirement |
+|---|---|
+| AIL-01 | A project can keep a controlled vocabulary of concepts and per-element labels in a second file next to the model, signed like the model; without that file the tool works as before. |
+| AIL-02 | Labels are keyed by the element's content (type, topic, notes, fields); an element whose content changed, or whose labels were retired or redefined, shows its labels as stale until relabelled. |
+| AIL-03 | Labels, vocabulary, rules and findings change only through one checked write path: a label must be in the active vocabulary and allowed by the rules; vocabulary, rules and findings change only by an administrator. |
+| AIL-04 | The tool gives an agent work packets (elements to label with light neighbours; material for vocabulary work) and never calls a language model itself. |
+| AIL-05 | The index carries the vocabulary and the labels with their staleness; labels are never used for validation, coverage, locks or any decision. |
+| AIL-06 | The commit check and the audit verify the AI file's stamp and that only administrators changed vocabulary, rules and findings. |
+| AIL-07 | Parallel labelling on two branches merges without a person; only both sides changing the same vocabulary key at the same version is a conflict. |
+| AIL-08 | Every AI operation is recorded in an append-only log that the tool never reads to decide anything. |
+| AIL-09 | An agent can review the specs concept by concept and record findings (ADR-036): each finding quotes the specs as evidence, a dismissed finding is never accepted again, and the model is never changed by a review. |
+| AIL-10 | The tool's own output leads an agent to the labels: one query gives everything about a subject, narrower concepts included, and `ai status` and `sql --schema` say so. |
 
 ## IDs with no recorded meaning
 

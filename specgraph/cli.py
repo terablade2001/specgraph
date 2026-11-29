@@ -30,6 +30,12 @@ def cmd_init(store, a):
     name = a.user or (gitio.config_get(store.root, "user.name") or "").strip().replace(" ", ".")
     store.init(name)
     print("created %s with administrator '%s'" % (store.path, name))
+    found = store.committed()
+    if found:
+        rel = gitio.rel_path(store.root, store.path)
+        print("%s: warning: git has an earlier version of %s with %d element(s) (commit %s); this new model replaces it. To "
+              "continue the earlier one instead: git checkout %s -- %s"
+              % (TOOL_NAME, rel, len(found[1].get("elements", {})), found[0][:10], found[0][:10], rel), file=sys.stderr)
 
 
 def cmd_serve(store, a):
@@ -118,12 +124,199 @@ def cmd_validate(store, a):
     return 1 if any(p["level"] == "error" for p in problems) else 0
 
 
+def cmd_index(store, a):
+    from . import index as I
+    try:
+        info = I.build(store.path)
+    except I.IndexRefused as exc:
+        raise StoreError(str(exc))
+    I.release(info)
+    if info["private"]:
+        raise StoreError("the index is in use by another process; it was not replaced. Try again.")
+    del info["private"], info["built"]
+    _out(info)
+
+
+def _cap(value, env, default):
+    """A cap of `sql`: the option, else the environment variable, else the default; 0 = no cap."""
+    if value is None:
+        try:
+            value = int(os.environ.get(env) or default)
+        except ValueError:
+            raise StoreError("%s must be a whole number" % env)
+    if value < 0:
+        raise StoreError("%s must be 0 (no cap) or more" % env)
+    return value
+
+
+def _cell(v):
+    """One cell of the text table: on one line, NULL visible."""
+    if v is None:
+        return "NULL"
+    return str(v).replace("\r\n", "\\n").replace("\n", "\\n").replace("\r", "\\n")
+
+
+def cmd_sql(store, a):
+    from . import index as I
+    if not a.schema and not a.query:
+        raise StoreError('give a query, e.g. sql "SELECT count(*) FROM elements", or sql --schema')
+    limit = _cap(a.limit, "SPECGRAPH_SQL_LIMIT", 50)
+    width = _cap(a.width, "SPECGRAPH_SQL_WIDTH", 200)
+    try:
+        info = I.ensure(store.path)
+    except I.IndexRefused as exc:
+        raise StoreError(str(exc))
+    try:
+        if info.get("integrity") not in (None, "ok"):
+            print("%s: warning: %s. The index shows the file as it is." % (TOOL_NAME, info["integrity"]),
+                  file=sys.stderr)
+        if a.schema:
+            print("Index of %s (full-text search: %s). Tables and what their columns hold:"
+                  % (os.path.basename(store.path), info.get("fts")))
+            for table, meaning, cols in I.schema(info["path"]):
+                print("%s: %s" % (table, meaning))
+                for col, m in cols:
+                    print("  %s: %s" % (col, m))
+            return 0
+        try:
+            res = I.query(info["path"], a.query, limit, width)
+        except I.QueryError as exc:
+            raise StoreError(str(exc))
+    finally:
+        I.release(info)
+    if a.json:
+        sys.stdout.write(json.dumps(res, ensure_ascii=False) + "\n")
+        return 0
+    print(" | ".join(res["columns"]))
+    for row in res["rows"]:
+        print(" | ".join(_cell(v) for v in row))
+    n = len(res["rows"])
+    if not res["truncatedRows"]:
+        print("(%d row%s)" % (n, "" if n == 1 else "s"))
+    else:
+        total = res["total"] if res["total"] is not None else "more than %d" % (res["totalAtLeast"] - 1)
+        print("(%d of %s rows shown; refine the query or use LIMIT/OFFSET, or --limit N)" % (n, total))
+    if res["truncatedCells"]:
+        print("(cells longer than %d characters were cut at %d characters, marked with …; --width N, 0 = whole)"
+              % (width, width))
+    return 0
+
+
+def cmd_ai_apply(store, a):
+    from . import ai as AI
+    if a.ops_file:
+        with open(a.ops_file, "r", encoding="utf-8") as fh:
+            text = fh.read()
+    else:
+        text = a.ops if a.ops else sys.stdin.read()
+    try:
+        ops = json.loads(text)
+    except ValueError as exc:
+        raise StoreError("operations are not valid JSON: %s" % exc)
+    if isinstance(ops, dict):
+        ops = [ops]
+    new, results = AI.AIStore(store).apply(ops, a.model)
+    _out({"ok": True, "results": results, "stamp": (new.get("stamp") or {}).get("id")})
+
+
+def cmd_ai_todo(store, a):
+    from . import ai as AI
+    try:
+        if a.vocab:
+            p = AI.AIStore(store).vocab_packet(samples=a.samples, terms=a.terms)
+        else:
+            p = AI.AIStore(store).todo(limit=a.limit, all_=a.all, label_new=a.label_new)
+    except AI.AIError as exc:
+        raise StoreError(str(exc))
+    text = AI.dump_packet(p)
+    if not a.out:
+        sys.stdout.write(text)
+        return 0
+    with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    n = len(p.get("elements", p.get("samples", [])))
+    print("%d %s written to %s (%d lines)%s" % (
+        n, "sample(s)" if a.vocab else "element(s)", a.out, text.count("\n"),
+        "" if a.vocab else "; %d more remain" % p["remaining"]))
+    return 0
+
+
+def cmd_ai_merge_driver(store, a):
+    from . import ai as AI
+    if not a.path:                           # configured by an older install-hooks: which model is it? (ADR-038)
+        raise StoreError("the AI merge driver of this clone is outdated; run 'install-hooks', then merge again")
+    root = gitio.repo_root(os.getcwd())
+    rel = AI.model_of(root, a.path) if root else None
+    if rel is None:
+        raise StoreError("no model listed in %s has the AI file %s" % (hooks.ATTRIBUTES, a.path))
+    of = Store(path=os.path.join(root, *rel.split("/")))
+    try:
+        texts = []
+        for p in (a.base, a.ours, a.theirs):
+            with open(p, "r", encoding="utf-8") as fh:
+                texts.append(fh.read())
+        merged, conflicts = AI.merge_texts(texts[0], texts[1], texts[2], AI.merge_users(of), store.key())
+    except (M.ModelError, S.IdentityError, OSError) as exc:
+        print("%s: cannot merge the AI file: %s" % (TOOL_NAME, exc), file=sys.stderr)
+        return 2
+    M.save(a.ours, merged)
+    return _ai_conflicts(conflicts)
+
+
+def _ai_conflicts(conflicts):
+    for c in conflicts:
+        print("%s: AI CONFLICT at %s: both sides changed it with the same vocabulary version; ours is kept"
+              % (TOOL_NAME, "/".join(c["path"])), file=sys.stderr)
+    if conflicts:
+        print("%s: an administrator settles it with 'ai apply' (ai.vocab.update / ai.rule.set), then git add"
+              % TOOL_NAME, file=sys.stderr)
+        return 1
+    return 0
+
+
+def cmd_ai_resolve(store, a):
+    from . import ai as AI
+    if not store.root:
+        raise StoreError("not inside a git repository")
+    conflicts = AI.resolve_from_index(store)
+    print("AI file rebuilt from both sides")
+    return _ai_conflicts(conflicts)
+
+
+def cmd_ai_review(store, a):
+    from . import ai as AI
+    try:
+        p = AI.AIStore(store).review(label=a.label, limit=a.limit)
+    except AI.AIError as exc:
+        raise StoreError(str(exc))
+    text = AI.dump_packet(p)
+    if not a.out:
+        sys.stdout.write(text)
+        return 0
+    with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    print("%d concept(s), %d element(s) written to %s; %d more element(s) in other packets" % (
+        len(p["concepts"]), len(p["elements"]), a.out, p["remaining"]))
+    return 0
+
+
+def cmd_ai_status(store, a):
+    from . import ai as AI
+    _out(AI.AIStore(store).status())
+
+
+def cmd_ai_ops(store, a):
+    from . import ai as AI
+    for name in sorted(AI.OPS):
+        print("%-18s %s%s" % (name, "(admin) " if AI.OPS[name].admin else "", AI.OPS[name].doc))
+
+
 def cmd_check(store, a):
     """validation + integrity + locks + identity, for the hooks."""
     if a.staged:
         if not store.root:
             raise StoreError("not inside a git repository")
-        findings, notes = A.check_staged(store)
+        findings, notes = A.check_staged_models(store, named=bool(a.file))
     else:
         with open(store.path, "r", encoding="utf-8") as fh:
             text = fh.read()
@@ -145,29 +338,34 @@ def cmd_audit(store, a):
     if not store.root:
         raise StoreError("not inside a git repository")
     if a.push is not None:
-        revs = A.push_revs(store, a.push, sys.stdin.read().splitlines())
-        if revs is None:
+        pushed = A.push_revs(store, a.push, sys.stdin.read().splitlines())
+        if pushed is None:
             return 0
-        report = A.audit_history(store, revs=revs)
-    elif a.commits:
+        report = A.audit_models(store, pushed[1], pushed[0], named=bool(a.file))
+    else:
         if len(a.commits) > 2:
             raise StoreError("audit takes at most two commits: <from> [<to>]")
-        report = A.audit_history(store, revs=A.range_revs(*a.commits))
-    else:
-        report = A.audit_history(store, a.rev, a.since)
+        last = a.commits[-1] if len(a.commits) == 2 else "HEAD" if a.commits else a.rev
+        if a.commits:
+            revs = A.range_revs(*a.commits)
+        else:
+            revs = ["%s..%s" % (a.since, a.rev)] if a.since else [a.rev]
+        report = A.audit_models(store, revs, [last], named=bool(a.file)) if a.all else A.audit_history(store, revs=revs)
     bad = 0
     for e in report:
         if e["findings"]:
             bad += 1
         if a.quiet and not e["findings"]:
             continue
-        print("%s %s %s  %s" % ("FAIL" if e["findings"] else "ok  ", e["commit"][:10], e["date"][:10], e["author"]))
+        print("%s %s %s  %s%s" % ("FAIL" if e["findings"] else "ok  ", e["commit"][:10], e["date"][:10], e["author"],
+                                  "  " + e["model"] if "model" in e else ""))
         for f in e["findings"]:
             print("      " + f)
         for n in e["notes"]:
             print("      note: " + n)
     if not a.quiet or bad:
-        print("%d commit(s) checked, %d with findings" % (len(report), bad))
+        print("%d commit(s) checked, %d with findings" % (
+            len({e["commit"] for e in report}), len({e["commit"] for e in report if e["findings"]})))
     return 1 if bad else 0
 
 
@@ -255,6 +453,47 @@ def build_parser():
     sp = add("history", cmd_history, "change history of an element from git")
     sp.add_argument("id")
     add("validate", cmd_validate, "validate the model")
+    add("index", cmd_index, "build the read-only SQLite index of the model now (ADR-032)")
+    sp = add("sql", cmd_sql, "run one read-only SQL query on the index (rebuilt first when stale)")
+    sp.add_argument("query", nargs="?", help="one SELECT/WITH statement")
+    sp.add_argument("--schema", action="store_true", help="print the tables and what each column holds")
+    sp.add_argument("--limit", type=int, metavar="N",
+                    help="rows shown (default: SPECGRAPH_SQL_LIMIT or 50; 0 = all)")
+    sp.add_argument("--width", type=int, metavar="N",
+                    help="characters shown of a cell (default: SPECGRAPH_SQL_WIDTH or 200; 0 = whole)")
+    sp.add_argument("--json", action="store_true",
+                    help="JSON: columns, rows, total, truncatedRows, truncatedCells")
+    sp = sub.add_parser("ai", help="AI labels (ADR-034): apply operations, status, list operations")
+    aisub = sp.add_subparsers(dest="aicmd", required=True)
+    ap = aisub.add_parser("apply", help="apply AI operations (JSON list) - the write path of the AI file")
+    ap.set_defaults(fn=cmd_ai_apply)
+    ap.add_argument("ops", nargs="?", help="JSON; read from stdin when omitted")
+    ap.add_argument("--model", help="name of the language model that produced the labels (recorded)")
+    ap.add_argument("--ops-file", help="read the operations from this file")
+    tp = aisub.add_parser("todo", help="a work packet for an agent: elements to label, or (--vocab) material for "
+                          "the vocabulary")
+    tp.set_defaults(fn=cmd_ai_todo)
+    tp.add_argument("--limit", type=int, default=1000, help="elements per packet (default 1000; 0 = all)")
+    tp.add_argument("--all", action="store_true", help="all elements, not only those with missing or stale labels")
+    tp.add_argument("--label-new", metavar="KEY", help="elements whose words match a new concept, to reconsider")
+    tp.add_argument("--vocab", action="store_true", help="material for building or revising the vocabulary")
+    tp.add_argument("--samples", type=int, default=400, help="--vocab: topics sampled across the model")
+    tp.add_argument("--terms", type=int, default=200, help="--vocab: most frequent words")
+    tp.add_argument("--out", help="write the packet to this file (one element per line) instead of stdout")
+    rp = aisub.add_parser("review", help="a review packet: elements by concept, to find problems in the specs")
+    rp.set_defaults(fn=cmd_ai_review)
+    rp.add_argument("--label", metavar="KEY", help="one concept and its children")
+    rp.add_argument("--limit", type=int, default=300, help="elements per packet (default 300; 0 = all)")
+    rp.add_argument("--out", help="write the packet to this file instead of stdout")
+    aisub.add_parser("status", help="counts of labelled, stale and unlabelled elements").set_defaults(fn=cmd_ai_status)
+    aisub.add_parser("ops", help="list the AI operations").set_defaults(fn=cmd_ai_ops)
+    aisub.add_parser("resolve", help="rebuild the AI file after a git merge conflict").set_defaults(fn=cmd_ai_resolve)
+    mp = aisub.add_parser("merge-driver", help="(called by git)")
+    mp.set_defaults(fn=cmd_ai_merge_driver)
+    mp.add_argument("base")
+    mp.add_argument("ours")
+    mp.add_argument("theirs")
+    mp.add_argument("path", nargs="?")
     sp = add("check", cmd_check, "all checks on the working or staged file (used by hooks)")
     sp.add_argument("--staged", action="store_true")
     sp = add("audit", cmd_audit, "check every commit of the branch history, or the commits <from> to <to> "
@@ -262,6 +501,8 @@ def build_parser():
     sp.add_argument("commits", nargs="*", metavar="commit", help="<from> [<to>]")
     sp.add_argument("--push", metavar="REMOTE", help="(used by the pre-push hook) check only the commits "
                     "being pushed, read from stdin as git gives them")
+    sp.add_argument("--all", action="store_true", help="every model listed in .gitattributes in the audited commits, "
+                    "not only the one of --file; and lines removed there (ADR-038)")
     sp.add_argument("--rev", default="HEAD")
     sp.add_argument("--since", help="only commits after this revision")
     sp.add_argument("--quiet", action="store_true")
@@ -276,6 +517,21 @@ def build_parser():
     return p
 
 
+def _other_models(path):
+    """Listed models (ADR-038) that exist, as arguments of --file, when the model at `path` does not exist."""
+    root = gitio.repo_root(os.getcwd())
+    if os.path.exists(path) or not root:
+        return ""
+    try:
+        with open(os.path.join(root, hooks.ATTRIBUTES), "r", encoding="utf-8") as fh:
+            rels = hooks.listed(fh.read())[0]
+    except OSError:
+        return ""
+    there = [os.path.join(root, *r.split("/")) for r in rels]
+    names = ["--file " + os.path.relpath(p).replace(os.sep, "/") for p in there if os.path.exists(p)]
+    return ". Models of this repository (the option goes before the command): " + ", ".join(names) if names else ""
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -283,9 +539,11 @@ def main(argv=None):
         except (AttributeError, ValueError):
             pass
     a = build_parser().parse_args(argv)
+    store = None
     try:
         store = Store(a.file)
         return a.fn(store, a) or 0
     except (StoreError, M.ModelError, gitio.GitError, S.IdentityError) as exc:
-        print("%s: %s" % (TOOL_NAME, exc), file=sys.stderr)
+        hint = _other_models(store.path) if store and str(exc).startswith("cannot read") else ""
+        print("%s: %s%s" % (TOOL_NAME, exc, hint), file=sys.stderr)
         return 2

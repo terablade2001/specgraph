@@ -3,15 +3,15 @@
 A graph of specifications: elements of any type you define (requirements, decisions,
 rules, risks, tests, ideas, …) and typed links between them. The whole model is
 **one JSON file in your Git repository** (`specmodel.json`). People edit it in a
-graphical editor in the browser; AI agents read the file directly and change it
-through a command.
+graphical editor in the browser; AI agents read it through read-only
+commands and change it through a command.
 
 - Runs with **Python only** (3.8+, tested on 3.13; standard library). No pip packages, no Node, no build step, no hosted server, no database: the editor is a page served by a small program on your own machine.
 - Uses two programs you already have with Git: `git` and `ssh-keygen`.
 - No third-party code is bundled. Test-only extras: `pytest`, and optionally `playwright`.
 - MIT licensed.
 
-**Status: version 0.3.0, an early release.** It works for the author's own use, and the file format
+**Status: version 0.4.0, an early release.** It works for the author's own use, and the file format
 and commands may still change. It has been run on Windows (Git Bash) with Python 3.13 only; Linux,
 macOS and older Python versions are expected to work but have not been checked. The signing and
 integrity checks have not been reviewed by anyone independent: read ADR-003 in `docs/ADRS.md` for
@@ -276,6 +276,22 @@ element shows it in words ("status Proposed → Validated, by bob, 2026-11-13").
 | `git push` (hook) | `sg.py audit --push`: only the commits being pushed that the remote does not have yet |
 | any time | `sg.py audit` reports every commit of the history that broke a rule, even if hooks were skipped |
 | any time | `sg.py audit <from> <to>` checks only the commits from `<from>` to `<to>`, both included (`<to>` defaults to `HEAD`) |
+| any time | `sg.py audit --all` checks every listed model (see below), and finds lines removed from `.gitattributes` |
+
+**Several models in one repository.** Choose one per command with `--file` (or `SPECGRAPH_FILE`). Run
+`python sg.py --file <model> install-hooks` once per model and commit `.gitattributes`: it lists the model there, and
+the hooks of everyone check every listed model. A model that is not listed (a playground, a stored example) is not
+checked. To stop checking a model, remove its line and the file from git in one commit (`git rm --cached` keeps it on
+your disk).
+
+**A removed model** continues when it is added again under the same name (ADR-040): only its earlier users may bring it
+back, and only its earlier administrators may start it anew. To get it back after an accident:
+`git checkout <commit> -- <model>`; the messages of `init` and of the commit check name the commit. A new model needs a
+new file name.
+
+**Who is trusted.** These checks protect against accidents and show changes made outside the tool, among people you trust
+to push. Someone who may push can also change the tool, its hooks or the history. If you let people work on the repository
+whom you do not trust, protect the branch on the git server and review their changes; see `docs/SECURITY-REVIEW.md`.
 
 An old finding that is already on the remote no longer blocks a push; `sg.py audit` still reports it.
 Hooks installed by version 0.2 or older check the whole history on every push: run `python sg.py install-hooks`
@@ -283,8 +299,25 @@ once to update them.
 
 ## For AI agents
 
-Read `specmodel.json` directly (format: `docs/FORMAT.md`). Change it only with
-`sg.py apply` (see `docs/AGENTS.md`).
+Agents must read the model through the tool, not by opening the file (ADR-039): a read-only SQLite copy with
+`sg.py sql "SELECT ..."` (kept in `.specgraph/`, never committed; `sg.py sql --schema` lists the tables), the commands
+`search`, `show`, `trace`, `impact`, `matrix`, and the AI labels when there are any. They change it only with
+`sg.py apply`. Details: `docs/AGENTS.md`. The tool cannot stop an agent from opening a file, so tell your agents. Put this
+into the instructions of your project (for example `CLAUDE.md`):
+
+```
+Specifications are in specmodel.json. Never open or edit that file. Read it with sg.py (sql, search, show,
+trace, impact; AI labels when `sg.py ai status` shows some) and change it with sg.py apply,
+as docs/AGENTS.md of specgraph says.
+```
+
+**AI labels (optional, ADR-034 to ADR-037).** A project can have an agent label every element with concepts from a
+controlled vocabulary (`specmodel.ai.json`, `sg.py ai …`), and have it review the specs concept by concept for
+duplicates, gaps and missing links. Nothing requires it; without labels everything works the same.
+Labels pay off when people ask "everything about X" on a large model and the specs word X in many ways. On a
+1 000-element test model, agents found 87% of such elements with labels against 37% without (`evals/results/LABELS-EVAL.md`).
+They cost tokens: a first pass about 470K at 1 000 elements (roughly ten times more at 10 000), a vocabulary revision
+with relabelling about 130K, and only changed elements afterwards. How to run a pass: `docs/AGENTS.md`.
 
 ## Example model
 
@@ -336,7 +369,7 @@ Without them the signing tests are skipped.
   rejects foreign `Host` headers and serves four fixed files. It never executes model content.
 - The tool never reads a private key or a passphrase: signing is done by `ssh-keygen` through `ssh-agent`.
 - What the integrity mechanism does and does not prove: `docs/ADRS.md`, ADR-003.
-- A security review of version 0.3.1, with its findings and limits, is in `docs/SECURITY-REVIEW.md`.
+- A security review of version 0.4.0, with its findings and limits, is in `docs/SECURITY-REVIEW.md`.
 - Hooks run on each machine and can be skipped, and the pre-push hook checks only new commits, so run
   `python sg.py audit` (whole history) now and then, for example in CI.
 - Found a security problem? Report it through the repository's *Security* tab on GitHub

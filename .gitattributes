@@ -1,3 +1,9 @@
 * text=auto eol=lf
 specmodel.json text eol=lf merge=specgraph
 specmodel.deleted.jsonl text eol=lf merge=union
+evals/results/*.json linguist-generated
+evals/results/models/** linguist-generated merge=text
+specgraph-model.json text eol=lf merge=specgraph
+specgraph-model.deleted.jsonl text eol=lf merge=union
+specgraph-model.ai.json text eol=lf merge=specgraph-ai linguist-generated
+specgraph-model.ai.log.jsonl text eol=lf merge=union linguist-generated

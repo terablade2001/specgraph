@@ -1,7 +1,7 @@
 # Requirement → test
 
 `core` = tests/test_core.py, `integ` = tests/test_integrity.py, `changes` = tests/test_changes.py,
-`example` = tests/test_example.py, `ui` = tests/test_ui.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
+`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `models` = tests/test_models.py, `ui` = tests/test_ui.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
 
 | Requirement | Covered by |
 |---|---|
@@ -43,6 +43,23 @@
 | CFG-06 | core `test_cfg06_*` |
 | CFG-07 | core `test_cfg07_*` |
 | CFG-08 | core `test_cfg08_*` |
+| CFG-09 | descriptions `test_cfg09_*` (6 tests: defaults, new entries, validation, v2 upgrade, merge of v2 and v3); ui (description typed in the configuration dialog, saved and shown as tooltip) |
+| AGT-01 | index `test_agt01_*` (6 tests: location and `.gitignore`, content, deleted elements absent, same model same index, hand-edited model indexed with a warning, `sg.py index`) |
+| AGT-02 | index `test_agt02_*` (4 tests: rebuilt on model/schema/tool change only, broken file replaced, failed build keeps the old index, a reader holding the old index; on Windows the private copy) |
+| AGT-03 | sql `test_agt03_*` (reading queries incl. recursive CTE, pragma functions and FTS; 24 kinds of writing, ATTACH, transactions, pragmas, VACUUM INTO, load_extension and two statements refused with the index unchanged; SQL errors; time limit; stale index rebuilt; warning on a hand-edited model) |
+| AGT-04 | sql `test_agt04_*` (text table and footer, 50-row default, `--limit`/env/0, counting ceiling, 200-character cells, `--width`/env/0, NULL and line breaks, JSON shape) |
+| AGT-05 | index `test_agt05_*` (configuration with descriptions, every table and column described); sql `test_agt05_*` (`sql --schema`) |
+| AGT-06 | index `test_agt06_*` (FTS5 with stemming, accents and field values; build without FTS) |
+| AIL-01 | ai `test_ail01_*` (no AI file: as before; file next to the model, signed, canonical; the model untouched) |
+| AIL-02 | ai `test_ail02_*` (hash fields; status change keeps labels, content change makes them stale; vocabulary changes stale only what they touch; merge and split) |
+| AIL-03 | ai `test_ail03_*` (label checks, rules, idempotent, admin-only vocabulary/rules/gc, one version per batch, gc, hand-edited file refused, `sg.py ai`) |
+| AIL-04 | ai `test_ail04_*` (todo: missing/stale only, light links, context once, limit and remaining, neighbours capped at 10, `--label-new`, `--vocab` packet, label and hash prefix, empty labels, files in and out through `sg.py ai`) |
+| AIL-05 | ai `test_ail05_*` (index tables with staleness, rebuilt when only the AI file changes; validation ignores labels) |
+| AIL-06 | ai `test_ail06_*` (commit check and audit: vocabulary and findings changed by a non-admin, hand-edited file; labels by any user pass; `.gitattributes`) |
+| AIL-07 | ai `test_ail07_*` (labels as a cache, vocabulary and rules per key, same key on both sides; two clones labelling in parallel merge through the driver with a signed result and a clean audit; hand-edited side refused; `ai resolve` without the driver) |
+| AIL-09 | ai `test_ail09_*` (quoted evidence stored with hashes, index rows, stale after a change, the model untouched; five kinds of refusal; dismissed never back, open duplicates refused, close; admin only; review packet by concept, children, limit and later concepts; merge: dismissal wins) |
+| AIL-10 | ai `test_ail10_*` (narrower concepts over two levels, one row per element, stale; `ai status` concepts and hint, `sql --schema` text and examples that run) |
+| AIL-08 | ai `test_ail08_*` (one log line per operation with reason, confidence, model, stamp) |
 | SRC-01, SRC-02, SRC-05 | core `test_src01_02_05_*`; ui |
 | SRC-03, SRC-04 | ui |
 | INT-01 | integ `test_int01_*` |
@@ -50,8 +67,9 @@
 | INT-03 | integ `test_int03_sto08_*` |
 | INT-04 | core `test_int04_*` |
 | INT-05 | docs/ADRS.md ADR-003 (a document, not testable) |
+| INT-06 | models `test_int06_*` (12 tests: stranger, ordinary user and administrator; one push and two; missing line; locks; unreadable version in between; merge; AI file; `adopt`; `init`; a first version) |
 | USR-01, USR-02 | integ `test_usr01_*` |
-| LCK-01, LCK-02 | integ `test_lck01_02_*`, `test_lck07_*` (anyone unlocks, confirmation in CLI and server); ui (bob refused). The unlock dialog in the editor has no automated test |
+| LCK-01, LCK-02 | integ `test_lck01_02_*`, (anyone unlocks; the confirmation in CLI and server has no test); ui (bob refused). The unlock dialog in the editor has no automated test |
 | LCK-03 | integ `test_lck03_04_*` (data); ui (badge on diagram, tree, properties) |
 | LCK-04 | integ `test_lck03_04_*` (owner may link, others refused) |
 | LCK-05 | integ `test_lck05_*`, `test_chk03_*` |
@@ -60,6 +78,10 @@
 | CHK-03 | integ `test_chk03_*` |
 | CHK-04 | integ `test_chk04_*` (whole history, a range with and without a finding, the first commit, `<from>` up to HEAD) |
 | CHK-05 | integ `test_chk05_*` (old finding on the remote does not block, new branch, new finding blocks, branch deletion) |
+| CHK-06 | models `test_chk06_*` (16 tests: the error for a missing model names the listed ones, the list, commit and push checks of every listed model with its log and AI file, removed lines at commit, merge and push, unlisted and missing models, wildcard lines, old hooks, unlistable paths, AI files of two models merged with their own users, old driver setting refused, `audit --all`) |
+| CHK-07 | models `test_chk06_a_line_*`, `test_chk06_a_removed_line_*`, `test_chk06_a_merge_must_keep_*` |
+| CHK-08 | models `test_chk06_listed_edited_and_unlisted_*` |
+| CMD-01 | core `test_batch_ops_are_atomic`, `test_cli_delete_requires_confirmation` |
 | HST-01 | integ `test_sto04_hst01_*` |
 | USE-01 | ui |
 | USE-02 | integ `test_use02_*` |
@@ -71,6 +93,7 @@
 | USE-10 | ui `test_use09_10_*` (from the diagram's context menu with a scrolled explorer, from the properties of an element, a diagram and a folder) |
 | USE-03, USE-04, DOC-01..04 | documents; not testable |
 | DOC-05 | ui `test_sample_model_is_valid`; example `test_doc05_*` (2 tests: the README example builds and is valid, the stored `specmodel.example.json` matches the builder) |
+| DOC-06 | integ `test_doc06_*`, `test_use05_*` |
 | ADR-016 author and date on every element | changes `test_adr016_*` (5 tests: set on change, untouched otherwise, validation, version-1 upgrade, merge) |
 | ADR-017 undo, N steps | changes `test_adr017_*` (3 tests), server part in `test_adr019_*`. Button and Ctrl+Z checked by hand in a browser, no automated ui test |
 | ADR-018 deleted elements log | changes `test_adr018_*` (3 tests) |
