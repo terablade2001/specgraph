@@ -3,7 +3,7 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
-## 0.6.0 — not released yet
+## 0.6.0 — 2026-11-30
 
 Design: ADR-044 (approved by the owner, 2026-11-30). No file format changes: 0.5.0 and 0.6.0 can be used on the same model. The
 security review (`docs/SECURITY-REVIEW.md`) covers this version.

@@ -12,7 +12,7 @@ and the history is Git.
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
-> **Version 0.6.0, not released yet** (the last release is 0.5.0). An early version: it works for its author, on Windows with
+> **Version 0.6.0**, an early version: it works for its author, on Windows with
 > Python 3.13. Linux and macOS should work but are not checked. Nobody independent has reviewed the signing and the
 > security: see [Good to know](#good-to-know).
 
