@@ -49,7 +49,7 @@ function get(path, params) {
   return call('GET', path + (q.toString() ? '?' + q : ''));
 }
 function setState(st) {
-  ['model', 'head', 'me', 'locks', 'problems', 'integrity', 'undo', 'version', 'viewOnly', 'file'].forEach((k) => { S[k] = st[k]; });
+  ['model', 'head', 'me', 'locks', 'problems', 'integrity', 'undo', 'version', 'viewOnly', 'file', 'ai'].forEach((k) => { S[k] = st[k]; });
   const m = S.model;
   S.open = S.open.filter((d) => m.diagrams[d]);
   if (!m.diagrams[S.active]) S.active = S.open[0] || null;
@@ -59,6 +59,7 @@ function setState(st) {
   }
 }
 async function load() {
+  S.aiAsked = null;
   try { setState(await get('/api/state')); S.loadError = null; }
   catch (e) { S.loadError = e.message; }
   render();
@@ -506,8 +507,79 @@ function selectIn(options, value, save, disabled) {
   return h('select', { disabled, onchange: (e) => save(e.target.value) },
     options.map(([k, label]) => h('option', { value: k, selected: k === value }, label)));
 }
+// ---- AI layer (ADR-044): shown only, made by AI, read while its tab is open ----
+const aiTab = () => { if (!S.ai) return false; try { return localStorage.getItem('sgtab') === 'ai'; } catch (e) { return S.aiOn === true; } };
+function setAiTab(on) { try { localStorage.setItem('sgtab', on ? 'ai' : 'props'); } catch (e) { S.aiOn = on; } renderProps(); }
+async function readAi() {
+  const key = S.head + ' ' + S.ai;
+  if (S.aiAsked === key) return;
+  S.aiAsked = key;
+  let data; try { data = await get('/api/ai'); } catch (e) { data = { file: true, error: e.message }; }
+  if (S.aiAsked !== key) return;                              // a newer one is on its way
+  S.aiData = data;
+  if (data.file === false) S.ai = null;
+  if (S.model) renderProps();
+}
+function conceptLine(c, count) {
+  return [h('span', { class: 'link concept', 'data-concept': c.key, title: 'Show the elements of this concept and its narrower ones',
+    onclick: () => findConcept(c) }, c.label), count ? h('span', { class: 'mute' }, ' ' + c.count) : null];
+}
+/* The elements of a concept, as a search (REQ-AIL-12). */
+function findConcept(c) {
+  ['q', 'qst', 'qss'].forEach((i) => { $(i).value = ''; }); $('qun').checked = false;
+  showPanel({ kind: 'search', params: { concept: c.key }, concept: c.label });
+}
+function propsAi(p) {
+  const d = S.aiData, sel = S.sel;
+  readAi();
+  if (!d) return put(p, h('p', { class: 'mute' }, 'Reading…'));
+  if (d.error) return put(p, h('div', { class: 'note' }, d.error));
+  put(p, h('p', { class: 'mute' }, 'Made by AI to help finding; not specifications, and nothing is decided by it.'));
+  (d.integrity || []).forEach((t) => put(p, h('div', { class: 'note' }, 'AI file: ' + t)));
+  const by = new Map(d.concepts.map((c) => [c.key, c])), gone = (k) => ({ key: k, label: k, definition: 'Not in the vocabulary.', replacedBy: [] });
+  const when = (x) => [x.by && 'by ' + x.by, x.at && x.at.slice(0, 16).replace('T', ' ') + ' UTC', x.model && 'AI model ' + x.model].filter(Boolean).join(', ');
+  if (!sel || sel.kind !== 'element') {                       // opening a diagram selects it, so the totals are shown there too
+    if (sel) put(p, h('p', {}, 'A ' + sel.kind + ' has no labels; only elements have.'));
+    const t = d.totals, lines = (cs) => cs.map((c) => h('div', { class: 'aicon', style: 'padding-left:' + c.depth * 14 + 'px', title: c.definition }, conceptLine(c, true)));
+    const old = d.concepts.filter((c) => c.retired);
+    put(p, h('p', { id: 'aiTotals' }, t.labelled + ' labelled, ' + t.stale + ' stale, ' + t.unlabelled + ' not labelled, ' + t.findings + ' open finding(s)'),
+      h('h3', {}, 'Concepts'), lines(d.concepts.filter((c) => !c.retired)),
+      old.length ? [h('h3', {}, 'Retired concepts'), lines(old)] : null);
+    return;
+  }
+  const el = S.model.elements[sel.id], e = d.elements[sel.id];
+  put(p, h('h3', {}, chip(el.stereotype), elName(el)));
+  put(p, h('div', { id: 'aiState', class: !e ? '' : e.stale.length ? 'old' : 'ok' }, h('b', {}, !e ? 'Not labelled' : e.stale.length ? 'Stale' : 'Up to date'),
+    e && e.stale.length ? h('ul', {}, e.stale.map((t) => h('li', {}, t))) : null));
+  if (e) {
+    put(p, h('h3', {}, 'Labels'));
+    if (!e.labels.length) put(p, h('p', { class: 'mute' }, 'No concept fits this element.'));
+    e.labels.forEach((k) => {
+      const c = by.get(k) || gone(k), up = by.get(c.parent), down = d.concepts.filter((x) => x.parent === k && !x.retired), now = c.replacedBy.map((x) => by.get(x)).filter(Boolean);
+      put(p, h('div', { class: 'ailabel' }, h('div', {}, conceptLine(c, true), c.retired ? h('span', { class: 'mute' }, ' (retired)') : null),
+        h('div', {}, c.definition),
+        up ? h('div', { class: 'mute' }, 'Part of: ', conceptLine(up)) : null,
+        down.length ? h('div', { class: 'mute' }, 'Narrower: ', down.map((x, i) => [i ? ', ' : '', conceptLine(x)])) : null,
+        now.length ? h('div', { class: 'mute' }, 'Replaced by: ', now.map((x, i) => [i ? ', ' : '', conceptLine(x)])) : null));
+    });
+    put(p, h('p', { class: 'mute' }, 'Signed ' + when(e)));
+  }
+  const rules = d.rules.filter((r) => r.element === sel.id), finds = d.findings.filter((f) => f.elements.includes(sel.id));
+  if (rules.length) put(p, h('h3', {}, 'Rules'), rules.map((r) => h('div', { class: 'ailabel' },
+    h('div', {}, h('b', {}, r.kind + ' '), conceptLine(by.get(r.label) || gone(r.label))), h('div', {}, r.reason), h('div', { class: 'mute' }, when(r)))));
+  if (finds.length) put(p, h('h3', {}, 'Open findings'), finds.map((f) => h('div', { class: 'ailabel aifind' },
+    h('div', {}, h('b', {}, f.kind), f.stale ? h('span', { class: 'mute' }, ' – possibly already fixed: an element of it changed since') : null),
+    f.elements.map((i) => h('div', {},
+      i === sel.id ? h('span', { class: 'mute' }, 'this element') : S.model.elements[i] ? h('span', { class: 'link', onclick: () => select('element', i) }, elName(S.model.elements[i])) : h('span', { class: 'mute' }, 'deleted element'),
+      f.evidence.filter((q) => q.element === i).map((q) => h('div', { class: 'quote' }, '“' + q.quote + '”')))),
+    h('div', {}, h('span', { class: 'mute' }, 'Suggestion: '), f.suggestion), h('div', { class: 'mute' }, when(f)))));
+}
 function renderProps() {
-  const p = clear($('props')), m = S.model, sel = S.sel;
+  const p = clear($('props')), m = S.model, sel = S.sel, ai = aiTab();
+  if (S.ai) put(p, h('div', { class: 'ptabs' },
+    h('button', { id: 'tabProps', class: ai ? '' : 'on', onclick: () => setAiTab(false) }, 'Properties'),
+    h('button', { id: 'tabAI', class: ai ? 'on' : '', title: 'Labels, rules and findings of the AI layer', onclick: () => setAiTab(true) }, 'AI Layer')));
+  if (ai) return propsAi(p);
   if (!sel) {
     put(p, h('h3', {}, 'Properties'), h('p', { class: 'mute' }, 'Select something in the tree or on a diagram.'),
       h('p', { class: 'mute' }, 'Right-click folders, elements and the diagram background for actions. Drag elements and diagrams from the tree onto a diagram. ' +
@@ -1325,7 +1397,7 @@ function searchResults(el, p) {
       h('span', { class: 'mute' }, '  ' + r.folderPath + ' · ' + r.id.slice(0, 8)),
       h('div', {}, r.diagrams.filter((d) => S.model.diagrams[d.id]).map((d) => dgBlock(d.id, r.id))))));
     else if (open) sorted(by[t]).forEach((r) => { const mod = (S.model.elements[r.id] || {}).modified;
-      put(el, h('div', { class: 'res', 'data-id': r.id }, elLink(r), h('span', { class: 'mute' }, '  ' + r.folderPath + ' · ' + statusOf(r.status).label + ' · ' + r.id.slice(0, 8) +
+      put(el, h('div', { class: 'res', 'data-id': r.id }, elLink(r), r.stale ? h('span', { class: 'mute' }, ' (stale label)') : null, h('span', { class: 'mute' }, '  ' + r.folderPath + ' · ' + statusOf(r.status).label + ' · ' + r.id.slice(0, 8) +
         (mod && so.by !== 'name' ? ' · ' + mod.at.slice(0, 16).replace('T', ' ') + ' UTC by ' + mod.by : '')),
       h('div', {}, r.diagrams.length ? r.diagrams.filter((d) => S.model.diagrams[d.id]).map((d) => dgBlock(d.id, r.id)) : h('span', { class: 'mute' }, 'on no diagram')))); });
   });
@@ -1340,7 +1412,7 @@ function renderPanel() {
   clear(el);
   const head = (t) => put(el, h('h3', {}, t, h('span', { class: 'x', onclick: p.kind === 'search' ? endSearch : closePanel }, '×')));
   if (p.kind === 'search') {
-    head(['Search results (' + p.data.length + ')', h('label', { class: 'fade', title: 'How transparent the items that were not found are on diagrams; 0 = not at all' }, 'Others transparent ',
+    head([p.concept ? 'Concept "' + p.concept.slice(0, 60) + '" (' + p.data.length + ')' : 'Search results (' + p.data.length + ')', h('label', { class: 'fade', title: 'How transparent the items that were not found are on diagrams; 0 = not at all' }, 'Others transparent ',
       h('input', { id: 'fadeBy', type: 'number', min: 0, max: 100, step: 5, value: String(fadeBy()),
         onchange: (e) => { const v = parseInt(e.target.value, 10); if (v >= 0 && v <= 100) setFade(v); else e.target.value = String(fadeBy()); } }), '%'),
     h('label', { class: 'opts' }, 'Sort by ', h('select', { id: 'sortBy', onchange: (e) => setSorting({ by: e.target.value }) },
@@ -1638,6 +1710,7 @@ async function poll() {
   try {
     const r = await get('/api/head');
     if (S.sending || S.drag) return;                       // our own change, its answer is on the way
+    if (r.head === S.head && (r.ai || null) !== (S.ai || null)) { S.ai = r.ai; keepTyping(renderProps); }
     if (r.head !== S.head || S.loadError) { const active = document.activeElement; if (active && /^(INPUT|TEXTAREA)$/.test(active.tagName) && !S.loadError) return; await load(); toast('The model file changed — reloaded'); }
   } catch (e) { S.loadError = e.message; if (S.model) renderBar(); else render(); }
 }

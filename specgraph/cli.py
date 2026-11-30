@@ -10,6 +10,14 @@ from . import ops as O, query as Q, stamp as S, validate as V
 from .store import Store, StoreError
 
 
+def _piped():
+    """Text piped in: UTF-8, whatever the code page of the system."""
+    try:
+        return sys.stdin.buffer.read().decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise StoreError("the piped text is not UTF-8 (%s)" % exc)
+
+
 def _out(obj):
     sys.stdout.write(json.dumps(obj, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
 
@@ -58,7 +66,7 @@ def cmd_whoami(store, a):
 
 
 def cmd_apply(store, a):
-    text = a.ops if a.ops else sys.stdin.read()
+    text = a.ops if a.ops else _piped()
     try:
         ops = json.loads(text)
     except ValueError as exc:
@@ -208,7 +216,7 @@ def cmd_ai_apply(store, a):
         with open(a.ops_file, "r", encoding="utf-8") as fh:
             text = fh.read()
     else:
-        text = a.ops if a.ops else sys.stdin.read()
+        text = a.ops if a.ops else _piped()
     try:
         ops = json.loads(text)
     except ValueError as exc:

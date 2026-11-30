@@ -15,7 +15,7 @@ from specgraph import history as H
 from specgraph.cli import main
 from specgraph.server import start
 from specgraph.store import Store, StoreError
-from conftest import do, git, commit, pub
+from conftest import HERE, do, git, commit, pub
 
 
 @pytest.fixture
@@ -667,3 +667,18 @@ def test_use06_exactly_one_key_must_be_loaded(ada, keys, only_key):
                  lambda: serve(Store(path=ada.path), 18767, open_browser=False)):
         with pytest.raises(StoreError, match="exactly one"):
             call()
+
+
+@pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"])
+def test_agt_piped_operations_are_utf8(ada, only_key, keys, bom):
+    """JSON piped to `apply` is UTF-8 whatever the system's code page (Windows read it as cp1252 and damaged the text)."""
+    text = "red \u00d7, dash \u2014, \u03b1\u03b2\u03b3"
+    only_key(keys["ada"])
+    ops = [{"op": "folder.create", "args": {"name": text}}]
+    env = dict(os.environ, PYTHONIOENCODING="cp1252")
+    cmd = [sys.executable, os.path.join(os.path.dirname(HERE), "sg.py"), "--file", ada.path, "apply"]
+    r = subprocess.run(cmd, input=bom + json.dumps(ops, ensure_ascii=False).encode("utf-8"), capture_output=True, env=env)
+    assert r.returncode == 0, r.stderr
+    assert text in [f["name"] for f in ada.load()["folders"].values()]
+    r = subprocess.run(cmd, input=b'[{"op": "folder.create", "args": {"name": "\xe9"}}]', capture_output=True, env=env)
+    assert r.returncode == 2 and b"UTF-8" in r.stderr

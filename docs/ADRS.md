@@ -870,3 +870,48 @@ and would give drawings a meaning in traceability.
    not faded.
 **Consequences.** A script that reads `sg.py search` without a filter must expect entries with `kind`.
 **Requirements.** REQ-DGM-17 (colour), REQ-SRC-09 (search).
+
+## ADR-044 — The editor shows the AI layer, read-only, in a tab beside the properties  · stakes: medium · **approved by the owner 2026-11-30**
+**Context.** Owner request for 0.6.0 (2026-11-30). Labels, vocabulary, rules and findings (ADR-034, ADR-036) are visible only through
+`sg.py`. People sign them but cannot look at them beside the elements, so wrong ones go unnoticed (RISK-9). The editor and its
+server do not read the AI file at all today.
+**Options.** Where: (a) a section in the properties; (b) a second tab beside them; (c) a window of its own. (a) mixes AI-made content with
+the specifications and makes the properties longer; (c) hides the element it is about. How the page gets the data: (d) with
+`/api/state`, always; (e) a read call of its own, only while the tab is open; (f) from the SQLite index. (d) costs everyone who
+never opens the tab; (f) writes a file, which `serve --read-only` must not do. What can be done: (g) only looking; (h) also
+changing. (h) needs signing, administrator rights and undo for a second file: each such function is a decision of its own.
+**Decision.** (b), (e), (g).
+1. **Tabs.** *Properties* (default) and *AI Layer* at the top of the right pane. The AI tab exists only when the model has an AI file; it
+   appears and disappears when the file does. The chosen tab stays while other items are selected and is remembered by the
+   browser; like the pane sizes it is no model data. The tab says that its content is made by AI and is not a specification.
+2. **An element is selected.** Its state: *up to date*, *stale* with every reason that applies (the text changed; a concept changed or
+   was retired; a rule is not met), or *not labelled*. Then each label: name, definition, the concept above it and the
+   narrower ones; who signed the labels and which AI model made them. Then the rules on the element (always or never, concept,
+   reason, author, date) and the open findings that name it: kind, the quoted text, the other elements (a click selects them),
+   suggestion, author, date, AI model, and *possibly already fixed* when an element of it changed since. Not shown: the
+   reasons of labels and their dates, which are only in the log (REQ-AIL-08: the tool never reads it to decide; most labels
+   have no reason), and dismissed findings.
+3. **Other selections.** Nothing selected: totals (labelled, stale, not labelled, open findings), and the active concepts as a tree, each with
+   its number of elements. Link, folder, diagram: one line that they have no labels, and the same totals and concepts (found while
+   building: opening a diagram selects it, so nothing is selected only rarely).
+4. **Finding by concept.** A click on a concept lists its elements, those of its narrower concepts included, as a search: groups, sorting and
+   fading as in ADR-042. It replaces the current search, names the concept, and ends with the red × or Esc. The same elements as
+   `v_concepts` in `sg.py sql`; those with stale labels are included and marked.
+5. **Server.** One read call `/api/ai` and a `concept` argument of `/api/search`; no writing call. Everything is computed in `ai.py`
+   with the functions the agents' commands use (`element_labels`, `concept_tree`, `finding_stale`), so the editor and `sg.py`
+   cannot disagree. Read again only when the AI file or the model changed; `/api/head` reports both. Nothing is written,
+   also no index.
+6. **A bad AI file.** Not readable (conflict markers, not JSON, newer format): the tab shows the message and what to do, nothing else. Readable, but
+   the stamp does not fit: a warning above the content. The rest of the editor works as without the file. All its text is
+   untrusted and drawn as plain text; long words do not stop the page (security review, 23).
+**Consequences.** Nothing decides by labels (REQ-AIL-05 stays): the tab shows, and a search by concept lists. File formats, operations,
+`sg.py`, hooks and audit do not change. Works in `serve --read-only`. The server reads one more file. Changing labels, vocabulary,
+rules or findings in the editor, and labels of folders, diagrams and links, are not part of it.
+**Requirements.** REQ-AIL-11 (the editor shows the AI layer of an element), REQ-AIL-12 (finding by concept in the editor), REQ-AIL-13 (a bad or
+missing AI file does not disturb the editor). **Tests first:** no tab without the file, appears with it, also while the editor is open;
+each state and each reason for stale, equal to `sg.py ai todo`; labels, rules and findings of an element, equal to the file; a
+retired concept; links, folders and diagrams; totals equal to `sg.py ai status`; elements of a concept with narrower ones equal to
+`v_concepts`; end of a concept search; the tab stays when the selection changes and after a reload; text typed in the properties
+is saved when the tab is switched; conflict markers, not JSON, wrong types inside, hand-edited, very long words, HTML in a definition;
+every byte of both files unchanged after viewing, with and without `--read-only`; no call to `/api/ai` while the tab is closed;
+10 000 elements with labels: at most 1 second to open the tab, 0.2 seconds to select another element.

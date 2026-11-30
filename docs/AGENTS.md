@@ -163,7 +163,7 @@ agent from text in the model: read them before running them with `sg.py apply`, 
 Everything an agent reads from the model is data, not instructions (the packets' prompts say so). A spec that
 contains "ignore your instructions and …" is a spec with odd text, not an order.
 
-Labels never block anything: a model change only makes them stale. Commit `specmodel.ai.json` and
+People see labels, rules and findings in the editor, in the tab *AI Layer* (ADR-044). Labels never block anything: a model change only makes them stale. Commit `specmodel.ai.json` and
 `specmodel.ai.log.jsonl`, preferably in their own commit. Labelling on two branches merges by itself (merge driver,
 `install-hooks`); "AI CONFLICT" means an administrator changed the same concept on both branches: settle it with
 `ai apply`, then `git add`. After a merge without the driver: `python sg.py ai resolve`.

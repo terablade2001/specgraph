@@ -620,6 +620,12 @@
      "x": 660,
      "y": 160
     },
+    "b922fdcb-1284-4c0f-82b9-c63348781539": {
+     "h": 80,
+     "w": 280,
+     "x": 340,
+     "y": 440
+    },
     "c2bb530c-3029-4bbf-92e6-7cf5822c9af3": {
      "h": 100,
      "w": 280,
@@ -3385,6 +3391,12 @@
      "x": 20,
      "y": 800
     },
+    "222bdd95-0d9b-412b-bd54-a3447197a356": {
+     "h": 80,
+     "w": 300,
+     "x": 480,
+     "y": 1440
+    },
     "2cdff4ef-20bc-4c13-93d3-9fd18cec21ce": {
      "h": 100,
      "w": 260,
@@ -3402,6 +3414,12 @@
      "w": 300,
      "x": 480,
      "y": 140
+    },
+    "3211ccb5-483b-4648-94f3-87e18f6c8bb8": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 1320
     },
     "42e07c10-2662-4080-aa31-a8a4efe2a517": {
      "h": 100,
@@ -3450,6 +3468,18 @@
      "w": 300,
      "x": 480,
      "y": 1120
+    },
+    "9cbb8951-be91-4355-90c7-c98dd0ced405": {
+     "h": 80,
+     "w": 300,
+     "x": 480,
+     "y": 1340
+    },
+    "9d559374-c659-4a97-a94d-adc2638d097d": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 1220
     },
     "b11ba8bf-8683-4bfd-b5a8-45cf7de0baf0": {
      "h": 100,
@@ -3963,6 +3993,12 @@
      "w": 260,
      "x": 20,
      "y": 620
+    },
+    "3211ccb5-483b-4648-94f3-87e18f6c8bb8": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 1440
     },
     "42e07c10-2662-4080-aa31-a8a4efe2a517": {
      "h": 100,
@@ -5677,6 +5713,19 @@
    "stereotype": "FEAT",
    "topic": "Local browser editor"
   },
+  "222bdd95-0d9b-412b-bd54-a3447197a356": {
+   "fields": {},
+   "folder": "79099a56-8396-4bfd-83ee-757551a32640",
+   "label": "REQ-AIL-13",
+   "modified": {
+    "at": "2026-11-30T12:28:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "Without an AI file there is no AI tab. One that is unreadable or changed outside the tool is reported in the tab; the rest of the editor works as without it.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A bad or missing AI file does not disturb the editor"
+  },
   "23b9f74f-24bc-4d03-8331-e3d3d9f45ba3": {
    "fields": {},
    "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
@@ -5752,10 +5801,10 @@
    "folder": "9cb2b52e-cf86-43eb-b9db-9f10c6e8a43d",
    "label": "ADR-042",
    "modified": {
-    "at": "2026-11-29T22:37:53Z",
+    "at": "2026-11-30T12:36:49Z",
     "by": "terablade2001"
    },
-   "notes": "Context. Owner requests for 0.5.0 (2026-11-29). Since changes are sent one after the other (REQ-USE-14), the owner sees no\nneed for saving in the background (REQ-USE-18), but wants to see when work is not on disk yet. Looking at a model, for\nexample specgraph-model.json, needs a registered key today, although the file is plain JSON that anyone can read.\nOptions for viewing: (a) as today, a key is required; (b) serve --read-only, started on purpose; (c) serve falls back to\nviewing when the key is missing. (c) would hide a forgotten ssh-add: today the message says what to do.\nDecision. (b), and the editor functions of points 2 to 5.\n1. serve --read-only. Opens any readable model, also outside git, without asking ssh-agent and without proving an\n   identity. The server itself refuses every change (the editor's switch alone would not be enough); no file is written.\n   In the editor *Read-only* is ticked and cannot be unticked, and the top bar says *viewing* instead of a user name. A\n   plain serve without a key stays refused, and its message names --read-only. Signatures are still checked, with the\n   public keys in the model; where ssh-keygen is missing, the editor says that they could not be checked.\n   Everything else of the server stays: 127.0.0.1, token, Host check, fixed files.\n2. Save light. A small dot at the bottom right of the window with one word. Green *Saved*: everything is in the model file.\n   Red *Not saved*: a change is waiting or being written, a text in the properties was typed but not left yet, or the tool does\n   not answer. Pointing at it says which, what to do, and that saved is not committed. No sound, blinking, pop-up or\n   message. Hidden in read-only mode. While a change waits or a text is not left yet, closing the window asks the browser's\n   own question (Leave / Stay); not when the tool does not answer, since waiting would not help then.\n3. Shortcuts. Ctrl+~ (the key left of 1, with or without Shift, on any keyboard layout): full screen on and off. Ctrl+1: show\n   or hide the left pane, Ctrl+2: the right one; the browser remembers both. The line of a hidden pane stays and brings it\n   back with the mouse. Full screen starts without both; there the same keys show them on demand, and leaving it\n   restores what was shown before (owner, 2026-11-30). They also work while typing and are named in\n   the tooltips. Ctrl+1 and Ctrl+2 then no longer switch browser tabs while the editor has the keyboard.\n4. Ending a search. A red *Ã—* right behind the search text, shown only while a search is active, and Esc in the search field: empties the\n   search and its filters, closes the results and ends the fading. An empty search without filters does the same, instead\n   of listing every element.\n5. Results in groups. One group per type, with its number of results, closed at first (open when there is only one). *Sort\n   by* name, date changed or user, ascending or descending, within each group; the browser remembers the choice.\nConsequences. Anyone who has the file can look at it in the editor; they could read it before. whoami, apply, hooks and\naudit do not change. File format and operations do not change. Saving in the background (REQ-USE-18) is withdrawn.\nAmends ADR-021: the editor needs a key for changing, not for viewing. REQ-USE-05 and REQ-USE-06 are reworded.\nRequirements. REQ-USE-19 (viewing without a key), REQ-USE-20 (save light), REQ-USE-21 (shortcuts), REQ-SRC-07 (ending a search),\nREQ-SRC-08 (groups). Tests first: without agent, with an empty agent and with an unregistered key: --read-only opens, every\nPOST is refused and the file keeps its bytes; plain serve is still refused; a hand-edited model is shown with its\nwarning; outside git; the switch cannot be unticked, also with a changed browser setting; light red while a slowed change is\nwritten, green after, red for typed text and for a stopped server, hidden in read-only mode, question on closing only with\nsomething to lose; each shortcut on and off, also in a text field, and Ctrl+Shift+1 still aligns; Ã—, Esc and an empty search; groups,\ncounts, all six orders, kept after a reload.",
+   "notes": "Context. Owner requests for 0.5.0 (2026-11-29). Since changes are sent one after the other (REQ-USE-14), the owner sees no\nneed for saving in the background (REQ-USE-18), but wants to see when work is not on disk yet. Looking at a model, for\nexample specgraph-model.json, needs a registered key today, although the file is plain JSON that anyone can read.\nOptions for viewing: (a) as today, a key is required; (b) serve --read-only, started on purpose; (c) serve falls back to\nviewing when the key is missing. (c) would hide a forgotten ssh-add: today the message says what to do.\nDecision. (b), and the editor functions of points 2 to 5.\n1. serve --read-only. Opens any readable model, also outside git, without asking ssh-agent and without proving an\n   identity. The server itself refuses every change (the editor's switch alone would not be enough); no file is written.\n   In the editor *Read-only* is ticked and cannot be unticked, and the top bar says *viewing* instead of a user name. A\n   plain serve without a key stays refused, and its message names --read-only. Signatures are still checked, with the\n   public keys in the model; where ssh-keygen is missing, the editor says that they could not be checked.\n   Everything else of the server stays: 127.0.0.1, token, Host check, fixed files.\n2. Save light. A small dot at the bottom right of the window with one word. Green *Saved*: everything is in the model file.\n   Red *Not saved*: a change is waiting or being written, a text in the properties was typed but not left yet, or the tool does\n   not answer. Pointing at it says which, what to do, and that saved is not committed. No sound, blinking, pop-up or\n   message. Hidden in read-only mode. While a change waits or a text is not left yet, closing the window asks the browser's\n   own question (Leave / Stay); not when the tool does not answer, since waiting would not help then.\n3. Shortcuts. Ctrl+~ (the key left of 1, with or without Shift, on any keyboard layout): full screen on and off. Ctrl+1: show\n   or hide the left pane, Ctrl+2: the right one; the browser remembers both. The line of a hidden pane stays and brings it\n   back with the mouse. Full screen starts without both; there the same keys show them on demand, and leaving it\n   restores what was shown before (owner, 2026-11-30). They also work while typing and are named in\n   the tooltips. Ctrl+1 and Ctrl+2 then no longer switch browser tabs while the editor has the keyboard.\n4. Ending a search. A red *×* right behind the search text, shown only while a search is active, and Esc in the search field: empties the\n   search and its filters, closes the results and ends the fading. An empty search without filters does the same, instead\n   of listing every element.\n5. Results in groups. One group per type, with its number of results, closed at first (open when there is only one). *Sort\n   by* name, date changed or user, ascending or descending, within each group; the browser remembers the choice.\nConsequences. Anyone who has the file can look at it in the editor; they could read it before. whoami, apply, hooks and\naudit do not change. File format and operations do not change. Saving in the background (REQ-USE-18) is withdrawn.\nAmends ADR-021: the editor needs a key for changing, not for viewing. REQ-USE-05 and REQ-USE-06 are reworded.\nRequirements. REQ-USE-19 (viewing without a key), REQ-USE-20 (save light), REQ-USE-21 (shortcuts), REQ-SRC-07 (ending a search),\nREQ-SRC-08 (groups). Tests first: without agent, with an empty agent and with an unregistered key: --read-only opens, every\nPOST is refused and the file keeps its bytes; plain serve is still refused; a hand-edited model is shown with its\nwarning; outside git; the switch cannot be unticked, also with a changed browser setting; light red while a slowed change is\nwritten, green after, red for typed text and for a stopped server, hidden in read-only mode, question on closing only with\nsomething to lose; each shortcut on and off, also in a text field, and Ctrl+Shift+1 still aligns; ×, Esc and an empty search; groups,\ncounts, all six orders, kept after a reload.",
    "status": "implemented",
    "stereotype": "ADR",
    "topic": "Viewing without a key, a save light, shortcuts, and search results in groups"
@@ -5855,6 +5904,22 @@
    "status": "implemented",
    "stereotype": "TEST-INT",
    "topic": "AI labels, packets, merge and findings"
+  },
+  "3211ccb5-483b-4648-94f3-87e18f6c8bb8": {
+   "fields": {
+    "approval": "owner, 2026-11-30",
+    "stakes": "Medium"
+   },
+   "folder": "240c61b4-de8d-4dea-800e-7e41534afdfe",
+   "label": "ADR-044",
+   "modified": {
+    "at": "2026-11-30T12:36:49Z",
+    "by": "terablade2001"
+   },
+   "notes": "Context. Owner request for 0.6.0 (2026-11-30). Labels, vocabulary, rules and findings (ADR-034, ADR-036) are visible only through\nsg.py. People sign them but cannot look at them beside the elements, so wrong ones go unnoticed (RISK-9). The editor and its\nserver do not read the AI file at all today.\nOptions. Where: (a) a section in the properties; (b) a second tab beside them; (c) a window of its own. (a) mixes AI-made content with\nthe specifications and makes the properties longer; (c) hides the element it is about. How the page gets the data: (d) with\n/api/state, always; (e) a read call of its own, only while the tab is open; (f) from the SQLite index. (d) costs everyone who\nnever opens the tab; (f) writes a file, which serve --read-only must not do. What can be done: (g) only looking; (h) also\nchanging. (h) needs signing, administrator rights and undo for a second file: each such function is a decision of its own.\nDecision. (b), (e), (g).\n1. Tabs. *Properties* (default) and *AI Layer* at the top of the right pane. The AI tab exists only when the model has an AI file; it\n   appears and disappears when the file does. The chosen tab stays while other items are selected and is remembered by the\n   browser; like the pane sizes it is no model data. The tab says that its content is made by AI and is not a specification.\n2. An element is selected. Its state: *up to date*, *stale* with every reason that applies (the text changed; a concept changed or\n   was retired; a rule is not met), or *not labelled*. Then each label: name, definition, the concept above it and the\n   narrower ones; who signed the labels and which AI model made them. Then the rules on the element (always or never, concept,\n   reason, author, date) and the open findings that name it: kind, the quoted text, the other elements (a click selects them),\n   suggestion, author, date, AI model, and *possibly already fixed* when an element of it changed since. Not shown: the\n   reasons of labels and their dates, which are only in the log (REQ-AIL-08: the tool never reads it to decide; most labels\n   have no reason), and dismissed findings.\n3. Other selections. Nothing selected: totals (labelled, stale, not labelled, open findings), and the active concepts as a tree, each with\n   its number of elements. Link, folder, diagram: one line that they have no labels, and the same totals and concepts (found while\n   building: opening a diagram selects it, so nothing is selected only rarely).\n4. Finding by concept. A click on a concept lists its elements, those of its narrower concepts included, as a search: groups, sorting and\n   fading as in ADR-042. It replaces the current search, names the concept, and ends with the red × or Esc. The same elements as\n   v_concepts in sg.py sql; those with stale labels are included and marked.\n5. Server. One read call /api/ai and a concept argument of /api/search; no writing call. Everything is computed in ai.py\n   with the functions the agents' commands use (element_labels, concept_tree, finding_stale), so the editor and sg.py\n   cannot disagree. Read again only when the AI file or the model changed; /api/head reports both. Nothing is written,\n   also no index.\n6. A bad AI file. Not readable (conflict markers, not JSON, newer format): the tab shows the message and what to do, nothing else. Readable, but\n   the stamp does not fit: a warning above the content. The rest of the editor works as without the file. All its text is\n   untrusted and drawn as plain text; long words do not stop the page (security review, 23).\nConsequences. Nothing decides by labels (REQ-AIL-05 stays): the tab shows, and a search by concept lists. File formats, operations,\nsg.py, hooks and audit do not change. Works in serve --read-only. The server reads one more file. Changing labels, vocabulary,\nrules or findings in the editor, and labels of folders, diagrams and links, are not part of it.\nRequirements. REQ-AIL-11 (the editor shows the AI layer of an element), REQ-AIL-12 (finding by concept in the editor), REQ-AIL-13 (a bad or\nmissing AI file does not disturb the editor). Tests first: no tab without the file, appears with it, also while the editor is open;\neach state and each reason for stale, equal to sg.py ai todo; labels, rules and findings of an element, equal to the file; a\nretired concept; links, folders and diagrams; totals equal to sg.py ai status; elements of a concept with narrower ones equal to\nv_concepts; end of a concept search; the tab stays when the selection changes and after a reload; text typed in the properties\nis saved when the tab is switched; conflict markers, not JSON, wrong types inside, hand-edited, very long words, HTML in a definition;\nevery byte of both files unchanged after viewing, with and without --read-only; no call to /api/ai while the tab is closed;\n10 000 elements with labels: at most 1 second to open the tab, 0.2 seconds to select another element.",
+   "status": "implemented",
+   "stereotype": "ADR",
+   "topic": "The editor shows the AI layer, read-only, in a tab beside the properties"
   },
   "323432be-a76c-4580-99a5-ef29b565a690": {
    "fields": {},
@@ -7571,6 +7636,32 @@
    "stereotype": "DOC",
    "topic": "Requirement to test table (duplicate of this model)"
   },
+  "9cbb8951-be91-4355-90c7-c98dd0ced405": {
+   "fields": {},
+   "folder": "79099a56-8396-4bfd-83ee-757551a32640",
+   "label": "REQ-AIL-12",
+   "modified": {
+    "at": "2026-11-30T12:28:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "As a search, with the elements of narrower concepts: the same elements as v_concepts. Elements with stale labels are included and marked.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "In the editor a click on a concept lists its elements"
+  },
+  "9d559374-c659-4a97-a94d-adc2638d097d": {
+   "fields": {},
+   "folder": "79099a56-8396-4bfd-83ee-757551a32640",
+   "label": "REQ-AIL-11",
+   "modified": {
+    "at": "2026-11-30T12:28:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "Labels with their definitions, state with the reasons when stale, signer, AI model, rules and open findings of the selected element; otherwise totals and concepts. Nothing can be changed there.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The editor shows the AI layer of an element, read-only, in a tab beside the properties"
+  },
   "9e5cbb12-cc35-4dfa-aed9-e862b9f83f48": {
    "fields": {},
    "folder": "a55c39c1-66bf-497f-ad41-fd752ff3942a",
@@ -7964,6 +8055,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Explorer and diagram share one selection"
+  },
+  "b922fdcb-1284-4c0f-82b9-c63348781539": {
+   "fields": {
+    "path": "tests/test_ai_view.py"
+   },
+   "folder": "d68cf326-3826-45b1-b375-b20906a44d10",
+   "label": "TEST-AI-VIEW",
+   "modified": {
+    "at": "2026-11-30T12:28:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "TEST-INT",
+   "topic": "The AI layer in the editor: server and browser"
   },
   "b9cb580d-02f0-467c-9b34-ee219f556357": {
    "fields": {
@@ -9484,6 +9590,12 @@
    "target": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
    "type": "uses"
   },
+  "09536126-24c4-4f10-8d36-38814815a6ca": {
+   "label": "",
+   "source": "b922fdcb-1284-4c0f-82b9-c63348781539",
+   "target": "9cbb8951-be91-4355-90c7-c98dd0ced405",
+   "type": "verifies"
+  },
   "0a9a7a2e-47c2-4bbd-81cf-9dba0bce9099": {
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
@@ -9585,6 +9697,12 @@
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "3e623b6f-6025-4a9a-93d4-b46607ac2bdf",
    "type": "verifies"
+  },
+  "10d8417e-ddb6-440a-9aa3-8ee9bf7565e3": {
+   "label": "",
+   "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
+   "target": "222bdd95-0d9b-412b-bd54-a3447197a356",
+   "type": "implements"
   },
   "10f158fd-260c-4633-912e-14b041e3eaf3": {
    "label": "test_elm07_*",
@@ -10114,6 +10232,12 @@
    "target": "4353676e-6389-4fd4-b120-a2e959d1eccf",
    "type": "verifies"
   },
+  "2e2c7b19-f03d-4bd3-9598-d8d51d01c41d": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "9cbb8951-be91-4355-90c7-c98dd0ced405",
+   "type": "implements"
+  },
   "2e50f7ae-0ed6-4b76-81b6-e732549f1f07": {
    "label": "",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
@@ -10137,6 +10261,12 @@
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
    "target": "88ba5998-0326-418b-b43d-b9143e8ec127",
    "type": "implements"
+  },
+  "2f582d8f-ee7c-47ef-b6f8-291dd60b6e2b": {
+   "label": "",
+   "source": "b922fdcb-1284-4c0f-82b9-c63348781539",
+   "target": "222bdd95-0d9b-412b-bd54-a3447197a356",
+   "type": "verifies"
   },
   "2f62f803-221f-44d5-9eb1-795b3fb62842": {
    "label": "",
@@ -10846,6 +10976,12 @@
    "target": "a7c18304-a2f3-4bc3-b862-186bdb80fae6",
    "type": "verifies"
   },
+  "55f64e3e-b403-4be9-a952-8b5cd3f9bc4c": {
+   "label": "",
+   "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
+   "target": "222bdd95-0d9b-412b-bd54-a3447197a356",
+   "type": "implements"
+  },
   "56c9e300-858c-4ca0-8a7b-79322e002efd": {
    "label": "",
    "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
@@ -11032,6 +11168,12 @@
    "target": "4405e362-5118-4743-bc70-3013e2a937df",
    "type": "refines"
   },
+  "5fe2da3d-53f1-4c87-bbbd-0474395b8b68": {
+   "label": "",
+   "source": "3211ccb5-483b-4648-94f3-87e18f6c8bb8",
+   "target": "222bdd95-0d9b-412b-bd54-a3447197a356",
+   "type": "implements"
+  },
   "6011aee8-8d9d-4ff1-817b-cccbf014c6b2": {
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
@@ -11194,6 +11336,12 @@
    "target": "930e69d4-148c-4325-9f1f-174828da38cb",
    "type": "uses"
   },
+  "68cabcfd-49c2-4d68-a9ed-ac388d4c728b": {
+   "label": "",
+   "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
+   "target": "9cbb8951-be91-4355-90c7-c98dd0ced405",
+   "type": "implements"
+  },
   "69d070d5-5c59-4864-8fbe-18d896fa82f3": {
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
@@ -11276,6 +11424,12 @@
    "label": "",
    "source": "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b",
    "target": "a144dece-6c29-4902-856c-7a701b41fe31",
+   "type": "implements"
+  },
+  "71235c20-2cc7-47df-8658-f6e990f73da6": {
+   "label": "",
+   "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
+   "target": "9d559374-c659-4a97-a94d-adc2638d097d",
    "type": "implements"
   },
   "717b7a9f-de55-4d3c-a22b-83a161fed608": {
@@ -11392,10 +11546,22 @@
    "target": "cff0f4bd-65a4-4465-adc1-b047b62f9aae",
    "type": "implements"
   },
+  "7785f791-753f-4537-80db-1c41f7bc7408": {
+   "label": "",
+   "source": "b922fdcb-1284-4c0f-82b9-c63348781539",
+   "target": "9d559374-c659-4a97-a94d-adc2638d097d",
+   "type": "verifies"
+  },
   "77aa635c-8da2-4f58-b2bb-aa3f4926f588": {
    "label": "",
    "source": "19741501-440a-4a9b-877f-e73bbff16294",
    "target": "96e74f7f-4c01-4260-b4b2-3448503e6fcd",
+   "type": "implements"
+  },
+  "77d50e6c-be3d-49a5-a130-1600d8cabd8d": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "222bdd95-0d9b-412b-bd54-a3447197a356",
    "type": "implements"
   },
   "78584509-c173-40a2-85ef-38d85e085653": {
@@ -11751,6 +11917,12 @@
    "source": "3666c062-b9a7-4679-a366-894e471f0b6a",
    "target": "b1dcac00-b42d-41cb-9b2d-0151548ee323",
    "type": "refines"
+  },
+  "8d927094-d966-48d5-9197-94ffcc1fba9c": {
+   "label": "",
+   "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
+   "target": "9d559374-c659-4a97-a94d-adc2638d097d",
+   "type": "implements"
   },
   "8de7adff-e8e5-4fe3-b6ff-6f73165b2609": {
    "label": "test_doc05_*",
@@ -12118,6 +12290,12 @@
    "target": "e1dca5aa-5f88-4a5f-b119-9be8cf21dc1b",
    "type": "refines"
   },
+  "9f5f3889-814f-4263-9776-917b4742ce26": {
+   "label": "",
+   "source": "3211ccb5-483b-4648-94f3-87e18f6c8bb8",
+   "target": "d194df46-8112-4eca-a9c2-0593d4459edd",
+   "type": "mitigates"
+  },
   "9f6d39d5-5d7b-497a-934e-06867ac140f2": {
    "label": "test_cli_delete_requires_confirmation",
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
@@ -12328,6 +12506,12 @@
    "target": "8645c2f6-b46c-4136-ae39-a7a93dd59230",
    "type": "verifies"
   },
+  "aafaf8c5-e848-4882-9f7e-ac6de2de07f0": {
+   "label": "",
+   "source": "9d559374-c659-4a97-a94d-adc2638d097d",
+   "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
+   "type": "refines"
+  },
   "ab7a0dcb-704a-4d00-a60e-d52f1e100c50": {
    "label": "test_int01_*",
    "source": "7d27b0a8-14d6-4886-b0c1-c94533731c8e",
@@ -12508,6 +12692,12 @@
    "target": "c045cae9-7007-4289-a5bb-a248431f7bb1",
    "type": "verifies"
   },
+  "b321aba0-b8f7-475c-b7b7-6bdb0ec23b4f": {
+   "label": "",
+   "source": "3211ccb5-483b-4648-94f3-87e18f6c8bb8",
+   "target": "9cbb8951-be91-4355-90c7-c98dd0ced405",
+   "type": "implements"
+  },
   "b341c608-9124-493e-8218-e97f5db3b66a": {
    "label": "",
    "source": "274699c6-5753-4db8-996b-add3eb15c808",
@@ -12687,6 +12877,12 @@
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
    "target": "2cdbeacb-8aec-43d6-af18-e1ed870ff036",
    "type": "part_of"
+  },
+  "bccc0216-3c28-4396-ad90-b9e97f0e4dd7": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "9d559374-c659-4a97-a94d-adc2638d097d",
+   "type": "implements"
   },
   "bcf43823-49cd-45b5-963d-e561334c4710": {
    "label": "",
@@ -13090,6 +13286,12 @@
    "target": "6d141549-1d60-4797-98e3-16b642e620cb",
    "type": "implements"
   },
+  "d1494713-f572-416c-8374-c75594f5e49f": {
+   "label": "",
+   "source": "9cbb8951-be91-4355-90c7-c98dd0ced405",
+   "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
+   "type": "refines"
+  },
   "d1c57567-a198-4f1f-970d-117e0a3a32db": {
    "label": "",
    "source": "5e745db9-6834-4b1d-aba6-a6f5272f7dbc",
@@ -13486,6 +13688,12 @@
    "target": "2d9447ad-8b23-4ead-b64e-72ae6d95d44e",
    "type": "implements"
   },
+  "e34bad19-45b8-4a3e-9fee-6d93353399b9": {
+   "label": "",
+   "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
+   "target": "9cbb8951-be91-4355-90c7-c98dd0ced405",
+   "type": "implements"
+  },
   "e3b407b4-56a2-4a1d-a699-77bd8f04daf2": {
    "label": "test_tree_order_*",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
@@ -13582,6 +13790,12 @@
    "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
    "type": "implements"
   },
+  "e8d20c20-e96b-4191-8192-1979d2acc567": {
+   "label": "",
+   "source": "3211ccb5-483b-4648-94f3-87e18f6c8bb8",
+   "target": "9d559374-c659-4a97-a94d-adc2638d097d",
+   "type": "implements"
+  },
   "e92453b3-567c-4de7-a5b6-c3951be46b1a": {
    "label": "",
    "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
@@ -13654,6 +13868,12 @@
    "target": "aba505aa-f96c-4fd7-8995-cccda26b76cd",
    "type": "implements"
   },
+  "ec00b99d-b583-4947-afbb-fb805c27ddbb": {
+   "label": "",
+   "source": "222bdd95-0d9b-412b-bd54-a3447197a356",
+   "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
+   "type": "refines"
+  },
   "ec3de91e-9c42-4cfd-b6ad-5617ef15ddce": {
    "label": "",
    "source": "11899b73-6351-4524-9a63-452c1f4e88a3",
@@ -13719,6 +13939,12 @@
    "source": "93f76f92-6dd8-442d-a754-4947813cdbb1",
    "target": "ea606d6e-d66e-4159-aa8d-e291febbeb2e",
    "type": "refines"
+  },
+  "eedaa89b-b5e4-4898-ac4a-a4caa6224485": {
+   "label": "",
+   "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
+   "target": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
+   "type": "uses"
   },
   "eedba0cf-aae4-4777-8601-a787922cb0bd": {
    "label": "",
@@ -14095,16 +14321,16 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-29T23:57:43Z",
-  "contentHash": "sha256:c2d30d33d0a420c0e29c28c6b9929c762e61888a733eda5b05606c216c9d3a92",
-  "id": "3e88e5b7-90f9-46c4-8b17-647cbdce53cf",
-  "op": "batch:element.create,link.create,diagram.place,element.update",
+  "at": "2026-11-30T12:36:49Z",
+  "contentHash": "sha256:d9d7224851083786b3b085a8aa103b2c108bc6ee9c5dab5d963690ac06b8ce0c",
+  "id": "02e26ca3-ccda-41f6-8440-b5fea9a34343",
+  "op": "batch:element.update,element.update",
   "prev": [
-   "0bf56c39-1df1-4283-a8a1-33b286430c85"
+   "80aac320-2b1c-4702-b66f-009e87e01d77"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQPqEJhdbonybOkOd46lglXWcuC2ktxSTxvBWPhWkTvBxqIOUaG9aQZ4TSp\nGCJVbYmrMA+0wISJXB+ghk7F90dg4=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQMzedTpSv4ZMAs3ALpVKfN8efBQCeopo2pvCxws1Bfw+ky8X+EYPJ8+V3o\neb1mF2kCQPcLeBRKFXlWJee4Gp3Qs=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
-  "toolVersion": "0.5.0",
+  "toolVersion": "0.6.0",
   "user": "terablade2001"
  },
  "users": {
