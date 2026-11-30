@@ -16,7 +16,7 @@ line (plus the stamp block).
  "elements":  { "<id>": { "stereotype", "topic", "notes", "status", "label", "folder", "fields": {...},
                         "modified": { "at", "by" }, "order"? } },
  "links":     { "<id>": { "type", "source": "<element id>", "target": "<element id>", "label" } },
- "diagrams":  { "<id>": { "name", "folder", "nodes": {...}, "links": {...}, "order"? } },
+ "diagrams":  { "<id>": { "name", "folder", "nodes": {...}, "links": {...}, "inner"?, "color"?, "order"? } },
  "conflicts": [ ... ],            // only present after a merge with conflicts
  "stamp":     { ... }             // identifies the last change
 }
@@ -44,6 +44,10 @@ line (plus the stamp block).
   - `links`: `{ "<link id>": { "routing"?: "straight"|"auto"|"custom", "points"?: [[x,y],...], "hidden"?: true } }`
     — per-diagram overrides only. A link is drawn on a diagram whenever both its ends are on it,
     unless hidden there.
+  - `inner` (optional, absent when empty; from 0.5.0, ADR-041): `{ "<diagram id>": { "x", "y", "w", "h" } }` — other
+    diagrams shown as boxes. A diagram is never in its own `inner`. A box whose diagram is missing is not drawn and gives
+    a warning. Tools before 0.5.0 keep the entry and ignore it.
+  - `color` (optional, from 0.5.0, ADR-043): `#rrggbb`, the colour of its box on other diagrams; absent = the default.
 
 ## Order of the explorer
 

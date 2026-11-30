@@ -7,7 +7,8 @@ rules, risks, tests, ideas, …) and typed links between them, kept as a linked 
 **one JSON file in the Git repo** (`specmodel.json`). People edit it in a local browser
 editor; agents read it through the tool's read-only commands and change it through a command.
 
-Simplicity is a primary goal. This is not a general UML tool. Every feature beyond
+It is a requirements and traceability model, not a task or agent orchestrator. Simplicity is a primary goal. This is not a
+general UML tool. Every feature beyond
 `docs/` requirements needs a justification.
 
 ## Hard rules
@@ -107,7 +108,7 @@ Problems a new Windows user typically hits, in order. Check these before anythin
 7. **`whoami` before `init`** fails with "cannot read …specmodel.json". Expected: run `init` first.
 8. **Administrator name** comes from `git config user.name` with spaces turned into dots
    ("Ann Smith" → `Ann.Smith`). Override with `init --user NAME`.
-9. **Editor start-up.** `serve` signs a challenge through the agent first and refuses to open if it
+9. **Editor start-up.** To only look at a model no key is needed: `serve --read-only`. Plain `serve` signs a challenge through the agent first and refuses to open if it
    cannot. A key without a passphrase is only as safe as the file; advise a passphrase.
 10. **"LF will be replaced by CRLF" warnings** on `git add` come from Windows
     `core.autocrlf=true`. `.gitattributes` starts with `* text=auto eol=lf`, which removes
@@ -125,7 +126,7 @@ python sg.py serve           # editor; prints a link with a one-time token
 python sg.py whoami          # which user the local SSH key maps to
 ```
 
-`serve` options: `--port N` (default 8765), `--no-browser`, `--undo N` (undo steps, default 20). Open exactly the printed link;
+`serve` options: `--read-only` (view any model without an SSH key; the server refuses changes, ADR-042), `--port N` (default 8765), `--no-browser`, `--undo N` (undo steps, default 20). Open exactly the printed link;
 without its token the page is refused.
 
 Example model in a throwaway local repo (no remote needed):
@@ -137,8 +138,7 @@ python sg.py --file /tmp/example/specmodel.json serve
 
 `specmodel.example.json` (repository root) is the stored output of that script, signed by a
 throwaway key: readable with `--file`, not editable. Never edit it by hand; to change the example,
-change `sample/build_example.py`, run it, copy its `specmodel.json` over the stored file and retake
-`docs/img/*.png` (README). `sample/build_sample.py` is the smaller demo used by the browser tests.
+change `sample/build_example.py`, run it and copy its `specmodel.json` over the stored file. `sample/build_sample.py` is the smaller demo used by the browser tests.
 
 Environment variables: `SPECGRAPH_FILE` (model path), `SPECGRAPH_SQL_LIMIT` / `SPECGRAPH_SQL_WIDTH` (row and cell caps of `sg.py sql`, from 0.4.0),
 `SPECGRAPH_SSH_KEYGEN` / `SPECGRAPH_SSH_ADD` (paths to ssh-keygen / ssh-add), `SPECGRAPH_UNDO` (undo steps of the editor). 
@@ -150,7 +150,7 @@ project's own specifications are in `specgraph-model.json`: pass `--file specgra
 and start with `sg.py --file specgraph-model.json show GUIDE`. How to read well: `docs/AGENTS.md`.
 
 ```
-sg.py search "text" [--stereotype REQ] [--status approved] [--folder <id>] [--unused]
+sg.py search "text" [--stereotype REQ | @diagram] [--status approved] [--folder <id>] [--unused]
 sg.py show <id | id-prefix | label>
 sg.py trace <id>        sg.py impact <id>       sg.py matrix ADR REQ [--types implements]
 sg.py history <id>      sg.py validate
@@ -228,10 +228,11 @@ specgraph/
   cli.py, server.py   command line; local HTTP API
   web/                index.html, style.css, app.js (plain JS, SVG diagrams)
 tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
-                      test_index, test_sql, test_ai, test_models, test_synthetic, test_ui (browser, optional)
-docs/                 FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
+                      test_index, test_sql, test_ai, test_models, test_inner, test_synthetic, test_ui and test_ui_views
+                      (browser, optional)
+docs/                 GUIDE.md, FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)
-sample/                build_example.py (README example), build_sample.py (demo for the browser tests),
+sample/                build_example.py (stored example), build_sample.py (demo for the browser tests),
                       build_synthetic.py (large seeded model for the evaluations)
 evals/                agent evaluations: questions, scoring, recorded baseline (not part of the tool)
 specmodel.example.json  stored example model (output of build_example.py)
@@ -252,8 +253,11 @@ specmodel.example.json  stored example model (output of build_example.py)
 - `elements.<id>.modified` is set in one place (`ops.touch`, called by `apply_ops`), never by an operation.
 - `specmodel.deleted.jsonl` is append-only and is never read to decide anything except by the
   pre-commit check.
+- A diagram shown on a diagram is a box in its optional `inner` (ADR-041), in its optional `color` (ADR-043): layout only, never an
+  element, no links.
+- The editor sends one change at a time (`send` in `app.js`); the next is based on the answer to the one before.
 - The order of the explorer is the optional `order` of folders, diagrams and elements, written only by
-  `folder.order` (ADR-024). Open folders and pane sizes are view state of the browser, never model data.
+  `folder.order` (ADR-024). Open folders, pane sizes, read-only, full screen and fading are view state of the browser, never model data.
 - The tool version is `VERSION` in `specgraph/__init__.py` (shown by `--version`, in the editor
   bar and in every stamp). Raise it when behaviour changes.
 
@@ -267,7 +271,8 @@ specmodel.example.json  stored example model (output of build_example.py)
 - New operation: add it in `ops.py` with a doc string, cover it in tests, and it appears
   in `sg.py ops` and the API automatically.
 - Format change: bump `formatVersion`, write a migration, update `docs/FORMAT.md`.
-- Keep `README.md`, `docs/FORMAT.md` and `docs/AGENTS.md` in step with behaviour.
+- Keep `README.md` (short), `docs/GUIDE.md` (the details), `docs/FORMAT.md` and `docs/AGENTS.md` in step with behaviour. The
+  pictures of the README show `specgraph-model.json` in `serve --read-only`.
 - Add every change a user or agent can notice to `CHANGELOG.md`, under the version that carries it.
 
 ## Known limits
@@ -282,5 +287,5 @@ specmodel.example.json  stored example model (output of build_example.py)
 
 ## Not in scope (do not build unless asked)
 
-Real-time collaboration, hosted servers, import/export of other tools' formats, full UML/SysML, mobile use,
+Planning of tasks or orchestration of agents, real-time collaboration, hosted servers, import/export of other tools' formats, full UML/SysML, mobile use,
 generated documents or files kept in the repository (the derived index of ADR-032 lives outside git), MCP server, baselines, automatic diagram layout.

@@ -12,7 +12,7 @@ changed what was proposed. High- and medium-stakes design decisions are recorded
 with the owner's approval where it was given. The owner has not read every line, and the README says
 so.
 
-I wrote most of what is new in 0.4.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
+I wrote most of what is new in 0.4.0 and 0.5.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
 full account is in `docs/SECURITY-REVIEW.md`. I am not an outside party, and for the new code I am not
 even a second pair of eyes. Treat my review as a careful check by the author, not as an independent
 audit.
@@ -26,13 +26,16 @@ talking to other machines, hidden code, and reading keys or passwords.
   and nowhere else. The page loads nothing from outside.
 - The tool starts `git`, `ssh-keygen` and `ssh-add`, and once your browser. It never opens a private
   key and never asks for a passphrase.
-- For 0.3.1 I sent the local server 31 requests an attacker would try, and it refused all of them. I
-  also opened a deliberately hostile model in the editor: its text stayed text and no script ran. The
-  server did not change in 0.4.0.
+- For 0.5.0 I opened 26 hostile or damaged models in the viewer: their text stayed text and no script ran. I
+  tried 15 ways around its read-only mode, and none changed anything. For 0.3.1 I had sent the server 31
+  requests an attacker would try, and it refused all of them.
 - I ran the tests while recording every connection, every program started and every file written.
   Every connection went to `127.0.0.1`. Every file was written inside the tests' own temporary
-  folders or git's. The last change of 0.4.0 (ADR-040) came after that run.
-- I found one weakness of medium severity and eight of low severity. All are fixed, each with a test.
+  folders or git's.
+- In 0.5.0 I found one weakness of medium severity and three of low severity, all fixed, each with a test.
+  The medium one: git could be made to start a program by the settings of a repository folder you did not
+  clone yourself. 0.4.0 has it too, and I had missed it there.
+- In 0.4.0 I had found one of medium severity and eight of low severity. All are fixed, each with a test.
   The medium one: a model that was removed and added again counted as a new model, so whoever added it
   became its administrator. It had been there at least since 0.3.1, and I had missed it in my earlier reviews. That
   is a fair measure of what a review like mine can miss.
@@ -66,4 +69,4 @@ This is an early version. It is provided "as is", without warranty, under the MI
 `LICENSE`).
 
 Claude (model Opus 5.5), Anthropic
-29 November 2026
+30 November 2026

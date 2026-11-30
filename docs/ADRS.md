@@ -783,3 +783,90 @@ one push and in two) and by `audit`; by an ordinary user who makes themselves ad
 administrator of the earlier version, also as a fresh model: accepted; locks of others are respected; removed on one
 side of a merge and re-added on the other; an unreadable version in between; a removed model's AI file re-added; `adopt`
 refused; a new name and a truly first version still start as today.
+
+## ADR-041 — A diagram can show other diagrams as boxes  · stakes: medium · **approved by the owner 2026-11-29**
+**Context.** Owner request for 0.5.0: dropping a diagram from the explorer on an open diagram puts a box there; a click
+selects that diagram in the explorer, a double-click opens it. A diagram stores layout only: `nodes`, keyed by element id.
+**Options.** (a) boxes in `nodes` next to the elements: every reader of `nodes` (validation, index, search, 0.4.0) takes
+a key for an element, so this needs format 4; (b) an optional entry of its own per diagram, without a new format; (c) the
+same with format 4; (d) a stereotype for diagrams, so that a diagram is also an element: a second name and place for one
+thing.
+**Decision.** (b).
+1. **Data.** `diagrams.<id>.inner = { "<diagram id>": { "x", "y", "w", "h" } }`, absent when empty, like `order` (ADR-024).
+   A diagram is shown at most once on another one and never on itself. Two diagrams may show each other: a box only opens
+   the other diagram, nothing is drawn inside it.
+2. **Layout only.** A box has no links, status or labels of its own and plays no part in search, traceability, coverage or
+   the AI labels. Links stay between elements.
+3. **Operations.** `diagram.place`, `diagram.layout` and `diagram.remove` take `inner` (a diagram id) instead of `element`;
+   exactly one of the two. No new operation.
+4. **Deleting** a diagram also removes its boxes, and the confirmation says on how many diagrams it is shown. Locks work as
+   for elements: the diagram that holds the box counts as changed, so it is refused when that one is locked by someone else.
+5. **A box of a missing diagram** (0.4.0 deleted it, or a merge) is a warning, is not drawn, and is removed with
+   `diagram.remove` (a button in Check). It does not block a commit. A malformed box is an error.
+6. **Editor.** The box looks different from elements (a tab with the diagram's icon, name and folder; neutral colours). It
+   can be moved, resized, selected together with elements, aligned and removed, and appears in the overview and in
+   exported images. The properties of a diagram list the diagrams that show it.
+7. **Index.** New table `diagram_diagrams (diagram, inner_diagram)`; the index version goes up and the index is rebuilt.
+**Consequences.** Format stays 3 and 0.4.0 keeps working on the same model: it does not draw the boxes, but keeps them when
+it changes or merges the file. Deleting a diagram with 0.4.0 can leave boxes behind (point 5). Agents can see in
+the index which diagram leads to which.
+**Requirement.** REQ-DGM-16. **Tests first:** place, move, resize and remove a box; itself, twice, a missing diagram, both
+arguments or none: refused; deleting removes the boxes and undo brings them back; locks; a missing diagram warns and can be
+removed; a malformed box is an error; boxes placed on both sides merge; a model without boxes keeps identical bytes; 0.4.0
+keeps the boxes; index table; in the browser: drop, click, double-click, selection rectangle, export.
+
+## ADR-042 — Viewing without a key, a save light, shortcuts, and search results in groups  · stakes: medium (amends ADR-021) · **approved by the owner 2026-11-30**
+**Context.** Owner requests for 0.5.0 (2026-11-29). Since changes are sent one after the other (REQ-USE-14), the owner sees no
+need for saving in the background (REQ-USE-18), but wants to see when work is not on disk yet. Looking at a model, for
+example `specgraph-model.json`, needs a registered key today, although the file is plain JSON that anyone can read.
+**Options** for viewing: (a) as today, a key is required; (b) `serve --read-only`, started on purpose; (c) `serve` falls back to
+viewing when the key is missing. (c) would hide a forgotten `ssh-add`: today the message says what to do.
+**Decision.** (b), and the editor functions of points 2 to 5.
+1. **`serve --read-only`.** Opens any readable model, also outside git, without asking `ssh-agent` and without proving an
+   identity. The server itself refuses every change (the editor's switch alone would not be enough); no file is written.
+   In the editor *Read-only* is ticked and cannot be unticked, and the top bar says *viewing* instead of a user name. A
+   plain `serve` without a key stays refused, and its message names `--read-only`. Signatures are still checked, with the
+   public keys in the model; where `ssh-keygen` is missing, the editor says that they could not be checked.
+   Everything else of the server stays: `127.0.0.1`, token, Host check, fixed files.
+2. **Save light.** A small dot at the bottom right of the window with one word. Green *Saved*: everything is in the model file.
+   Red *Not saved*: a change is waiting or being written, a text in the properties was typed but not left yet, or the tool does
+   not answer. Pointing at it says which, what to do, and that saved is not committed. No sound, blinking, pop-up or
+   message. Hidden in read-only mode. While a change waits or a text is not left yet, closing the window asks the browser's
+   own question (Leave / Stay); not when the tool does not answer, since waiting would not help then.
+3. **Shortcuts.** Ctrl+~ (the key left of 1, with or without Shift, on any keyboard layout): full screen on and off. Ctrl+1: show
+   or hide the left pane, Ctrl+2: the right one; the browser remembers both. The line of a hidden pane stays and brings it
+   back with the mouse. Full screen starts without both; there the same keys show them on demand, and leaving it
+   restores what was shown before (owner, 2026-11-30). They also work while typing and are named in
+   the tooltips. Ctrl+1 and Ctrl+2 then no longer switch browser tabs while the editor has the keyboard.
+4. **Ending a search.** A red *×* right behind the search text, shown only while a search is active, and Esc in the search field: empties the
+   search and its filters, closes the results and ends the fading. An empty search without filters does the same, instead
+   of listing every element.
+5. **Results in groups.** One group per type, with its number of results, closed at first (open when there is only one). *Sort
+   by* name, date changed or user, ascending or descending, within each group; the browser remembers the choice.
+**Consequences.** Anyone who has the file can look at it in the editor; they could read it before. `whoami`, `apply`, hooks and
+audit do not change. File format and operations do not change. Saving in the background (REQ-USE-18) is withdrawn.
+**Amends** ADR-021: the editor needs a key for changing, not for viewing. REQ-USE-05 and REQ-USE-06 are reworded.
+**Requirements.** REQ-USE-19 (viewing without a key), REQ-USE-20 (save light), REQ-USE-21 (shortcuts), REQ-SRC-07 (ending a search),
+REQ-SRC-08 (groups). **Tests first:** without agent, with an empty agent and with an unregistered key: `--read-only` opens, every
+POST is refused and the file keeps its bytes; plain `serve` is still refused; a hand-edited model is shown with its
+warning; outside git; the switch cannot be unticked, also with a changed browser setting; light red while a slowed change is
+written, green after, red for typed text and for a stopped server, hidden in read-only mode, question on closing only with
+something to lose; each shortcut on and off, also in a text field, and Ctrl+Shift+1 still aligns; ×, Esc and an empty search; groups,
+counts, all six orders, kept after a reload.
+
+## ADR-043 — Diagrams: grid paper with a colour, and found by a search  · stakes: low · **owner's request and choice 2026-11-30**
+**Context.** Owner: the box of a diagram looked like a folder and should look like design paper, green at first, in a colour that
+can be changed; and diagrams should be found like other items. Six drawings were shown; the owner chose "folded grid paper
+with a drawing mark". Links to and between diagrams were considered and dropped for now by the owner: they would need format 4
+and would give drawings a meaning in traceability.
+**Decision.**
+1. **Colour.** Optional `diagrams.<id>.color` (`#rrggbb`), absent = the default green; set with `diagram.update` (`null` removes
+   it) and in the properties. Lines, fold, grid and text are derived from it. Like `inner` and `order` it needs no new format:
+   0.4.0 keeps it and ignores it.
+2. **Box.** Grid paper with a folded corner, a small drawing and the name on a light plate, so it is readable on any colour.
+3. **Search.** The editor and `sg.py search` also return diagrams, by name and id, after the elements, as entries with
+   `"kind": "diagram"` and the diagrams that show them. Entries of elements do not change. A filter by type, status or *unused*
+   leaves diagrams out; `@diagram` as the type returns only them. In the editor they are the last group; a found box is
+   not faded.
+**Consequences.** A script that reads `sg.py search` without a filter must expect entries with `kind`.
+**Requirements.** REQ-DGM-17 (colour), REQ-SRC-09 (search).

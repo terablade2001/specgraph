@@ -5,7 +5,7 @@ from datetime import date
 from .defaults import SHAPES, LINE_STYLES, ARROWS, ROUTINGS, FIELD_TYPES
 from .model import COLLECTIONS, CONFIG_KINDS
 
-COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+COLOR = re.compile(r"^#[0-9a-fA-F]{6}\Z")
 KEY = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,39}$")
 USERNAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@-]{0,63}$")
 ROLES = ("admin", "user")
@@ -292,6 +292,18 @@ def validate(model):
                 err("reference", "diagram '%s' shows a missing element %s" % (d["name"], eid[:8]), did)
             if not isinstance(n, dict) or not all(num(n.get(k)) for k in ("x", "y", "w", "h")):
                 err("diagram", "diagram '%s' has a bad layout for %s" % (d["name"], eid[:8]), did)
+        if "color" in d and not (_is_str(d["color"]) and COLOR.match(d["color"])):
+            err("diagram", "diagram '%s' has a bad colour" % d["name"], did)
+        inner = d.get("inner", {})  # boxes of other diagrams (ADR-041)
+        if not isinstance(inner, dict):
+            err("diagram", "diagram '%s' has a bad 'inner' entry" % d["name"], did)
+            inner = {}
+        for other, n in inner.items():
+            if other == did or not isinstance(n, dict) or not all(num(n.get(k)) for k in ("x", "y", "w", "h")):
+                err("diagram", "diagram '%s' has a bad box for diagram %s" % (d["name"], other[:8]), did)
+            elif other not in diagrams:  # 0.4.0 or a merge can leave it behind; it is only not drawn
+                out.append({"level": "warning", "code": "reference", "ref": did, "inner": other,
+                            "message": "diagram '%s' shows a missing diagram %s" % (d["name"], other[:8])})
         for lid, o in d["links"].items():
             if lid not in links:
                 err("reference", "diagram '%s' styles a missing link %s" % (d["name"], lid[:8]), did)

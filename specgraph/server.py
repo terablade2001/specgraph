@@ -79,7 +79,7 @@ def make_handler(store, token):
                 self._send(200, self._get(url.path, q))
             except StoreError as exc:
                 self._send(409, {"error": str(exc), "code": exc.code})
-            except (KeyError, ValueError) as exc:
+            except (KeyError, ValueError, TypeError, AttributeError) as exc:  # or a damaged model
                 self._send(400, {"error": "bad request: %s" % exc})
 
         def _get(self, path, q):
@@ -91,7 +91,7 @@ def make_handler(store, token):
             if path == "/api/ops":
                 return {name: fn.doc for name, fn in O.OPS.items()}
             if path == "/api/search":
-                return Q.search(model, q.get("q", ""), q.get("stereotype") or None, q.get("status") or None,
+                return Q.search_all(model, q.get("q", ""), q.get("stereotype") or None, q.get("status") or None,
                                 q.get("folder") or None, q.get("unused") == "1")
             if path in ("/api/usage", "/api/trace", "/api/history") and q.get("id") not in model["elements"]:
                 raise ValueError("unknown element")
@@ -127,6 +127,8 @@ def make_handler(store, token):
                     raise ValueError("expected an object")
             except ValueError as exc:
                 return self._send(400, {"error": "bad JSON: %s" % exc})
+            if store.view_only:  # ADR-042: the server refuses, whatever the page allows
+                return self._send(403, {"error": "opened for viewing only; nothing can be changed", "code": "viewing"})
             try:
                 with write_lock:
                     if url.path == "/api/ops":
@@ -168,13 +170,24 @@ def start(store, port=8765, token=None):
     raise StoreError("no free port: %s" % last)
 
 
-def serve(store, port=8765, open_browser=True, undo=DEFAULT_UNDO):
+def serve(store, port=8765, open_browser=True, undo=DEFAULT_UNDO, view_only=False):
     if not store.exists():
         raise StoreError("%s does not exist; run the 'init' command first" % store.path)
-    store.prove_identity()  # no private key, no editor
-    store.undo_steps = max(0, min(undo, 1000))
+    store.view_only = view_only
+    if view_only:
+        store.load()  # readable at all? No key is asked for (ADR-042)
+    else:
+        try:
+            store.prove_identity()  # no private key, no editor
+        except StoreError as exc:
+            raise StoreError("%s\nTo look at the model without a key: serve --read-only" % exc, exc.code)
+        store.undo_steps = max(0, min(undo, 1000))
     httpd, url = start(store, port)
-    print("%s editor running. Open:\n  %s\nPress Ctrl+C to stop." % (TOOL_NAME, url))
+    was = {k: os.environ.get(k) for k in gitio.OFFLINE}
+    if view_only:
+        os.environ.update(gitio.OFFLINE)  # any model may be looked at, so its repository is not trusted
+    print("%s %s running. Open:\n  %s\nPress Ctrl+C to stop." % (
+        TOOL_NAME, "viewer (read-only)" if view_only else "editor", url))
     if open_browser:
         threading.Timer(0.3, lambda: webbrowser.open(url)).start()
     try:
@@ -183,3 +196,8 @@ def serve(store, port=8765, open_browser=True, undo=DEFAULT_UNDO):
         print("\nstopped")
     finally:
         httpd.server_close()
+        for k, v in was.items() if view_only else ():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v

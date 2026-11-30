@@ -44,7 +44,7 @@ def cmd_serve(store, a):
         undo = a.undo if a.undo is not None else int(os.environ.get("SPECGRAPH_UNDO") or DEFAULT_UNDO)
     except ValueError:
         raise StoreError("SPECGRAPH_UNDO must be a whole number")
-    serve(store, a.port, not a.no_browser, undo)
+    serve(store, a.port, not a.no_browser, undo, a.read_only)
 
 
 def cmd_whoami(store, a):
@@ -92,7 +92,7 @@ def cmd_show(store, a):
 
 
 def cmd_search(store, a):
-    _out(Q.search(store.load(), a.query, a.stereotype, a.status, a.folder, a.unused))
+    _out(Q.search_all(store.load(), a.query, a.stereotype, a.status, a.folder, a.unused))
 
 
 def cmd_trace(store, a):
@@ -426,6 +426,7 @@ def build_parser():
     sp = add("serve", cmd_serve, "start the editor in your browser")
     sp.add_argument("--port", type=int, default=8765)
     sp.add_argument("--no-browser", action="store_true")
+    sp.add_argument("--read-only", action="store_true", help="look at the model without an SSH key; nothing can be changed")
     sp.add_argument("--undo", type=int, metavar="N", help="undo steps kept by the editor "
                     "(default: SPECGRAPH_UNDO or %d; 0 = off)" % DEFAULT_UNDO)
     add("whoami", cmd_whoami, "show which user your SSH key maps to")
@@ -435,9 +436,9 @@ def build_parser():
     add("ops", cmd_ops, "list all operations and their arguments")
     sp = add("show", cmd_show, "show one element and where it is used")
     sp.add_argument("id", help="id, id prefix or label")
-    sp = add("search", cmd_search, "search elements")
+    sp = add("search", cmd_search, "search elements and diagrams")
     sp.add_argument("query", nargs="?", default="")
-    sp.add_argument("--stereotype")
+    sp.add_argument("--stereotype", help="element type key, or %s for diagrams only" % Q.DIAGRAM)
     sp.add_argument("--status")
     sp.add_argument("--folder", help="folder id")
     sp.add_argument("--unused", action="store_true", help="only elements on no diagram")

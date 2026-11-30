@@ -3,6 +3,68 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
+## 0.5.0 — 2026-11-30
+
+Design: ADR-041 to ADR-043 (approved or chosen by the owner, 2026-11-29 and 2026-11-30). The file format does not change: 0.4.0 and 0.5.0 can be used on the same
+model. The security review (`docs/SECURITY-REVIEW.md`) covers this version.
+
+### Security
+
+Found by the security review, each with a test:
+
+- **Medium:** a repository that is not a clone made by you (unpacked or shared) can name programs in its settings, and git
+  started them while the tool only read a model (`history`, `sql`, `audit`, the commit check, the history in the editor). 0.4.0 has
+  it too. The tool now switches off the settings concerned, and `serve --read-only` lets git fetch nothing.
+- **Low:** a very long word in a name or topic stopped the editor page for minutes.
+- **Low:** some damaged models made the server drop a request instead of answering with an error.
+- **Low:** a colour with a line break at its end was accepted.
+
+### Added
+
+- **Diagrams on diagrams (ADR-041).** Drag a diagram from the explorer onto an open diagram, or right-click it →
+  *Place on current diagram*. A click on its box selects the diagram in the explorer, a double-click opens it. A box is
+  moved, resized, aligned, selected and removed like an element; it has no links. Deleting a diagram removes its boxes.
+  For agents: `diagram.place`, `diagram.layout` and `diagram.remove` take `inner` (a diagram id) instead of `element`; the
+  index has the table `diagram_diagrams`. 0.4.0 keeps the boxes but does not draw them; when it deletes a diagram, its
+  boxes stay behind, and **Check** shows a warning with a button that removes them.
+- **Colour of a diagram (ADR-043):** its box is green grid paper at first; the properties of a diagram set another colour.
+  For agents: `diagram.update` takes `color`.
+- **Search finds diagrams** by name and id, in the editor (a group of their own, and *Diagram* as the type) and with
+  `sg.py search`, which returns them after the elements as entries with `"kind": "diagram"`.
+- **Documentation:** a shorter `README.md` with a two-minute start, pictures of `specgraph-model.json`, and when to build and check
+  the vocabulary and the labels of the AI layer. The details moved to `docs/GUIDE.md`.
+- **Read-only** (top bar): while it is ticked, nothing can be changed in this browser. The browser remembers it. It
+  prevents accidents; it does not protect the file.
+- **Full screen** (top bar): only the top bar and the diagram stay, also in the browser's own full screen.
+- **Diagrams in the properties:** an element lists the diagrams it is on, and a diagram those that show it, as the same
+  blocks as in search results (double-click opens the diagram there).
+- **Search fades the others:** while search results are shown, everything on a diagram that was not found is 80%
+  transparent, links included. The percentage is set in the results pane and kept by the browser. Exported
+  images are never faded.
+- **`sg.py serve --read-only` (ADR-042):** look at any model in the editor without an SSH key or `ssh-agent`, also outside
+  git. The server refuses every change, and *Read-only* is ticked and cannot be unticked. Plain `serve` still needs the key,
+  and says so together with this option.
+- **Save light** at the bottom right: green *Saved*, red *Not saved* while a change is being written, while a text typed in the
+  properties was not left yet, or when the tool does not answer. Pointing at it says what to do. Hidden in read-only
+  mode. Closing the window while something is not saved asks first.
+- **Shortcuts:** Ctrl+~ full screen, Ctrl+1 left pane, Ctrl+2 right pane (also in full screen, which starts without both).
+- **Search results in folded groups** per type, sorted by name, date changed or user, ascending or descending.
+- **Ending a search:** a red *×* behind the search text, or Esc in the search field.
+
+### Changed
+
+- An empty search without filters ends the search; it no longer lists every element.
+
+### Fixed
+
+- **Quick changes in the editor are no longer lost.** A change made while the one before it was still being saved was
+  refused ("the model file changed on disk"). Changes are now sent one after the other. What they did stays visible
+  meanwhile, and a text being typed in the properties is kept. When someone else changed the file, the waiting changes
+  are refused together, and the message says how many.
+- The editor no longer says "The model file changed — reloaded" about its own change.
+- Fields that cannot be edited have a grey background.
+- Nodes and bends could be dragged in the editor when it was read-only; the drag was refused only at the end.
+
 ## 0.4.0 — 2026-11-29
 
 Design: ADR-032 to ADR-037 (approved by the owner 2026-11-22 and 2026-11-23), ADR-038 to ADR-040 (2026-11-29). Plan:
