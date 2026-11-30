@@ -6,7 +6,7 @@ Changes of the tool that a user or an agent can notice, newest first. The versio
 ## 0.6.0 — not released yet
 
 Design: ADR-044 (approved by the owner, 2026-11-30). No file format changes: 0.5.0 and 0.6.0 can be used on the same model. The
-security review covers 0.5.0, not yet this version.
+security review (`docs/SECURITY-REVIEW.md`) covers this version.
 
 ### New
 
@@ -19,6 +19,7 @@ security review covers 0.5.0, not yet this version.
 
 ### Fixed
 
+- An AI file with thousands of rules slowed `ai status`, `ai todo` and the index down (security review, point 29).
 - `apply` and `ai apply` read piped JSON as UTF-8. On Windows they used the system's code page and silently damaged characters
   such as `×` or `—`. Text that is not UTF-8 is refused.
 

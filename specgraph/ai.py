@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 
 from . import model as M, stamp as S, validate as V
 from .ops import now_iso
@@ -86,16 +87,19 @@ def _active(ai, key):
     return v is not None and not v.get("retired")
 
 
-def _rules_for(ai, eid):
-    never = {r["label"] for r in ai["rules"].values() if r["element"] == eid and r["kind"] == "never"}
-    always = {r["label"] for r in ai["rules"].values() if r["element"] == eid and r["kind"] == "always"}
+def _rules_for(ai, eid, rules=None):
+    """`rules`: just those of the element, when the caller has them."""
+    if rules is None:
+        rules = [r for r in ai["rules"].values() if r["element"] == eid]
+    never = {r["label"] for r in rules if r["kind"] == "never"}
+    always = {r["label"] for r in rules if r["kind"] == "always"}
     return never, always
 
 
-def _outdated(ai, entry, eid):
+def _outdated(ai, entry, eid, rules=None):
     """Why an entry is not current for an element ([] = current): every label must be active and unchanged since it
     was made, and the element's rules must hold. Pairs of what is wrong and the concept."""
-    never, always = _rules_for(ai, eid)
+    never, always = _rules_for(ai, eid, rules)
     labels, out = set(entry["labels"]), []
     for k in sorted(labels):
         if not _active(ai, k):
@@ -112,6 +116,9 @@ def _current(ai, entry, eid):
 def element_entries(ai, model):
     """{element id: (its label entry, why it is stale)} for every element that has or had labels (ADR-034 §3)."""
     by_hash = ai.get("labels", {})
+    rules = {}
+    for r in ai["rules"].values():
+        rules.setdefault(r["element"], []).append(r)
     last_seen = {}                      # element -> entry it was last labelled with (content may have changed)
     for h, e in by_hash.items():
         for eid in e.get("elements", []):
@@ -122,9 +129,9 @@ def element_entries(ai, model):
     for eid, el in model["elements"].items():
         entry = by_hash.get(element_hash(el))
         if entry is not None:
-            out[eid] = (entry, _outdated(ai, entry, eid))
+            out[eid] = (entry, _outdated(ai, entry, eid, rules.get(eid, [])))
         elif eid in last_seen:
-            out[eid] = (last_seen[eid], [("text", None)] + _outdated(ai, last_seen[eid], eid))
+            out[eid] = (last_seen[eid], [("text", None)] + _outdated(ai, last_seen[eid], eid, rules.get(eid, [])))
     return out
 
 
@@ -137,18 +144,27 @@ def element_labels(ai, model):
 
 BROKEN = (M.ModelError, OSError, KeyError, TypeError, AttributeError, ValueError, RecursionError)   # an AI file nobody checked
 SHOWN_MAX = 2000
+DEPTH = 50                  # the operations allow two levels; a damaged file may hold more
 WHY = {"text": "the text of the element changed since it was labelled", "retired": "the concept \u201c%s\u201d was retired",
        "changed": "the concept \u201c%s\u201d changed since", "never": "a rule says never \u201c%s\u201d",
        "always": "a rule says always \u201c%s\u201d"}
 
 
 def mark(model_path):
-    """Changes when the AI file does; None without one."""
+    """Changes when the AI file does; None without one. A link is not followed."""
     try:
-        st = os.stat(ai_path(model_path))
+        st = os.lstat(ai_path(model_path))
     except OSError:
         return None
     return "%d-%d" % (st.st_mtime_ns, st.st_size)
+
+
+def _load_shown(store):
+    """The AI file for showing. The viewer may look at any folder, and a link there could lead to any file or host."""
+    path = ai_path(store.path)
+    if not stat.S_ISREG(os.lstat(path).st_mode):
+        raise M.ModelError("%s is not an ordinary file (a link, for example); it is not read" % os.path.basename(path))
+    return AIStore(store).load()
 
 
 def _shown(v):
@@ -186,7 +202,9 @@ def _concept_rows(vocabulary, used):
     for labels in used:
         around = set()                                   # the concepts of the element and those above them
         for k in labels:
-            while k in vocabulary and k not in around:
+            for _ in range(DEPTH):
+                if k not in vocabulary or k in around:
+                    break
                 around.add(k)
                 k = vocabulary[k].get("parent")
         for k in around:
@@ -226,12 +244,12 @@ def overview(store, model):
     if mark(store.path) is None:
         return {"file": False}
     try:
-        ai = AIStore(store).load()
+        ai = _load_shown(store)
         got = element_entries(ai, model)
         vocab = ai["vocabulary"]
 
         def why(reason, k):
-            return WHY[reason] % (_shown(vocab.get(k, {}).get("label")) or k) if k is not None else WHY[reason]
+            return WHY[reason] % (_shown(vocab.get(k, {}).get("label")) or _shown(k)) if k is not None else WHY[reason]
         stale = sum(1 for _, w in got.values() if w)
         findings = [{"id": fid, "kind": _shown(f["kind"]), "elements": [str(i) for i in f["elements"]],
                      "evidence": [{"element": str(e.get("element")), "quote": _shown(e.get("quote"))} for e in f.get("evidence", [])],
@@ -242,7 +260,7 @@ def overview(store, model):
                 "totals": {"elements": len(model["elements"]), "labelled": len(got) - stale, "stale": stale,
                            "unlabelled": len(model["elements"]) - len(got), "findings": len(findings)},
                 "concepts": _concept_rows(vocab, [set(e["labels"]) for e, _ in got.values()]),
-                "elements": {i: {"labels": sorted(e["labels"]), "stale": [why(*w) for w in ws], "by": _shown(e.get("by")),
+                "elements": {i: {"labels": sorted(str(k) for k in e["labels"]), "stale": [why(*w) for w in ws], "by": _shown(e.get("by")),
                                  "model": _shown(e.get("model"))} for i, (e, ws) in got.items()},
                 "rules": [{"element": str(r["element"]), "label": str(r["label"]), "kind": _shown(r["kind"]), "reason": _shown(r.get("reason")),
                            "by": _shown(r.get("by")), "at": _shown(r.get("at"))} for _, r in sorted(ai["rules"].items())],
@@ -257,7 +275,7 @@ def by_concept(store, model, key):
     """Search result rows of a concept (REQ-AIL-12). ValueError when there is no such concept or no readable file."""
     from . import query as Q
     try:
-        ai = AIStore(store).load()
+        ai = _load_shown(store) if mark(store.path) else None
         got = concept_elements(ai, model, key) if ai else None
     except BROKEN as exc:
         raise ValueError("the AI file cannot be searched: %s" % exc)

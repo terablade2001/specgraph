@@ -2,6 +2,7 @@
 import json
 import os
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -225,6 +226,33 @@ def test_ail11_viewing_writes_nothing(ada, world, view_only):  # noqa: F811
     assert snap() == before
 
 
+def test_sec_a_link_in_place_of_the_ai_file_is_not_followed(ada, api, world, monkeypatch):  # noqa: F811
+    """Security review 0.6.0: the viewer may look at any folder; a link there could lead to any file or host."""
+    real, path = os.lstat, A.ai_path(ada.path)
+
+    class Link:
+        st_mode, st_mtime_ns, st_size = 0o120777, 1, 1
+    monkeypatch.setattr(A.os, "lstat", lambda p, **kw: Link if os.path.abspath(str(p)) == path else real(p, **kw))
+    got = api("api/ai")
+    assert "not an ordinary file" in got["error"] and "concepts" not in got and api("api/head")["ai"]
+    with pytest.raises(urllib.error.HTTPError):
+        api("api/search", concept=world["auth"])
+
+
+def test_sec_many_rules_do_not_multiply_with_the_elements(ada, world):  # noqa: F811
+    m = ada.load()
+    el = m["elements"][world["r1"]]
+    m["elements"] = {"e%d" % n: dict(el, topic="t%d" % n) for n in range(3000)}
+    ai = A.AIStore(ada).load()
+    ai["labels"] = {A.element_hash(e): {"v": 1, "labels": ["k0"], "elements": [i]} for i, e in m["elements"].items()}
+    ai["rules"] = {"r%d" % n: {"element": "e1", "label": "k%d" % n, "kind": "always"} for n in range(5000)}
+    ai["vocabulary"] = {"k%d" % n: {"label": "K", "definition": "d", "parent": "k%d" % (n + 1)} for n in range(5000)}
+    t = time.perf_counter()
+    got = A.element_entries(ai, m)
+    A._concept_rows(ai["vocabulary"], [set(e["labels"]) for e, _ in got.values()])
+    assert time.perf_counter() - t < 3 and len(got["e1"][1]) == 4999 and got["e2"][1] == []
+
+
 # -- the browser ------------------------------------------------------------------------------------
 
 try:
@@ -395,3 +423,37 @@ def test_ail13_a_bad_file_does_not_disturb_the_editor(labelled, page_for):  # no
     pg.click("#tabAI")
     settle(pg, 400)
     assert w["store"].load()["elements"][w["a"]]["topic"] == "Still works" and errors == []
+
+
+@ui
+def test_sec_hostile_content_does_not_stop_the_tab(labelled, page_for):  # noqa: F811
+    """Security review 0.6.0: numbers as labels, very many entries, very long keys, ids named like JavaScript's own
+    properties."""
+    w = labelled
+    n, long = 20000, "z" * 1000000
+
+    def change(ai):
+        h = A.element_hash(w["store"].load()["elements"][w["a"]])
+        ai["labels"][h]["labels"] = [7]
+        h = A.element_hash(w["store"].load()["elements"][w["c"]])
+        ai["labels"][h] = {"v": 1, "labels": [long] + ["k%d" % i for i in range(n)], "elements": [w["c"]], "by": "x", "model": "y"}
+        ai["vocabulary"].update({"k%d" % i: {"label": "K%d" % i, "definition": "d"} for i in range(n)})
+        ai["findings"].update({"f%d" % i: {"kind": "gap", "elements": [w["c"]], "hashes": ["x"], "evidence": [], "suggestion": "s"} for i in range(n)})
+        ai["rules"].update({"r%d" % i: {"element": w["c"], "label": long if i == 0 else "k%d" % i, "kind": "never"} for i in range(n)})
+    edit_ai(w["store"], change)
+    pg, errors = page_for(w["store"])
+    pg.evaluate("(i) => select('element', i)", w["a"])
+    pg.click("#tabAI")
+    until(pg, "!!document.querySelector('#aiState')")
+    pg.locator("#props [data-concept='7']").click()                          # a number where a name should be
+    pg.wait_for_timeout(300)
+    took = pg.evaluate("(i) => { const t = performance.now(); select('element', i); $('props').offsetHeight; return performance.now() - t; }", w["c"])
+    assert took < 1500 and "more" in pg.inner_text("#props")
+    assert pg.evaluate("$('props').textContent.length") < 200000
+    took = pg.evaluate("(() => { const t = performance.now(); select(null, null); $('props').offsetHeight; return performance.now() - t; })()")
+    assert took < 1500 and "more" in pg.inner_text("#props")
+    for name in ("constructor", "__proto__", "toString"):
+        pg.evaluate("""([i, n]) => { Object.defineProperty(S.model.elements, n, { value: S.model.elements[i], enumerable: true, configurable: true });
+            select('element', n); }""", [w["a"], name])
+        assert "not labelled" in pg.inner_text("#aiState").lower()
+    assert errors == []

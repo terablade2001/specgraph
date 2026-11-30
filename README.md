@@ -115,6 +115,11 @@ Words differ: "confirmation before deleting", "undo" and "atomic writes" are all
 language model; you start the agent you like. On a test model of 1 000 elements, agents found 87% of the elements of a
 subject with labels, and 37% without ([measurements](evals/results/LABELS-EVAL.md)).
 
+**See it in the editor.** The tab *AI Layer* shows the labels, rules and findings of an element. A click on a concept lists its
+elements, and everything else on the diagram fades.
+
+![The AI Layer tab: the labels of a requirement with their definitions, and the elements of the concept "Merge conflict" below the diagram](docs/img/editor-ai.png)
+
 **What to run, and when.** These are rules of thumb, not measurements.
 
 | | When | How often | Say to your agent |
@@ -126,7 +131,6 @@ subject with labels, and 37% without ([measurements](evals/results/LABELS-EVAL.m
 
 - A label pass only asks for new and changed elements, so it is small. Changing a concept makes its labels stale: change the
   vocabulary rarely, and before labelling.
-- **See it in the editor:** the tab *AI Layer* shows the labels, rules and findings of an element; a click on a concept lists its elements.
 - Use a strong model for the vocabulary and reviews. A cheaper one is enough for labels.
 - Cost: about 470K tokens for the first pass over 1 000 elements, afterwards only the changes.
 - The agent writes a file of operations; you read it and apply it with your key: `sg.py ai apply --ops-file FILE --model NAME`. The
@@ -143,7 +147,7 @@ Everything in detail, for you and your agent: [docs/AGENTS.md](docs/AGENTS.md).
   can also change the tool or the history: protect the branch if you need more. What the signatures prove and do not
   prove: ADR-003 in [docs/ADRS.md](docs/ADRS.md).
 - **Security.** The editor listens only on your machine, needs a one-time token and never runs content of a model. The tool never
-  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.5.0, not yet 0.6.0.
+  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.6.0.
 - **Repositories you do not trust.** `serve --read-only` starts no program that such a repository names. Other commands start
   none of the known ones, but Git itself obeys the settings in its `.git` folder: do not work in an unpacked or shared one
   you do not trust. A clone made by you is fine.

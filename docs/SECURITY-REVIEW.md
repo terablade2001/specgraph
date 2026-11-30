@@ -1,11 +1,11 @@
-# Security review of specgraph 0.5.0
+# Security review of specgraph 0.6.0
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
-- **Date:** 2026-11-30 (0.5.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
-- **Version:** 0.5.0, branch `5-Editor_improvements_and_diagrams_in_diagrams`, commit `4e6de77` plus the fixes of points 22 to 25,
-  committed together with this document. The files and hashes are listed at the end.
-- **Builds on:** the reviews of 0.3.1 and 0.4.0 (Claude, model Opus 5.5). Everything changed since 0.4.0 was read and tried; the
-  unchanged files were checked against their 0.4.0 hashes and not read again line by line.
+- **Date:** 2026-11-30 (0.5.0, and again for 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
+- **Version:** 0.6.0, branch `7-AI_Layer_tab_in_the_editor`, commit `f8d5cab` plus the fixes of points 27 to 31, committed together
+  with this document. The files and hashes are listed at the end.
+- **Builds on:** the reviews of 0.3.1, 0.4.0 and 0.5.0 (Claude, model Opus 5.5). Everything changed since 0.5.0 was read and tried; the
+  unchanged files were checked against their 0.5.0 hashes and not read again line by line.
 - **Question asked:** does the software do harm on purpose (steal data, communicate in secret, run hidden
   code), and does it have security weaknesses?
 
@@ -15,24 +15,36 @@
 - It is **not a cryptographic signature**. An AI model holds no signing key. The statement is tied to the
   code by the file hashes at the end. If a file's hash differs, this review does not cover that file.
 - It is **not a certification, a guarantee or an independent audit**. Claude models wrote this code, the same
-  model version wrote most of the changes of 0.4.0 and 0.5.0 and this review. No human security specialist has reviewed it.
+  model version wrote most of the changes of 0.4.0, 0.5.0 and 0.6.0 and this review. No human security specialist has reviewed it.
 - A review can show that problems were not found. It cannot prove that none exist.
 
 ## Result
 
-**No harmful behaviour was found.** The changes of 0.5.0 contain no network code, start no program other than `git`,
-`ssh-keygen` and `ssh-add`, read no private key, and run no text from a model as a program. No library was added.
+**No harmful behaviour was found.** The changes of 0.6.0 contain no network code, start no new program (checking the AI file's
+signature uses `ssh-keygen`, as before), read no private key, write no file, and run no text from a model or an AI file as a program. No
+library was added.
 
-**No high-severity weakness was found. One medium-severity and three low-severity weaknesses were found in 0.5.0 and are fixed**,
-each with a test (points 22 to 25). The medium one (point 22) also exists in 0.4.0, and the earlier reviews missed it. The nine
-weaknesses of the review of 0.4.0 (points 1 to 5 and 16 to 19) remain fixed. No known weakness is left open; what the tool does not
-protect against by design is in points 6 to 15, 20, 21 and 26.
+**No high- or medium-severity weakness was found. Five low-severity points were found in 0.6.0 and are fixed**, each with a test
+(points 27 to 31); points 27, 28 and 30 only affect one browser tab of the person who opens a damaged or hostile
+model, point 29 the waiting time. Point 29 also exists in 0.4.0 and 0.5.0, on the command line.
+The weaknesses of the earlier reviews (points 1 to 5, 16 to 19 and 22 to 25) remain
+fixed. No known weakness is left open; what the tool does not protect against by design is in points 6 to 15, 20, 21 and 26.
+
+One more bug of earlier versions is fixed in 0.6.0. It is not a security weakness, but it damaged content: on Windows, piped JSON was
+read in the system's code page (`cli.py`, see the changelog).
 
 **Who this is safe for:** people who trust each other, working on a repository only they can push to, best with a protected
 branch. There the checks mainly catch accidents. **Not safe for:** letting people you do not trust push. They can change the
 tool, its hooks or the history, and whoever opens a repository to them must protect the branch and review every change.
 
-## What changed since 0.4.0
+## What changed since 0.5.0
+
+- The AI Layer tab (ADR-044; `ai.py`, `server.py`, `query.py`, `app.js`, `style.css`): the editor's server reads the AI file and
+  answers `/api/ai` and a search by concept. Both need the token, like every call; there is no new call that changes
+  anything. New exposure: the text of the AI file reaches the page, also from models of strangers with `serve --read-only`.
+- `cli.py`: piped JSON is read as UTF-8; other text is refused.
+
+## What changed in 0.5.0 (since 0.4.0)
 
 - `serve --read-only` (ADR-042; `server.py`, `store.py`, `cli.py`): opens any readable model without a key. The server refuses every
   POST after checking token and host; `state` does not ask `ssh-agent`. This is new exposure: until now a model opened in the
@@ -76,6 +88,23 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 | Secrets | Unchanged: no private key or passphrase is read; signing goes through `ssh-agent`. |
 | Dynamic code | None in the new code. Text from the model and from agents is stored, compared or shown, never run. A finding's `ops` is a suggestion stored as data; the tool never runs it. |
 | Dependencies | Python standard library only (`sqlite3` is part of it). |
+
+## How 0.6.0 was checked
+
+1. **Reading the code.** All changes since 0.5.0 in `specgraph/` were read (about 190 added lines of Python and 85 of the page) and
+   searched for network, process, file, environment, dynamic-code and string-built-HTML calls.
+2. **Trials** (written for this review, not kept in the repository): 15 hostile or damaged AI files in the viewer, in Chrome and
+   through the server: markup in every text, control characters, half characters, numbers and NaN as labels, names of JavaScript's own
+   properties, 50 000 rules, findings or concepts, a chain of 50 000 concepts, words of 3 million characters, forged stamps, wrong
+   types. One more with element ids named like JavaScript's own properties. No script ran, nothing was requested from another host,
+   no file changed, and the properties kept working. This found points 27 to 30; after the fixes every one draws in less than 0.1 seconds.
+   A link in place of the AI file (point 31) was simulated in a test, because making one needs a right that the account used does not have.
+3. **Watching what it does.** The tests without a browser were run with a Python audit hook in every Python process they
+   started: every connection went to
+   `127.0.0.1`. The programs started were `git`, `ssh-keygen`, `ssh-add`, `ssh-agent` (by the tests) and Python. Every file written
+   was inside the tests' or the tool's temporary folders, git's merge files, or the test runner's cache.
+4. **Tests.** All 306 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). Three were added
+   by this review (`test_sec_*` in `test_ai_view.py`).
 
 ## How 0.5.0 was checked
 
@@ -195,6 +224,23 @@ The next four were found and fixed in the review of 0.5.0:
 25. **Low: a colour with a line break at its end was accepted** by validation (`$` matches before one). The page has its own, stricter
     check, so nothing came through. **Fix:** exact match (`test_dgm17_colour`).
 
+The next five were found and fixed in the review of 0.6.0:
+
+27. **Low: an element whose id is the name of a JavaScript property** (`constructor`) broke the AI tab. The tool never makes such ids; a
+    model made by hand can. **Fix:** only the AI file's own entries are used
+    (`test_sec_hostile_content_does_not_stop_the_tab`).
+28. **Low: numbers where the AI file should hold concept names** made a click fail. **Fix:** they are turned into text (same test).
+29. **Low: many rules multiplied with many elements.** For each element all rules were searched: 2.8 seconds for 5 000 rules and
+    10 000 elements, growing with both (after the fix 0.1 seconds). Also in 0.4.0 and 0.5.0, in `ai status`, `ai todo` and the index.
+    **Fix:** the rules are sorted by element first, and chains are followed 50 steps for counting
+    (`test_sec_many_rules_do_not_multiply_with_the_elements`).
+30. **Low: tens of thousands of entries, or words of megabytes, stopped the tab** for 2 to 12 seconds. **Fix:** the tab shows at
+    most 200 of each list and says how many more there are; long texts are cut (same test as point 27).
+31. **Low: a link in place of the AI file would have been followed** by the viewer, which invites to look at any folder. Nothing of a
+    file that is not an AI file would have been shown, but the link itself could name a file on another host, which
+    Windows then contacts. **Fix:** the editor reads only an ordinary file there
+    (`test_sec_a_link_in_place_of_the_ai_file_is_not_followed`). The model file you name yourself may still be a link.
+
 ### Limit of reading other people's repositories
 
 26. **Git decides what it starts.** The settings known to start programs while reading are switched off (point 22), but a later
@@ -259,7 +305,7 @@ The next four were found and fixed in the review of 0.5.0:
 
 ## Reviewed files
 
-43 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
+44 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
 them against `git ls-files -s`.
 
 | File | Git object id |
@@ -270,11 +316,11 @@ them against `git ls-files -s`.
 | `sample/build_sample.py` | `1d2198c4fc2789e364ee3b7a925e875222d49e8f` |
 | `sample/build_synthetic.py` | `3028996e4fd00b42fdf2713e07fb632cb07ced65` |
 | `sg.py` | `368f799da2624a4ef9d5d68039b61bce277ad6fd` |
-| `specgraph/__init__.py` | `e208c3a061b199f997addf284b988977bb8f1c2f` |
+| `specgraph/__init__.py` | `78571d18b3e2b7affc2104593f710cdbf26d172b` |
 | `specgraph/__main__.py` | `8dc43872898801f27d1945e099aac3bdc255c005` |
-| `specgraph/ai.py` | `269e89cb950eba7d149ae8250f10332c716d3ee9` |
+| `specgraph/ai.py` | `f7875e318008afa6ab23f872828495a63aec5622` |
 | `specgraph/audit.py` | `7101d68b3020abd56bbc41ed4cd674beaded7cf5` |
-| `specgraph/cli.py` | `0f39488fc84f875fb02be24971d29aaadc6c7eaf` |
+| `specgraph/cli.py` | `8ce16a4d563a3e312ca35976b2402c104acecb42` |
 | `specgraph/defaults.py` | `78e6545ddfb929c87ffb9448e9f5fe83768accd1` |
 | `specgraph/gitio.py` | `9e93d2ef08b304a4f842c1397b6999c38e669ce3` |
 | `specgraph/history.py` | `a798ea78ead91c371a86fe7ce8ba799761704784` |
@@ -283,25 +329,26 @@ them against `git ls-files -s`.
 | `specgraph/merge.py` | `2c0589dcd40b6d18b4cc22755ff5550f52494854` |
 | `specgraph/model.py` | `1ba7b04b00c28d8e807cc34b009c5fd634eef9a0` |
 | `specgraph/ops.py` | `044659c154f2fe4ea847af1aa574598384a9a78f` |
-| `specgraph/query.py` | `a1e3d094877889a48f1a2e2fd426356103319a32` |
+| `specgraph/query.py` | `c2196bc6de20c7e72d337f62ac8d4b184899de98` |
 | `specgraph/rules.py` | `e2fedf80844b10b5b019c8fe13768b435d550c53` |
-| `specgraph/server.py` | `8f2e06deca1727e3012f2b4bdf588e4ab7048821` |
+| `specgraph/server.py` | `9f5e6592ba6c270c89414887bddea7ca2f9578db` |
 | `specgraph/stamp.py` | `42c0a2897f9632c245efabe7d0479c5ddd685407` |
 | `specgraph/store.py` | `6aabbc3365b25b80aa7ada1f933735fabe6186d4` |
 | `specgraph/validate.py` | `e2090b28abbf31f016bf09c2d07e5a8f90d7654a` |
-| `specgraph/web/app.js` | `2bf0fa6acc16ef53b9271765076fa1bae08777ca` |
+| `specgraph/web/app.js` | `5f5620ed7a4a550280e1fda4396434010be6fcdd` |
 | `specgraph/web/favicon.svg` | `8b45d7c799fdde7aa783ce28d9f6c37596926cad` |
 | `specgraph/web/index.html` | `476c8da013a01f9df740ebdfa42dfae584a90969` |
-| `specgraph/web/style.css` | `c21f7e2413b5b03de31610cb09aefa0b0f8c5c23` |
+| `specgraph/web/style.css` | `19b6660ba490fc4358e73b78ba68a1c697707bfa` |
 | `tests/conftest.py` | `1555d157ab8f95c6db45a844b8ebc2f2fc7b80d7` |
 | `tests/test_ai.py` | `43fcb2c3751b485f9f4e373a8e0818906f4f0d94` |
+| `tests/test_ai_view.py` | `558bb427857fb48622989236f5fe472f16f7a8f1` |
 | `tests/test_changes.py` | `0600fe14ef624d7d2d3345245abf167d54960ea1` |
 | `tests/test_core.py` | `d68a7d9675557753b0c7b4eca29b42bc0ad94d59` |
 | `tests/test_descriptions.py` | `e162f905bddd348400511749fdc80ca032ecb2e4` |
 | `tests/test_example.py` | `c8634f58c44151ad09d8dbac5dbeb93253641816` |
 | `tests/test_index.py` | `6744a62559fcf0ea04f0edbdb2d6630d157b7365` |
 | `tests/test_inner.py` | `1f2825c5d591fa627b04b8db1820eb3e272faa4a` |
-| `tests/test_integrity.py` | `5357eec4c8beb073f5267a8617e332417b63b406` |
+| `tests/test_integrity.py` | `93b7e834fba9ce3e6d3b27022ea11b0792b48922` |
 | `tests/test_models.py` | `a957b85423bdce5292a611ced507cfa931237d52` |
 | `tests/test_sql.py` | `4584ceec86b4dc668720d450bc1a9afe22669642` |
 | `tests/test_synthetic.py` | `1bca8cc586af59f7b05a57e39b04f8f5f8c8c037` |

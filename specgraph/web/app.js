@@ -520,6 +520,9 @@ async function readAi() {
   if (data.file === false) S.ai = null;
   if (S.model) renderProps();
 }
+/* At most 200 of a list, so a file with very many entries does not stop the page. */
+const some = (list, draw) => [list.slice(0, 200).map(draw), list.length > 200 ? h('p', { class: 'mute' }, '… and ' + (list.length - 200) + ' more') : null];
+const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
 function conceptLine(c, count) {
   return [h('span', { class: 'link concept', 'data-concept': c.key, title: 'Show the elements of this concept and its narrower ones',
     onclick: () => findConcept(c) }, c.label), count ? h('span', { class: 'mute' }, ' ' + c.count) : null];
@@ -536,42 +539,42 @@ function propsAi(p) {
   if (d.error) return put(p, h('div', { class: 'note' }, d.error));
   put(p, h('p', { class: 'mute' }, 'Made by AI to help finding; not specifications, and nothing is decided by it.'));
   (d.integrity || []).forEach((t) => put(p, h('div', { class: 'note' }, 'AI file: ' + t)));
-  const by = new Map(d.concepts.map((c) => [c.key, c])), gone = (k) => ({ key: k, label: k, definition: 'Not in the vocabulary.', replacedBy: [] });
+  const by = new Map(d.concepts.map((c) => [c.key, c])), gone = (k) => ({ key: k, label: k.slice(0, 100), definition: 'Not in the vocabulary.', replacedBy: [] });
   const when = (x) => [x.by && 'by ' + x.by, x.at && x.at.slice(0, 16).replace('T', ' ') + ' UTC', x.model && 'AI model ' + x.model].filter(Boolean).join(', ');
   if (!sel || sel.kind !== 'element') {                       // opening a diagram selects it, so the totals are shown there too
     if (sel) put(p, h('p', {}, 'A ' + sel.kind + ' has no labels; only elements have.'));
-    const t = d.totals, lines = (cs) => cs.map((c) => h('div', { class: 'aicon', style: 'padding-left:' + c.depth * 14 + 'px', title: c.definition }, conceptLine(c, true)));
+    const t = d.totals, lines = (cs) => some(cs, (c) => h('div', { class: 'aicon', style: 'padding-left:' + c.depth * 14 + 'px', title: c.definition }, conceptLine(c, true)));
     const old = d.concepts.filter((c) => c.retired);
     put(p, h('p', { id: 'aiTotals' }, t.labelled + ' labelled, ' + t.stale + ' stale, ' + t.unlabelled + ' not labelled, ' + t.findings + ' open finding(s)'),
       h('h3', {}, 'Concepts'), lines(d.concepts.filter((c) => !c.retired)),
       old.length ? [h('h3', {}, 'Retired concepts'), lines(old)] : null);
     return;
   }
-  const el = S.model.elements[sel.id], e = d.elements[sel.id];
+  const el = S.model.elements[sel.id], e = own(d.elements, sel.id);
   put(p, h('h3', {}, chip(el.stereotype), elName(el)));
   put(p, h('div', { id: 'aiState', class: !e ? '' : e.stale.length ? 'old' : 'ok' }, h('b', {}, !e ? 'Not labelled' : e.stale.length ? 'Stale' : 'Up to date'),
-    e && e.stale.length ? h('ul', {}, e.stale.map((t) => h('li', {}, t))) : null));
+    e && e.stale.length ? h('ul', {}, some(e.stale, (t) => h('li', {}, t))) : null));
   if (e) {
     put(p, h('h3', {}, 'Labels'));
     if (!e.labels.length) put(p, h('p', { class: 'mute' }, 'No concept fits this element.'));
-    e.labels.forEach((k) => {
+    put(p, some(e.labels, (k) => {
       const c = by.get(k) || gone(k), up = by.get(c.parent), down = d.concepts.filter((x) => x.parent === k && !x.retired), now = c.replacedBy.map((x) => by.get(x)).filter(Boolean);
-      put(p, h('div', { class: 'ailabel' }, h('div', {}, conceptLine(c, true), c.retired ? h('span', { class: 'mute' }, ' (retired)') : null),
+      return h('div', { class: 'ailabel' }, h('div', {}, conceptLine(c, true), c.retired ? h('span', { class: 'mute' }, ' (retired)') : null),
         h('div', {}, c.definition),
         up ? h('div', { class: 'mute' }, 'Part of: ', conceptLine(up)) : null,
-        down.length ? h('div', { class: 'mute' }, 'Narrower: ', down.map((x, i) => [i ? ', ' : '', conceptLine(x)])) : null,
-        now.length ? h('div', { class: 'mute' }, 'Replaced by: ', now.map((x, i) => [i ? ', ' : '', conceptLine(x)])) : null));
-    });
+        down.length ? h('div', { class: 'mute' }, 'Narrower: ', some(down, (x, i) => [i ? ', ' : '', conceptLine(x)])) : null,
+        now.length ? h('div', { class: 'mute' }, 'Replaced by: ', some(now, (x, i) => [i ? ', ' : '', conceptLine(x)])) : null);
+    }));
     put(p, h('p', { class: 'mute' }, 'Signed ' + when(e)));
   }
   const rules = d.rules.filter((r) => r.element === sel.id), finds = d.findings.filter((f) => f.elements.includes(sel.id));
-  if (rules.length) put(p, h('h3', {}, 'Rules'), rules.map((r) => h('div', { class: 'ailabel' },
+  if (rules.length) put(p, h('h3', {}, 'Rules'), some(rules, (r) => h('div', { class: 'ailabel' },
     h('div', {}, h('b', {}, r.kind + ' '), conceptLine(by.get(r.label) || gone(r.label))), h('div', {}, r.reason), h('div', { class: 'mute' }, when(r)))));
-  if (finds.length) put(p, h('h3', {}, 'Open findings'), finds.map((f) => h('div', { class: 'ailabel aifind' },
+  if (finds.length) put(p, h('h3', {}, 'Open findings'), some(finds, (f) => h('div', { class: 'ailabel aifind' },
     h('div', {}, h('b', {}, f.kind), f.stale ? h('span', { class: 'mute' }, ' – possibly already fixed: an element of it changed since') : null),
-    f.elements.map((i) => h('div', {},
+    some(f.elements, (i) => h('div', {},
       i === sel.id ? h('span', { class: 'mute' }, 'this element') : S.model.elements[i] ? h('span', { class: 'link', onclick: () => select('element', i) }, elName(S.model.elements[i])) : h('span', { class: 'mute' }, 'deleted element'),
-      f.evidence.filter((q) => q.element === i).map((q) => h('div', { class: 'quote' }, '“' + q.quote + '”')))),
+      some(f.evidence.filter((q) => q.element === i), (q) => h('div', { class: 'quote' }, '“' + q.quote + '”')))),
     h('div', {}, h('span', { class: 'mute' }, 'Suggestion: '), f.suggestion), h('div', { class: 'mute' }, when(f)))));
 }
 function renderProps() {
