@@ -3,6 +3,26 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
+## 0.6.0 — 2026-11-30
+
+Design: ADR-044 (approved by the owner, 2026-11-30). No file format changes: 0.5.0 and 0.6.0 can be used on the same model. The
+security review (`docs/SECURITY-REVIEW.md`) covers this version.
+
+### New
+
+- **AI Layer** (second tab of the right pane, only when the model has an AI file): for the selected element, its labels with their
+  definitions, whether they are up to date or stale and why, who signed them, which AI model made them, its rules and
+  the open findings that name it. Otherwise totals and all concepts. It only shows; nothing can be changed there. Works in
+  `serve --read-only`.
+- **Finding by concept:** a click on a concept lists its elements and those of its narrower concepts, as a search.
+- An AI file that cannot be read, or was changed outside the tool, is reported in that tab; the rest of the editor works.
+
+### Fixed
+
+- An AI file with thousands of rules slowed `ai status`, `ai todo` and the index down (security review, point 29).
+- `apply` and `ai apply` read piped JSON as UTF-8. On Windows they used the system's code page and silently damaged characters
+  such as `×` or `—`. Text that is not UTF-8 is refused.
+
 ## 0.5.0 — 2026-11-30
 
 Design: ADR-041 to ADR-043 (approved or chosen by the owner, 2026-11-29 and 2026-11-30). The file format does not change: 0.4.0 and 0.5.0 can be used on the same

@@ -72,6 +72,9 @@
 | AIL-07 | ai `test_ail07_*` (labels as a cache, vocabulary and rules per key, same key on both sides; two clones labelling in parallel merge through the driver with a signed result and a clean audit; hand-edited side refused; `ai resolve` without the driver) |
 | AIL-09 | ai `test_ail09_*` (quoted evidence stored with hashes, index rows, stale after a change, the model untouched; five kinds of refusal; dismissed never back, open duplicates refused, close; admin only; review packet by concept, children, limit and later concepts; merge: dismissal wins) |
 | AIL-10 | ai `test_ail10_*` (narrower concepts over two levels, one row per element, stale; `ai status` concepts and hint, `sql --schema` text and examples that run) |
+| AIL-11 | ai_view `test_ail11_*` (mark of the file; labels, signer, model; every reason for stale, same elements as `ai todo`; totals as `ai status`; rules and findings; nothing written, token needed; browser: the tab, read once, kept, refreshed; typed text saved when switching) |
+| AIL-12 | ai_view `test_ail12_*` (the elements of `v_concepts`, stale marked; retired concepts; browser: search, fading, end) |
+| AIL-13 | ai_view `test_ail13_*` (no file; unreadable and damaged files; hand-edited; tab comes and goes; very long words) |
 | AIL-08 | ai `test_ail08_*` (one log line per operation with reason, confidence, model, stamp) |
 | SRC-01, SRC-02, SRC-05 | core `test_src01_02_05_*`; ui |
 | SRC-03, SRC-04 | ui |

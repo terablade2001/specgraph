@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 
 from . import model as M, stamp as S, validate as V
 from .ops import now_iso
@@ -86,26 +87,38 @@ def _active(ai, key):
     return v is not None and not v.get("retired")
 
 
-def _rules_for(ai, eid):
-    never = {r["label"] for r in ai["rules"].values() if r["element"] == eid and r["kind"] == "never"}
-    always = {r["label"] for r in ai["rules"].values() if r["element"] == eid and r["kind"] == "always"}
+def _rules_for(ai, eid, rules=None):
+    """`rules`: just those of the element, when the caller has them."""
+    if rules is None:
+        rules = [r for r in ai["rules"].values() if r["element"] == eid]
+    never = {r["label"] for r in rules if r["kind"] == "never"}
+    always = {r["label"] for r in rules if r["kind"] == "always"}
     return never, always
 
 
+def _outdated(ai, entry, eid, rules=None):
+    """Why an entry is not current for an element ([] = current): every label must be active and unchanged since it
+    was made, and the element's rules must hold. Pairs of what is wrong and the concept."""
+    never, always = _rules_for(ai, eid, rules)
+    labels, out = set(entry["labels"]), []
+    for k in sorted(labels):
+        if not _active(ai, k):
+            out.append(("retired", k))
+        elif ai["vocabulary"][k].get("changed", 0) > entry["v"]:
+            out.append(("changed", k))
+    return out + [("never", k) for k in sorted(labels & never)] + [("always", k) for k in sorted(always - labels)]
+
+
 def _current(ai, entry, eid):
-    """An entry is current for an element when every label is active, unchanged since it was made, and the
-    element's rules still hold."""
-    never, always = _rules_for(ai, eid)
-    labels = set(entry["labels"])
-    for k in labels:
-        if not _active(ai, k) or ai["vocabulary"][k].get("changed", 0) > entry["v"]:
-            return False
-    return not (labels & never) and always <= labels
+    return not _outdated(ai, entry, eid)
 
 
-def element_labels(ai, model):
-    """{element id: (sorted labels, stale)} for every element that has or had labels (ADR-034 §3)."""
+def element_entries(ai, model):
+    """{element id: (its label entry, why it is stale)} for every element that has or had labels (ADR-034 §3)."""
     by_hash = ai.get("labels", {})
+    rules = {}
+    for r in ai["rules"].values():
+        rules.setdefault(r["element"], []).append(r)
     last_seen = {}                      # element -> entry it was last labelled with (content may have changed)
     for h, e in by_hash.items():
         for eid in e.get("elements", []):
@@ -116,10 +129,159 @@ def element_labels(ai, model):
     for eid, el in model["elements"].items():
         entry = by_hash.get(element_hash(el))
         if entry is not None:
-            out[eid] = (sorted(entry["labels"]), not _current(ai, entry, eid))
+            out[eid] = (entry, _outdated(ai, entry, eid, rules.get(eid, [])))
         elif eid in last_seen:
-            out[eid] = (sorted(last_seen[eid]["labels"]), True)
+            out[eid] = (last_seen[eid], [("text", None)] + _outdated(ai, last_seen[eid], eid, rules.get(eid, [])))
     return out
+
+
+def element_labels(ai, model):
+    """{element id: (sorted labels, stale)} for every element that has or had labels."""
+    return {i: (sorted(e["labels"]), bool(why)) for i, (e, why) in element_entries(ai, model).items()}
+
+
+# -- what the editor shows (ADR-044) ------------------------------------------------------------------
+
+BROKEN = (M.ModelError, OSError, KeyError, TypeError, AttributeError, ValueError, RecursionError)   # an AI file nobody checked
+SHOWN_MAX = 2000
+DEPTH = 50                  # the operations allow two levels; a damaged file may hold more
+WHY = {"text": "the text of the element changed since it was labelled", "retired": "the concept \u201c%s\u201d was retired",
+       "changed": "the concept \u201c%s\u201d changed since", "never": "a rule says never \u201c%s\u201d",
+       "always": "a rule says always \u201c%s\u201d"}
+
+
+def mark(model_path):
+    """Changes when the AI file does; None without one. A link is not followed."""
+    try:
+        st = os.lstat(ai_path(model_path))
+    except OSError:
+        return None
+    return "%d-%d" % (st.st_mtime_ns, st.st_size)
+
+
+def _load_shown(store):
+    """The AI file for showing. The viewer may look at any folder, and a link there could lead to any file or host."""
+    path = ai_path(store.path)
+    if not stat.S_ISREG(os.lstat(path).st_mode):
+        raise M.ModelError("%s is not an ordinary file (a link, for example); it is not read" % os.path.basename(path))
+    return AIStore(store).load()
+
+
+def _shown(v):
+    s = v if isinstance(v, str) else "" if v is None else str(v)
+    return s if len(s) <= SHOWN_MAX else s[:SHOWN_MAX] + " \u2026"
+
+
+def _within(vocabulary, key):
+    """The concept and all narrower ones, as in v_concepts."""
+    below = {}
+    for k, v in vocabulary.items():
+        below.setdefault(v.get("parent"), []).append(k)
+    seen, todo_ = {key}, [key]
+    while todo_:
+        for k in below.get(todo_.pop(), []):
+            if k not in seen:
+                seen.add(k)
+                todo_.append(k)
+    return seen
+
+
+def concept_elements(ai, model, key):
+    """{element id: stale} of a concept and its narrower ones: the elements of v_concepts."""
+    if key not in ai["vocabulary"]:
+        raise ValueError("unknown concept")
+    within = _within(ai["vocabulary"], key)
+    return {i: stale for i, (labels, stale) in element_labels(ai, model).items() if within & set(labels)}
+
+
+def _concept_rows(vocabulary, used):
+    """The active concepts as a tree, broader ones first, then the retired ones. `used`: the labels of each element."""
+    name = {k: _shown(v.get("label")) or k for k, v in vocabulary.items()}
+    by_name = sorted(vocabulary, key=lambda k: (name[k].lower(), k))
+    count, below = dict.fromkeys(vocabulary, 0), {}
+    for labels in used:
+        around = set()                                   # the concepts of the element and those above them
+        for k in labels:
+            for _ in range(DEPTH):
+                if k not in vocabulary or k in around:
+                    break
+                around.add(k)
+                k = vocabulary[k].get("parent")
+        for k in around:
+            count[k] += 1
+    active = [k for k in by_name if not vocabulary[k].get("retired")]
+    for k in active:
+        below.setdefault(vocabulary[k].get("parent"), []).append(k)
+    rows, seen = [], set()
+
+    def down(k):
+        stack = [(k, 0)]
+        while stack:
+            k, depth = stack.pop()
+            if k in seen:
+                continue
+            seen.add(k)
+            v = vocabulary[k]
+            new, up = v.get("replacedBy"), v.get("parent")
+            rows.append({"key": k, "label": name[k], "definition": _shown(v.get("definition")), "depth": min(depth, 8),
+                         "parent": up if up in vocabulary else None, "retired": bool(v.get("retired")), "count": count[k],
+                         "replacedBy": [str(x) for x in new] if isinstance(new, list) else []})
+            stack += [(x, depth + 1) for x in reversed(below.get(k, []))]
+    on = set(active)
+    for k in active:
+        if vocabulary[k].get("parent") not in on:
+            down(k)
+    for k in active:                                     # concepts that are above each other, in a damaged file
+        down(k)
+    below.clear()
+    for k in by_name:
+        down(k)
+    return rows
+
+
+def overview(store, model):
+    """Everything the editor's AI tab shows, for all elements. Never raises for a damaged AI file."""
+    if mark(store.path) is None:
+        return {"file": False}
+    try:
+        ai = _load_shown(store)
+        got = element_entries(ai, model)
+        vocab = ai["vocabulary"]
+
+        def why(reason, k):
+            return WHY[reason] % (_shown(vocab.get(k, {}).get("label")) or _shown(k)) if k is not None else WHY[reason]
+        stale = sum(1 for _, w in got.values() if w)
+        findings = [{"id": fid, "kind": _shown(f["kind"]), "elements": [str(i) for i in f["elements"]],
+                     "evidence": [{"element": str(e.get("element")), "quote": _shown(e.get("quote"))} for e in f.get("evidence", [])],
+                     "suggestion": _shown(f.get("suggestion")), "by": _shown(f.get("by")), "at": _shown(f.get("at")),
+                     "model": _shown(f.get("model")), "stale": finding_stale(f, model)}
+                    for fid, f in sorted((ai.get("findings") or {}).items())]
+        return {"file": True, "integrity": S.check_integrity(ai, model["users"]),
+                "totals": {"elements": len(model["elements"]), "labelled": len(got) - stale, "stale": stale,
+                           "unlabelled": len(model["elements"]) - len(got), "findings": len(findings)},
+                "concepts": _concept_rows(vocab, [set(e["labels"]) for e, _ in got.values()]),
+                "elements": {i: {"labels": sorted(str(k) for k in e["labels"]), "stale": [why(*w) for w in ws], "by": _shown(e.get("by")),
+                                 "model": _shown(e.get("model"))} for i, (e, ws) in got.items()},
+                "rules": [{"element": str(r["element"]), "label": str(r["label"]), "kind": _shown(r["kind"]), "reason": _shown(r.get("reason")),
+                           "by": _shown(r.get("by")), "at": _shown(r.get("at"))} for _, r in sorted(ai["rules"].items())],
+                "findings": findings}
+    except BROKEN as exc:
+        what = str(exc) if isinstance(exc, M.ModelError) else "AI file is damaged (%s: %s)" % (type(exc).__name__, exc)
+        return {"file": True, "error": _shown(what) + ". After a merge run: sg.py ai resolve. Otherwise restore the file from git: "
+                "git checkout -- " + os.path.basename(ai_path(store.path))}
+
+
+def by_concept(store, model, key):
+    """Search result rows of a concept (REQ-AIL-12). ValueError when there is no such concept or no readable file."""
+    from . import query as Q
+    try:
+        ai = _load_shown(store) if mark(store.path) else None
+        got = concept_elements(ai, model, key) if ai else None
+    except BROKEN as exc:
+        raise ValueError("the AI file cannot be searched: %s" % exc)
+    if got is None:
+        raise ValueError("there is no AI file")
+    return [dict(r, stale=got[r["id"]]) for r in Q.search(model, only=got)]
 
 
 # -- operations ---------------------------------------------------------------------------------------

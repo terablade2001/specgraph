@@ -51,11 +51,13 @@ def search_all(model, q="", stereotype=None, status=None, folder=None, unused=Fa
     return out + sorted(hits, key=lambda r: (r["match"] != "id", r["name"], r["id"]))
 
 
-def search(model, q="", stereotype=None, status=None, folder=None, unused=False):
-    """REQ-SRC-01/02/05. q matches id (full or prefix), label, topic and notes."""
+def search(model, q="", stereotype=None, status=None, folder=None, unused=False, only=None):
+    """REQ-SRC-01/02/05. q matches id (full or prefix), label, topic and notes. `only`: just these elements."""
     q = (q or "").strip().lower()
     out = []
     for eid, el in model["elements"].items():
+        if only is not None and eid not in only:
+            continue
         if stereotype and el["stereotype"] != stereotype:
             continue
         if status and el["status"] != status:

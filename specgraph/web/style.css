@@ -125,3 +125,14 @@ body.noright #panel { padding-bottom: 34px; }
 #panel .grp { padding: 3px 0; cursor: pointer; user-select: none; border-bottom: 1px solid #eef0f3; }
 #panel .grp:hover { background: #e8ebf1; }
 #panel .res { padding-left: 18px; }
+.ptabs { display: flex; gap: 2px; margin: -8px -8px 8px; padding: 6px 8px 0; border-bottom: 1px solid var(--line); position: sticky; top: -8px; background: var(--bg); z-index: 1; }
+.ptabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0; background: none; padding: 3px 10px; color: var(--mute); }
+.ptabs button.on { background: #fff; border-color: var(--line); color: var(--ink); font-weight: 600; }
+#props .ailabel { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; margin-bottom: 6px; }
+#props .ailabel, #aiState, #props .note, #props p, .aicon { overflow-wrap: anywhere; }
+#props h3 { min-width: 0; overflow-wrap: anywhere; }
+#aiState { border-left: 4px solid #9ca3af; background: #fff; padding: 4px 8px; margin-bottom: 8px; }
+#aiState.ok { border-color: #15803d; }
+#aiState.old { border-color: #b45309; }
+#aiState ul { margin: 2px 0 0; padding-left: 18px; }
+.quote { border-left: 2px solid var(--line); padding-left: 6px; margin: 2px 0; font-style: italic; }

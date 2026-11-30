@@ -207,6 +207,13 @@ Your browser opens the editor (it only listens on your own machine).
   the reason. Saved is not committed: that is git's work.
 - **Read-only** (top bar): while it is ticked, nothing can be changed in this browser, and the browser remembers it.
   It prevents accidents; it does not protect the file.
+- **AI Layer** (a tab beside *Properties*, only when the model has an AI file): what the AI noted about the selected element.
+  - *Up to date*, *stale* with the reasons, or *not labelled*; each label with its definition, broader and narrower concepts.
+  - Who signed the labels and which AI model made them; rules people set; open findings, with quotes and suggestion.
+  - Nothing, a folder, a diagram or a link selected: totals and all concepts, with their numbers of elements.
+  - A click on a concept lists its elements, those of narrower concepts included, like a search.
+  - It only shows. Labels, vocabulary, rules and findings change with `sg.py ai apply` ([AGENTS.md](AGENTS.md)). It is made by AI
+    and can be wrong.
 - **Undo**: the *Undo* button or Ctrl+Z takes back your last changes in this editor session
   (20 steps; `serve --undo N` or `SPECGRAPH_UNDO=N` to change, 0 = off). The list is emptied when
   the editor stops or the file is changed by something else (a command, `git pull`).

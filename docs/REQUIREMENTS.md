@@ -208,6 +208,9 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | AIL-08 | Every AI operation is recorded in an append-only log that the tool never reads to decide anything. |
 | AIL-09 | An agent can review the specs concept by concept and record findings (ADR-036): each finding quotes the specs as evidence, a dismissed finding is never accepted again, and the model is never changed by a review. |
 | AIL-10 | The tool's own output leads an agent to the labels: one query gives everything about a subject, narrower concepts included, and `ai status` and `sql --schema` say so. |
+| AIL-11 | The editor shows the AI layer of the selected element, read-only, in a tab beside the properties: labels with their definitions, state with the reasons when stale, signer, AI model, rules and open findings; otherwise totals and concepts (ADR-044). |
+| AIL-12 | In the editor a click on a concept lists its elements and those of its narrower concepts as a search. |
+| AIL-13 | Without an AI file the editor has no such tab; an AI file that is unreadable or changed outside the tool is reported in the tab and does not disturb the rest of the editor. |
 
 ## IDs with no recorded meaning
 

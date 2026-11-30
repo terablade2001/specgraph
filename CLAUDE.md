@@ -221,14 +221,15 @@ specgraph/
   merge.py            model-aware three-way merge, conflicts
   audit.py            checks for staged files and for branch history, of every listed model (ADR-038)
   history.py          element history from git
-  ai.py               AI labels (ADR-034): the second file, its write path, staleness, the change check
+  ai.py               AI labels (ADR-034): the second file, its write path, staleness, the change check,
+                      and what the editor shows of it (ADR-044)
   index.py            the derived SQLite index (ADR-032): built from the file, never a source of truth;
                       the read-only query of `sql` (authorizer, time limit, caps)
   hooks.py            installs git hooks and merge driver
   cli.py, server.py   command line; local HTTP API
   web/                index.html, style.css, app.js (plain JS, SVG diagrams)
 tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
-                      test_index, test_sql, test_ai, test_models, test_inner, test_synthetic, test_ui and test_ui_views
+                      test_index, test_sql, test_ai, test_ai_view, test_models, test_inner, test_synthetic, test_ui and test_ui_views
                       (browser, optional)
 docs/                 GUIDE.md, FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)
@@ -257,7 +258,7 @@ specmodel.example.json  stored example model (output of build_example.py)
   element, no links.
 - The editor sends one change at a time (`send` in `app.js`); the next is based on the answer to the one before.
 - The order of the explorer is the optional `order` of folders, diagrams and elements, written only by
-  `folder.order` (ADR-024). Open folders, pane sizes, read-only, full screen and fading are view state of the browser, never model data.
+  `folder.order` (ADR-024). Open folders, pane sizes, read-only, full screen, the tab of the right pane and fading are view state of the browser, never model data.
 - The tool version is `VERSION` in `specgraph/__init__.py` (shown by `--version`, in the editor
   bar and in every stamp). Raise it when behaviour changes.
 

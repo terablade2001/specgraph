@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 from . import TOOL_NAME, VERSION, DEFAULT_UNDO
-from . import gitio, history as H, model as M, ops as O, query as Q
+from . import ai as AI, gitio, history as H, model as M, ops as O, query as Q
 from .store import StoreError
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
@@ -58,7 +58,7 @@ def make_handler(store, token):
             return secrets.compare_digest(given.encode("utf-8", "replace"), token.encode())
 
         def _state(self):
-            return store.state()
+            return dict(store.state(), ai=AI.mark(store.path))
 
         def do_GET(self):
             url = urlparse(self.path)
@@ -87,9 +87,13 @@ def make_handler(store, token):
                 return self._state()
             model = store.load()
             if path == "/api/head":
-                return {"head": (model.get("stamp") or {}).get("id")}
+                return {"head": (model.get("stamp") or {}).get("id"), "ai": AI.mark(store.path)}
             if path == "/api/ops":
                 return {name: fn.doc for name, fn in O.OPS.items()}
+            if path == "/api/ai":
+                return AI.overview(store, model)
+            if path == "/api/search" and q.get("concept"):
+                return AI.by_concept(store, model, q["concept"])
             if path == "/api/search":
                 return Q.search_all(model, q.get("q", ""), q.get("stereotype") or None, q.get("status") or None,
                                 q.get("folder") or None, q.get("unused") == "1")
