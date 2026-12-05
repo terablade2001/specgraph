@@ -25,7 +25,7 @@ be used on the same model. The index has schema version 7 and is rebuilt by itse
 
 - Every test function names the requirements it verifies with a marker line; `refs --check --staged` runs in this repository's
   pre-commit hook. 33 `verifies` links got the names of their test functions; four links that claimed tests which do not exist
-  were removed.
+  were removed. The deprecated REQ-INT-03 no longer has test or code links; they belong to REQ-STO-08, which replaced it.
 
 ## 0.7.0 — 2026-12-05
 
