@@ -5289,11 +5289,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "B-REQ-3",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "No packages, build step, hosted server, account or licence risk. Simplicity is a primary goal: not a general UML tool.",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "B-REQ",
    "topic": "Anyone with Python and Git can use it, at no cost and on their own machine"
   },
@@ -6049,11 +6049,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-4",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As a reviewer I see who changed what, and I am warned about changes made outside the tool"
   },
@@ -6062,11 +6062,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-6",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As an agent I read a model of any size and answer exact questions about it"
   },
@@ -6075,11 +6075,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-9",
    "modified": {
-    "at": "2026-11-29T13:10:02Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As a new user I start a project with few commands and learn from an example"
   },
@@ -6316,11 +6316,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "B-REQ-2",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "An agent can read the model at any size, find what it needs by structure or by meaning, and change it under the same rules as a person.",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "B-REQ",
    "topic": "AI agents understand and extend a project from its specifications"
   },
@@ -6735,15 +6735,15 @@
   },
   "6940a387-bcf1-4c0d-a636-60d7310c025b": {
    "fields": {},
-   "folder": "a55c39c1-66bf-497f-ad41-fd752ff3942a",
+   "folder": "a1d2343e-e7aa-469c-8209-f7bac0d34150",
    "label": "REQ-INT-05",
    "modified": {
-    "at": "2026-11-29T12:16:13Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "approved",
-   "stereotype": "CONSTRAINT",
+   "status": "implemented",
+   "stereotype": "REQ",
    "topic": "What the integrity mechanism does and does not prove is documented (ADR-003)"
   },
   "69c51936-5054-49ea-b262-cd5dac6c6cdf": {
@@ -6859,11 +6859,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-8",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As an agent I find specifications by meaning and report problems in them"
   },
@@ -7143,11 +7143,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-1",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As an author I write and arrange specifications in a graphical editor"
   },
@@ -7255,11 +7255,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-3",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As a team member I work in parallel with others without losing anyone's changes"
   },
@@ -7506,11 +7506,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-7",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As an agent I change the model with one safe command"
   },
@@ -8930,11 +8930,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-5",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As an administrator I adapt types, statuses, link types and rules to my project"
   },
@@ -9109,11 +9109,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "B-REQ-1",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "The specs of a project are versioned in the same Git repository as its code, several people can work on them in parallel, and anyone can see who changed what and whether a change bypassed the tool.",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "B-REQ",
    "topic": "Specifications live with the code and can be trusted"
   },
@@ -9216,11 +9216,11 @@
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
    "label": "U-REQ-2",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T07:52:42Z",
     "by": "terablade2001"
    },
    "notes": "",
-   "status": "proposed",
+   "status": "approved",
    "stereotype": "U-REQ",
    "topic": "As an author I see what a specification depends on and what depends on it"
   }
@@ -10645,6 +10645,12 @@
    "source": "73d73f13-033b-46b4-aaa8-bb51da4ec57d",
    "target": "7fd4cb66-fdb0-414b-b6a6-70efa9e3830b",
    "type": "amends"
+  },
+  "47ffc580-1bed-4489-a76a-f3228093d917": {
+   "label": "",
+   "source": "6940a387-bcf1-4c0d-a636-60d7310c025b",
+   "target": "e1dca5aa-5f88-4a5f-b119-9be8cf21dc1b",
+   "type": "refines"
   },
   "48407e29-a29f-4380-8b6f-ca73122cdc7c": {
    "label": "",
@@ -14321,14 +14327,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-11-30T12:36:49Z",
-  "contentHash": "sha256:d9d7224851083786b3b085a8aa103b2c108bc6ee9c5dab5d963690ac06b8ce0c",
-  "id": "02e26ca3-ccda-41f6-8440-b5fea9a34343",
-  "op": "batch:element.update,element.update",
+  "at": "2026-12-05T07:52:42Z",
+  "contentHash": "sha256:5439f5601301ff1f9c654fc981c41672c780905d452a379b0d18e77009de8d4f",
+  "id": "b922602a-a20b-408c-b090-4035f51bb5c2",
+  "op": "batch:element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,eleme",
   "prev": [
-   "80aac320-2b1c-4702-b66f-009e87e01d77"
+   "02e26ca3-ccda-41f6-8440-b5fea9a34343"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQMzedTpSv4ZMAs3ALpVKfN8efBQCeopo2pvCxws1Bfw+ky8X+EYPJ8+V3o\neb1mF2kCQPcLeBRKFXlWJee4Gp3Qs=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQF9eiTWH/hLazNKnZLxd3A+2xmxnqMJkQ83eRGBC7pZnMCOitZKu8QvHU3\n8MjTBXAwb3LBkxRYYTRnwpiHa4BwU=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.6.0",
   "user": "terablade2001"
