@@ -5,8 +5,8 @@
 
 The example is a small library app ("borrow a book with your phone"): business and user
 requirements, features, requirements, decisions, constraints, risks, an issue and tests,
-linked from the business goal down to the tests. It adds one link type ("verifies") and
-one coverage rule, has three diagrams that share elements, and one locked folder.
+linked from the business goal down to the tests. It adds one coverage rule, limited to the
+requirements verified by a test (ADR-045), has three diagrams that share elements, and one locked folder.
 
 `specmodel.example.json` in the repository root is the output of this script. That file
 is signed by a throwaway key, so the editor will not open it for you. This script builds
@@ -28,9 +28,11 @@ FOLDERS = [  # ref, name, parent ref
 ]
 
 ELEMENTS = [  # ref, stereotype, topic, folder ref, status, fields, notes
-    ("b1", "B-REQ", "Halve the desk time spent on loans", "biz", "approved", {"priority": "Must", "owner": "Library board"},
+    ("b1", "B-REQ", "Halve the desk time spent on loans", "biz", "approved", {"priority": "Must", "owner": "Library board",
+                                                                 "successCriterion": "Loans take under 20% of a desk shift within a year"},
      "Today a librarian spends about 40% of a shift scanning books in and out."),
-    ("b2", "B-REQ", "Fewer than 5% of loans are returned late", "biz", "approved", {"priority": "Should"}, ""),
+    ("b2", "B-REQ", "Fewer than 5% of loans are returned late", "biz", "approved",
+     {"priority": "Should", "successCriterion": "Late returns under 5% for three months in a row"}, ""),
     ("u1", "U-REQ", "As a member I borrow a book with my phone", "usr", "approved", {"priority": "Must"},
      "No queue at the desk, also when the desk is closed."),
     ("u2", "U-REQ", "As a member I am reminded before a loan is due", "usr", "validated", {"priority": "Should"}, ""),
@@ -38,13 +40,14 @@ ELEMENTS = [  # ref, stereotype, topic, folder ref, status, fields, notes
     ("f1", "FEAT", "Self-service checkout", "chk", "implemented", {"owner": "Mobile team"}, ""),
     ("f2", "FEAT", "Due-date reminders", "rem", "approved", {"owner": "Backend team"}, ""),
     ("f3", "FEAT", "Overdue dashboard", "ovd", "proposed", {}, ""),
-    ("r1", "REQ", "Scan the book barcode with the phone camera", "chk", "implemented", {"priority": "Must"}, ""),
-    ("r2", "REQ", "A loan is recorded within 2 seconds", "chk", "validated", {"priority": "Must"},
+    ("r1", "REQ", "Scan the book barcode with the phone camera", "chk", "implemented", {"priority": "Must", "verification": "Test"}, ""),
+    ("r2", "REQ", "A loan is recorded within 2 seconds", "chk", "validated", {"priority": "Must", "verification": "Test"},
      "Measured from the scan to the confirmation on the screen."),
-    ("r3", "REQ", "Checkout works without network and syncs later", "chk", "approved", {"priority": "Should"},
+    ("r3", "REQ", "Checkout works without network and syncs later", "chk", "approved", {"priority": "Should", "verification": "Test"},
      "The basement shelves have no reception."),
-    ("r4", "REQ", "Send a reminder 3 days before the due date", "rem", "approved", {"priority": "Must"}, ""),
-    ("r5", "REQ", "The member chooses the reminder channel", "rem", "proposed", {"priority": "Could"}, "E-mail, SMS or push."),
+    ("r4", "REQ", "Send a reminder 3 days before the due date", "rem", "approved", {"priority": "Must", "verification": "Test"}, ""),
+    ("r5", "REQ", "The member chooses the reminder channel", "rem", "proposed", {"priority": "Could", "verification": "Demonstration"},
+     "E-mail, SMS or push."),
     ("r6", "REQ", "List overdue loans sorted by days late", "ovd", "proposed", {"priority": "Should"}, ""),
     ("c1", "CONSTRAINT", "Loan history is deleted 30 days after return", "comp", "approved", {"owner": "Data protection officer"},
      "Privacy rule. Do not change without the data protection officer."),
@@ -91,13 +94,9 @@ DIAGRAMS = [  # ref, name, folder ref, [(element ref, x, y)]
         ("a3", 380, 530), ("r2", 720, 460), ("c2", 720, 600)]),
 ]
 
-VERIFIES = {"label": "verifies", "description": "The test (source) proves that the target is met.",
-            "lineStyle": "dashed", "color": "#6d28d9", "sourceArrow": "none",
-            "targetArrow": "open", "showLabel": True, "routing": "auto", "traceable": True,
-            "sources": ["TEST-E2E", "TEST-INT"], "targets": None, "retired": False}
 RULE = {"description": "An approved requirement is verified by a test", "stereotype": "REQ",
         "statuses": ["approved", "validated", "implemented"], "linkType": "verifies",
-        "direction": "incoming", "other": None}
+        "direction": "incoming", "other": None, "fields": {"verification": ["Test", None]}}
 
 
 def build(target, key=None, user="demo"):
@@ -106,7 +105,6 @@ def build(target, key=None, user="demo"):
         subprocess.run(["git", "init", "-q", "-b", "docs/specifications"], cwd=target, check=True)
     s = Store(cwd=target, key=key)
     s.init(user)
-    s.apply([{"op": "config.put", "args": {"kind": "linkTypes", "value": VERIFIES}}])   # key from the label: "verifies"
     s.apply([{"op": "config.put", "args": {"kind": "coverageRules", "value": RULE}}])
     prefixes = s.load()["config"]["stereotypes"]
     ops, idx, counts = [], {}, {}

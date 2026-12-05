@@ -3,6 +3,27 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
+## 0.7.0 — not released yet
+
+Design: ADR-045 (approved by the owner, 2026-12-05). No file format change: 0.6.0 and 0.7.0 can be used on the same model; 0.6.0
+ignores a rule's filter and checks the rule on every element of its type.
+
+### New
+
+- **New models** get the link type `verifies` (from TEST-E2E and TEST-INT to anything), the REQ field `verification` (Test,
+  Analysis, Inspection, Demonstration) and the B-REQ field `successCriterion`. Existing models are not changed.
+- **`init --minimal`**: a blank start for content that is not software: types ITEM, NAMESPACE and DOC, link types refines, trace
+  and relates to, the six statuses, no rules.
+- **Coverage rules filtered by field:** a rule can apply only where enum or boolean fields have given values, *not set* included
+  (`fields` in the rule; *only where* in the configuration dialog; column `fields` of `config_coverage_rules` in `sg.py sql`).
+
+### Behaviour changes
+
+- A field or enum value that a coverage rule uses cannot be removed from its type, and the rule cannot move to a type without
+  that field; `config.put` names the rule.
+- The example model (`specmodel.example.json`) uses the default `verifies`, has `verification` and `successCriterion` values, and
+  its rule is limited to requirements verified by test.
+
 ## 0.6.0 — 2026-11-30
 
 Design: ADR-044 (approved by the owner, 2026-11-30). No file format changes: 0.5.0 and 0.6.0 can be used on the same model. The

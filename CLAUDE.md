@@ -120,7 +120,7 @@ Problems a new Windows user typically hits, in order. Check these before anythin
 Run these from the repository root, where `sg.py` is.
 
 ```
-python sg.py init            # once per model; caller becomes administrator
+python sg.py init            # once per model; caller becomes administrator (--minimal: plain types, ADR-045)
 python sg.py install-hooks   # once per clone: hooks + merge driver
 python sg.py serve           # editor; prints a link with a one-time token
 python sg.py whoami          # which user the local SSH key maps to

@@ -525,11 +525,17 @@ def config_put(m, a, ctx):
             raise OpError("%s entry %r does not exist" % (kind, key))
         entry = dict(coll[key])
         entry.update(value)
+    if kind == "coverageRules" and "fields" in entry and entry["fields"] in ({}, None):
+        del entry["fields"]                                   # an empty filter is no filter (ADR-045)
     errs = V.check_config_value(kind, entry, m["config"])
     if errs:
         raise OpError("; ".join(errs))
     coll[key] = entry
     if kind == "stereotypes":
+        for rule in m["config"]["coverageRules"].values():
+            if rule.get("stereotype") == key and V.rule_filter_errors(rule, m["config"]):
+                raise OpError("coverage rule '%s' uses a field or value this change would remove"
+                              % (rule.get("description") or key))
         for eid, el in m["elements"].items():
             if el["stereotype"] != key:
                 continue

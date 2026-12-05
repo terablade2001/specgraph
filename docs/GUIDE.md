@@ -68,6 +68,11 @@ in Windows cmd, PowerShell and Linux/macOS shells unless marked; do not paste th
    git commit -m "Start the model"
    ```
 
+   - `init` starts with types for software (B-REQ, U-REQ, FEAT, REQ, ADR, tests, risks, …). A REQ has the field
+     *verification* (Test, Analysis, Inspection, Demonstration: how you know it is met), a B-REQ *successCriterion*
+     (how you know the goal was reached), and tests *verify* requirements. For anything that is not software, use
+     `init --minimal`: the types `ITEM`, `NAMESPACE` and `DOC`, the link types *refines*, *trace* and *relates to*, the six
+     statuses and no rules. Everything can be changed later under *Configure*.
    - Your administrator name is your `git config user.name` with spaces turned into dots
      ("Ann Smith" → `Ann.Smith`). Choose another with `init --user NAME`.
    - `whoami` and `serve` fail with "cannot read specmodel.json" until `init` has run.
@@ -236,6 +241,10 @@ Your browser opens the editor (it only listens on your own machine).
   the reason and the date; the unlock is recorded in the history.
 - **Check:** validation problems, the integrity state and merge conflicts to settle.
 - **Configure:** stereotypes, statuses, link types, custom fields, coverage rules. **Users:** people and keys.
+  A coverage rule can apply *only where* an enum or boolean field has certain values, for example "every implemented REQ
+  is verified by a test" only where *verification* is *Test* or not set. Tick *not set* when an element that has no value
+  should still be checked; otherwise forgetting the field takes the element out of the rule. A field or value that a rule
+  uses cannot be removed from its type.
 
 Then commit and push as usual. Git history is the history of the model; *History* on an
 element shows it in words ("status Proposed → Validated, by bob, 2026-11-13").
@@ -288,8 +297,8 @@ once to update them.
 
 `specmodel.example.json` is a complete model to look at: 26 elements of 11 types (B-REQ, U-REQ,
 FEAT, REQ, ADR, TEMPORAL-ADR, CONSTRAINT, RISK, ISSUE, TEST-E2E, TEST-INT), 26 links, three
-diagrams, one locked folder, an added link type ("verifies") and one coverage rule
-("an approved requirement is verified by a test", which REQ-001 fails on purpose; see *Check*).
+diagrams, one locked folder and one coverage rule ("an approved requirement is verified by a test", only where
+*verification* is *Test* or not set; REQ-001 fails it on purpose, see *Check*).
 
 **Read it** without any key. Open the file in a text editor, or query it:
 

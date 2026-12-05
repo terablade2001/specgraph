@@ -69,7 +69,11 @@ Keys of stereotypes, statuses, link types and fields start with a letter and con
 - `linkTypes.<key>`: `label, description, lineStyle (solid|dashed|dotted), color, sourceArrow, targetArrow
   (none|open|triangle|hollow-triangle|diamond|hollow-diamond), showLabel, routing, traceable
   (optional, missing = true), sources, targets (lists of stereotype keys or null = any), retired`.
-- `coverageRules.<key>`: `description, stereotype, statuses, linkType, direction (incoming|outgoing), other`.
+- `coverageRules.<key>`: `description, stereotype, statuses, linkType, direction (incoming|outgoing), other, fields?`.
+  `fields` (optional, ADR-045): `{ "<field key>": [values] }`; the rule applies only to elements whose value of each named
+  field is in its list (all fields must match). Only enum and boolean fields of the rule's type; values are their options
+  (`true`/`false`) or `null` for a field that is not set. Missing or `{}`: no filter. Readers before 0.7.0 ignore the key
+  and check the rule on every element of the type.
 - `retired: true` entries still display on existing items but cannot be used for new ones.
 - `description` (stereotypes, statuses, link types; ADR-033): free text, at most 2 000 characters, `""` when nobody
   wrote one. It says what the type means in this project, for people and agents. The tool stores and shows it and

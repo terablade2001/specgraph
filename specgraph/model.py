@@ -7,7 +7,7 @@ import time
 import uuid
 
 from . import FORMAT, FORMAT_VERSION, READABLE_VERSIONS
-from .defaults import default_config
+from .defaults import default_config, minimal_config
 
 COLLECTIONS = ("folders", "elements", "links", "diagrams")
 CONFIG_KINDS = ("stereotypes", "statuses", "linkTypes", "coverageRules")
@@ -33,12 +33,12 @@ def content_hash(model):
     return "sha256:" + hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()
 
 
-def empty_model():
+def empty_model(minimal=False):
     return {
         "format": FORMAT,
         "formatVersion": FORMAT_VERSION,
         "settings": {},
-        "config": default_config(),
+        "config": minimal_config() if minimal else default_config(),
         "users": {},
         "folders": {},
         "elements": {},

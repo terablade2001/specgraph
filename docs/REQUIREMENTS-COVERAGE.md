@@ -50,6 +50,7 @@
 | TRC-01..03 | core `test_trc01_02_03_*`; ui |
 | TRC-04 | core `test_trc04_matrix`, impact in `test_trc01_*`; ui |
 | TRC-05 | core `test_trc05_*` |
+| TRC-06 | verification `test_trc06_*` (match, `null` for not set, no filter, two fields and boolean, 7 wrong filters, removing a used field or option, moving the rule to another type, index, kept by older tools); views `test_trc06_*` (set and clear in the dialog) |
 | CFG-01, CFG-02, CFG-05 | core `test_cfg01_*`; ui (new link type in the dialog) |
 | CFG-03 | core `test_cfg03_*`; ui. Status transitions (MAY) not built |
 | CFG-04 | core `test_cfg04_*` |
@@ -57,6 +58,8 @@
 | CFG-07 | core `test_cfg07_*` |
 | CFG-08 | core `test_cfg08_*` |
 | CFG-09 | descriptions `test_cfg09_*` (6 tests: defaults, new entries, validation, v2 upgrade, merge of v2 and v3); ui (description typed in the configuration dialog, saved and shown as tooltip) |
+| CFG-10 | verification `test_cfg10_*` (new model, existing model unchanged, values and the link type's limits) |
+| CFG-11 | verification `test_cfg11_*` (blank start, with `--user` and then editable, plain `init` unchanged) |
 | AGT-01 | index `test_agt01_*` (6 tests: location and `.gitignore`, content, deleted elements absent, same model same index, hand-edited model indexed with a warning, `sg.py index`) |
 | AGT-02 | index `test_agt02_*` (4 tests: rebuilt on model/schema/tool change only, broken file replaced, failed build keeps the old index, a reader holding the old index; on Windows the private copy) |
 | AGT-03 | sql `test_agt03_*` (reading queries incl. recursive CTE, pragma functions and FTS; 24 kinds of writing, ATTACH, transactions, pragmas, VACUUM INTO, load_extension and two statements refused with the index unchanged; SQL errors; time limit; stale index rebuilt; warning on a hand-edited model) |

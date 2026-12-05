@@ -12,7 +12,7 @@ and the history is Git.
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
-> **Version 0.6.0**, an early version: it works for its author, on Windows with
+> **Version 0.7.0, not released yet** (the last release is 0.6.0). An early version: it works for its author, on Windows with
 > Python 3.13. Linux and macOS should work but are not checked. Nobody independent has reviewed the signing and the
 > security: see [Good to know](#good-to-know).
 
@@ -55,7 +55,8 @@ element shows what it leads to and what depends on it, across the whole model.
 ![Search for "merge": results in groups per type, the other elements on the diagram are transparent](docs/img/editor-search.png)
 
 **Check what is missing.** The matrix sets any two types against each other. Coverage rules, such as "every approved requirement
-has a test", report gaps under *Check*.
+has a test", report gaps under *Check*. A rule can be limited by a field, for example to requirements whose *verification* is
+*Test*.
 
 ![Matrix of features against user requirements](docs/img/editor-matrix.png)
 
@@ -76,6 +77,9 @@ git add specmodel.json .gitattributes
 git commit -m "Start the model"
 python sg.py serve
 ```
+
+`init` starts with types for software: business, user and system requirements, features, decisions, tests and more.
+For anything else (notes, documents, a mind map) use `init --minimal`: three plain types and three link types, to rename or extend.
 
 Copy `sg.py` and the folder `specgraph/` into your repository first, or stay in this one to play. Others run `install-hooks` once
 and send you their **public** key; you add them under *Users*. No key yet, or a message you don't understand:
