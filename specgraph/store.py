@@ -87,14 +87,14 @@ class Store:
         return H.earlier_version(self.root, gitio.rel_path(self.root, self.path), ["HEAD"])
 
     # -- writing -----------------------------------------------------------
-    def init(self, user_name):
+    def init(self, user_name, minimal=False):
         if self.exists():
             raise StoreError("%s already exists" % self.path)
         if not V.USERNAME.match(user_name or ""):
             raise StoreError("user name may contain letters, digits and . _ @ - only")
         try:
             key = S.public_key(self.key())  # the key loaded in ssh-agent (or the chosen one)
-            model = M.empty_model()
+            model = M.empty_model(minimal)
             model["users"][user_name] = {"role": "admin", "keys": [key]}
             self._check_start(model, user_name, key)
             S.make_stamp(model, user_name, key, "init", [])

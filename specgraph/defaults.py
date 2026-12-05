@@ -22,15 +22,18 @@ def _stereotype(fill, border, icon, shape, prefix, fields=None):
 def default_stereotypes():
     owner = {"owner": _f("Owner")}
     priority = {"priority": _f("Priority", "enum", ["Must", "Should", "Could"]), "owner": _f("Owner")}
+    # ADR-045: how a requirement is proven, how a business goal is measured
+    req = dict(priority, verification=_f("Verification", "enum", ["Test", "Analysis", "Inspection", "Demonstration"]))
+    goal = dict(priority, successCriterion=_f("Success criterion", "text"))
     levels = ["Low", "Medium", "High"]
     table = {
         "ADR": ("#dbeafe", "#1d4ed8", "⚖", "rounded", "ADR", owner),
-        "REQ": ("#dcfce7", "#15803d", "☑", "rect", "REQ", priority),
+        "REQ": ("#dcfce7", "#15803d", "☑", "rect", "REQ", req),
         "NAMESPACE": ("#e0e7ff", "#4338ca", "◫", "rect", "NS", None),
         "RISK": ("#fee2e2", "#b91c1c", "⚠", "ellipse", "RISK",
                  {"severity": _f("Severity", "enum", levels), "likelihood": _f("Likelihood", "enum", levels)}),
         "ISSUE": ("#ffedd5", "#c2410c", "⚑", "rounded", "ISS", owner),
-        "B-REQ": ("#d1fae5", "#047857", "◆", "rect", "B-REQ", priority),
+        "B-REQ": ("#d1fae5", "#047857", "◆", "rect", "B-REQ", goal),
         "U-REQ": ("#ccfbf1", "#0f766e", "☺", "rounded", "U-REQ", priority),
         "CONSTRAINT": ("#fef3c7", "#b45309", "⊗", "hexagon", "CON", owner),
         "TEMPORAL-ADR": ("#cffafe", "#0e7490", "◷", "rounded", "T-ADR", owner),
@@ -100,6 +103,10 @@ def default_config():
                           "sourceArrow": "none", "targetArrow": "open", "showLabel": True,
                           "routing": "auto", "traceable": True, "sources": None,
                           "targets": None, "retired": False},
+            "verifies": {"description": "The test (source) proves that the target is met.", "label": "verifies", "lineStyle": "dashed", "color": "#6d28d9",
+                         "sourceArrow": "none", "targetArrow": "open", "showLabel": True,
+                         "routing": "auto", "traceable": True, "sources": ["TEST-E2E", "TEST-INT"],
+                         "targets": None, "retired": False},
             "relates_to": {"description": "A loose association for orientation only; not followed for traceability.", "label": "relates to", "lineStyle": "dotted", "color": "#9ca3af",
                            "sourceArrow": "none", "targetArrow": "none", "showLabel": False,
                            "routing": "straight", "traceable": False, "sources": None,
@@ -111,3 +118,24 @@ def default_config():
         },
         "coverageRules": {},
     }
+
+
+MINIMAL_DESCRIPTIONS = {
+    "ITEM": "Anything worth writing down: an idea, a note, a fact, a requirement. Rename it, or add types of your own.",
+    "NAMESPACE": "A grouping element that gives a name to a part of the whole; it holds no content itself.",
+    "DOC": "A document outside the model that elements refer to.",
+}
+
+
+def minimal_config():
+    """`init --minimal` (ADR-045): a blank start for any kind of content; everything is editable."""
+    full = default_config()
+    out = {"stereotypes": {}, "statuses": full["statuses"], "coverageRules": {},
+           "linkTypes": {k: full["linkTypes"][k] for k in ("refines", "trace", "relates_to")}}
+    for key, (fill, border, icon, shape, prefix) in {
+            "ITEM": ("#f0f9ff", "#0369a1", "●", "rounded", "ITEM"),
+            "NAMESPACE": ("#e0e7ff", "#4338ca", "◫", "rect", "NS"),
+            "DOC": ("#f1f5f9", "#475569", "☰", "rect", "DOC")}.items():
+        out["stereotypes"][key] = _stereotype(fill, border, icon, shape, prefix)
+        out["stereotypes"][key].update(label=key, description=MINIMAL_DESCRIPTIONS[key])
+    return out

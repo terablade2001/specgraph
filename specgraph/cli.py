@@ -36,7 +36,7 @@ def _resolve_id(model, ref):
 
 def cmd_init(store, a):
     name = a.user or (gitio.config_get(store.root, "user.name") or "").strip().replace(" ", ".")
-    store.init(name)
+    store.init(name, minimal=a.minimal)
     print("created %s with administrator '%s'" % (store.path, name))
     found = store.committed()
     if found:
@@ -431,6 +431,8 @@ def build_parser():
 
     sp = add("init", cmd_init, "create a new model; you become administrator")
     sp.add_argument("--user", help="your user name (default: git user.name)")
+    sp.add_argument("--minimal", action="store_true", help="start with three plain types (ITEM, NAMESPACE, DOC) "
+                    "and three link types instead of the software methodology")
     sp = add("serve", cmd_serve, "start the editor in your browser")
     sp.add_argument("--port", type=int, default=8765)
     sp.add_argument("--no-browser", action="store_true")

@@ -80,6 +80,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | TRC-03 | A link type can opt out of traceability. |
 | TRC-04 | A matrix of element type × element type for chosen link types, and impact analysis (downstream). |
 | TRC-05 | Coverage rules are configurable and violations are reported. |
+| TRC-06 | A coverage rule can be limited to elements whose enum or boolean fields have given values, "not set" included; a field or value a rule uses cannot be removed (ADR-045). *From 0.7.0.* |
 
 ## CFG — configuration
 
@@ -94,6 +95,8 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | CFG-07 | A configuration entry that is in use cannot be deleted, but can be retired: existing data stays valid and editable, new use is refused. |
 | CFG-08 | A default configuration ships with the tool (element types, statuses, link types; see ADR-020); everything in it can be edited. |
 | CFG-09 | Every element type, status and link type has a free-text description (empty when not written) that the tool stores and shows but never interprets; older models get empty descriptions on their first change (ADR-033). *From 0.4.0.* |
+| CFG-10 | A new model has the link type `verifies` (from tests), the REQ field `verification` (Test, Analysis, Inspection, Demonstration) and the B-REQ field `successCriterion`; existing models are not changed (ADR-045). *From 0.7.0.* |
+| CFG-11 | `init --minimal` starts a model with three plain types (ITEM, NAMESPACE, DOC), three link types (refines, trace, relates to), the six default statuses and no rules (ADR-045). *From 0.7.0.* |
 
 ## SRC — search
 

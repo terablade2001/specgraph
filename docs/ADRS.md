@@ -915,3 +915,58 @@ retired concept; links, folders and diagrams; totals equal to `sg.py ai status`;
 is saved when the tab is switched; conflict markers, not JSON, wrong types inside, hand-edited, very long words, HTML in a definition;
 every byte of both files unchanged after viewing, with and without `--read-only`; no call to `/api/ai` while the tab is closed;
 10 000 elements with labels: at most 1 second to open the tab, 0.2 seconds to select another element.
+
+## ADR-045 — Defaults for verification, `init --minimal`, and coverage rules filtered by field  · stakes: medium · **approved by the owner 2026-12-05**
+**Context.** Owner's plan for 0.7.0 (2026-12-02, phases A and B). New models have no way to say how a requirement is proven
+or how a business goal is measured. The default configuration is a software methodology, which does not fit people who
+use specgraph for knowledge, documents or mind maps. A coverage rule applies to every element of its type and status: in
+this project's own model, *"An implemented requirement is verified by tests"* also hits REQ-INT-05, which is proven by reading a
+document. A rule that warns where it should not trains people to ignore warnings.
+**Options.** Defaults: (a) change the default configuration of new models; (b) presets chosen at `init`. (b) needs a preset
+format and a loader; the owner decided against presets (plan, principle 2). Blank start: (c) `init --minimal`; (d) move the
+software types out of plain `init`. (d) changes what everyone gets; kept for later, if (c) is not enough. Filter: (e) a filter
+on field values in the rule; (f) more types (REQ-TESTED, REQ-DOC). (f) splits one kind of element by how it is checked.
+Values a filter may name: (g) any field type; (h) enum and boolean fields only. Free text and numbers would need matching rules of
+their own (case, ranges, dates). A field that is not set: (i) never matches; (j) matches only when the filter lists `null`.
+With (i), forgetting to set the field turns the rule off for that element without a word; with (j) the rule says it.
+**Decision.** (a), (c), (e), (h), (j).
+1. **Default configuration of new models** (`defaults.py`):
+   - Link type `verifies`: "The test (source) proves that the target is met." Dashed, open arrow, traceable, from `TEST-E2E`
+     and `TEST-INT`, to any type. The same entry as the example model.
+   - `REQ` field `verification`, enum *Test, Analysis, Inspection, Demonstration*: how we know the requirement is met.
+   - `B-REQ` field `successCriterion`, text: how we know the business goal was reached (a measure or an observable outcome).
+   - No coverage rule is added. An existing model does not change: its configuration is in the file (as with ADR-033).
+2. **`init --minimal`**: types `ITEM` (anything; rename it or add your own), `NAMESPACE` (grouping) and `DOC` (external
+   document); link types `refines` and `trace` (traceable) and `relates_to` (not traceable); the six default statuses; no
+   fields, no coverage rules. Everything is editable as usual. Plain `init` is unchanged apart from point 1.
+3. **Coverage rule key `fields`** (optional): `{"verification": ["Test", null]}`. The rule applies only to elements whose value
+   of each named field is in its list; several fields: all must match. `null` in a list means *not set*. Absent or `{}`: no
+   filter, as today. Each key must be an enum or boolean field of the rule's type, and each value one of its options (`true`/`false`
+   for boolean) or `null`; otherwise `config.put` is refused.
+4. **A field or option a rule uses cannot disappear.** `config.put` already refuses to remove a field or an enum option while an
+   element holds it (answer to the plan's question 6: refused, "element X uses a field this change would break"). The same refusal now
+   names a coverage rule that uses it. Changing a rule's type is refused while its filter names fields the new type lacks.
+5. **No format change; version stays 3.** Readers accept unknown keys, `config.put` and the merge keep them. A tool older than
+   0.7.0 ignores the filter and checks the rule on every element: more warnings, nothing refused, nothing lost. (A gate,
+   phase C, is different: an older tool would ignore it. Its ADR decides about the format version.)
+6. **Index.** `config_coverage_rules` gains the column `fields` (JSON, NULL = no filter); `coverage_violations` honours it. Index
+   schema version 6; old indexes are rebuilt by themselves.
+7. **Editor.** The coverage rule dialog gains *only where*: the enum and boolean fields of the chosen type, each with a box per
+   value and one for *not set*. None ticked: no filter on that field.
+**Consequences.** New users get a place for how each requirement is proven; non-software users get a blank start; rules can
+be aimed. `sample/build_example.py` stops adding its own `verifies` (it is now a default; adding it again would make a
+second one), sets `verification` on its REQs and `successCriterion` on its B-REQ, and `specmodel.example.json` is built again.
+Tests that add a `verifies` link type to a default model are adjusted. Not part of it: gates (phase C), presets, filters on text,
+number or date fields.
+**This project's model.** The REQ type gets `verification`, the B-REQ type `successCriterion`. Every REQ with a `verifies` link gets
+*Test*, REQ-INT-05 *Inspection*; the two deprecated REQs stay unset. *"An implemented requirement is verified by tests"* gets the
+filter `verification: [Test, null]`, *"An implemented requirement has its namespace"* `verification: [Test, Demonstration, null]`, so a new
+REQ without the field is still checked, and REQ-INT-05's two warnings go. The success criteria of B-REQ-1 to 3 are drafted for the
+owner to change or approve.
+**Requirements.** REQ-CFG-10 (new models get `verifies`, `verification` and `successCriterion`), REQ-CFG-11 (`init --minimal` gives a
+blank start), REQ-TRC-06 (a coverage rule can be limited by field values). **Tests first:** a new model has the link type and both
+fields; an existing model is unchanged by the new version; `init --minimal` has exactly 3 types, 3 link types, the six statuses and no
+rules, and works with `--user`; a filter matches, misses, `null` for a missing field, AND of two fields, boolean; a filter on a
+text field, an unknown field or a wrong value is refused; removing an option or field a rule uses is refused and names the rule;
+changing the rule's type is refused; the index column and its violations equal `validate`; the editor shows and saves the filter;
+a rule with `fields` read through the code path of an older reader (unknown key kept by `config.put` and the merge).

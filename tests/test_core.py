@@ -196,7 +196,8 @@ def test_lnk01_02_03_typed_links_in_model(ada, base):
     assert all(lid not in d["links"] for d in m["diagrams"].values())
     with pytest.raises(StoreError):
         do(ada, "link.create", type="implements", source=base["a1"], target=base["r1"])  # duplicate
-    assert all(t["sources"] is None and t["targets"] is None for t in m["config"]["linkTypes"].values())  # no default limits
+    assert all(t["sources"] is None and t["targets"] is None for k, t in m["config"]["linkTypes"].items()
+               if k != "verifies")                         # no default limits; only tests verify (ADR-045)
     rid = do(ada, "link.create", type="implements", source=base["r1"], target=base["a1"])  # any pair is fine by default
     do(ada, "link.delete", id=rid)
     do(ada, "config.put", kind="linkTypes", key="implements", value={"sources": ["ADR"], "targets": ["REQ"]})  # the user's own limit

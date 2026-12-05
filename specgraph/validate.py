@@ -95,7 +95,59 @@ def check_config_value(kind, value, config, need_description=True):
         need(value.get("direction") in ("incoming", "outgoing"), "direction must be incoming or outgoing")
         need(value.get("other") is None or value.get("other") in config["stereotypes"],
              "other must be a stereotype key or null")
+        errs += rule_filter_errors(value, config)
     return errs
+
+
+def rule_filter_errors(rule, config):
+    """The optional `fields` of a coverage rule (ADR-045): enum and boolean fields of the rule's type, a list of their
+    values each; null stands for a field that is not set."""
+    flt = rule.get("fields")
+    if flt is None:
+        return []
+    if not isinstance(flt, dict):
+        return ["fields must be an object of field keys and lists of values"]
+    st = config["stereotypes"].get(rule.get("stereotype"))
+    defs = st.get("fields") if isinstance(st, dict) else None
+    defs = defs if isinstance(defs, dict) else {}
+    errs = []
+    for fkey, values in flt.items():
+        fdef = defs.get(fkey)
+        if not isinstance(fdef, dict):
+            errs.append("fields: type %s has no field %r" % (rule.get("stereotype"), fkey))
+        elif fdef.get("type") not in ("enum", "boolean"):
+            errs.append("fields: %r is a %s field; a rule can filter only on enum or boolean fields" % (fkey, fdef.get("type")))
+        elif not isinstance(values, list) or not values:
+            errs.append("fields: %r needs a list of values" % fkey)
+        else:
+            allowed = fdef.get("options") if fdef["type"] == "enum" else [True, False]
+            allowed = allowed if isinstance(allowed, list) else []
+            for v in values:
+                if v is not None and not any(v is a or (fdef["type"] == "enum" and v == a) for a in allowed):
+                    errs.append("fields: %r is not one of the values of %r (or null for not set)" % (v, fkey))
+    return errs
+
+
+def rule_applies(rule, element):
+    """A rule's type, statuses and field filter (ADR-045) against one element."""
+    if element.get("stereotype") != rule.get("stereotype"):
+        return False
+    if rule.get("statuses") is not None and element.get("status") not in rule["statuses"]:
+        return False
+    flt = rule.get("fields") or {}
+    if not isinstance(flt, dict):
+        return False                     # a damaged filter (made outside the tool): validation reports it
+    have = element.get("fields") or {}
+    have = have if isinstance(have, dict) else {}
+    for fkey, values in flt.items():
+        if not isinstance(values, list):
+            return False
+        v = have.get(fkey)
+        if v in ("", None):
+            v = None
+        if not any(v is w or (v is not None and w is not None and type(v) is type(w) and v == w) for w in values):
+            return False
+    return True
 
 
 def check_field_value(fdef, value):
@@ -156,9 +208,7 @@ def coverage_violations(model):
                 if link.get("type") == rule.get("linkType"):
                     ends[key].setdefault(link.get(mine), []).append(link.get(other))
         for eid, el in sorted(els.items()):
-            if el.get("stereotype") != rule.get("stereotype"):
-                continue
-            if rule.get("statuses") is not None and el.get("status") not in rule["statuses"]:
+            if not rule_applies(rule, el):
                 continue
             ok = False
             for oid in ends[key].get(eid, ()):

@@ -3,7 +3,7 @@
 Names and defaults used across the tool are defined here.
 """
 TOOL_NAME = "specgraph"
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 MODEL_FILENAME = "specmodel.json"
 FORMAT = TOOL_NAME + "-model"
 FORMAT_VERSION = 3          # 2: elements carry modified {at, by} (ADR-016); 3: types carry a description (ADR-033)

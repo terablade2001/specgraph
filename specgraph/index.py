@@ -14,7 +14,8 @@ from datetime import datetime, timezone
 from . import VERSION
 from . import ai as AI, model as M, query as Q, rules, stamp as S, validate as V
 
-SCHEMA_VERSION = 5       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10); 5: diagram_diagrams
+SCHEMA_VERSION = 6       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10); 5: diagram_diagrams;
+                         # 6: config_coverage_rules.fields (ADR-045)
 LENGTH_LIMIT = 10_000_000   # largest text or blob a query may build (bytes); Python 3.11+ only
 SWAP_WAIT = 2.0        # seconds to retry the swap while another process holds the old index (Windows)
 
@@ -126,6 +127,8 @@ DOC = [
     ("config_coverage_rules", "link_type", "the link type that covers"),
     ("config_coverage_rules", "direction", "'incoming' or 'outgoing', seen from the covered element"),
     ("config_coverage_rules", "other", "type of the element at the other end; NULL = any"),
+    ("config_coverage_rules", "fields", "JSON object: the rule applies only where each named field has one of the listed "
+     "values (null = not set); NULL = no filter"),
     ("coverage_violations", "", "elements that break a coverage rule (as sg.py validate reports them)"),
     ("coverage_violations", "rule", "rule key, see config_coverage_rules.key"),
     ("coverage_violations", "element", "element id"),
@@ -212,7 +215,7 @@ CREATE TABLE config_link_type_ends (link_type TEXT, "end" TEXT, stereotype TEXT)
 CREATE TABLE config_fields (stereotype TEXT, key TEXT, label TEXT, type TEXT, options TEXT,
   PRIMARY KEY (stereotype, key));
 CREATE TABLE config_coverage_rules (key TEXT PRIMARY KEY, description TEXT, stereotype TEXT, statuses TEXT,
-  link_type TEXT, direction TEXT, other TEXT);
+  link_type TEXT, direction TEXT, other TEXT, fields TEXT);
 CREATE TABLE coverage_violations (rule TEXT, element TEXT, message TEXT);
 CREATE TABLE ai_vocabulary (key TEXT PRIMARY KEY, label TEXT, definition TEXT, parent TEXT, retired INTEGER,
   replaced_by TEXT);
@@ -408,9 +411,9 @@ def _fill(con, model, info):
     ins("INSERT INTO config_fields VALUES (?,?,?,?,?)", [
         (sk, fk, f.get("label"), f.get("type"), _list(f.get("options")))
         for sk, s in sorted(stereo.items()) for fk, f in sorted((s.get("fields") or {}).items())])
-    ins("INSERT INTO config_coverage_rules VALUES (?,?,?,?,?,?,?)", [
+    ins("INSERT INTO config_coverage_rules VALUES (?,?,?,?,?,?,?,?)", [
         (k, r.get("description", ""), r.get("stereotype"), _list(r.get("statuses")), r.get("linkType"),
-         r.get("direction"), r.get("other")) for k, r in sorted(cfg.get("coverageRules", {}).items())])
+         r.get("direction"), r.get("other"), _list(r.get("fields") or None)) for k, r in sorted(cfg.get("coverageRules", {}).items())])
     ins("INSERT INTO coverage_violations VALUES (?,?,?)", V.coverage_violations(model))
     doc = list(DOC)
     if info["fts"] != "none":

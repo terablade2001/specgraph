@@ -596,3 +596,42 @@ def test_sec_a_very_long_name_does_not_stop_the_page(sample, page_for):  # noqa:
         S.model.elements[Object.keys(S.model.diagrams[a].nodes)[0]].topic = 'y'.repeat(300000);
         const t = performance.now(); openDiagram(a); return performance.now() - t; }""", [dg["Numbering"], dg["Decisions"]])
     assert took < 5000 and errors == []
+
+
+def test_trc06_the_editor_sets_and_clears_the_filter_of_a_rule(sample, page_for):  # noqa: F811
+    """REQ-TRC-06 (ADR-045): the coverage rule dialog offers the enum and boolean fields of the chosen type."""
+    pg, errors = page_for(sample)
+    pg.evaluate("configDialog('coverageRules', '+')")
+    pg.locator(".modal .f:has(label:text-is('Rule in words')) input").fill("Tested where it says so")
+    pg.locator(".modal .f:has(label:text-is('Every element of type')) select").select_option("ADR")
+    assert "no enum or boolean" in pg.inner_text("#cfgFilter")
+    pg.locator(".modal .f:has(label:text-is('Every element of type')) select").select_option("REQ")
+    assert "Verification" in pg.inner_text("#cfgFilter") and "Priority" in pg.inner_text("#cfgFilter")
+    assert "Owner" not in pg.inner_text("#cfgFilter")                    # a string field
+    pg.check("#cfgFilter input[data-field=verification][data-value='\"Test\"']")
+    pg.check("#cfgFilter input[data-field=verification][data-value='null']")
+    pg.click("#cfgSave")
+    settle(pg, 300)
+    rules = sample.load()["config"]["coverageRules"]
+    (key, rule), = [(k, r) for k, r in rules.items() if r["description"] == "Tested where it says so"]
+    assert rule["stereotype"] == "REQ" and rule["fields"] == {"verification": ["Test", None]}
+    pg.evaluate("(k) => configDialog('coverageRules', k)", key)
+    assert pg.is_checked("#cfgFilter input[data-field=verification][data-value='\"Test\"']")
+    pg.uncheck("#cfgFilter input[data-field=verification][data-value='\"Test\"']")
+    pg.uncheck("#cfgFilter input[data-field=verification][data-value='null']")
+    pg.click("#cfgSave")
+    settle(pg, 300)
+    assert "fields" not in sample.load()["config"]["coverageRules"][key] and errors == []
+
+
+def test_sec_a_damaged_filter_does_not_break_the_rule_dialog(sample, page_for):  # noqa: F811
+    """Security review 0.7.0: a model made outside the tool may hold any value in a rule's `fields` or in options."""
+    pg, errors = page_for(sample)
+    pg.evaluate("""() => { S.model.config.stereotypes.REQ.fields.priority.options = 7;
+        S.model.config.coverageRules.bad = { description: 'Bad', stereotype: 'REQ', statuses: null, linkType: 'verifies',
+          direction: 'incoming', other: null }; }""")
+    for bad in ('5', '"x"', '["verification"]', '{"verification": 5, "priority": "Must"}', '{"verification": [{"a": 1}]}'):
+        pg.evaluate("(src) => { S.model.config.coverageRules.bad.fields = JSON.parse(src); configDialog('coverageRules', 'bad'); }", bad)
+        assert "Verification" in pg.inner_text("#cfgFilter"), bad
+        pg.evaluate("closeModal()")
+    assert errors == []

@@ -12,7 +12,7 @@ and the history is Git.
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
-> **Version 0.6.0**, an early version: it works for its author, on Windows with
+> **Version 0.7.0**, an early version: it works for its author, on Windows with
 > Python 3.13. Linux and macOS should work but are not checked. Nobody independent has reviewed the signing and the
 > security: see [Good to know](#good-to-know).
 
@@ -55,7 +55,8 @@ element shows what it leads to and what depends on it, across the whole model.
 ![Search for "merge": results in groups per type, the other elements on the diagram are transparent](docs/img/editor-search.png)
 
 **Check what is missing.** The matrix sets any two types against each other. Coverage rules, such as "every approved requirement
-has a test", report gaps under *Check*.
+has a test", report gaps under *Check*. A rule can be limited by a field, for example to requirements whose *verification* is
+*Test*.
 
 ![Matrix of features against user requirements](docs/img/editor-matrix.png)
 
@@ -76,6 +77,9 @@ git add specmodel.json .gitattributes
 git commit -m "Start the model"
 python sg.py serve
 ```
+
+`init` starts with types for software: business, user and system requirements, features, decisions, tests and more.
+For anything else (notes, documents, a mind map) use `init --minimal`: three plain types and three link types, to rename or extend.
 
 Copy `sg.py` and the folder `specgraph/` into your repository first, or stay in this one to play. Others run `install-hooks` once
 and send you their **public** key; you add them under *Users*. No key yet, or a message you don't understand:
@@ -147,7 +151,7 @@ Everything in detail, for you and your agent: [docs/AGENTS.md](docs/AGENTS.md).
   can also change the tool or the history: protect the branch if you need more. What the signatures prove and do not
   prove: ADR-003 in [docs/ADRS.md](docs/ADRS.md).
 - **Security.** The editor listens only on your machine, needs a one-time token and never runs content of a model. The tool never
-  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.6.0.
+  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.7.0.
 - **Repositories you do not trust.** `serve --read-only` starts no program that such a repository names. Other commands start
   none of the known ones, but Git itself obeys the settings in its `.git` folder: do not work in an unpacked or shared one
   you do not trust. A clone made by you is fine.

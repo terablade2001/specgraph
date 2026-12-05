@@ -1563,7 +1563,7 @@ const SCHEMA = {
     ['retired', 'Retired: keep existing items, allow no new ones', 'bool']],
   coverageRules: [['description', 'Rule in words', 'text'], ['stereotype', 'Every element of type', 'pick', 'stereotypes'], ['statuses', 'in status (none ticked = any)', 'keys', 'statuses'],
     ['linkType', 'must have a link of type', 'pick', 'linkTypes'], ['direction', 'direction (incoming = the other element points to it)', 'select', ['incoming', 'outgoing']],
-    ['other', 'with an element of type', 'pickAny', 'stereotypes']],
+    ['other', 'with an element of type', 'pickAny', 'stereotypes'], ['fields', 'only where (none ticked = every element of the type)', 'filter']],
 };
 const KIND_NAMES = { stereotypes: 'Stereotypes', statuses: 'Statuses', linkTypes: 'Link types', coverageRules: 'Coverage rules' };
 function blank(kind) {
@@ -1583,16 +1583,36 @@ function configDialog(kind, key) {
     h('span', { class: 't' }, coll[k].label || coll[k].description || k), coll[k].retired ? h('span', { class: 'lk mute' }, 'retired') : null)),
     h('div', { class: 'row mute' + (isNew ? ' sel' : ''), onclick: () => configDialog(kind, '+') }, '+ new'));
   const form = h('div', { class: 'form' });
-  let fieldRows = null;
+  let fieldRows = null, drawFilter = null;
   if (val) SCHEMA[kind].forEach(([k, label, type, extra]) => {
     if (type === 'textarea') put(form, field(label, h('textarea', { rows: 3, value: val[k] == null ? '' : val[k], disabled: dis, oninput: (e) => { val[k] = e.target.value; } })));
     else if (type === 'text' || type === 'number') put(form, field(label, h('input', { type, value: val[k] == null ? '' : val[k], disabled: dis, oninput: (e) => { val[k] = type === 'number' ? Number(e.target.value) : e.target.value; } })));
     else if (type === 'color') put(form, field(label, h('input', { type: 'color', value: val[k] || '#888888', disabled: dis, style: 'width:60px;height:26px;padding:1px', oninput: (e) => { val[k] = e.target.value; } })));
     else if (type === 'bool') put(form, field(label, h('input', { type: 'checkbox', checked: k === 'traceable' ? val[k] !== false : !!val[k], disabled: dis, onchange: (e) => { val[k] = e.target.checked; } }), true));
     else if (type === 'select') put(form, field(label, selectIn(extra.map((x) => [x, x]), val[k], (v) => { val[k] = v; }, dis)));
-    else if (type === 'pick' || type === 'pickAny') put(form, field(label, selectIn((type === 'pickAny' ? [['', 'any']] : []).concat(Object.keys(cfg()[extra]).map((x) => [x, cfg()[extra][x].label])), val[k] || '', (v) => { val[k] = v || null; }, dis)));
+    else if (type === 'pick' || type === 'pickAny') put(form, field(label, selectIn((type === 'pickAny' ? [['', 'any']] : []).concat(Object.keys(cfg()[extra]).map((x) => [x, cfg()[extra][x].label])), val[k] || '', (v) => { val[k] = v || null; if (k === 'stereotype' && drawFilter) drawFilter(); }, dis)));
     else if (type === 'keys') put(form, field(label, h('div', { class: 'checks' }, Object.keys(cfg()[extra]).map((x) => h('label', {}, h('input', { type: 'checkbox', disabled: dis, checked: (val[k] || []).includes(x),
       onchange: (e) => { const set = new Set(val[k] || []); e.target.checked ? set.add(x) : set.delete(x); val[k] = set.size ? Array.from(set) : null; } }), cfg()[extra][x].label)))));
+    else if (type === 'filter') {
+      /* ADR-045: the enum and boolean fields of the rule's type; a box per value and one for "not set" (null). */
+      const box = h('div', { id: 'cfgFilter' });
+      drawFilter = () => {
+        const defs = ((cfg().stereotypes[val.stereotype] || {}).fields) || {};
+        const keys = Object.keys(defs).filter((fk) => defs[fk] && (defs[fk].type === 'enum' || defs[fk].type === 'boolean'));
+        const now = {};
+        const old = val.fields && typeof val.fields === 'object' && !Array.isArray(val.fields) ? val.fields : {};
+        keys.forEach((fk) => { if (Array.isArray(old[fk])) now[fk] = old[fk]; });   /* a damaged filter is dropped from the form */
+        val.fields = now;
+        const tick = (fk, v, text) => h('label', {}, h('input', { type: 'checkbox', disabled: dis, 'data-field': fk, 'data-value': JSON.stringify(v), checked: (val.fields[fk] || []).includes(v),
+          onchange: (e) => { const list = (val.fields[fk] || []).filter((x) => x !== v); if (e.target.checked) list.push(v); if (list.length) val.fields[fk] = list; else delete val.fields[fk]; } }), text);
+        put(clear(box), keys.length ? keys.map((fk) => h('div', { class: 'checks' }, h('b', {}, (defs[fk].label || fk) + ': '),
+          (defs[fk].type === 'enum' ? (Array.isArray(defs[fk].options) ? defs[fk].options : []).map((o) => [o, String(o)]) : [[true, 'yes'], [false, 'no']]).map(([v, text]) => tick(fk, v, text)),
+          tick(fk, null, 'not set')))
+          : h('p', { class: 'mute' }, 'This type has no enum or boolean fields to filter on.'));
+      };
+      drawFilter();
+      put(form, field(label, box));
+    }
     else if (type === 'fields') {
       fieldRows = Object.keys(val.fields || {}).map((fk) => Object.assign({ key: fk, existing: true }, val.fields[fk]));
       const box = h('div', {});
@@ -1609,6 +1629,7 @@ function configDialog(kind, key) {
   });
   else put(form, h('p', { class: 'mute' }, kind === 'coverageRules' ? 'No coverage rules. Example: "every approved REQ must be implemented by an ADR". Violations show up under Check.' : 'Nothing here yet.'));
   const save = async () => {
+    if (kind === 'coverageRules' && val.fields && !Object.keys(val.fields).length) val.fields = null;
     if (fieldRows) { val.fields = {}; fieldRows.forEach((r) => { if (r.key) { val.fields[r.key] = { label: r.label || r.key, type: r.type }; if (r.type === 'enum') val.fields[r.key].options = r.options || []; } }); }
     const r = await op('config.put', isNew ? { kind, value: val } : { kind, key, value: val });
     if (r) { toast('Saved'); configDialog(kind, isNew ? r[0] : key); }
