@@ -25,6 +25,7 @@ def shape(m):
 
 
 def test_doc05_example_builder_makes_a_valid_model(tmp_path, keys):
+    # specgraph: REQ-DOC-05
     import build_example
     m = build_example.build(str(tmp_path / "example"), key=keys["ada"], user="ada").load()
     problems = V.validate(m)
@@ -37,6 +38,7 @@ def test_doc05_example_builder_makes_a_valid_model(tmp_path, keys):
 
 
 def test_doc05_stored_example_is_the_builder_output(tmp_path, keys):
+    # specgraph: REQ-DOC-05
     import build_example
     with open(os.path.join(ROOT, "specmodel.example.json"), encoding="utf-8") as fh:
         stored = M.parse(fh.read())

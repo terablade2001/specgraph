@@ -1,11 +1,11 @@
-# Security review of specgraph 0.7.0
+# Security review of specgraph 0.8.0
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
-- **Date:** 2026-12-05 (0.7.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
-- **Version:** 0.7.0, branch `9-model_cleanup_init_minimal_verification_field_and_filtered_coverage_rules`, commit `f04890c` plus
-  the fix of point 32, committed together with this document. The files and hashes are listed at the end.
-- **Builds on:** the reviews of 0.3.1, 0.4.0, 0.5.0 and 0.6.0 (Claude, model Opus 5.5). Everything changed since 0.6.0 was read and
-  tried; the unchanged files were checked against their 0.6.0 hashes and not read again line by line.
+- **Date:** 2026-12-05 (0.7.0 and 0.8.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
+- **Version:** 0.8.0, on `master` after commit `8a37c9b` (Release 0.7.0), with the fixes of points 33 and 34, committed together
+  with this document. The files and hashes are listed at the end.
+- **Builds on:** the reviews of 0.3.1 to 0.7.0 (Claude, model Opus 5.5). Everything changed since 0.7.0 was read and tried; the
+  unchanged files were checked against their 0.7.0 hashes and not read again line by line.
 - **Question asked:** does the software do harm on purpose (steal data, communicate in secret, run hidden
   code), and does it have security weaknesses?
 
@@ -15,25 +15,35 @@
 - It is **not a cryptographic signature**. An AI model holds no signing key. The statement is tied to the
   code by the file hashes at the end. If a file's hash differs, this review does not cover that file.
 - It is **not a certification, a guarantee or an independent audit**. Claude models wrote this code, the same
-  model version wrote most of the changes of 0.4.0 to 0.7.0 and this review. No human security specialist has reviewed it.
+  model version wrote most of the changes of 0.4.0 to 0.8.0 and this review. No human security specialist has reviewed it.
 - A review can show that problems were not found. It cannot prove that none exist.
 
 ## Result
 
-**No harmful behaviour was found.** The changes of 0.7.0 contain no network code, start no program, read no key, write no new
-file, and run no text from a model as a program. No library was added. They are small: new default configuration, `init --minimal`,
-and a filter on coverage rules.
+**No harmful behaviour was found.** The changes of 0.8.0 contain no network code and read no key. The new command `refs` reads text
+files of a code folder, starts only `git` for local reading, and writes only into the model's derived index; `install-hooks --code`
+writes one hook. No text from the code or the model is run. No library was added.
 
-**No high- or medium-severity weakness was found. One low-severity point was found in 0.7.0 and is fixed** with tests (point 32): a
-damaged filter in a model made outside the tool stopped validation, and with it the editor, the commit check and the index. It never
-was in a release. The weaknesses of the earlier reviews (points 1 to 5, 16 to 19, 22 to 25 and 27 to 31) remain fixed. No known
-weakness is left open; what the tool does not protect against by design is in points 6 to 15, 20, 21 and 26.
+**No high- or medium-severity weakness was found. Two low-severity points were found in 0.8.0 and are fixed**, each with a test:
+`refs` followed a Windows junction out of the code folder (point 33), and text of a hostile model or file name could reach the
+terminal with its control characters (point 34). Neither was in a release. One new limit is recorded (point 35). The weaknesses of the
+earlier reviews (points 1 to 5, 16 to 19, 22 to 25 and 27 to 32) remain fixed. No known weakness is left open; what the tool does not
+protect against by design is in points 6 to 15, 20, 21, 26 and 35.
 
 **Who this is safe for:** people who trust each other, working on a repository only they can push to, best with a protected
 branch. There the checks mainly catch accidents. **Not safe for:** letting people you do not trust push. They can change the
 tool, its hooks or the history, and whoever opens a repository to them must protect the branch and review every change.
 
-## What changed since 0.6.0
+## What changed since 0.7.0
+
+- `refs.py` (new, ADR-046), `cli.py`: the command `refs` reads the files of a code folder named by `--code` or by
+  `specgraph-refs.json` there, or the staged files through `git diff --cached` and `git show :path`. It reads the model only through
+  its index. It writes the references into that index (`code_refs`), never into the model or the code.
+- `index.py`: two more tables, schema version 7.
+- `hooks.py`: `install-hooks --code` writes a pre-commit hook that runs `sg.py refs --check --staged`; no merge drivers.
+- Tests carry marker lines; `specgraph-refs.json` at the root names the folders of this repository.
+
+## What changed in 0.7.0 (since 0.6.0)
 
 - `defaults.py`, `model.py`, `store.py`, `cli.py` (ADR-045): new entries in the default configuration of new models, and
   `init --minimal` with a smaller one. Configuration only, written once by `init`.
@@ -86,12 +96,22 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 | Area | Finding |
 |---|---|
 | Network | Unchanged: only the local editor server on `127.0.0.1`. The new code opens no connection; `serve --read-only` also keeps git from fetching. |
-| Programs it starts | `git`, `ssh-keygen`, `ssh-add` (argument lists, no shell); through git its own hooks and **two** merge drivers, which run `sg.py`. Nothing else. |
-| Files it reads | As in 0.3.1, plus the AI file and its log, the derived index in `.specgraph/`, and files an agent or user passes to `ai apply --ops-file`. |
-| Files it writes | `serve --read-only` writes nothing. Otherwise as in 0.3.1, plus: `.specgraph/` next to the model (the index, its temporary build file and a `.gitignore` with `*`), the AI file and its log (only through `ai apply`, `ai resolve` or the merge driver), packet files given with `--out`, and the `.gitattributes` lines and merge-driver setting for the AI file (only on `install-hooks`). |
+| Programs it starts | `git`, `ssh-keygen`, `ssh-add` (argument lists, no shell); through git its own hooks and **two** merge drivers, which run `sg.py`. Nothing else. `refs` runs `git` only for `diff --cached`, `show`, `rev-parse`, `log -1` and `status`, with the settings of point 22. |
+| Files it reads | As in 0.3.1, plus the AI file and its log, the derived index in `.specgraph/`, and files an agent or user passes to `ai apply --ops-file`. `refs`: `specgraph-refs.json` and the text files under its paths, which must stay inside the code folder; no link or junction is followed; files over 1 MB are not read past that size. |
+| Files it writes | `serve --read-only` writes nothing. Otherwise as in 0.3.1, plus: `.specgraph/` next to the model (the index, its temporary build file and a `.gitignore` with `*`), the AI file and its log (only through `ai apply`, `ai resolve` or the merge driver), packet files given with `--out`, and the `.gitattributes` lines and merge-driver setting for the AI file (only on `install-hooks`). `refs` writes two tables of the existing index; `install-hooks --code` writes the pre-commit hook of the code repository. |
 | Secrets | Unchanged: no private key or passphrase is read; signing goes through `ssh-agent`. |
 | Dynamic code | None in the new code. Text from the model and from agents is stored, compared or shown, never run. A finding's `ops` is a suggestion stored as data; the tool never runs it. |
 | Dependencies | Python standard library only (`sqlite3` is part of it). |
+
+## How 0.8.0 was checked
+
+1. **Reading the code.** All changes since 0.7.0 in `specgraph/` were read (about 260 added lines of Python, most in `refs.py`) and
+   searched for network, process, file, environment and dynamic-code calls. The only process is `git`, through `gitio.git`.
+2. **Trials:** settings that point outside the code folder (`..`, an absolute path), settings that are not JSON or have unknown keys;
+   links, a Windows junction, hidden folders, binary and large files in the code folder; a model whose stamp is broken; a model topic
+   with terminal control characters; the staged check with no remote configured, with every git call recorded. The junction and the
+   control characters found points 33 and 34.
+3. **Tests.** All 365 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). 29 were added for 0.8.0 in `test_refs.py`, two of them by this review (`test_sec_*`); the junction test was seen failing before its fix.
 
 ## How 0.7.0 was checked
 
@@ -257,6 +277,17 @@ The next five were found and fixed in the review of 0.6.0:
     Windows then contacts. **Fix:** the editor reads only an ordinary file there
     (`test_sec_a_link_in_place_of_the_ai_file_is_not_followed`). The model file you name yourself may still be a link.
 
+Found and fixed in the review of 0.8.0:
+
+33. **Low: `refs` followed a Windows junction out of the code folder.** Links were skipped, but a junction is not a link for
+    `os.path.islink`, so a junction in a code repository made `refs` read the files it points to and report their markers. Nothing
+    was written or sent, and only words after the marker were printed. **Fix:** junctions are treated as links and never followed
+    (`test_sec_a_junction_out_of_the_code_folder_is_not_followed`).
+34. **Low: control characters reached the terminal.** `refs --check` printed the topic of a rejected or deprecated element, and file
+    names, as they were. A hostile model or code repository could send escape codes to the terminal of whoever runs the check, for
+    example in a hook. **Fix:** control characters in every line `refs` prints are replaced by `?`
+    (`test_sec_control_characters_never_reach_the_terminal`).
+
 Found and fixed in the review of 0.7.0:
 
 32. **Low: a damaged filter on a coverage rule stopped validation.** `fields` is meant to be an object of lists; a model made by hand or
@@ -265,6 +296,12 @@ Found and fixed in the review of 0.7.0:
     that are not a list. Found before any release. **Fix:** a damaged filter makes the rule apply to nothing and is reported as an
     error; the other rules work; the dialog drops what it cannot show
     (`test_sec_a_damaged_filter_is_reported_and_stops_nothing`, `test_sec_a_damaged_filter_does_not_break_the_rule_dialog`).
+
+### New limit in 0.8.0
+
+35. **The settings file of a code repository names the model.** `refs` and its hook use the `model` in `specgraph-refs.json`, which
+    may point anywhere, and build the index next to that model (a `.specgraph` folder), as `sql` does for a model you name. Only
+    a file that reads as a model gets an index. In a repository you do not trust, pass the model yourself with `--file`.
 
 ### Limit of reading other people's repositories
 
@@ -330,7 +367,7 @@ Found and fixed in the review of 0.7.0:
 
 ## Reviewed files
 
-45 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
+48 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
 them against `git ls-files -s`.
 
 | File | Git object id |
@@ -341,20 +378,22 @@ them against `git ls-files -s`.
 | `sample/build_sample.py` | `1d2198c4fc2789e364ee3b7a925e875222d49e8f` |
 | `sample/build_synthetic.py` | `3028996e4fd00b42fdf2713e07fb632cb07ced65` |
 | `sg.py` | `368f799da2624a4ef9d5d68039b61bce277ad6fd` |
-| `specgraph/__init__.py` | `623e65a367edae969bc5b6ce84bf0822c54e2c6f` |
+| `specgraph-refs.json` | `bc428f75e10c5f07daefd19be229f7441daa9195` |
+| `specgraph/__init__.py` | `b5cb3b83863c1fc79739d94076d3c8cb8271313b` |
 | `specgraph/__main__.py` | `8dc43872898801f27d1945e099aac3bdc255c005` |
 | `specgraph/ai.py` | `f7875e318008afa6ab23f872828495a63aec5622` |
 | `specgraph/audit.py` | `7101d68b3020abd56bbc41ed4cd674beaded7cf5` |
-| `specgraph/cli.py` | `ab876b2d9005aea1d6ef87015b2dad6ede043d68` |
+| `specgraph/cli.py` | `442f6753c7570f8479ea1e97114393c00359ec2b` |
 | `specgraph/defaults.py` | `52f266458f75dc7f9dd0aea6dde1a78103760851` |
 | `specgraph/gitio.py` | `9e93d2ef08b304a4f842c1397b6999c38e669ce3` |
 | `specgraph/history.py` | `a798ea78ead91c371a86fe7ce8ba799761704784` |
-| `specgraph/hooks.py` | `250c71c62a600ed6c0eac6417c714b491eef4770` |
-| `specgraph/index.py` | `308454516aece23f80355bf4547b467b3a988867` |
+| `specgraph/hooks.py` | `cf3cfeab6f28a6f03afeaf225b8143663ae1b459` |
+| `specgraph/index.py` | `133b05d1c27216517b7976a18fa4c6d718f75577` |
 | `specgraph/merge.py` | `2c0589dcd40b6d18b4cc22755ff5550f52494854` |
 | `specgraph/model.py` | `bc3fffebb9386d06138861ea99c84e576ce485d2` |
 | `specgraph/ops.py` | `d021bab4786a9d42d3705975eb549efb6113ff70` |
 | `specgraph/query.py` | `c2196bc6de20c7e72d337f62ac8d4b184899de98` |
+| `specgraph/refs.py` | `6a2f66de2addf0fee84dc5392338f46753e8b762` |
 | `specgraph/rules.py` | `e2fedf80844b10b5b019c8fe13768b435d550c53` |
 | `specgraph/server.py` | `9f5e6592ba6c270c89414887bddea7ca2f9578db` |
 | `specgraph/stamp.py` | `42c0a2897f9632c245efabe7d0479c5ddd685407` |
@@ -365,18 +404,19 @@ them against `git ls-files -s`.
 | `specgraph/web/index.html` | `476c8da013a01f9df740ebdfa42dfae584a90969` |
 | `specgraph/web/style.css` | `19b6660ba490fc4358e73b78ba68a1c697707bfa` |
 | `tests/conftest.py` | `1555d157ab8f95c6db45a844b8ebc2f2fc7b80d7` |
-| `tests/test_ai.py` | `43fcb2c3751b485f9f4e373a8e0818906f4f0d94` |
-| `tests/test_ai_view.py` | `558bb427857fb48622989236f5fe472f16f7a8f1` |
-| `tests/test_changes.py` | `0600fe14ef624d7d2d3345245abf167d54960ea1` |
-| `tests/test_core.py` | `74ec5323eec4c0a19e9b16d7f54cdfcd772adccf` |
-| `tests/test_descriptions.py` | `e162f905bddd348400511749fdc80ca032ecb2e4` |
-| `tests/test_example.py` | `c8634f58c44151ad09d8dbac5dbeb93253641816` |
-| `tests/test_index.py` | `6744a62559fcf0ea04f0edbdb2d6630d157b7365` |
-| `tests/test_inner.py` | `1f2825c5d591fa627b04b8db1820eb3e272faa4a` |
-| `tests/test_integrity.py` | `93b7e834fba9ce3e6d3b27022ea11b0792b48922` |
-| `tests/test_models.py` | `a957b85423bdce5292a611ced507cfa931237d52` |
-| `tests/test_sql.py` | `4584ceec86b4dc668720d450bc1a9afe22669642` |
-| `tests/test_synthetic.py` | `1bca8cc586af59f7b05a57e39b04f8f5f8c8c037` |
-| `tests/test_ui.py` | `87aa67746ce6e36c8335f2fe0f5bc884b1b8b395` |
-| `tests/test_ui_views.py` | `9588c54884ab02e416bd484f168657aa5f342126` |
-| `tests/test_verification.py` | `8d883eaee1fd4b8f083660cd62e3b5c2c4a3449b` |
+| `tests/test_ai.py` | `f3ab22613059d7aeee5df218dd30d36a2107eddb` |
+| `tests/test_ai_view.py` | `a9b89f2205521396eee3fb5eaea7ac5f43ec335d` |
+| `tests/test_changes.py` | `4b6482833e22b40d0d9b094a85c6f6f6f82d19e6` |
+| `tests/test_core.py` | `473785ac704d5354b85a12f606bed5eb2fde4603` |
+| `tests/test_descriptions.py` | `1cfa89308a75b71494cd96de2d304d4a8f9f21b3` |
+| `tests/test_example.py` | `efb55f84a07dffd8f091a08c65fe9e984e36c87d` |
+| `tests/test_index.py` | `1881320d90b789e2e56e92a057ea92de8d06c4ce` |
+| `tests/test_inner.py` | `1c8eed16ff835876c90abce993f7dcfe9b13ddce` |
+| `tests/test_integrity.py` | `763c6046b4193f9b3de920ada619927d5ea0593d` |
+| `tests/test_models.py` | `d28ec3341cb0adae9f8dd33241bd4deb30e36c58` |
+| `tests/test_refs.py` | `662ee10c474bb804a3bd79ee7ff559fbe7f7d8e0` |
+| `tests/test_sql.py` | `7a9587b6d4c7caa66474d82fbb22b8dc52ae1855` |
+| `tests/test_synthetic.py` | `8ba6b7917c8d61b022d377998c5cc3a169622457` |
+| `tests/test_ui.py` | `ad895b4da756a3a548044ce2a8bd074ad85e9d4b` |
+| `tests/test_ui_views.py` | `0142cdf622a5b61ba5a7b60b002d9b28ca05c466` |
+| `tests/test_verification.py` | `400b52ea0d0fb1eda0b143185f41c755217287d2` |

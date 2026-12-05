@@ -269,6 +269,7 @@ element shows it in words ("status Proposed → Validated, by bob, 2026-11-13").
 |---|---|
 | every change in the tool | validation of the change, lock rules, identity, signed stamp |
 | `git commit` (hook) | `sg.py check --staged`: valid model, intact stamp, known signer, locks respected |
+| `git commit` in a code repository (hook of `install-hooks --code`) | `sg.py refs --check --staged`: the labels written in the staged files name elements that are not rejected or deprecated |
 | `git push` (hook) | `sg.py audit --push`: only the commits being pushed that the remote does not have yet |
 | any time | `sg.py audit` reports every commit of the history that broke a rule, even if hooks were skipped |
 | any time | `sg.py audit <from> <to>` checks only the commits from `<from>` to `<to>`, both included (`<to>` defaults to `HEAD`) |
@@ -292,6 +293,72 @@ whom you do not trust, protect the branch on the git server and review their cha
 An old finding that is already on the remote no longer blocks a push; `sg.py audit` still reports it.
 Hooks installed by version 0.2 or older check the whole history on every push: run `python sg.py install-hooks`
 once to update them.
+
+## References from code
+
+A test or a piece of code says which specification it serves with a line holding the marker `specgraph:` and labels (or full ids)
+of elements, separated by spaces or commas (ADR-046):
+
+```python
+def test_refund_needs_a_reason():
+    # specgraph: REQ-PAY-04 REQ-PAY-05
+```
+
+```js
+// specgraph: ADR-012
+```
+
+The marker counts wherever it is in a scanned file; no language is parsed. Reading stops at the first character that cannot be
+in a label, so `"""specgraph: REQ-PAY-04"""` and `<!-- specgraph: REQ-PAY-04 -->` work. A trailing `.` or `-` is dropped from a word.
+Write only labels after the marker: other words on that line are reported. A label with spaces or commas cannot be written
+there; use the element's id. Text without the marker (fixture data, examples) is never read as a reference.
+
+**Commands.** All of them read; none changes the model.
+
+| Command | What it does |
+|---|---|
+| `sg.py --file <model> refs --code <dir>` | summary: files scanned and skipped, references in tests and in code, elements mentioned, findings, and the model used |
+| `refs --code <dir> <label or id>` | `file:line  test` or `code` for each mention of one element |
+| `refs --code <dir> --check` | findings only; exit 1 when there is one, `ok` and exit 0 otherwise |
+| `refs --code <dir> --check --staged` | only the staged files, read from the Git index (not from disk); prints nothing when fine. For hooks |
+
+Findings: a word that names no element; a marker without labels; a mention of an element whose status is `rejected` or
+`deprecated`. The last line names the model used: its path and, when it is in Git, its commit, the date and whether it has
+uncommitted changes. Output is capped like `sql` (`--limit`, `--width`, `SPECGRAPH_SQL_LIMIT`, `SPECGRAPH_SQL_WIDTH`; 0 = no
+cap); the exit code counts every finding. Exit 2: a usage or settings error, or a model whose stamp is broken (code is not
+checked against an untrusted model).
+
+**Model and code apart.** The model is a path; it does not need to be in the code's repository. When your specifications live on
+their own branch, keep a checkout or worktree of that branch and name its model file. specgraph never fetches, pulls or pushes.
+A label that is missing in the model means: write the specification first, or your copy of the model is older than the code.
+Updating that copy is your step (or your CI's), not the tool's.
+
+**Settings.** `specgraph-refs.json` in the code folder; every key is optional and the flags win:
+
+```json
+{"model": "../specs/specmodel.json", "paths": ["src", "tests"], "tests": ["tests"], "exclude": ["**/generated/**"]}
+```
+
+`model` is relative to the settings file. `paths` (default `["."]`) are the files and folders scanned; a file under a `tests`
+path (default `["tests"]`) counts as a test, any other as code; `exclude` takes patterns like `**/generated/**`. Paths must stay
+inside the code folder. With the file present, `refs` needs neither `--file` nor `--code` when run in that folder. Without it and
+without `--code`, `refs` stops with a usage message. Always skipped: hidden folders (`.git`, `.venv`), `__pycache__`,
+`node_modules`, links (never followed), and files that are binary or over 1 MB (counted as skipped).
+
+**Hook.** `python sg.py install-hooks --code` in a code repository installs a pre-commit hook that runs `refs --check --staged`
+with the repository's `specgraph-refs.json`. It installs no merge drivers and touches no `.gitattributes`. In a repository that
+also holds a model, the same hook checks both. An existing hook that specgraph did not write is kept unless `--force`.
+
+**In the index.** A full `refs` (not `--staged`) writes the references into the model's index: `code_refs` (element, label,
+file, line, kind) and `code_refs_source` (which folder, which commit, when). So `sql` answers questions such as *which
+implemented requirement is mentioned in no test*:
+
+```
+sg.py sql "SELECT label, topic FROM elements WHERE stereotype = 'REQ' AND status = 'implemented'
+           AND id NOT IN (SELECT element FROM code_refs WHERE kind = 'test' AND element IS NOT NULL)"
+```
+
+The table is empty again after the index is rebuilt for a changed model, until `refs` runs again.
 
 ## Example model
 

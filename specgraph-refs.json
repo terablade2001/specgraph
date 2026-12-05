@@ -1,0 +1,5 @@
+{
+ "model": "specgraph-model.json",
+ "paths": ["specgraph", "sample", "tests", "sg.py"],
+ "tests": ["tests"]
+}

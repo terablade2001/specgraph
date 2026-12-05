@@ -53,6 +53,7 @@ def filled(ada):
 
 
 def test_agt01_index_lives_next_to_the_model_outside_git(ada, filled):
+    # specgraph: REQ-AGT-01
     info = I.build(ada.path)
     db = info["path"]
     assert db == os.path.abspath(os.path.join(os.path.dirname(ada.path), ".specgraph", "specmodel.json.db"))
@@ -67,6 +68,7 @@ def test_agt01_index_lives_next_to_the_model_outside_git(ada, filled):
 
 
 def test_agt01_index_holds_the_model(ada, filled):
+    # specgraph: REQ-AGT-01
     f = filled
     db = I.build(ada.path)["path"]
     m = ada.load()
@@ -95,6 +97,7 @@ def test_agt01_index_holds_the_model(ada, filled):
 
 
 def test_agt01_deleted_elements_are_not_indexed(ada, filled):
+    # specgraph: REQ-AGT-01
     do(ada, "element.delete", id=filled["r2"])
     db = I.build(ada.path)["path"]
     assert rows(db, "SELECT count(*) FROM elements WHERE id=?", filled["r2"]) == [(0,)]
@@ -102,12 +105,14 @@ def test_agt01_deleted_elements_are_not_indexed(ada, filled):
 
 
 def test_agt01_same_model_gives_the_same_index(ada, filled, tmp_path):
+    # specgraph: REQ-AGT-01
     a = dump(I.build(ada.path)["path"])
     b = dump(I.build(ada.path)["path"])
     assert a == b
 
 
 def test_agt01_hand_edited_model_is_indexed_and_says_so(ada, filled):
+    # specgraph: REQ-AGT-01
     m = ada.load()
     m["elements"][filled["r2"]]["topic"] = "changed by hand"
     M.save(ada.path, m)
@@ -118,6 +123,7 @@ def test_agt01_hand_edited_model_is_indexed_and_says_so(ada, filled):
 
 
 def test_agt02_rebuilt_only_when_model_schema_or_tool_changed(ada, filled, monkeypatch):
+    # specgraph: REQ-AGT-02
     assert I.ensure(ada.path)["built"] is True
     assert I.ensure(ada.path)["built"] is False                     # nothing changed
     do(ada, "element.update", id=filled["r2"], status="approved")
@@ -132,6 +138,7 @@ def test_agt02_rebuilt_only_when_model_schema_or_tool_changed(ada, filled, monke
 
 
 def test_agt02_broken_or_foreign_index_file_is_replaced(ada, filled):
+    # specgraph: REQ-AGT-02
     db = I.index_path(ada.path)
     os.makedirs(os.path.dirname(db), exist_ok=True)
     with open(db, "wb") as fh:
@@ -141,6 +148,7 @@ def test_agt02_broken_or_foreign_index_file_is_replaced(ada, filled):
 
 
 def test_agt02_failed_build_keeps_the_old_index_and_leaves_no_temporary_file(ada, filled, monkeypatch):
+    # specgraph: REQ-AGT-02
     db = I.build(ada.path)["path"]
     do(ada, "element.update", id=filled["r2"], status="approved")
 
@@ -154,6 +162,7 @@ def test_agt02_failed_build_keeps_the_old_index_and_leaves_no_temporary_file(ada
 
 
 def test_agt02_reader_holding_the_old_index_never_sees_a_half_built_one(ada, filled):
+    # specgraph: REQ-AGT-02
     db = I.build(ada.path)["path"]
     reader = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
     try:
@@ -174,6 +183,7 @@ def test_agt02_reader_holding_the_old_index_never_sees_a_half_built_one(ada, fil
 
 
 def test_agt05_index_carries_configuration_with_descriptions(ada, filled):
+    # specgraph: REQ-AGT-05
     db = I.build(ada.path)["path"]
     cfg = ada.load()["config"]
     st = dict((r[0], r[1:]) for r in rows(db, "SELECT key, label, description, label_prefix, retired "
@@ -197,6 +207,7 @@ def test_agt05_index_carries_configuration_with_descriptions(ada, filled):
 
 
 def test_agt05_index_describes_every_table_and_column(ada, filled):
+    # specgraph: REQ-AGT-05
     db = I.build(ada.path)["path"]
     doc = set(rows(db, 'SELECT "table", "column" FROM columns_doc'))
     meanings = rows(db, "SELECT meaning FROM columns_doc")
@@ -209,6 +220,7 @@ def test_agt05_index_describes_every_table_and_column(ada, filled):
 
 
 def test_agt06_full_text_search_when_available(ada, filled):
+    # specgraph: REQ-AGT-06
     if I.fts_mode() == "none":
         pytest.skip("this Python's SQLite has no FTS5")
     db = I.build(ada.path)["path"]
@@ -220,6 +232,7 @@ def test_agt06_full_text_search_when_available(ada, filled):
 
 
 def test_agt06_index_is_built_without_full_text_search(ada, filled, monkeypatch):
+    # specgraph: REQ-AGT-06
     monkeypatch.setattr(I, "fts_mode", lambda: "none")
     db = I.build(ada.path)["path"]
     assert rows(db, "SELECT value FROM meta WHERE key='fts'") == [("none",)]
@@ -228,6 +241,7 @@ def test_agt06_index_is_built_without_full_text_search(ada, filled, monkeypatch)
 
 
 def test_agt01_index_command(ada, filled):
+    # specgraph: REQ-AGT-01
     p = subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), "sg.py"), "--file", ada.path, "index"],
                        capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0, p.stderr
@@ -239,6 +253,7 @@ def test_agt01_index_command(ada, filled):
 # -- security review of 0.4.0 -------------------------------------------------------------------------------
 
 def test_sec_index_tracked_by_git_or_linked_is_not_used(ada, filled, repo):
+    # specgraph: REQ-AGT-01
     from conftest import git
     db = I.build(ada.path)["path"]
     git(repo, "add", "-f", os.path.relpath(db, str(repo)))          # someone commits an index
@@ -253,6 +268,7 @@ def test_sec_index_tracked_by_git_or_linked_is_not_used(ada, filled, repo):
 
 
 def test_sec_index_in_a_folder_with_special_characters(tmp_path, keys):
+    # specgraph: REQ-AGT-01
     from specgraph.store import Store
     d = tmp_path / "a#b%20c d"
     d.mkdir()

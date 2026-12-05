@@ -1,7 +1,7 @@
 # Requirement → test
 
 `core` = tests/test_core.py, `integ` = tests/test_integrity.py, `changes` = tests/test_changes.py,
-`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `models` = tests/test_models.py, `inner` = tests/test_inner.py, `ui` = tests/test_ui.py and `views` = tests/test_ui_views.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
+`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `models` = tests/test_models.py, `inner` = tests/test_inner.py, `refs` = tests/test_refs.py, `ui` = tests/test_ui.py and `views` = tests/test_ui_views.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
 
 | Requirement | Covered by |
 |---|---|
@@ -78,6 +78,13 @@
 | AIL-11 | ai_view `test_ail11_*` (mark of the file; labels, signer, model; every reason for stale, same elements as `ai todo`; totals as `ai status`; rules and findings; nothing written, token needed; browser: the tab, read once, kept, refreshed; typed text saved when switching) |
 | AIL-12 | ai_view `test_ail12_*` (the elements of `v_concepts`, stale marked; retired concepts; browser: search, fading, end) |
 | AIL-13 | ai_view `test_ail13_*` (no file; unreadable and damaged files; hand-edited; tab comes and goes; very long words) |
+| REF-01 | refs `test_ref01_*` (markers in Python, JS and Markdown with a label and an id; fixture text without the marker; one element's mentions; read only through the index; a full scan of this repository within 5 s). Every test function of this repository carries a marker line, checked by `refs --check` |
+| REF-02 | refs `test_ref02_*` (clean code passes; unknown, deprecated, rejected, other words and an empty marker found, the model's path and commit named; broken stamp refused; usage error) |
+| REF-03 | refs `test_ref03_*` (only staged changes, the staged text wins over the disk, the index is not written; outside git refused) |
+| REF-04 | refs `test_ref04_*` (settings file, flags win; 5 wrong settings and non-JSON refused; hidden, excluded, linked, binary and large files skipped; no git network command, no remote) |
+| REF-05 | refs `test_ref05_*` (50 lines and "+N more", `--limit 0`, `SPECGRAPH_SQL_LIMIT`, `--width`; exit code counts all) |
+| REF-06 | refs `test_ref06_*` (`code_refs` rows, NULL element for an unknown label, source folder and commit; `sql` and `--schema`) |
+| REF-07 | refs `test_ref07_*` (alone in a code repository: a bad commit is refused and a good one passes; beside the model hook and kept by `install-hooks --force`; a foreign hook is kept) |
 | AIL-08 | ai `test_ail08_*` (one log line per operation with reason, confidence, model, stamp) |
 | SRC-01, SRC-02, SRC-05 | core `test_src01_02_05_*`; ui |
 | SRC-03, SRC-04 | ui |

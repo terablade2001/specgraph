@@ -20,6 +20,7 @@ def content(m):
 
 
 def test_eval_synthetic_model_is_reproducible(tmp_path, keys):
+    # specgraph: NS-SAMPLE
     import build_synthetic as B
     a, fa = B.build(str(tmp_path / "a"), 300, seed=7, key=keys["ada"])
     b, fb = B.build(str(tmp_path / "b"), 300, seed=7, key=keys["ada"])
@@ -33,6 +34,7 @@ def test_eval_synthetic_model_is_reproducible(tmp_path, keys):
 
 
 def test_eval_synthetic_topics_are_unique_and_hidden_concepts_avoid_their_words(tmp_path, keys):
+    # specgraph: NS-SAMPLE
     """Phase 6b: no " (2)" topics (Q11 has only the planted pairs); hidden plants never use the concept's words;
     duplicates copy only plain requirements."""
     import re
@@ -53,6 +55,7 @@ def test_eval_synthetic_topics_are_unique_and_hidden_concepts_avoid_their_words(
 
 
 def test_eval_synthetic_ids_do_not_leak(tmp_path, keys):
+    # specgraph: NS-SAMPLE
     """After a build the tool makes random ids again (the seeded ids are only for the build)."""
     import build_synthetic as B
     import specgraph.ops as O
