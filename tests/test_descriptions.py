@@ -9,10 +9,12 @@ KINDS = ("stereotypes", "statuses", "linkTypes")
 
 
 def test_cfg09_format_version_3_reads_older_files():
+    # specgraph: REQ-CFG-09
     assert FORMAT_VERSION == 3 and READABLE_VERSIONS == (1, 2, 3)
 
 
 def test_cfg09_defaults_ship_a_description_for_every_type(ada):
+    # specgraph: REQ-CFG-09
     m = ada.load()
     assert m["formatVersion"] == 3
     for kind in KINDS:
@@ -22,6 +24,7 @@ def test_cfg09_defaults_ship_a_description_for_every_type(ada):
 
 
 def test_cfg09_new_entry_gets_an_empty_description_and_keeps_a_given_one(ada):
+    # specgraph: REQ-CFG-09
     k1 = do(ada, "config.put", kind="statuses", value={"label": "Parked", "color": "#000000"})
     k2 = do(ada, "config.put", kind="linkTypes", value={
         "label": "verifies", "lineStyle": "dashed", "color": "#6d28d9", "sourceArrow": "none",
@@ -36,6 +39,7 @@ def test_cfg09_new_entry_gets_an_empty_description_and_keeps_a_given_one(ada):
 
 
 def test_cfg09_description_must_be_text_of_at_most_2000_characters(ada):
+    # specgraph: REQ-CFG-09
     do(ada, "config.put", kind="statuses", key="approved", value={"description": "x" * 2000})
     for bad in ("x" * 2001, 5, None, ["a"]):
         with pytest.raises(StoreError, match="description"):
@@ -46,6 +50,7 @@ def test_cfg09_description_must_be_text_of_at_most_2000_characters(ada):
 
 
 def test_cfg09_version2_file_is_read_and_upgraded_on_first_change(ada, keys):
+    # specgraph: REQ-CFG-09
     m = ada.load()
     for kind in KINDS:
         for entry in m["config"][kind].values():
@@ -69,6 +74,7 @@ def _cfg(**entries):
 
 
 def test_cfg09_merge_of_an_upgraded_and_an_old_side_has_no_conflict():
+    # specgraph: REQ-CFG-09
     base = _cfg(open={"label": "Open"}, done={"label": "Done"})
     ours = _cfg(open={"label": "Open", "description": "Being worked on"}, done={"label": "Done", "description": ""})
     ours["formatVersion"] = 3

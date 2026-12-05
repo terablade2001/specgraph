@@ -14,8 +14,8 @@ from datetime import datetime, timezone
 from . import VERSION
 from . import ai as AI, model as M, query as Q, rules, stamp as S, validate as V
 
-SCHEMA_VERSION = 6       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10); 5: diagram_diagrams;
-                         # 6: config_coverage_rules.fields (ADR-045)
+SCHEMA_VERSION = 7       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10); 5: diagram_diagrams;
+                         # 6: config_coverage_rules.fields (ADR-045); 7: code_refs (ADR-046)
 LENGTH_LIMIT = 10_000_000   # largest text or blob a query may build (bytes); Python 3.11+ only
 SWAP_WAIT = 2.0        # seconds to retry the swap while another process holds the old index (Windows)
 
@@ -133,6 +133,17 @@ DOC = [
     ("coverage_violations", "rule", "rule key, see config_coverage_rules.key"),
     ("coverage_violations", "element", "element id"),
     ("coverage_violations", "message", "the warning in words"),
+    ("code_refs", "", "references to elements written in code and tests after the specgraph marker (ADR-046); "
+                      "filled by `sg.py refs`, empty until it runs and after the index is rebuilt; see code_refs_source"),
+    ("code_refs", "element", "element id; NULL when the word names no element"),
+    ("code_refs", "label", "the label or id as written in the file"),
+    ("code_refs", "file", "path of the file, relative to the code folder, with /"),
+    ("code_refs", "line", "line number, from 1"),
+    ("code_refs", "kind", "'test' (under a tests path of specgraph-refs.json) or 'code'"),
+    ("code_refs_source", "", "where code_refs came from: one row, written by the last full `sg.py refs`"),
+    ("code_refs_source", "code_dir", "the code folder that was scanned (absolute path)"),
+    ("code_refs_source", "commit", "HEAD of the code's git repository at that time; NULL outside git"),
+    ("code_refs_source", "scanned_at", "when (UTC, ISO 8601)"),
     ("columns_doc", "", "this description of every table and column"),
     ("columns_doc", "table", "table or view name"),
     ("columns_doc", "column", "column name; '' for the table itself"),
@@ -223,12 +234,15 @@ CREATE TABLE ai_labels (element TEXT, label TEXT, stale INTEGER, PRIMARY KEY (el
 CREATE INDEX ai_labels_label ON ai_labels(label, element);
 CREATE TABLE ai_findings (id TEXT PRIMARY KEY, kind TEXT, suggestion TEXT, stale INTEGER, by TEXT, at TEXT);
 CREATE TABLE ai_finding_elements (finding TEXT, element TEXT, quote TEXT);
+CREATE TABLE code_refs (element TEXT, label TEXT, file TEXT, line INTEGER, kind TEXT);
+CREATE TABLE code_refs_source (code_dir TEXT, "commit" TEXT, scanned_at TEXT);
 CREATE TABLE columns_doc ("table" TEXT, "column" TEXT, meaning TEXT, PRIMARY KEY ("table", "column"));
 CREATE INDEX links_source ON links(source);
 CREATE INDEX links_target ON links(target);
 CREATE INDEX links_type ON links(type);
 CREATE INDEX elements_stereotype_status ON elements(stereotype, status);
 CREATE INDEX element_fields_key ON element_fields(key, value);
+CREATE INDEX code_refs_element ON code_refs(element);
 CREATE VIEW v_links AS
   SELECT l.id, l.type, l.label, t.traceable,
          l.source, s.label AS source_label, s.stereotype AS source_stereotype, s.status AS source_status,

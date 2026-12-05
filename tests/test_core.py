@@ -27,6 +27,7 @@ def base(ada):
 # --- storage ---------------------------------------------------------------
 
 def test_sto01_02_single_file_and_no_per_item_files(ada, base, repo):
+    # specgraph: REQ-STO-01 REQ-STO-02
     """REQ-STO-01/02: one JSON file; organizing changes content only."""
     before = sorted(p for p in os.listdir(repo) if p != ".git")
     g = do(ada, "folder.create", name="Archive")
@@ -37,6 +38,7 @@ def test_sto01_02_single_file_and_no_per_item_files(ada, base, repo):
 
 
 def test_sto03_stable_serialization_and_small_diff(ada, base):
+    # specgraph: REQ-STO-03
     """REQ-STO-03: unchanged model serializes identically; one field = small diff."""
     text1 = open(ada.path, encoding="utf-8").read()
     assert M.canonical(json.loads(text1)) == text1
@@ -51,6 +53,7 @@ def test_sto03_stable_serialization_and_small_diff(ada, base):
 
 
 def test_sto07_no_silent_overwrite_of_outside_change(ada, bob, base):
+    # specgraph: REQ-STO-07
     """REQ-STO-07: a session holding an old view is told to reload, not overwritten."""
     seen = ada.load()["stamp"]["id"]
     do(bob, "element.update", id=base["r2"], topic="Changed by Bob meanwhile")
@@ -61,6 +64,7 @@ def test_sto07_no_silent_overwrite_of_outside_change(ada, bob, base):
 
 
 def test_sto05_the_tool_works_on_any_branch(ada, base, repo):
+    # specgraph: REQ-STO-05
     """REQ-STO-05 (ADR-024): no branch rule; a `settings.branch` written by version 0.1 is ignored."""
     from conftest import git, commit
     from specgraph import audit as A, ops as O, stamp as S
@@ -81,6 +85,7 @@ def test_sto05_the_tool_works_on_any_branch(ada, base, repo):
 # --- elements --------------------------------------------------------------
 
 def test_elm01_02_04_element_fields_id_and_label(ada, base):
+    # specgraph: REQ-ELM-01 REQ-ELM-02 REQ-ELM-04
     """REQ-ELM-01/02/04: stereotype, topic, notes, status, auto id, unique label."""
     m = ada.load()
     el = m["elements"][base["r1"]]
@@ -95,6 +100,7 @@ def test_elm01_02_04_element_fields_id_and_label(ada, base):
 
 
 def test_elm02_label_grows_when_the_short_id_is_taken():
+    # specgraph: REQ-ELM-02
     """ADR-023: a clash of the first 8 id characters is resolved by taking more characters."""
     from specgraph import ops as O
     eid = "3d6e7863-98c3-4dce-8141-c844f7bb20eb"
@@ -107,6 +113,7 @@ def test_elm02_label_grows_when_the_short_id_is_taken():
 
 
 def test_elm07_type_change_gives_a_new_label(ada, base):
+    # specgraph: REQ-ELM-07
     """REQ-ELM-07 (ADR-026): changing the type replaces the label by a generated one for the new type,
     also a hand-typed one; a label passed in the same change wins."""
     short = base["a1"].replace("-", "")[:8]
@@ -125,11 +132,13 @@ def test_elm07_type_change_gives_a_new_label(ada, base):
     assert label() == "REQ-777"                                           # no type change: the label stays
 
 def test_elm03_ids_unique_across_parallel_creation():
+    # specgraph: REQ-ELM-03
     """REQ-ELM-03: random 122-bit ids need no coordination."""
     assert len({M.new_id() for _ in range(20000)}) == 20000
 
 
 def test_elm05_dgm03_one_element_many_diagrams(ada, base):
+    # specgraph: REQ-DGM-01 REQ-DGM-03 REQ-ELM-05
     """REQ-ELM-05, REQ-DGM-01/03: element exists once; each diagram has its own layout."""
     do(ada, "diagram.place", diagram=base["d1"], element=base["r1"], x=10, y=10)
     do(ada, "diagram.place", diagram=base["d2"], element=base["r1"], x=300, y=200, w=220, h=120)
@@ -142,6 +151,7 @@ def test_elm05_dgm03_one_element_many_diagrams(ada, base):
 
 
 def test_elm06_remove_from_diagram_vs_delete(ada, base):
+    # specgraph: REQ-ELM-06
     """REQ-ELM-06: removing from a diagram keeps the element; delete shows usage and cascades."""
     do(ada, "diagram.place", diagram=base["d1"], element=base["r1"], x=0, y=0)
     do(ada, "diagram.place", diagram=base["d2"], element=base["r1"], x=0, y=0)
@@ -158,6 +168,7 @@ def test_elm06_remove_from_diagram_vs_delete(ada, base):
 
 
 def test_cli_delete_requires_confirmation(ada, base, capsys, monkeypatch, only_key):
+    # specgraph: ADR-019 REQ-CMD-01 REQ-ELM-06
     """REQ-ELM-06 for agents: element.delete without --yes shows usage and changes nothing."""
     from specgraph.cli import main
     only_key(ada.key())
@@ -171,6 +182,7 @@ def test_cli_delete_requires_confirmation(ada, base, capsys, monkeypatch, only_k
 # --- folders ---------------------------------------------------------------
 
 def test_fld01_02_folder_tree(ada, base):
+    # specgraph: REQ-FLD-01 REQ-FLD-02
     """REQ-FLD-01/02: create, rename, move folders; move elements and diagrams."""
     sub = do(ada, "folder.create", name="Sub", parent=base["F"])
     do(ada, "folder.update", id=sub, name="Numbering")
@@ -189,6 +201,7 @@ def test_fld01_02_folder_tree(ada, base):
 # --- links and diagrams ----------------------------------------------------
 
 def test_lnk01_02_03_typed_links_in_model(ada, base):
+    # specgraph: REQ-LNK-01 REQ-LNK-02 REQ-LNK-03
     """REQ-LNK-01/02/03: typed, owned by the model; stereotype limits only where the user sets them."""
     lid = do(ada, "link.create", type="implements", source=base["a1"], target=base["r1"])
     m = ada.load()
@@ -208,6 +221,7 @@ def test_lnk01_02_03_typed_links_in_model(ada, base):
 
 
 def test_dgm04_routing_per_diagram(ada, base):
+    # specgraph: REQ-DGM-04
     """REQ-DGM-04: straight / auto / user-defined, overridable per diagram."""
     lid = do(ada, "link.create", type="depends_on", source=base["r2"], target=base["r1"])
     for d in ("d1", "d2"):
@@ -228,6 +242,7 @@ def test_dgm04_routing_per_diagram(ada, base):
 # --- configuration ---------------------------------------------------------
 
 def test_cfg01_new_entries_without_code(ada, base):
+    # specgraph: REQ-CFG-01 REQ-CFG-02 REQ-CFG-05
     """REQ-CFG-01/02/03/05: add stereotype, status and link type through the tool."""
     st = do(ada, "config.put", kind="stereotypes", value={"label": "Test case", "fill": "#eeeeff",
             "border": "#333399", "icon": "T", "shape": "rect"})
@@ -245,6 +260,7 @@ def test_cfg01_new_entries_without_code(ada, base):
 
 
 def test_cfg04_custom_fields_validated(ada, base):
+    # specgraph: REQ-CFG-04
     """REQ-CFG-04: typed custom fields per stereotype."""
     do(ada, "element.update", id=base["r1"], fields={"priority": "Must", "owner": "Ann"})
     assert ada.load()["elements"][base["r1"]]["fields"] == {"priority": "Must", "owner": "Ann"}
@@ -262,6 +278,7 @@ def test_cfg04_custom_fields_validated(ada, base):
 
 
 def test_cfg03_statuses_per_stereotype(ada, base):
+    # specgraph: REQ-CFG-03
     """REQ-CFG-03: which statuses a stereotype allows is configurable."""
     do(ada, "config.put", kind="stereotypes", key="RISK", value={"statuses": ["proposed", "approved"]})
     do(ada, "element.update", id=base["k1"], status="approved")
@@ -270,6 +287,7 @@ def test_cfg03_statuses_per_stereotype(ada, base):
 
 
 def test_cfg06_rename_label_keeps_data(ada, base):
+    # specgraph: REQ-CFG-06
     """REQ-CFG-06: data refers to stable keys, not display labels."""
     do(ada, "config.put", kind="stereotypes", key="REQ", value={"label": "Requirement"})
     do(ada, "config.put", kind="statuses", key="proposed", value={"label": "Draft"})
@@ -278,6 +296,7 @@ def test_cfg06_rename_label_keeps_data(ada, base):
 
 
 def test_cfg07_in_use_not_deletable_but_retirable(ada, base):
+    # specgraph: REQ-CFG-07
     """REQ-CFG-07."""
     with pytest.raises(StoreError):
         do(ada, "config.delete", kind="stereotypes", key="REQ")
@@ -291,6 +310,7 @@ def test_cfg07_in_use_not_deletable_but_retirable(ada, base):
 
 
 def test_cfg08_initial_configuration(ada):
+    # specgraph: REQ-CFG-08
     """REQ-CFG-08: the initial stereotypes and the association link type, each stereotype with its own visuals."""
     cfg = ada.load()["config"]
     expected = {"ADR", "REQ", "NAMESPACE", "RISK", "ISSUE", "B-REQ", "U-REQ", "CONSTRAINT",
@@ -310,6 +330,7 @@ def test_cfg08_initial_configuration(ada):
 # --- search ----------------------------------------------------------------
 
 def test_src01_02_05_search(ada, base):
+    # specgraph: REQ-SRC-01 REQ-SRC-02 REQ-SRC-05
     """REQ-SRC-01/02/05: by id (prefix), label, text; diagrams listed; unused list."""
     do(ada, "diagram.place", diagram=base["d1"], element=base["r2"], x=0, y=0)
     do(ada, "diagram.place", diagram=base["d2"], element=base["r2"], x=0, y=0)
@@ -329,6 +350,7 @@ def test_src01_02_05_search(ada, base):
 # --- traceability ----------------------------------------------------------
 
 def test_trc01_02_03_trace_follows_model(ada, base):
+    # specgraph: REQ-TRC-01 REQ-TRC-02 REQ-TRC-03 REQ-TRC-04
     """REQ-TRC-01/02/03: multi-level, model-based, per-type opt-out."""
     do(ada, "link.create", type="implements", source=base["a1"], target=base["r2"])
     do(ada, "link.create", type="refines", source=base["r2"], target=base["r1"])
@@ -345,6 +367,7 @@ def test_trc01_02_03_trace_follows_model(ada, base):
 
 
 def test_trc04_matrix(ada, base):
+    # specgraph: REQ-TRC-04
     """REQ-TRC-04: stereotype x stereotype matrix for chosen link types."""
     do(ada, "link.create", type="implements", source=base["a1"], target=base["r2"])
     m = ada.load()
@@ -355,6 +378,7 @@ def test_trc04_matrix(ada, base):
 
 
 def test_trc05_coverage_rules(ada, base):
+    # specgraph: REQ-TRC-05
     """REQ-TRC-05: configurable coverage rule, violations reported."""
     do(ada, "config.put", kind="coverageRules", value={
         "description": "every approved REQ must be implemented by an ADR", "stereotype": "REQ",
@@ -369,6 +393,7 @@ def test_trc05_coverage_rules(ada, base):
 # --- validation ------------------------------------------------------------
 
 def test_int04_validation_reports_problems(ada, base):
+    # specgraph: REQ-INT-04
     """REQ-INT-04: structure, references and configuration rules."""
     m = ada.load()
     assert V.validate(m) == []
@@ -383,6 +408,7 @@ def test_int04_validation_reports_problems(ada, base):
 
 
 def test_batch_ops_are_atomic(ada, base):
+    # specgraph: REQ-CMD-01 REQ-STO-08
     """A failing batch changes nothing; $N refers to earlier results."""
     before = open(ada.path, encoding="utf-8").read()
     with pytest.raises(StoreError):

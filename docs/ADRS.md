@@ -970,3 +970,84 @@ rules, and works with `--user`; a filter matches, misses, `null` for a missing f
 text field, an unknown field or a wrong value is refused; removing an option or field a rule uses is refused and names the rule;
 changing the rule's type is refused; the index column and its violations equal `validate`; the editor shows and saves the filter;
 a rule with `fields` read through the code path of an older reader (unknown key kept by `config.put` and the merge).
+
+## ADR-046 — `sg.py refs`: labels written in code and tests, checked against a model given apart  · stakes: medium · **approved by the owner 2026-12-05**
+**Context.** Owner's plan (2026-12-02, phase E). The model says what is wanted and, since 0.7.0, how each requirement is
+proven, but nothing connects it to the code: a test can disappear, a requirement can be deprecated while code still claims
+it, and nobody is told. In the owner's real setup the model and the code do not share a checkout: the model lives on its own
+branch and folder, the code is developed elsewhere, and an agent may have no network. This project's own tests also hold
+label-shaped fixture data (`REQ-002`, `TEST-E2E`, `CON-001`) that are not labels of this model.
+**Options.** Where the check runs: (a) on the model side (`validate`, `check`); (b) on the code side, with the model given.
+The model side never sees the code, so (a) cannot work for separate checkouts. What counts as a reference: (c) any text shaped
+like a label (prefix from the model's types); (d) only labels after a fixed marker. (c) reports fixture data and ordinary
+text as unknown labels (RISK-NOISE in the plan), needs longest-prefix matching (`B-REQ-1` holds `REQ-1`) and an ignore
+mechanism; (d) has none of that and works in any language. Marker: (e) `spec:`; (f) `specgraph:`. `spec: str` is ordinary
+Python, so (e) would find markers that are not; (f) is unambiguous and says which tool reads it. Model source: (g) a path;
+(h) a path or a Git ref (`<ref>:<path>`, phase D). (h) needs a second way of loading and a cache keyed by commit; deferred
+with phase D. Generated coverage document (`--coverage-md`): kept out, a generated file in the repository is out of scope
+(CLAUDE.md) and `sql` answers the same question. `--json`: kept out, `sql` on the table below covers it.
+**Decision.** (b), (d), (f), (g).
+1. **The marker.** A reference is the text `specgraph:` followed, on the same line, by one or more labels separated by spaces or
+   commas: `# specgraph: REQ-CFG-10 REQ-TRC-06`, or in a docstring, a `//` or a `<!-- -->` comment. Reading stops at the first
+   character that cannot be in a label (letters, digits, `-`, `_`, `.`), so `"""specgraph: REQ-CFG-10"""` works. A word starts
+   with a letter or digit (so `-->` ends the list) and loses a trailing `.` or `-`. Each word must be
+   the label or the full id of an element. One marker per line. Labels with spaces or commas cannot be written there; use the id.
+   No language is parsed: a marker counts wherever it is in a scanned file.
+2. **Commands** (read-only; never write the model):
+   - `sg.py --file <model> refs --code <dir>`: one summary: files scanned, markers, elements mentioned (in tests, in code),
+     findings, and the model used.
+   - `refs <label | id>`: file:line and test or code, for one element.
+   - `refs --check`: findings only; exit 1 when there is one. `refs --check --staged`: only the staged files of the code
+     repository, read from the Git index (`git show :path`), not from disk.
+   - Exit 2 for usage errors, a missing code tree, or a model whose stamp is **broken** (code is not checked against an
+     untrusted model). A stamp that cannot be checked (no `ssh-keygen`) is reported as by other read commands, without failing.
+3. **Findings** (all are errors): a word after the marker that names no element; a marker with no labels; a reference to an
+   element whose status is `rejected` or `deprecated`. The output names the model used once, in its last line: its path and, when
+   it is in Git, the commit and date, and whether it has uncommitted changes. An unknown label says: *"names no element in the
+   model: write the specification first, or the model copy is older than the code."* It suggests no command (the caller may not
+   be allowed to fetch).
+4. **Settings live with the code**: `specgraph-refs.json` in the code root (or in `--code`), every key optional, flags override it:
+   `{"model": "<path, relative to this file>", "paths": ["src"], "tests": ["tests"], "exclude": ["**/generated/**"]}`.
+   `paths` default `["."]`, `tests` `["tests"]`; a file under a `tests` path is a test reference, any other is code. Model order: `--file`, then this
+   file, then `SPECGRAPH_FILE`, then the default. Without `--code` and without the file, `refs` stops with a usage error, so a
+   project that does not use it notices nothing.
+5. **Scanning limits.** Standard library only (`os.walk`, `fnmatch`, `re`). Only the configured paths; links are never followed;
+   hidden folders (`.git`, `.venv`), `__pycache__` and `node_modules` are always skipped; files with a NUL byte in the first
+   8 KB or over 1 MB are skipped and counted. No network and no Git network operation, in any form: Git is used only for
+   `diff --cached`, `show :path`, `rev-parse`, `log -1` and `status --porcelain`.
+6. **Output is small** (ADR-032): the same caps as `sql` (`--limit`, `--width`, `SPECGRAPH_SQL_LIMIT`/`_WIDTH`, default 50 lines of 200
+   characters, 0 = no cap) for `--check` and `refs <label>`, with a last line *"+N more: sg.py sql on code_refs"*. The exit code
+   counts all findings, not only those printed.
+7. **Index.** A full `refs` (not `--staged`) writes the table `code_refs(element, label, file, line, kind)` (kind `test` or
+   `code`; element NULL for an unknown label) and one row in `code_refs_source(code_dir, commit, scanned_at)`, so `sql` can answer
+   *"which implemented REQ is mentioned in no test"*. Derived, never a source of truth; a rebuild of the index for a changed model
+   empties it until `refs` runs again. Index schema version 7.
+8. **`install-hooks --code`** installs, in a code repository, a pre-commit hook that runs `refs --check --staged` with the
+   repository's `specgraph-refs.json`; no merge drivers and no `.gitattributes` lines (there is no model there). In a repository
+   that also holds a model, the same hook keeps its `check --staged` line and gains the refs line. The model's own hooks never run
+   `refs`.
+9. **No format change** (version 3): nothing is added to the model; the settings file belongs to the code.
+**Consequences.** A project can say in its code which specification each test or piece of code serves, and its commit hook stops
+a reference to a missing, rejected or deprecated element. A renamed label leaves stale markers: `refs --check` finds them but
+nothing prevents them (RISK-14). Not part of it: models from a Git ref (phase D), rules satisfied by references (phase F),
+`--coverage-md`, `--json`, parsing of languages, rewriting code.
+**This project's model and code.** An ops file first: the 33 `verifies` links without a label get the names of the test functions
+that check their target. Then every test function gets `# specgraph: <labels>` as its first body line, generated from the `verifies`
+link labels and the `test_xxxNN_` names and reviewed by hand; a test that serves no requirement gets none. `specgraph-refs.json`
+at the root: model `specgraph-model.json`, paths `specgraph`, `sg.py`, `sample`, `tests`; tests `tests` (not `docs`, which quotes
+markers in examples). This repository's pre-commit hook gains `refs --check --staged`. CON-TEST notes say it is now checked.
+`docs/REQUIREMENTS-COVERAGE.md` stays as it is.
+**Requirements.** New U-REQ-10 *As a developer I see which code and tests belong to a specification, and I am told when they
+drift apart* (refines B-REQ-1); FEAT-REF *References from code and tests to the model* (refines U-REQ-10); REQ-REF-01 (`refs` finds
+markers in a code tree given apart from the model), REQ-REF-02 (`--check` fails on an unknown, rejected or deprecated reference and
+names the model used), REQ-REF-03 (`--staged` reads only staged files from the Git index), REQ-REF-04 (`specgraph-refs.json` and the
+scanning limits), REQ-REF-05 (capped output; exit code counts everything), REQ-REF-06 (`code_refs` in the index with its source),
+REQ-REF-07 (`install-hooks --code`); RISK-14 *a renamed label leaves stale references in code* (detected, not prevented); TEST-REFS
+verifies the REQ-REF requirements; this ADR implements them. **Tests first,** on a fixture with the model and the code in **separate
+Git repositories**: markers in Python, JS and Markdown; a docstring and comma-separated labels; an id instead of a label; fixture text
+without a marker is ignored; unknown, rejected, deprecated and empty markers found, with the model's path, commit and date in the
+message; `--staged` sees a staged change and not an unstaged one; `--code` and `specgraph-refs.json`, flags override it; excluded,
+hidden, linked, binary and large files skipped; caps with the "+N more" line and an exit code counting all; `code_refs` and its
+source row equal the scan; `refs` reads the model only through the store and the index, never with its own JSON parse; a broken
+stamp gives exit 2; no network or Git network command is run (no remote configured); `install-hooks --code` alone and beside the
+model hook; a time budget for a full scan of this repository.

@@ -649,6 +649,12 @@
      "x": 980,
      "y": 300
     },
+    "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f": {
+     "h": 80,
+     "w": 280,
+     "x": 20,
+     "y": 580
+    },
     "aa45fda2-ecb3-4131-98c0-7723813ed172": {
      "h": 80,
      "w": 280,
@@ -1879,6 +1885,79 @@
     }
    }
   },
+  "51f3d6e4-27f7-4f3d-b756-e60226ae5bc6": {
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "links": {},
+   "name": "References from code",
+   "nodes": {
+    "1f50cd7e-589b-40d6-ae30-0bd8790237d5": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 620
+    },
+    "268e6f59-91a1-4940-9559-0b6aae3856e6": {
+     "h": 80,
+     "w": 260,
+     "x": 980,
+     "y": 300
+    },
+    "2d975b90-5253-4afb-8676-f79c0e8a470a": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 380
+    },
+    "54df5d1b-bc68-4686-977b-d5200337e620": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 740
+    },
+    "608a66bf-f12e-4987-9eaf-fed3dac0ff39": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 340
+    },
+    "86069b5b-f2e6-4648-8bc9-76cbe74762bc": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 140
+    },
+    "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f": {
+     "h": 80,
+     "w": 260,
+     "x": 980,
+     "y": 460
+    },
+    "a6eda759-3978-446f-a6a2-bd540ffe9cf2": {
+     "h": 80,
+     "w": 260,
+     "x": 980,
+     "y": 600
+    },
+    "c3a9175f-1070-4d3e-be9e-a8130b5941c0": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 260
+    },
+    "d09a54d3-86a8-4cde-b464-d0714000989a": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 500
+    },
+    "ed98b1ae-dc7b-408d-93e3-17f08008f8d5": {
+     "h": 100,
+     "w": 300,
+     "x": 480,
+     "y": 20
+    }
+   }
+  },
   "5e12816b-d455-4596-be7c-52340e7bfeef": {
    "folder": "c2382ddc-f187-49de-bdd3-916cc4e70f61",
    "links": {
@@ -2586,6 +2665,12 @@
      "x": 20,
      "y": 340
     },
+    "268e6f59-91a1-4940-9559-0b6aae3856e6": {
+     "h": 80,
+     "w": 260,
+     "x": 20,
+     "y": 1600
+    },
     "3478d63c-45d0-4226-80a1-6b84c2ec94f7": {
      "h": 100,
      "w": 260,
@@ -2693,6 +2778,12 @@
      "w": 260,
      "x": 20,
      "y": 1160
+    },
+    "a0eca5a6-3b5c-4413-8b5b-68c83cec8b37": {
+     "h": 100,
+     "w": 280,
+     "x": 440,
+     "y": 1540
     },
     "b1dcac00-b42d-41cb-9b2d-0151548ee323": {
      "h": 100,
@@ -4059,6 +4150,12 @@
      "x": 20,
      "y": 620
     },
+    "2de72eeb-4e45-41a6-946a-61889eca6674": {
+     "h": 100,
+     "w": 280,
+     "x": 480,
+     "y": 1580
+    },
     "3211ccb5-483b-4648-94f3-87e18f6c8bb8": {
      "h": 100,
      "w": 260,
@@ -4082,6 +4179,12 @@
      "w": 260,
      "x": 20,
      "y": 1320
+    },
+    "608a66bf-f12e-4987-9eaf-fed3dac0ff39": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 1560
     },
     "720043de-244e-4ba0-9338-a38f06d364a1": {
      "h": 100,
@@ -4669,6 +4772,12 @@
      "x": 480,
      "y": 1300
     },
+    "a6eda759-3978-446f-a6a2-bd540ffe9cf2": {
+     "h": 80,
+     "w": 280,
+     "x": 20,
+     "y": 2020
+    },
     "a94c3679-c3cc-4bbc-9b57-09449f08e5c5": {
      "h": 80,
      "w": 260,
@@ -5208,6 +5317,12 @@
      "w": 260,
      "x": 900,
      "y": 1680
+    },
+    "a6eda759-3978-446f-a6a2-bd540ffe9cf2": {
+     "h": 100,
+     "w": 260,
+     "x": 20,
+     "y": 1000
     },
     "d35245ba-d600-4e1d-be15-9cae8d960638": {
      "h": 100,
@@ -5783,6 +5898,21 @@
    "stereotype": "RISK",
    "topic": "Other programs of the same user can read the editor's access token"
   },
+  "1f50cd7e-589b-40d6-ae30-0bd8790237d5": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "REQ-REF-06",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "Written by a full refs; code_refs_source holds the code folder, its HEAD and the time. Empty until refs runs again after a rebuild.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The references are in the index as code_refs, with the folder and commit they came from"
+  },
   "20b0bde5-42b1-4b16-9160-d2d7566db50c": {
    "fields": {
     "verification": "Test"
@@ -5884,6 +6014,19 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "A model can be viewed without a key"
+  },
+  "268e6f59-91a1-4940-9559-0b6aae3856e6": {
+   "fields": {},
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "FEAT-REF",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "A line with the marker specgraph: followed by labels says which specification a test or piece of code serves; sg.py refs checks them against a model given apart (ADR-046).",
+   "status": "implemented",
+   "stereotype": "FEAT",
+   "topic": "References from code and tests to the model"
   },
   "27170568-1ebb-47b3-b065-d84d7023ac25": {
    "fields": {
@@ -6004,6 +6147,34 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Commit check and audit verify the AI file"
+  },
+  "2d975b90-5253-4afb-8676-f79c0e8a470a": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "REQ-REF-04",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "Keys model, paths, tests, exclude; flags override them. Hidden folders, __pycache__ and node_modules are skipped; binary files and files over 1 MB are skipped and counted. Git is used only to read locally.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The settings of a code tree are in specgraph-refs.json; only its paths are read, no link is followed, nothing goes over the network"
+  },
+  "2de72eeb-4e45-41a6-946a-61889eca6674": {
+   "fields": {},
+   "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
+   "label": "RISK-14",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "refs --check finds them (unknown label) but nothing prevents them; the code must be changed with the label.",
+   "status": "open",
+   "stereotype": "RISK",
+   "topic": "A renamed label leaves stale references in code"
   },
   "2e16118e-9bf3-4a9d-a541-3540b15d11a5": {
    "fields": {
@@ -6675,6 +6846,21 @@
    "stereotype": "REQ",
    "topic": "A diagram can show other diagrams as boxes"
   },
+  "54df5d1b-bc68-4686-977b-d5200337e620": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "REQ-REF-07",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "No merge drivers and no .gitattributes lines; beside the model's own hook it adds one line, kept when the model's hooks are installed again.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "install-hooks --code adds the staged check to a code repository's commit hook"
+  },
   "591a51e9-aaa2-4e86-9f76-f5b7feb5407c": {
    "fields": {
     "approval": "awaiting owner's review",
@@ -6884,6 +7070,22 @@
    "status": "implemented",
    "stereotype": "TEST-INT",
    "topic": "The synthetic evaluation model is reproducible"
+  },
+  "608a66bf-f12e-4987-9eaf-fed3dac0ff39": {
+   "fields": {
+    "approval": "owner, 2026-12-05",
+    "stakes": "Medium"
+   },
+   "folder": "240c61b4-de8d-4dea-800e-7e41534afdfe",
+   "label": "ADR-046",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "Context. Owner's plan (2026-12-02, phase E). The model says what is wanted and, since 0.7.0, how each requirement is\nproven, but nothing connects it to the code: a test can disappear, a requirement can be deprecated while code still claims\nit, and nobody is told. In the owner's real setup the model and the code do not share a checkout: the model lives on its own\nbranch and folder, the code is developed elsewhere, and an agent may have no network. This project's own tests also hold\nlabel-shaped fixture data (REQ-002, TEST-E2E, CON-001) that are not labels of this model.\nOptions. Where the check runs: (a) on the model side (validate, check); (b) on the code side, with the model given.\nThe model side never sees the code, so (a) cannot work for separate checkouts. What counts as a reference: (c) any text shaped\nlike a label (prefix from the model's types); (d) only labels after a fixed marker. (c) reports fixture data and ordinary\ntext as unknown labels (RISK-NOISE in the plan), needs longest-prefix matching (B-REQ-1 holds REQ-1) and an ignore\nmechanism; (d) has none of that and works in any language. Marker: (e) spec:; (f) specgraph:. spec: str is ordinary\nPython, so (e) would find markers that are not; (f) is unambiguous and says which tool reads it. Model source: (g) a path;\n(h) a path or a Git ref (<ref>:<path>, phase D). (h) needs a second way of loading and a cache keyed by commit; deferred\nwith phase D. Generated coverage document (--coverage-md): kept out, a generated file in the repository is out of scope\n(CLAUDE.md) and sql answers the same question. --json: kept out, sql on the table below covers it.\nDecision. (b), (d), (f), (g).\n1. The marker. A reference is the text specgraph: followed, on the same line, by one or more labels separated by spaces or\n   commas: # specgraph: REQ-CFG-10 REQ-TRC-06, or in a docstring, a // or a <!-- --> comment. Reading stops at the first\n   character that cannot be in a label (letters, digits, -, _, .), so \"\"\"specgraph: REQ-CFG-10\"\"\" works. A word starts\n   with a letter or digit (so --> ends the list) and loses a trailing . or -. Each word must be\n   the label or the full id of an element. One marker per line. Labels with spaces or commas cannot be written there; use the id.\n   No language is parsed: a marker counts wherever it is in a scanned file.\n2. Commands (read-only; never write the model):\n   - sg.py --file <model> refs --code <dir>: one summary: files scanned, markers, elements mentioned (in tests, in code),\n     findings, and the model used.\n   - refs <label | id>: file:line and test or code, for one element.\n   - refs --check: findings only; exit 1 when there is one. refs --check --staged: only the staged files of the code\n     repository, read from the Git index (git show :path), not from disk.\n   - Exit 2 for usage errors, a missing code tree, or a model whose stamp is broken (code is not checked against an\n     untrusted model). A stamp that cannot be checked (no ssh-keygen) is reported as by other read commands, without failing.\n3. Findings (all are errors): a word after the marker that names no element; a marker with no labels; a reference to an\n   element whose status is rejected or deprecated. The output names the model used once, in its last line: its path and, when\n   it is in Git, the commit and date, and whether it has uncommitted changes. An unknown label says: *\"names no element in the\n   model: write the specification first, or the model copy is older than the code.\"* It suggests no command (the caller may not\n   be allowed to fetch).\n4. Settings live with the code: specgraph-refs.json in the code root (or in --code), every key optional, flags override it:\n   {\"model\": \"<path, relative to this file>\", \"paths\": [\"src\"], \"tests\": [\"tests\"], \"exclude\": [\"/generated/\"]}.\n   paths default [\".\"], tests [\"tests\"]; a file under a tests path is a test reference, any other is code. Model order: --file, then this\n   file, then SPECGRAPH_FILE, then the default. Without --code and without the file, refs stops with a usage error, so a\n   project that does not use it notices nothing.\n5. Scanning limits. Standard library only (os.walk, fnmatch, re). Only the configured paths; links are never followed;\n   hidden folders (.git, .venv), __pycache__ and node_modules are always skipped; files with a NUL byte in the first\n   8 KB or over 1 MB are skipped and counted. No network and no Git network operation, in any form: Git is used only for\n   diff --cached, show :path, rev-parse, log -1 and status --porcelain.\n6. Output is small (ADR-032): the same caps as sql (--limit, --width, SPECGRAPH_SQL_LIMIT/_WIDTH, default 50 lines of 200\n   characters, 0 = no cap) for --check and refs <label>, with a last line *\"+N more: sg.py sql on code_refs\"*. The exit code\n   counts all findings, not only those printed.\n7. Index. A full refs (not --staged) writes the table code_refs(element, label, file, line, kind) (kind test or\n   code; element NULL for an unknown label) and one row in code_refs_source(code_dir, commit, scanned_at), so sql can answer\n   *\"which implemented REQ is mentioned in no test\"*. Derived, never a source of truth; a rebuild of the index for a changed model\n   empties it until refs runs again. Index schema version 7.\n8. install-hooks --code installs, in a code repository, a pre-commit hook that runs refs --check --staged with the\n   repository's specgraph-refs.json; no merge drivers and no .gitattributes lines (there is no model there). In a repository\n   that also holds a model, the same hook keeps its check --staged line and gains the refs line. The model's own hooks never run\n   refs.\n9. No format change (version 3): nothing is added to the model; the settings file belongs to the code.\nConsequences. A project can say in its code which specification each test or piece of code serves, and its commit hook stops\na reference to a missing, rejected or deprecated element. A renamed label leaves stale markers: refs --check finds them but\nnothing prevents them (RISK-14). Not part of it: models from a Git ref (phase D), rules satisfied by references (phase F),\n--coverage-md, --json, parsing of languages, rewriting code.\nThis project's model and code. An ops file first: the 33 verifies links without a label get the names of the test functions\nthat check their target. Then every test function gets # specgraph: <labels> as its first body line, generated from the verifies\nlink labels and the test_xxxNN_ names and reviewed by hand; a test that serves no requirement gets none. specgraph-refs.json\nat the root: model specgraph-model.json, paths specgraph, sg.py, sample, tests; tests tests (not docs, which quotes\nmarkers in examples). This repository's pre-commit hook gains refs --check --staged. CON-TEST notes say it is now checked.\ndocs/REQUIREMENTS-COVERAGE.md stays as it is.\nRequirements. New U-REQ-10 *As a developer I see which code and tests belong to a specification, and I am told when they\ndrift apart* (refines B-REQ-1); FEAT-REF *References from code and tests to the model* (refines U-REQ-10); REQ-REF-01 (refs finds\nmarkers in a code tree given apart from the model), REQ-REF-02 (--check fails on an unknown, rejected or deprecated reference and\nnames the model used), REQ-REF-03 (--staged reads only staged files from the Git index), REQ-REF-04 (specgraph-refs.json and the\nscanning limits), REQ-REF-05 (capped output; exit code counts everything), REQ-REF-06 (code_refs in the index with its source),\nREQ-REF-07 (install-hooks --code); RISK-14 *a renamed label leaves stale references in code* (detected, not prevented); TEST-REFS\nverifies the REQ-REF requirements; this ADR implements them. Tests first, on a fixture with the model and the code in **separate\nGit repositories**: markers in Python, JS and Markdown; a docstring and comma-separated labels; an id instead of a label; fixture text\nwithout a marker is ignored; unknown, rejected, deprecated and empty markers found, with the model's path, commit and date in the\nmessage; --staged sees a staged change and not an unstaged one; --code and specgraph-refs.json, flags override it; excluded,\nhidden, linked, binary and large files skipped; caps with the \"+N more\" line and an exit code counting all; code_refs and its\nsource row equal the scan; refs reads the model only through the store and the index, never with its own JSON parse; a broken\nstamp gives exit 2; no network or Git network command is run (no remote configured); install-hooks --code alone and beside the\nmodel hook; a time budget for a full scan of this repository.",
+   "status": "implemented",
+   "stereotype": "ADR",
+   "topic": "sg.py refs: labels written in code and tests, checked against a model given apart"
   },
   "6155bdbb-7260-496a-9019-bdf1f2f5f688": {
    "fields": {
@@ -7444,6 +7646,21 @@
    "stereotype": "ADR",
    "topic": "Undo in the editor: N snapshots in the server's memory"
   },
+  "86069b5b-f2e6-4648-8bc9-76cbe74762bc": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "REQ-REF-02",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "Also a marker without labels. Exit 1 on a finding, exit 2 when the model's stamp is broken. The last line names the model: path, commit, date, uncommitted changes. An unknown label: write the specification first, or the model copy is older than the code.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "refs --check fails on a reference to a missing, rejected or deprecated element, and names the model it used"
+  },
   "8645c2f6-b46c-4136-ae39-a7a93dd59230": {
    "fields": {
     "verification": "Test"
@@ -7581,10 +7798,10 @@
    "folder": "a55c39c1-66bf-497f-ad41-fd752ff3942a",
    "label": "CON-TEST",
    "modified": {
-    "at": "2026-11-29T10:39:06Z",
+    "at": "2026-12-05T12:11:51Z",
     "by": "terablade2001"
    },
-   "notes": "For example test_cfg07_...",
+   "notes": "For example test_cfg07_... Since 0.8.0 (ADR-046) every test function also carries a marker line with the labels it verifies, and refs --check --staged in the pre-commit hook checks them.",
    "status": "approved",
    "stereotype": "CONSTRAINT",
    "topic": "Test first; tests are named after the requirement"
@@ -7893,6 +8110,21 @@
    "stereotype": "ADR",
    "topic": "Branch rule"
   },
+  "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f": {
+   "fields": {
+    "path": "tests/test_refs.py"
+   },
+   "folder": "d68cf326-3826-45b1-b375-b20906a44d10",
+   "label": "TEST-REFS",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "TEST-INT",
+   "topic": "References from code: markers, check, staged files, settings, caps, index and hook"
+  },
   "9b88bdfa-7812-48c9-adba-82600abf3ddf": {
    "fields": {
     "verification": "Test"
@@ -7981,6 +8213,19 @@
    "stereotype": "REQ",
    "topic": "Elements are sized automatically to show their whole text"
   },
+  "a0eca5a6-3b5c-4413-8b5b-68c83cec8b37": {
+   "fields": {},
+   "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
+   "label": "U-REQ-10",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "approved",
+   "stereotype": "U-REQ",
+   "topic": "As a developer I see which code and tests belong to a specification, and I am told when they drift apart"
+  },
   "a144dece-6c29-4902-856c-7a701b41fe31": {
    "fields": {},
    "folder": "a55c39c1-66bf-497f-ad41-fd752ff3942a",
@@ -8037,6 +8282,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "The audit checks the whole history or a range of commits"
+  },
+  "a6eda759-3978-446f-a6a2-bd540ffe9cf2": {
+   "fields": {
+    "path": "specgraph/refs.py"
+   },
+   "folder": "ac2a9476-00aa-4c20-9b4a-80f1005f9592",
+   "label": "NS-REFS",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "NAMESPACE",
+   "topic": "Finds and checks references from code and tests to the model"
   },
   "a78f687d-95e5-439a-a6dc-0c7a9fcc990d": {
    "fields": {},
@@ -8559,6 +8819,21 @@
    "stereotype": "REQ",
    "topic": "Labels, vocabulary, rules and findings change through one checked write path"
   },
+  "c3a9175f-1070-4d3e-be9e-a8130b5941c0": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "REQ-REF-03",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "For a code repository's pre-commit hook; quiet when there is nothing to say; never writes the index.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "refs --check --staged checks only the staged files, read from the Git index"
+  },
   "c4587606-ce61-4839-a2dc-79267506a334": {
    "fields": {
     "path": "tests/test_ui.py"
@@ -8836,6 +9111,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Statuses can be added and changed through the tool"
+  },
+  "d09a54d3-86a8-4cde-b464-d0714000989a": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "REQ-REF-05",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "--limit, --width, SPECGRAPH_SQL_LIMIT and SPECGRAPH_SQL_WIDTH; a last line says how many were left out.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The output of refs is capped like sql, and its exit code counts every finding"
   },
   "d194df46-8112-4eca-a9c2-0593d4459edd": {
    "fields": {},
@@ -9341,6 +9631,21 @@
    "stereotype": "NAMESPACE",
    "topic": "Identity and write path"
   },
+  "ed98b1ae-dc7b-408d-93e3-17f08008f8d5": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "REQ-REF-01",
+   "modified": {
+    "at": "2026-12-05T12:11:51Z",
+    "by": "terablade2001"
+   },
+   "notes": "The model is a path, read through its index; the code folder is given with --code or by specgraph-refs.json. Labels or full ids, separated by spaces or commas, in any language; text without the marker is never read as a reference. refs <label> lists file:line and test or code.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "sg.py refs finds the labels written after the marker in a code tree given apart from the model"
+  },
   "ee4fe0e6-955e-47bb-b874-6425eca790a6": {
    "fields": {
     "approval": "on owner's request or decision (see notes)",
@@ -9673,6 +9978,11 @@
    "order": 7,
    "parent": null
   },
+  "3cba97ec-10e7-4a94-8040-213ba843b473": {
+   "lock": null,
+   "name": "References from code",
+   "parent": "67dc99ed-e500-490c-b5b8-bb0d4de8943d"
+  },
   "4135976d-1a3b-4b8c-8c93-45723874dda3": {
    "lock": null,
    "name": "Identity, integrity and locks",
@@ -9881,12 +10191,6 @@
    "target": "93f76f92-6dd8-442d-a754-4947813cdbb1",
    "type": "refines"
   },
-  "020a609d-a93d-47a4-8fa7-3557590a8f69": {
-   "label": "",
-   "source": "7d27b0a8-14d6-4886-b0c1-c94533731c8e",
-   "target": "5d4f5aa0-098d-4d47-9f9a-1e221f475d49",
-   "type": "verifies"
-  },
   "021ffbc1-167b-409d-b7bd-ee4c2b2622a4": {
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
@@ -9965,6 +10269,12 @@
    "target": "2cd5c9fa-b303-46eb-a581-afca00a03bc8",
    "type": "implements"
   },
+  "0797d62a-e733-453f-9885-b81a76479681": {
+   "label": "",
+   "source": "e3d8ceb1-11d2-4642-aac6-f3990acd0366",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "documents"
+  },
   "07aad35d-2778-4810-864c-b709b522090b": {
    "label": "",
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
@@ -9990,13 +10300,13 @@
    "type": "uses"
   },
   "09536126-24c4-4f10-8d36-38814815a6ca": {
-   "label": "",
+   "label": "test_ail12_*",
    "source": "b922fdcb-1284-4c0f-82b9-c63348781539",
    "target": "9cbb8951-be91-4355-90c7-c98dd0ced405",
    "type": "verifies"
   },
   "09f28773-c820-418a-b982-401ca7b19355": {
-   "label": "",
+   "label": "test_trc06_*",
    "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
    "target": "59d384fb-b909-49a6-9216-5acd659a11ed",
    "type": "verifies"
@@ -10005,6 +10315,12 @@
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
    "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
+   "type": "implements"
+  },
+  "0aec8b18-f655-4634-8424-395b0f10ab9b": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "ed98b1ae-dc7b-408d-93e3-17f08008f8d5",
    "type": "implements"
   },
   "0b717e22-3fee-45dc-af71-e4401dfb053d": {
@@ -10090,6 +10406,24 @@
    "source": "5f3b1634-84a2-4bba-805c-06bba952a2c7",
    "target": "8a11273f-50da-478b-9a97-cd97258fd6e2",
    "type": "uses"
+  },
+  "0ebe3737-ed5e-4a43-85c7-d017c542e60d": {
+   "label": "",
+   "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
+   "target": "1f50cd7e-589b-40d6-ae30-0bd8790237d5",
+   "type": "implements"
+  },
+  "0ee030af-553f-4e71-93a6-31c75bc855ab": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "type": "uses"
+  },
+  "0f1b5f95-0835-4579-8c1e-dddc1b96520d": {
+   "label": "",
+   "source": "608a66bf-f12e-4987-9eaf-fed3dac0ff39",
+   "target": "2d975b90-5253-4afb-8676-f79c0e8a470a",
+   "type": "implements"
   },
   "0f22a269-4c09-406e-a293-edc0fb48d259": {
    "label": "",
@@ -10290,7 +10624,7 @@
    "type": "implements"
   },
   "19529a14-85ec-49bd-b56c-e4a73e373332": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "78fd826e-1d97-4a2f-a0c0-f6f675ad47b2",
    "type": "verifies"
@@ -10416,7 +10750,7 @@
    "type": "implements"
   },
   "1ecdb455-7aef-41b4-9538-0749440654a8": {
-   "label": "",
+   "label": "test_trc06_*",
    "source": "074aa169-17d6-43bc-b18b-38dc40c13977",
    "target": "59d384fb-b909-49a6-9216-5acd659a11ed",
    "type": "verifies"
@@ -10542,7 +10876,7 @@
    "type": "implements"
   },
   "29560717-b0e3-452a-9de2-70e851d19371": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "cff0f4bd-65a4-4465-adc1-b047b62f9aae",
    "type": "verifies"
@@ -10557,6 +10891,12 @@
    "label": "",
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
    "target": "bfc891b1-3c40-484f-bb55-94a82a1a113c",
+   "type": "implements"
+  },
+  "29d2b224-6db5-43a8-a4d2-604a4ba1c46b": {
+   "label": "",
+   "source": "608a66bf-f12e-4987-9eaf-fed3dac0ff39",
+   "target": "1f50cd7e-589b-40d6-ae30-0bd8790237d5",
    "type": "implements"
   },
   "29fac529-55e9-4d7e-90af-d9bd364dc00b": {
@@ -10668,7 +11008,7 @@
    "type": "implements"
   },
   "2e198342-7b4c-4613-b457-cea0e8fcbb75": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "4353676e-6389-4fd4-b120-a2e959d1eccf",
    "type": "verifies"
@@ -10680,7 +11020,7 @@
    "type": "implements"
   },
   "2e50f7ae-0ed6-4b76-81b6-e732549f1f07": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "3fe52eec-9342-4e33-aff8-7f8df845da9f",
    "type": "verifies"
@@ -10704,7 +11044,7 @@
    "type": "implements"
   },
   "2f582d8f-ee7c-47ef-b6f8-291dd60b6e2b": {
-   "label": "",
+   "label": "test_ail13_*",
    "source": "b922fdcb-1284-4c0f-82b9-c63348781539",
    "target": "222bdd95-0d9b-412b-bd54-a3447197a356",
    "type": "verifies"
@@ -10806,7 +11146,7 @@
    "type": "implements"
   },
   "367a554b-3a4f-4dc8-ab20-41d779ba736d": {
-   "label": "",
+   "label": "test_eval_*",
    "source": "60845352-db30-4118-8645-701586712ef3",
    "target": "aabafa58-9f26-4bfb-a2ba-e9a5c6234f5c",
    "type": "verifies"
@@ -10883,6 +11223,12 @@
    "target": "e544ee67-6889-4141-8149-aba4e326a0c6",
    "type": "implements"
   },
+  "3ac91073-5dd1-4205-9269-d1aa2cf121b4": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "a194b2f1-7cae-464b-b187-59c2dcb236fd",
+   "type": "part_of"
+  },
   "3b171286-55d7-445b-9431-25f87aa5faea": {
    "label": "",
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
@@ -10896,7 +11242,7 @@
    "type": "verifies"
   },
   "3c1a863f-e40c-4622-b05e-b88c98a3e1ed": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "aa226b20-f000-49b3-890b-c7e134769c9a",
    "type": "verifies"
@@ -10967,6 +11313,12 @@
    "target": "d76c32cb-570a-4971-8658-7b0c0179eb8c",
    "type": "implements"
   },
+  "4076ed03-4108-4718-b2ab-6ef9fd996afe": {
+   "label": "test_ref05_*",
+   "source": "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f",
+   "target": "d09a54d3-86a8-4cde-b464-d0714000989a",
+   "type": "verifies"
+  },
   "40830350-7b32-4863-ab9b-bdfa54aebf7b": {
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
@@ -11002,6 +11354,12 @@
    "source": "ec5be7cf-506d-4362-bd45-17d6b650c242",
    "target": "323432be-a76c-4580-99a5-ef29b565a690",
    "type": "implements"
+  },
+  "42c4e5a8-ac53-4e0b-9f1b-f9aa51cbb3d6": {
+   "label": "",
+   "source": "1f50cd7e-589b-40d6-ae30-0bd8790237d5",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "refines"
   },
   "42e38f17-f59b-4436-afd2-6759aa55b5ba": {
    "label": "",
@@ -11111,6 +11469,12 @@
    "target": "ac570e90-b7e3-4f37-a3b0-b23183dc63a1",
    "type": "implements"
   },
+  "48d2ec67-5eed-4c5f-baa2-e06242e128cf": {
+   "label": "",
+   "source": "608a66bf-f12e-4987-9eaf-fed3dac0ff39",
+   "target": "86069b5b-f2e6-4648-8bc9-76cbe74762bc",
+   "type": "implements"
+  },
   "48d66cd3-ee13-4d8a-8cd3-9cb4cef1393a": {
    "label": "",
    "source": "b82b04e1-2560-47d9-bee3-480ec86d3a0d",
@@ -11159,6 +11523,12 @@
    "target": "79b9441b-12df-4a94-a55a-8f06874e5ad8",
    "type": "relates_to"
   },
+  "4a050819-4bc7-4f93-ad83-14d95fd037b1": {
+   "label": "",
+   "source": "2de72eeb-4e45-41a6-946a-61889eca6674",
+   "target": "86069b5b-f2e6-4648-8bc9-76cbe74762bc",
+   "type": "relates_to"
+  },
   "4a3059da-9dee-4610-8224-79243f068fa0": {
    "label": "",
    "source": "69c51936-5054-49ea-b262-cd5dac6c6cdf",
@@ -11201,6 +11571,12 @@
    "target": "69c51936-5054-49ea-b262-cd5dac6c6cdf",
    "type": "part_of"
   },
+  "4b19dd13-cfc6-49d8-b09c-1da695b59748": {
+   "label": "",
+   "source": "54df5d1b-bc68-4686-977b-d5200337e620",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "refines"
+  },
   "4ba87333-3461-4a73-bedf-2fdb3ddf14b1": {
    "label": "",
    "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
@@ -11218,6 +11594,12 @@
    "source": "e6d111c0-291d-4704-9620-8d44ebc12f09",
    "target": "5ea9612b-92da-4ba4-a110-af6b8f3d95d7",
    "type": "refines"
+  },
+  "4cd7ba73-5160-4665-95f4-3d593c88c361": {
+   "label": "",
+   "source": "608a66bf-f12e-4987-9eaf-fed3dac0ff39",
+   "target": "54df5d1b-bc68-4686-977b-d5200337e620",
+   "type": "implements"
   },
   "4e3ec9ba-087f-43c2-9472-271a3c0093ce": {
    "label": "test_cfg04_*",
@@ -11244,7 +11626,7 @@
    "type": "verifies"
   },
   "4ed22081-9e33-4157-9782-9350caaa0225": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "96e74f7f-4c01-4260-b4b2-3448503e6fcd",
    "type": "verifies"
@@ -11411,6 +11793,12 @@
    "target": "b9cb580d-02f0-467c-9b34-ee219f556357",
    "type": "relates_to"
   },
+  "559d17a4-791e-4743-adff-2902fbe5c640": {
+   "label": "",
+   "source": "c82a17ba-38f7-4cd4-962a-005dc55e57e1",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "documents"
+  },
   "55a3c117-1cba-4fa9-a6e7-a1e5abbd7a7d": {
    "label": "",
    "source": "0cf974dd-9d9d-437b-8b01-010deb756aed",
@@ -11418,7 +11806,7 @@
    "type": "refines"
   },
   "55c7b0e6-9518-4d21-9788-0db4358644fa": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "a7c18304-a2f3-4bc3-b862-186bdb80fae6",
    "type": "verifies"
@@ -11452,6 +11840,12 @@
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
    "target": "6eeda8c5-489d-4d2c-a72e-29eae0899cf0",
    "type": "implements"
+  },
+  "58b6134f-66ca-4ff4-ba9c-bcb816e89292": {
+   "label": "",
+   "source": "86069b5b-f2e6-4648-8bc9-76cbe74762bc",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "refines"
   },
   "58bc2d78-384a-4ae5-9197-248e1ac7b99f": {
    "label": "",
@@ -11609,6 +12003,12 @@
    "target": "aa226b20-f000-49b3-890b-c7e134769c9a",
    "type": "implements"
   },
+  "5f93607e-8575-4fa3-89fb-f1618f963b75": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "d09a54d3-86a8-4cde-b464-d0714000989a",
+   "type": "implements"
+  },
   "5fd02aff-7081-4b23-b8be-b0529892f922": {
    "label": "",
    "source": "36819b07-ac42-4224-93de-1da170d2c916",
@@ -11688,7 +12088,7 @@
    "type": "uses"
   },
   "63708be7-e1c1-4245-a395-bac0de17c4b2": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "999a714e-3b10-45d6-aa0f-5a8655dabde1",
    "type": "verifies"
@@ -11724,7 +12124,7 @@
    "type": "documents"
   },
   "65bc1917-95f7-405a-9384-2f88f1cc9fae": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "f5f22490-53da-451a-9b11-b7163a994b4a",
    "type": "verifies"
@@ -11757,12 +12157,6 @@
    "label": "test_ail05_*",
    "source": "3107afd1-13f6-4ea5-a779-a99bc1ac681b",
    "target": "88ba5998-0326-418b-b43d-b9143e8ec127",
-   "type": "verifies"
-  },
-  "67044043-acc5-4c51-8ab0-d608235e2e80": {
-   "label": "",
-   "source": "c4587606-ce61-4839-a2dc-79267506a334",
-   "target": "5a41cb4a-14fc-4900-991a-fad6d1d73648",
    "type": "verifies"
   },
   "6709c045-bf8c-4821-b4c5-15758a3f3a17": {
@@ -11820,9 +12214,21 @@
    "type": "implements"
   },
   "6ce7d59d-987f-4ec1-b4bb-90143c494d25": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "f6518ac8-ee51-40b7-9564-18eefe8199fe",
+   "type": "verifies"
+  },
+  "6d76e902-97ef-477f-a73c-7fd191a6c40a": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "86069b5b-f2e6-4648-8bc9-76cbe74762bc",
+   "type": "implements"
+  },
+  "6e1ecf30-4269-4994-9f86-225c4712ff3d": {
+   "label": "test_ref04_*",
+   "source": "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f",
+   "target": "2d975b90-5253-4afb-8676-f79c0e8a470a",
    "type": "verifies"
   },
   "6e730139-8178-4aff-b85a-0db2f997fe03": {
@@ -11933,6 +12339,12 @@
    "target": "99f41474-3bdf-4890-8b95-0644dcfae7fd",
    "type": "documents"
   },
+  "72e42861-076c-4743-9dc8-0308fa7fb9f5": {
+   "label": "",
+   "source": "c3a9175f-1070-4d3e-be9e-a8130b5941c0",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "refines"
+  },
   "730b6980-d204-4c87-8729-3703e3fdffce": {
    "label": "",
    "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
@@ -11946,7 +12358,7 @@
    "type": "refines"
   },
   "731e1a57-5029-49b7-bb83-6175555f1539": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "1683de84-1208-42d3-b04c-ab7e92973e67",
    "type": "verifies"
@@ -11964,7 +12376,7 @@
    "type": "verifies"
   },
   "748d5713-1567-4545-a379-ff7b3c50da2a": {
-   "label": "",
+   "label": "test_cfg11_*",
    "source": "074aa169-17d6-43bc-b18b-38dc40c13977",
    "target": "32c01ace-3ee2-4c67-ace7-1dc0e2642d56",
    "type": "verifies"
@@ -11985,6 +12397,12 @@
    "label": "",
    "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
    "target": "ca377f99-550c-4ad4-bb9d-499411d9a64c",
+   "type": "implements"
+  },
+  "7616049a-7831-4f05-885c-ad02d80a99fd": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "86069b5b-f2e6-4648-8bc9-76cbe74762bc",
    "type": "implements"
   },
   "7683cd99-0b36-4d10-93ab-0301f27f9399": {
@@ -12012,7 +12430,7 @@
    "type": "implements"
   },
   "7785f791-753f-4537-80db-1c41f7bc7408": {
-   "label": "",
+   "label": "test_ail11_*",
    "source": "b922fdcb-1284-4c0f-82b9-c63348781539",
    "target": "9d559374-c659-4a97-a94d-adc2638d097d",
    "type": "verifies"
@@ -12041,6 +12459,12 @@
    "target": "20b0bde5-42b1-4b16-9160-d2d7566db50c",
    "type": "implements"
   },
+  "78fe6ef2-7407-4441-a678-809efa9613ad": {
+   "label": "test_ref06_*",
+   "source": "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f",
+   "target": "1f50cd7e-589b-40d6-ae30-0bd8790237d5",
+   "type": "verifies"
+  },
   "790aa1b8-3e92-4d10-8a49-3afdb7170355": {
    "label": "test_use15_*",
    "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
@@ -12064,6 +12488,12 @@
    "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
    "target": "c9b4aa38-1ac0-40e3-bee5-9646b3158eb3",
    "type": "uses"
+  },
+  "7a01e9ae-4599-4831-8963-f702faf8fecb": {
+   "label": "",
+   "source": "608a66bf-f12e-4987-9eaf-fed3dac0ff39",
+   "target": "ed98b1ae-dc7b-408d-93e3-17f08008f8d5",
+   "type": "implements"
   },
   "7a5d4f27-18f4-469d-888f-2c04f38d039b": {
    "label": "",
@@ -12089,6 +12519,12 @@
    "target": "abe40236-6bdb-42ae-8e24-a2b5337a0478",
    "type": "implements"
   },
+  "7b27e6a2-b699-4c23-8ed0-37bc02f3ffa2": {
+   "label": "",
+   "source": "608a66bf-f12e-4987-9eaf-fed3dac0ff39",
+   "target": "d09a54d3-86a8-4cde-b464-d0714000989a",
+   "type": "implements"
+  },
   "7b5c7956-3d52-439b-b362-95158bf1d3dd": {
    "label": "test_sto06_parallel_*, test_sto06_same_field_*, test_merge3_*, test_merge_without_driver_*",
    "source": "7d27b0a8-14d6-4886-b0c1-c94533731c8e",
@@ -12101,11 +12537,11 @@
    "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
    "type": "refines"
   },
-  "7cb29e93-90af-4846-aa65-443a1a729b20": {
+  "7bb0865e-583b-4b0b-a069-8c76f5c0b413": {
    "label": "",
-   "source": "c4587606-ce61-4839-a2dc-79267506a334",
-   "target": "3666c062-b9a7-4679-a366-894e471f0b6a",
-   "type": "verifies"
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "2d975b90-5253-4afb-8676-f79c0e8a470a",
+   "type": "implements"
   },
   "7ccc85b7-eda0-4eba-9fbc-49e51bd13755": {
    "label": "",
@@ -12269,12 +12705,6 @@
    "target": "20b0bde5-42b1-4b16-9160-d2d7566db50c",
    "type": "implements"
   },
-  "865b4a2b-4463-4299-a6f1-bf711c899fb6": {
-   "label": "",
-   "source": "c4587606-ce61-4839-a2dc-79267506a334",
-   "target": "6e533539-4620-43aa-ae81-e286de227447",
-   "type": "verifies"
-  },
   "87ff8755-4c1a-4912-be1a-1a6b51ff1322": {
    "label": "",
    "source": "19741501-440a-4a9b-877f-e73bbff16294",
@@ -12432,7 +12862,7 @@
    "type": "implements"
   },
   "90fe34df-b744-40a1-ac17-8419fb36ec29": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "163e6bbd-fccb-486b-b31c-8f53ff703281",
    "type": "verifies"
@@ -12498,7 +12928,7 @@
    "type": "implements"
   },
   "944413fe-8608-4fb9-a77c-95cd8b918309": {
-   "label": "",
+   "label": "test_tree_order_collapse_and_pane_sizes",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "c045cae9-7007-4289-a5bb-a248431f7bb1",
    "type": "verifies"
@@ -12534,7 +12964,7 @@
    "type": "verifies"
   },
   "958fc5e9-a98e-401f-9a56-b64b22fdc815": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "e6269b36-5831-44b1-bcac-50d28b9be868",
    "type": "verifies"
@@ -12544,6 +12974,12 @@
    "source": "78fd826e-1d97-4a2f-a0c0-f6f675ad47b2",
    "target": "5ea9612b-92da-4ba4-a110-af6b8f3d95d7",
    "type": "refines"
+  },
+  "95a7e953-098d-4c23-9379-1dcff7d863af": {
+   "label": "",
+   "source": "930e69d4-148c-4325-9f1f-174828da38cb",
+   "target": "54df5d1b-bc68-4686-977b-d5200337e620",
+   "type": "implements"
   },
   "968437e4-b170-45ef-8878-5e09d77c3d01": {
    "label": "",
@@ -12641,6 +13077,12 @@
    "target": "5ea9612b-92da-4ba4-a110-af6b8f3d95d7",
    "type": "refines"
   },
+  "9a93f939-c725-4c71-a5ff-c24b493ee142": {
+   "label": "test_ref03_*",
+   "source": "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f",
+   "target": "c3a9175f-1070-4d3e-be9e-a8130b5941c0",
+   "type": "verifies"
+  },
   "9ae1af3e-65b6-46aa-b97a-776b15cf4e3f": {
    "label": "",
    "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
@@ -12688,6 +13130,18 @@
    "source": "27eabb68-a157-4689-a058-7d868d8b7f8c",
    "target": "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b",
    "type": "amends"
+  },
+  "9d67a6f5-cbad-40ec-948b-1e4c1e3ab5df": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "d35245ba-d600-4e1d-be15-9cae8d960638",
+   "type": "uses"
+  },
+  "9d7e635f-16e9-49bb-a754-6d04659d2863": {
+   "label": "",
+   "source": "2d975b90-5253-4afb-8676-f79c0e8a470a",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "refines"
   },
   "9dbe3f06-debe-4cde-bfcd-2a9a6b667f9b": {
    "label": "",
@@ -12857,6 +13311,18 @@
    "target": "515c1f82-43f2-4390-bd8f-7c06c6a4ebd9",
    "type": "refines"
   },
+  "a5b9f827-89ee-4bb4-a815-2e00995e5702": {
+   "label": "test_ref02_*",
+   "source": "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f",
+   "target": "86069b5b-f2e6-4648-8bc9-76cbe74762bc",
+   "type": "verifies"
+  },
+  "a5bd3ed5-7366-4af8-9d41-629ca9f033fe": {
+   "label": "",
+   "source": "ed98b1ae-dc7b-408d-93e3-17f08008f8d5",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "refines"
+  },
   "a5c9cd3e-2f4c-420d-b7cf-c8cb78b0e3f7": {
    "label": "",
    "source": "8a11273f-50da-478b-9a97-cd97258fd6e2",
@@ -12981,6 +13447,12 @@
    "label": "",
    "source": "9d559374-c659-4a97-a94d-adc2638d097d",
    "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
+   "type": "refines"
+  },
+  "ab0ce3b7-79cd-4219-880d-5f58e61c085a": {
+   "label": "",
+   "source": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "target": "a0eca5a6-3b5c-4413-8b5b-68c83cec8b37",
    "type": "refines"
   },
   "ab7a0dcb-704a-4d00-a60e-d52f1e100c50": {
@@ -13146,7 +13618,7 @@
    "type": "verifies"
   },
   "b23af6e5-7e90-4364-b592-d8e6596d1ab1": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "6155bdbb-7260-496a-9019-bdf1f2f5f688",
    "type": "verifies"
@@ -13446,7 +13918,7 @@
    "type": "verifies"
   },
   "c13d0ec8-1beb-43df-add9-ed0ebbc1630b": {
-   "label": "",
+   "label": "test_editor_end_to_end, test_locked_content_cannot_be_edited_by_others_in_ui",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "274699c6-5753-4db8-996b-add3eb15c808",
    "type": "verifies"
@@ -13456,6 +13928,12 @@
    "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
    "target": "59d384fb-b909-49a6-9216-5acd659a11ed",
    "type": "implements"
+  },
+  "c17f0d65-b37f-4cfa-a4c3-b3f85b105f16": {
+   "label": "test_ref01_*",
+   "source": "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f",
+   "target": "ed98b1ae-dc7b-408d-93e3-17f08008f8d5",
+   "type": "verifies"
   },
   "c1d35d03-9949-47a5-9216-76aeddc7352e": {
    "label": "test_use16_*",
@@ -13614,10 +14092,16 @@
    "type": "verifies"
   },
   "c904f329-2a1b-4f14-b485-fdab22bd45ac": {
-   "label": "",
+   "label": "test_cfg10_*",
    "source": "074aa169-17d6-43bc-b18b-38dc40c13977",
    "target": "2cd5c9fa-b303-46eb-a581-afca00a03bc8",
    "type": "verifies"
+  },
+  "c93ce886-f801-4796-bf2c-e41b416e9a3a": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "1f50cd7e-589b-40d6-ae30-0bd8790237d5",
+   "type": "implements"
   },
   "c94fab4e-8555-4d38-823b-c2399083c7a8": {
    "label": "",
@@ -13685,6 +14169,12 @@
    "target": "f5f22490-53da-451a-9b11-b7163a994b4a",
    "type": "implements"
   },
+  "cafa4cd2-5d52-4f0e-bb4b-2fe65d2859fe": {
+   "label": "",
+   "source": "daed41bc-16f3-4bfa-bc4d-46eddd873f23",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "documents"
+  },
   "cafe7447-e156-4915-a716-ebdf39cc33d9": {
    "label": "",
    "source": "5f3b1634-84a2-4bba-805c-06bba952a2c7",
@@ -13702,6 +14192,12 @@
    "source": "3559463c-c11d-4414-b14e-0ec90feb1ad0",
    "target": "69d8f16f-b17f-421a-a65f-152629a91880",
    "type": "implements"
+  },
+  "cbafb226-9d54-4b72-baa6-f5d23297881d": {
+   "label": "",
+   "source": "608a66bf-f12e-4987-9eaf-fed3dac0ff39",
+   "target": "2de72eeb-4e45-41a6-946a-61889eca6674",
+   "type": "mitigates"
   },
   "cbe65ffb-3b57-495c-b322-cbc9e8ce392a": {
    "label": "",
@@ -13752,7 +14248,7 @@
    "type": "verifies"
   },
   "ce87c95a-2f5e-483e-9456-3e0b6813ecb5": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "87a393dd-d8e3-43eb-b3f0-31310d4cee5e",
    "type": "verifies"
@@ -13848,7 +14344,7 @@
    "type": "part_of"
   },
   "d2c0969e-a90b-46b2-99a2-4c4fcf6c317f": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "b3632fc3-eefb-4c13-824e-cfc470962a79",
    "type": "verifies"
@@ -14021,6 +14517,12 @@
    "target": "79b9441b-12df-4a94-a55a-8f06874e5ad8",
    "type": "relates_to"
   },
+  "d9d0d933-31fa-4ed3-8e25-0165ee62e6fc": {
+   "label": "",
+   "source": "a0eca5a6-3b5c-4413-8b5b-68c83cec8b37",
+   "target": "f63b3b00-860d-447a-8b32-2ab975ec55b5",
+   "type": "refines"
+  },
   "da295af0-19c4-41c8-9ebc-b1c2c5b6fbb5": {
    "label": "",
    "source": "bb17fc3e-b0d7-449d-9b58-7511b9a853c7",
@@ -14068,6 +14570,12 @@
    "source": "d863ea45-664e-4e63-aa67-453542e9bd86",
    "target": "21dbbab5-1547-47ac-ae32-ea8a60937afa",
    "type": "refines"
+  },
+  "dbf32422-d984-4600-ba0e-3fb4d75d34f4": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "d09a54d3-86a8-4cde-b464-d0714000989a",
+   "type": "implements"
   },
   "dc0d9478-c349-41c8-a1a7-810c9844373c": {
    "label": "",
@@ -14130,7 +14638,7 @@
    "type": "implements"
   },
   "de406cbf-01f6-4f68-bc60-cc31ffe47cee": {
-   "label": "",
+   "label": "test_tree_order_collapse_and_pane_sizes",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "cbb31e9f-0b88-4894-af37-73d62c21fd67",
    "type": "verifies"
@@ -14146,6 +14654,12 @@
    "source": "c82a17ba-38f7-4cd4-962a-005dc55e57e1",
    "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
    "type": "documents"
+  },
+  "de8b44cc-317c-4aca-9fab-c5243a835091": {
+   "label": "",
+   "source": "d09a54d3-86a8-4cde-b464-d0714000989a",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "refines"
   },
   "df007839-432c-4d95-8efc-6558d3b8c4b7": {
    "label": "",
@@ -14206,6 +14720,12 @@
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
    "target": "2d9447ad-8b23-4ead-b64e-72ae6d95d44e",
    "type": "implements"
+  },
+  "e2f7b5fe-79a6-4c1a-ac8c-582dc65dcb4e": {
+   "label": "test_ref07_*",
+   "source": "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f",
+   "target": "54df5d1b-bc68-4686-977b-d5200337e620",
+   "type": "verifies"
   },
   "e34bad19-45b8-4a3e-9fee-6d93353399b9": {
    "label": "",
@@ -14279,6 +14799,12 @@
    "target": "93f76f92-6dd8-442d-a754-4947813cdbb1",
    "type": "refines"
   },
+  "e7806172-23dc-423b-9a82-850ed9733b0e": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "c3a9175f-1070-4d3e-be9e-a8130b5941c0",
+   "type": "implements"
+  },
   "e80c161b-e6f6-49a3-be0c-20a510790cd3": {
    "label": "",
    "source": "3e34bf60-e05f-49bc-8f64-27f3387a4c08",
@@ -14322,7 +14848,7 @@
    "type": "implements"
   },
   "e97b2c26-722c-4f6d-9efc-763199f22fb5": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "36819b07-ac42-4224-93de-1da170d2c916",
    "type": "verifies"
@@ -14651,6 +15177,12 @@
    "target": "3ccfb08b-5fce-49bf-bdbd-166a44ac977d",
    "type": "refines"
   },
+  "f82c9bd1-0e82-4536-abd5-886aa09b2ade": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "d9accd48-bb84-4109-b33e-11741fa94f9a",
+   "type": "uses"
+  },
   "f82e746f-52ca-4fb5-b66e-164ccda15988": {
    "label": "",
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
@@ -14680,6 +15212,12 @@
    "source": "7a1ddd2d-84b6-4c72-9aaa-5175208e7f1f",
    "target": "89ae3773-3080-43c9-9cf1-1f9e05a2d3e0",
    "type": "refines"
+  },
+  "f9297a72-34d2-454d-8e86-f829fb1c0743": {
+   "label": "",
+   "source": "608a66bf-f12e-4987-9eaf-fed3dac0ff39",
+   "target": "c3a9175f-1070-4d3e-be9e-a8130b5941c0",
+   "type": "implements"
   },
   "f962da3a-e209-4c75-a849-10dd1d5fee17": {
    "label": "",
@@ -14790,7 +15328,7 @@
    "type": "verifies"
   },
   "feda6f12-6fb7-4212-93aa-63c7e9c8ae69": {
-   "label": "",
+   "label": "test_editor_end_to_end",
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "a7cb507f-d5f0-498d-8a56-75518f914332",
    "type": "verifies"
@@ -14831,6 +15369,12 @@
    "target": "2cdbeacb-8aec-43d6-af18-e1ed870ff036",
    "type": "part_of"
   },
+  "ffcfbf5e-6f58-4757-ac53-4512cba2bf29": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "ed98b1ae-dc7b-408d-93e3-17f08008f8d5",
+   "type": "implements"
+  },
   "ffd185e4-1b35-461b-ac94-9e23230977ab": {
    "label": "",
    "source": "ac570e90-b7e3-4f37-a3b0-b23183dc63a1",
@@ -14840,16 +15384,16 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-12-05T08:28:04Z",
-  "contentHash": "sha256:7ff0d0651beb3ccdc5613f0932b6f78ceeeee9b501bbbef87fd7e4bbd492c1b1",
-  "id": "757c3651-3c52-4a33-9653-964ca6ea731b",
-  "op": "batch:config.put,config.put,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.update,element.updat",
+  "at": "2026-12-05T12:11:51Z",
+  "contentHash": "sha256:d42c4b9e0012ed3b8ad882d20658c8de3bb0bc4d126c99138bec9312ddfdb0bd",
+  "id": "8c99f0c3-c4a5-4bab-90ab-fa79186f7203",
+  "op": "batch:folder.create,diagram.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,elemen",
   "prev": [
-   "b922602a-a20b-408c-b090-4035f51bb5c2"
+   "5604e68c-7f48-4d81-8c90-a5f31b23d038"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQPdNYkmAP0hwJ4/LUwD5hMO7McmN3LL/eanrOMUwayQyKBrJun8uX3kiTu\nhGT3GvhH8nQxVNWERb0l1qqJqRgQc=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQAonr3UA2cAdHK4aL37weet5iTMFV/4Aa/ccIn4rJwWbzTZPdLRB+LVqML\nxQ3at1W3dkGh8hdymq0GLogu4rkQ4=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
-  "toolVersion": "0.7.0",
+  "toolVersion": "0.8.0",
   "user": "terablade2001"
  },
  "users": {

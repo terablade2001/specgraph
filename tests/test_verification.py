@@ -17,6 +17,7 @@ SIX = {"proposed", "approved", "validated", "implemented", "rejected", "deprecat
 # -- REQ-CFG-10: defaults ----
 
 def test_cfg10_a_new_model_has_verifies_and_the_two_fields(ada):
+    # specgraph: REQ-CFG-10
     cfg = ada.load()["config"]
     v = cfg["linkTypes"]["verifies"]
     assert v["traceable"] and v["sources"] == ["TEST-E2E", "TEST-INT"] and v["targets"] is None
@@ -28,6 +29,7 @@ def test_cfg10_a_new_model_has_verifies_and_the_two_fields(ada):
 
 
 def test_cfg10_an_existing_model_keeps_its_configuration(ada, keys):
+    # specgraph: REQ-CFG-10
     m = ada.load()
     del m["config"]["linkTypes"]["verifies"]
     del m["config"]["stereotypes"]["REQ"]["fields"]["verification"]
@@ -41,6 +43,7 @@ def test_cfg10_an_existing_model_keeps_its_configuration(ada, keys):
 
 
 def test_cfg10_a_requirement_says_how_it_is_verified(ada):
+    # specgraph: REQ-CFG-10
     fid = do(ada, "folder.create", name="F")
     r = do(ada, "element.create", stereotype="REQ", topic="t", folder=fid, fields={"verification": "Inspection"})
     b = do(ada, "element.create", stereotype="B-REQ", topic="g", folder=fid, fields={"successCriterion": "Half the loans by phone"})
@@ -64,6 +67,7 @@ def _start(tmp_path, monkeypatch, only_key, keys):
 
 
 def test_cfg11_init_minimal_gives_a_blank_start(tmp_path, keys, monkeypatch, only_key):
+    # specgraph: REQ-CFG-11
     _start(tmp_path, monkeypatch, only_key, keys)
     assert main(["init", "--minimal"]) in (0, None)
     m = M.load(str(tmp_path / "specmodel.json"))
@@ -79,6 +83,7 @@ def test_cfg11_init_minimal_gives_a_blank_start(tmp_path, keys, monkeypatch, onl
 
 
 def test_cfg11_init_minimal_with_a_user_name_and_then_editable(tmp_path, keys, monkeypatch, only_key):
+    # specgraph: REQ-CFG-11
     _start(tmp_path, monkeypatch, only_key, keys)
     assert main(["init", "--minimal", "--user", "ann"]) in (0, None)
     s = Store(cwd=str(tmp_path), key=keys["ada"])
@@ -92,6 +97,7 @@ def test_cfg11_init_minimal_with_a_user_name_and_then_editable(tmp_path, keys, m
 
 
 def test_cfg11_plain_init_is_the_full_default(ada):
+    # specgraph: REQ-CFG-11
     assert set(ada.load()["config"]["stereotypes"]) == set(default_config()["stereotypes"])
 
 
@@ -120,11 +126,13 @@ def rule(store, **fields):
 
 
 def test_trc06_a_filter_limits_the_rule_to_matching_values(ada, reqs):
+    # specgraph: REQ-TRC-06
     rule(ada, verification=["Test"])
     assert hits(ada) == ["t"]
 
 
 def test_trc06_null_stands_for_a_field_that_is_not_set(ada, reqs):
+    # specgraph: REQ-TRC-06
     rule(ada, verification=["Test", None])
     assert hits(ada) == ["n", "t"]
     do(ada, "element.update", id=reqs["n"], fields={"verification": "Inspection"})
@@ -132,6 +140,7 @@ def test_trc06_null_stands_for_a_field_that_is_not_set(ada, reqs):
 
 
 def test_trc06_without_a_filter_the_rule_applies_to_all_as_before(ada, reqs):
+    # specgraph: REQ-TRC-06
     k = do(ada, "config.put", kind="coverageRules", value=dict(RULE))
     assert hits(ada) == ["i", "n", "t"]
     do(ada, "config.put", kind="coverageRules", key=k, value={"fields": {}})
@@ -143,6 +152,7 @@ def test_trc06_without_a_filter_the_rule_applies_to_all_as_before(ada, reqs):
 
 
 def test_trc06_several_fields_must_all_match_and_booleans_work(ada, reqs):
+    # specgraph: REQ-TRC-06
     fields = dict(ada.load()["config"]["stereotypes"]["REQ"]["fields"], automated={"label": "Automated", "type": "boolean"})
     do(ada, "config.put", kind="stereotypes", key="REQ", value={"fields": fields})
     do(ada, "element.update", id=reqs["t"], fields={"automated": True})
@@ -163,12 +173,14 @@ def test_trc06_several_fields_must_all_match_and_booleans_work(ada, reqs):
     (["verification"], "object"),
 ])
 def test_trc06_a_wrong_filter_is_refused(ada, fields, why):
+    # specgraph: REQ-TRC-06
     with pytest.raises(StoreError, match=why):
         do(ada, "config.put", kind="coverageRules", value=dict(RULE, fields=fields))
     assert ada.load()["config"]["coverageRules"] == {}
 
 
 def test_trc06_a_field_or_option_a_rule_uses_cannot_be_removed(ada, reqs):
+    # specgraph: REQ-TRC-06
     rule(ada, verification=["Test"])
     fields = ada.load()["config"]["stereotypes"]["REQ"]["fields"]
     less = dict(fields, verification=dict(fields["verification"], options=["Analysis", "Inspection", "Demonstration"]))
@@ -185,6 +197,7 @@ def test_trc06_a_field_or_option_a_rule_uses_cannot_be_removed(ada, reqs):
 
 
 def test_trc06_the_rule_cannot_move_to_a_type_without_its_fields(ada):
+    # specgraph: REQ-TRC-06
     k = rule(ada, verification=["Test"])
     with pytest.raises(StoreError, match="no field"):
         do(ada, "config.put", kind="coverageRules", key=k, value={"stereotype": "ADR"})
@@ -192,6 +205,7 @@ def test_trc06_the_rule_cannot_move_to_a_type_without_its_fields(ada):
 
 
 def test_trc06_the_index_holds_the_filter_and_the_same_violations(ada, reqs):
+    # specgraph: REQ-TRC-06
     k = rule(ada, verification=["Test", None])
     con = sqlite3.connect(I.build(ada.path)["path"])
     got = con.execute("SELECT fields FROM config_coverage_rules WHERE key=?", (k,)).fetchone()[0]
@@ -203,6 +217,7 @@ def test_trc06_the_index_holds_the_filter_and_the_same_violations(ada, reqs):
 
 
 def test_trc06_older_tools_keep_the_filter(ada):
+    # specgraph: REQ-TRC-06
     """No format change (ADR-045, 5): a key unknown to an older tool survives its config.put and the merge."""
     k = rule(ada, verification=["Test"])
     do(ada, "config.put", kind="coverageRules", key=k, value={"description": "Renamed"})

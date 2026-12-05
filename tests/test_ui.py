@@ -83,6 +83,7 @@ def ids(store):
 
 
 def test_sample_model_is_valid(sample):
+    # specgraph: REQ-DOC-05
     """REQ-DOC-05: a few elements per stereotype, diagrams sharing elements, a locked folder."""
     m = sample.load()
     assert not V.validate(m)
@@ -95,6 +96,7 @@ def test_sample_model_is_valid(sample):
 
 
 def test_editor_end_to_end(sample, page_for):
+    # specgraph: REQ-CFG-01 REQ-CFG-02 REQ-CFG-05 REQ-CFG-09 REQ-DGM-02 REQ-DGM-04 REQ-DGM-05 REQ-DGM-06 REQ-DGM-07 REQ-ELM-05 REQ-ELM-06 REQ-LCK-03 REQ-SRC-01 REQ-SRC-02 REQ-SRC-03 REQ-SRC-04 REQ-SRC-05 REQ-TRC-01 REQ-TRC-04 REQ-USE-01
     pg, errors = page_for(sample)
     m, by, dg = ids(sample)
     # REQ-USE-01: tree, diagram, properties panel
@@ -240,6 +242,7 @@ def test_editor_end_to_end(sample, page_for):
 
 
 def test_locked_content_cannot_be_edited_by_others_in_ui(sample, page_for, keys):
+    # specgraph: REQ-LCK-01 REQ-LCK-03
     """REQ-LCK-01/03 in the UI: bob sees the lock and his edit is refused."""
     bob = Store(path=sample.path, key=keys["bob"])
     pg, errors = page_for(bob)
@@ -254,6 +257,7 @@ def test_locked_content_cannot_be_edited_by_others_in_ui(sample, page_for, keys)
 
 
 def test_tree_order_collapse_and_pane_sizes(sample, page_for):
+    # specgraph: REQ-FLD-01 REQ-FLD-02 REQ-FLD-03 REQ-USE-07 REQ-USE-08
     """REQ-FLD-03, USE-07, USE-08 (ADR-024): reorder by dragging, collapse/expand a folder with its
     sub-folders, resize the panes by dragging the lines between them."""
     from specgraph import ops as O
@@ -335,6 +339,7 @@ def test_tree_order_collapse_and_pane_sizes(sample, page_for):
 
 
 def test_use09_10_explorer_double_click_and_find(sample, page_for):
+    # specgraph: REQ-USE-09 REQ-USE-10
     """REQ-USE-09: double-click in the explorer opens a diagram and opens/closes a folder (Ctrl: with all
     sub-folders, Alt: closes all). REQ-USE-10: Find in explorer opens the folders and shows the item."""
     pg, errors = page_for(sample)
@@ -398,6 +403,7 @@ def test_use09_10_explorer_double_click_and_find(sample, page_for):
 
 
 def test_dgm09_10_select_several_move_and_align(sample, page_for):
+    # specgraph: REQ-DGM-09 REQ-DGM-10 REQ-DGM-11
     """REQ-DGM-09: Ctrl+click and Shift+drag select several nodes. REQ-DGM-10: a selection moves as one
     (links follow while dragging, bend points between selected nodes move along, one undo step).
     REQ-DGM-11: align edges or centres to the last selected node, from the menu and the keyboard (ADR-027, ADR-028)."""
@@ -518,6 +524,7 @@ def test_dgm09_10_select_several_move_and_align(sample, page_for):
 
 
 def test_dgm12_snap_to_grid(sample, page_for):
+    # specgraph: REQ-DGM-12
     """REQ-DGM-12 (ADR-027): a grid size and a snap switch in the diagram tools, the same default for
     everyone (20, on), kept by the browser; the snap grid replaces the plain background dots. With snap on, created, moved and resized nodes land on the grid."""
     m = sample.load()
@@ -580,6 +587,7 @@ def test_dgm12_snap_to_grid(sample, page_for):
 
 
 def test_elm07_type_change_in_the_editor_shows_the_new_label(sample, page_for):
+    # specgraph: REQ-ELM-07
     """REQ-ELM-07 (ADR-026): picking another stereotype in the properties gives the generated label of
     the new type, in the properties, the tree and on the diagram."""
     m = sample.load()
@@ -599,6 +607,7 @@ def test_elm07_type_change_in_the_editor_shows_the_new_label(sample, page_for):
 
 
 def test_dgm13_overview_moves_the_view(sample, page_for):
+    # specgraph: REQ-DGM-13
     """REQ-DGM-13 (ADR-028): a small overview of the whole diagram at the bottom right with a box for the
     part in view. A click centres the view there; dragging the box moves the view; it can be hidden."""
     m = sample.load()
@@ -648,6 +657,7 @@ def test_dgm13_overview_moves_the_view(sample, page_for):
 
 
 def test_dgm08_14_copy_to_clipboard_and_zoom_out_far(sample, page_for):
+    # specgraph: REQ-DGM-08 REQ-DGM-14
     """REQ-DGM-08: the Export menu also copies the diagram to the clipboard as a PNG image.
     REQ-DGM-14: Fit and the mouse wheel zoom out down to 2%, so a large diagram fits."""
     m = sample.load()
@@ -688,6 +698,7 @@ def test_dgm08_14_copy_to_clipboard_and_zoom_out_far(sample, page_for):
 
 
 def test_dgm09_use11_12_shift_click_notes_mark_and_icon(sample, page_for):
+    # specgraph: REQ-DGM-09 REQ-USE-11 REQ-USE-12
     """REQ-DGM-09: Shift+click adds or removes an element like Ctrl+click (Shift+drag still selects a
     rectangle). REQ-USE-11: elements with notes are marked on the diagram and in the tree.
     REQ-USE-12: the page has its own icon for the browser tab (ADR-029)."""
@@ -731,6 +742,7 @@ def test_dgm09_use11_12_shift_click_notes_mark_and_icon(sample, page_for):
 
 
 def test_dgm15_auto_size_keeps_text_visible_and_landscape(sample, page_for):
+    # specgraph: REQ-DGM-15
     """REQ-DGM-15 (ADR-030): with Auto size on (the default), a node is sized so that its whole topic, type and
     label show, with width / height above 1.2: when it is created, when its topic, label or type change (on every
     diagram, one undo step) and when its width is dragged. Off: sizes stay manual, any shape. Fit to text works
@@ -823,6 +835,7 @@ def test_dgm15_auto_size_keeps_text_visible_and_landscape(sample, page_for):
 
 
 def test_dgm16_badges_fit_room_select_all_and_switching_auto_size_on(sample, page_for):
+    # specgraph: REQ-DGM-09 REQ-DGM-14 REQ-DGM-15 REQ-DGM-16
     """ADR-030: the label stays clear of the lock and notes badges, also in the fitted size; Fit keeps nodes out
     from under the overview; Ctrl+A selects every node of the diagram; switching Auto size on fits the selection."""
     m = sample.load()
@@ -880,6 +893,7 @@ def test_dgm16_badges_fit_room_select_all_and_switching_auto_size_on(sample, pag
 
 
 def test_use13_ctrl_and_shift_click_in_the_explorer(sample, page_for):
+    # specgraph: REQ-USE-13
     """REQ-USE-13: Ctrl+click and Shift+click on elements in the explorer add or remove them from the one selection
     the explorer and the open diagram share; those on the diagram are selected there too."""
     m = sample.load()
@@ -942,6 +956,7 @@ def test_use13_ctrl_and_shift_click_in_the_explorer(sample, page_for):
 
 
 def test_sec_colours_from_a_hand_edited_model_never_reach_a_style(sample, page_for):
+    # specgraph: CON-HTML
     """Security review of 0.3.0, point 3 (fixed in 0.3.1): only #rrggbb colours are used; model text stays text."""
     import json
     from specgraph import model as M

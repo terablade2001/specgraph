@@ -111,6 +111,32 @@ JOIN element_fields p ON p.element = e.id AND p.key = 'priority'
 WHERE e.stereotype = 'REQ' AND p.value = 'Must';
 ```
 
+## Code and tests that refer to the model (ADR-046)
+
+Code and tests name the specifications they serve on a line with the marker `specgraph:` followed by labels
+(`# specgraph: REQ-PAY-04 REQ-PAY-05`). When you write a test or code for an element, add that line with its label, one label
+per element (never `REQ-PAY-04/05`). Write the specification first: a label the model does not have is a finding.
+
+```
+python sg.py --file <model> refs --code <dir> --check        # yes/no: exit 1 with the findings, capped like sql
+python sg.py --file <model> refs --code <dir> REQ-PAY-04     # where one element is mentioned: file:line test|code
+python sg.py --file <model> refs --code <dir>                # a summary of a few lines, never the full list
+```
+
+- With a `specgraph-refs.json` in the current folder, `--file` and `--code` can be left out.
+- For details use `sql` on `code_refs` (filled by the last full `refs`) with `count(*)`, `GROUP BY` and `LIMIT`; check
+  `code_refs_source` to see which code folder and commit it came from. Do not raise the caps to read everything.
+- The model is a path given apart from the code. Never fetch, pull or read a model file from another branch yourself. When a
+  label is missing, the closing line names the model copy that was used: say so, and do not "fix" the code by deleting the label.
+
+```sql
+-- implemented requirements that no test mentions
+SELECT label, topic FROM elements WHERE stereotype = 'REQ' AND status = 'implemented'
+  AND id NOT IN (SELECT element FROM code_refs WHERE kind = 'test' AND element IS NOT NULL);
+-- files that mention a decision
+SELECT file, line FROM code_refs WHERE label = 'ADR-012';
+```
+
 ## AI labels (optional, ADR-034)
 
 A project may keep a vocabulary of concepts and per-element labels in `specmodel.ai.json`. In the index:

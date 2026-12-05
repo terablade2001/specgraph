@@ -22,6 +22,7 @@ def inner(store, did):
 
 
 def test_dgm16_place_move_resize_remove(ada, two):
+    # specgraph: REQ-DGM-16
     """REQ-DGM-16: the box is layout of the diagram that shows it; a model without boxes has no entry for them."""
     before = open(ada.path, encoding="utf-8").read()
     assert '"inner"' not in before and inner(ada, two["d1"]) is None
@@ -46,6 +47,7 @@ def test_dgm16_place_move_resize_remove(ada, two):
     (lambda t: dict(), "one of"),
 ])
 def test_dgm16_refusals(ada, two, args, word):
+    # specgraph: REQ-DGM-16
     do(ada, "diagram.place", diagram=two["d1"], inner=two["d2"], x=0, y=0)
     with pytest.raises(StoreError) as e:
         do(ada, "diagram.place", diagram=two["d1"], x=0, y=0, **args(two))
@@ -53,6 +55,7 @@ def test_dgm16_refusals(ada, two, args, word):
 
 
 def test_dgm16_layout_and_remove_need_the_box(ada, two):
+    # specgraph: REQ-DGM-16
     for op in ("diagram.layout", "diagram.remove"):
         with pytest.raises(StoreError):
             do(ada, op, diagram=two["d1"], inner=two["d2"])
@@ -61,6 +64,7 @@ def test_dgm16_layout_and_remove_need_the_box(ada, two):
 
 
 def test_dgm16_deleting_a_diagram_removes_its_boxes_and_undo_returns_them(ada, two):
+    # specgraph: REQ-DGM-16
     ada.undo_steps = 5
     do(ada, "diagram.place", diagram=two["d1"], inner=two["d2"], x=0, y=0)
     do(ada, "diagram.place", diagram=two["d1"], inner=two["d3"], x=0, y=200)
@@ -74,6 +78,7 @@ def test_dgm16_deleting_a_diagram_removes_its_boxes_and_undo_returns_them(ada, t
 
 
 def test_dgm16_locks(ada, bob, two):
+    # specgraph: REQ-DGM-16
     """The diagram that shows the box is the one that changes; a locked diagram may be shown elsewhere."""
     g = do(ada, "folder.create", name="Other")
     d4 = do(ada, "diagram.create", name="d4", folder=g)
@@ -90,6 +95,7 @@ def test_dgm16_locks(ada, bob, two):
 
 
 def test_dgm16_box_of_a_missing_diagram_warns_and_can_be_removed(ada, two):
+    # specgraph: REQ-DGM-16
     do(ada, "diagram.place", diagram=two["d1"], inner=two["d2"], x=0, y=0)
     m = ada.load()
     del m["diagrams"][two["d2"]]  # as 0.4.0 does it
@@ -102,6 +108,7 @@ def test_dgm16_box_of_a_missing_diagram_warns_and_can_be_removed(ada, two):
 
 @pytest.mark.parametrize("bad", [[], "x", {"ID": 1}, {"ID": {"x": 1, "y": 2, "w": 3}}, {"ID": {"x": "1", "y": 2, "w": 3, "h": 4}}, "SELF"])
 def test_dgm16_malformed_boxes_are_errors(ada, two, bad):
+    # specgraph: REQ-DGM-16
     m = ada.load()
     if isinstance(bad, dict):
         bad = {two["d2"]: v for v in bad.values()}
@@ -112,6 +119,7 @@ def test_dgm16_malformed_boxes_are_errors(ada, two, bad):
 
 
 def test_dgm16_boxes_of_both_sides_merge(ada, two):
+    # specgraph: REQ-DGM-16
     base = open(ada.path, encoding="utf-8").read()
     do(ada, "diagram.place", diagram=two["d1"], inner=two["d2"], x=0, y=0)
     ours = open(ada.path, encoding="utf-8").read()
@@ -125,6 +133,7 @@ def test_dgm16_boxes_of_both_sides_merge(ada, two):
 
 
 def test_dgm16_index(ada, two):
+    # specgraph: REQ-DGM-16
     do(ada, "diagram.place", diagram=two["d1"], inner=two["d2"], x=0, y=0)
     db = sqlite3.connect(I.build(ada.path)["path"])
     assert db.execute("SELECT diagram, inner_diagram FROM diagram_diagrams").fetchall() == [(two["d1"], two["d2"])]
@@ -132,6 +141,7 @@ def test_dgm16_index(ada, two):
 
 
 def test_dgm17_colour(ada, two):
+    # specgraph: REQ-DGM-17
     """REQ-DGM-17 (ADR-043): an optional colour per diagram; absent = the default; format 3 stays."""
     do(ada, "diagram.update", id=two["d1"], color="#AABBCC")
     d = ada.load()["diagrams"][two["d1"]]
@@ -152,6 +162,7 @@ def test_dgm17_colour(ada, two):
 
 
 def test_src09_diagrams_are_searched(ada, two):
+    # specgraph: REQ-SRC-09
     """REQ-SRC-09: by name and id, with the diagrams that show them; element filters leave them out."""
     do(ada, "diagram.place", diagram=two["d1"], inner=two["d2"], x=0, y=0)
     do(ada, "diagram.update", id=two["d2"], name="Invoice flow")

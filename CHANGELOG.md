@@ -3,6 +3,30 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
+## 0.8.0 — 2026-12-05
+
+Design: ADR-046 (approved by the owner, 2026-12-05). No file format change: nothing is added to the model, and 0.7.0 and 0.8.0 can
+be used on the same model. The index has schema version 7 and is rebuilt by itself. The security review
+(`docs/SECURITY-REVIEW.md`) covers this version.
+
+### New
+
+- **References from code:** a line with the marker `specgraph:` and labels (`# specgraph: REQ-PAY-04 REQ-PAY-05`, in any language)
+  says which specification a test or piece of code serves. Text without the marker is never read.
+- **`sg.py refs`** checks those references against a model given apart from the code (`--file <model> refs --code <dir>`): a
+  summary; `refs <label>` for where one element is mentioned; `--check` exits 1 on a label that names no element, a marker
+  without labels, or a rejected or deprecated element, and names the model it used (path, commit, date); `--check --staged`
+  reads only the staged files from the Git index. Output capped like `sql`. It never fetches or pulls.
+- **`specgraph-refs.json`** in the code folder: model, paths, tests and exclude; flags override it.
+- **`install-hooks --code`**: a pre-commit hook in a code repository that runs `refs --check --staged`.
+- **Index:** tables `code_refs` and `code_refs_source`, filled by a full `refs`, for `sg.py sql`.
+
+### This project
+
+- Every test function names the requirements it verifies with a marker line; `refs --check --staged` runs in this repository's
+  pre-commit hook. 33 `verifies` links got the names of their test functions; four links that claimed tests which do not exist
+  were removed.
+
 ## 0.7.0 — 2026-12-05
 
 Design: ADR-045 (approved by the owner, 2026-12-05). No file format change: 0.6.0 and 0.7.0 can be used on the same model; 0.6.0

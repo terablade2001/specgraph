@@ -34,6 +34,7 @@ def base(ada):
 # --- stamps and identity ----------------------------------------------------
 
 def test_int01_every_change_is_stamped(ada, bob, base):
+    # specgraph: REQ-INT-01
     """REQ-INT-01: unique stamp with who, when and tool version, signed."""
     s1 = ada.load()["stamp"]
     do(bob, "element.update", id=base["r2"], topic="x")
@@ -44,6 +45,7 @@ def test_int01_every_change_is_stamped(ada, bob, base):
 
 
 def test_int02_hand_edit_is_detected_and_blocks(ada, base):
+    # specgraph: REQ-INT-02
     """REQ-INT-02: a change that bypassed the tool is detected."""
     m = M.load(ada.path)
     m["elements"][base["r2"]]["status"] = "approved"
@@ -58,6 +60,7 @@ def test_int02_hand_edit_is_detected_and_blocks(ada, base):
 
 
 def test_int02_forged_stamp_is_detected(ada, base, keys):
+    # specgraph: REQ-INT-02
     """A stamp re-computed by hand but signed with an unregistered key fails."""
     m = M.load(ada.path)
     m["elements"][base["r2"]]["topic"] = "forged"
@@ -66,6 +69,7 @@ def test_int02_forged_stamp_is_detected(ada, base, keys):
 
 
 def test_usr01_users_keys_and_admin(ada, bob, eve, base, keys):
+    # specgraph: REQ-USR-01 REQ-USR-02
     """REQ-USR-01/02: users are names + existing SSH keys; admin role; no passwords."""
     assert ada.me(ada.load())["role"] == "admin" and bob.me(bob.load())["role"] == "user"
     with pytest.raises(StoreError) as e:
@@ -82,6 +86,7 @@ def test_usr01_users_keys_and_admin(ada, bob, eve, base, keys):
 # --- locks -----------------------------------------------------------------
 
 def test_lck01_02_lock_covers_subtree(ada, bob, base):
+    # specgraph: REQ-LCK-01 REQ-LCK-02
     """REQ-LCK-01/02: lock covers folder, sub-folders and contents; anyone may unlock (ADR-022)."""
     do(bob, "folder.lock", id=base["F"], reason="release prep")
     for op, args in [("element.update", {"id": base["r1"], "topic": "x"}),
@@ -110,6 +115,7 @@ def test_lck01_02_lock_covers_subtree(ada, bob, base):
 
 
 def test_lck03_04_locks_visible_and_content_usable(ada, bob, base):
+    # specgraph: REQ-LCK-03 REQ-LCK-04
     """REQ-LCK-03/04 (ADR-022): lock info exposed; view and place elsewhere; only the owner links to it."""
     do(bob, "folder.lock", id=base["F"], reason="audit week")
     st = ada.state()
@@ -126,6 +132,7 @@ def test_lck03_04_locks_visible_and_content_usable(ada, bob, base):
 
 
 def test_lck05_enforced_beyond_ui(ada, bob, base, repo):
+    # specgraph: REQ-LCK-05
     """REQ-LCK-05: a hand edit of locked content, even re-stamped with a valid key, is rejected."""
     do(bob, "folder.lock", id=base["F"])
     commit(repo, "bob locks")
@@ -153,6 +160,7 @@ def _two_clones(repo, tmp_path, keys):
 
 
 def test_sto06_parallel_edits_merge_without_loss(ada, base, repo, tmp_path, keys, monkeypatch, only_key):
+    # specgraph: REQ-ELM-03 REQ-STO-06
     """REQ-STO-06 / REQ-ELM-03: different items and different fields merge cleanly via the merge driver."""
     bob, other = _two_clones(repo, tmp_path, keys)
     for store in (ada, bob):
@@ -175,6 +183,7 @@ def test_sto06_parallel_edits_merge_without_loss(ada, base, repo, tmp_path, keys
 
 
 def test_sto06_same_field_conflict_goes_to_a_human(ada, base, repo, tmp_path, keys, monkeypatch, only_key):
+    # specgraph: REQ-LCK-06 REQ-STO-06
     """REQ-STO-06 / REQ-LCK-06: same field changed twice -> surfaced, both values kept."""
     bob, other = _two_clones(repo, tmp_path, keys)
     hooks.install(bob)
@@ -204,6 +213,7 @@ def test_sto06_same_field_conflict_goes_to_a_human(ada, base, repo, tmp_path, ke
 
 
 def test_merge_without_driver_can_be_rebuilt(ada, base, repo, tmp_path, keys, monkeypatch, only_key):
+    # specgraph: REQ-STO-06
     """Without the merge driver git leaves conflict markers; `resolve` rebuilds from both sides."""
     bob, other = _two_clones(repo, tmp_path, keys)
     do(ada, "element.update", id=base["r2"], status="approved")
@@ -221,6 +231,7 @@ def test_merge_without_driver_can_be_rebuilt(ada, base, repo, tmp_path, keys, mo
 
 
 def test_adr031_merge_refuses_a_side_edited_outside_the_tool(ada, base, repo, tmp_path, keys, only_key):
+    # specgraph: REQ-INT-02
     """ADR-031 / REQ-INT-02: a hand edit on another branch is not merged in and re-signed by the person merging."""
     bob, other = _two_clones(repo, tmp_path, keys)
     hooks.install(bob)
@@ -245,6 +256,7 @@ def test_adr031_merge_refuses_a_side_edited_outside_the_tool(ada, base, repo, tm
 
 
 def test_merge3_delete_vs_edit_is_a_conflict():
+    # specgraph: REQ-STO-06
     b = {"elements": {"e": {"topic": "t", "status": "s"}}}
     ours = {"elements": {}}
     theirs = {"elements": {"e": {"topic": "t2", "status": "s"}}}
@@ -255,6 +267,7 @@ def test_merge3_delete_vs_edit_is_a_conflict():
 # --- hooks and audit -------------------------------------------------------
 
 def test_chk01_02_hooks_run_locally(ada, base, repo, monkeypatch, only_key):
+    # specgraph: REQ-CHK-01 REQ-CHK-02
     """REQ-CHK-01/02: pre-commit hook blocks a hand edit; one command to set up."""
     only_key(ada.key())
     done = hooks.install(ada)
@@ -269,6 +282,7 @@ def test_chk01_02_hooks_run_locally(ada, base, repo, monkeypatch, only_key):
 
 
 def test_doc06_a_project_starts_with_init_and_install_hooks(tmp_path, keys, monkeypatch, only_key):
+    # specgraph: REQ-DOC-06
     """REQ-DOC-06: init and install-hooks are enough for a first checked commit (serve: test_use05_*)."""
     only_key(keys["ada"])
     git(tmp_path, "init", "-q")
@@ -284,6 +298,7 @@ def test_doc06_a_project_starts_with_init_and_install_hooks(tmp_path, keys, monk
 
 
 def test_chk03_audit_finds_bypassed_rules(ada, bob, eve, base, repo, keys):
+    # specgraph: REQ-CHK-03 REQ-LCK-05
     """REQ-CHK-03: history audit reports integrity, lock and identity violations."""
     commit(repo, "c1 ok")
     do(bob, "folder.lock", id=base["F"])
@@ -321,6 +336,7 @@ def _hand_edit(store, eid, text):
 
 
 def test_chk04_audit_of_a_range_of_commits(ada, base, repo, capsys):
+    # specgraph: REQ-CHK-04
     """REQ-CHK-04 (ADR-025): `audit` checks the whole history; `audit <from> <to>` only those commits,
     both included; `audit <from>` up to HEAD."""
     head = lambda: git(repo, "rev-parse", "HEAD").strip()
@@ -349,6 +365,7 @@ def test_chk04_audit_of_a_range_of_commits(ada, base, repo, capsys):
 
 
 def test_chk05_pre_push_checks_only_the_pushed_commits(ada, base, repo, tmp_path):
+    # specgraph: REQ-CHK-05
     """REQ-CHK-05 (ADR-025): the pre-push hook audits only commits the remote does not have yet, so an
     old finding does not block a push, and a new one does."""
     def push(*a):
@@ -382,6 +399,7 @@ def test_chk05_pre_push_checks_only_the_pushed_commits(ada, base, repo, tmp_path
     assert code == 0, err
 
 def test_sto04_hst01_history_in_human_terms(ada, bob, base, repo):
+    # specgraph: REQ-HST-01 REQ-STO-04
     """REQ-STO-04 / REQ-HST-01: what changed, when and by whom, from git history."""
     commit(repo, "create")
     do(bob, "element.update", id=base["r2"], status="validated")
@@ -397,6 +415,7 @@ def test_sto04_hst01_history_in_human_terms(ada, bob, base, repo):
 # --- agents and server -----------------------------------------------------
 
 def test_int03_sto08_agents_use_the_cli(ada, base, monkeypatch, capsys, only_key):
+    # specgraph: REQ-STO-08
     """REQ-INT-03 / REQ-STO-08: agents change the model through the tool and read plain JSON."""
     only_key(ada.key())
     ops = [{"op": "element.create", "args": {"stereotype": "CONSTRAINT", "topic": "VAT is 24%", "folder": base["G"]}},
@@ -412,6 +431,7 @@ def test_int03_sto08_agents_use_the_cli(ada, base, monkeypatch, capsys, only_key
 
 
 def test_use02_server_is_local_and_token_protected(ada, base):
+    # specgraph: REQ-USE-02
     """REQ-USE-02 + safety: localhost only, token required, foreign Host refused."""
     httpd, url = start(ada, 18765, token="secret-token")
     import threading
@@ -458,6 +478,7 @@ def _agent(*args):
 
 
 def test_use05_editor_refuses_to_open_without_the_key_in_ssh_agent(ada, eve, keys, repo, only_key):
+    # specgraph: REQ-DOC-06 REQ-USE-05
     """ADR-021: no key in ssh-agent, no editor; the key is found in the agent without any setting."""
     from specgraph.server import serve
     only_key(keys["ada"])
@@ -479,6 +500,7 @@ def test_use05_editor_refuses_to_open_without_the_key_in_ssh_agent(ada, eve, key
 
 
 def test_use19_viewing_needs_no_key_and_the_server_refuses_changes(ada, base, keys, repo, tmp_path, only_key, monkeypatch):
+    # specgraph: REQ-USE-19
     """REQ-USE-19 (ADR-042): serve --read-only opens without ssh-agent, with an empty agent and with a key nobody knows,
     also outside git; every change is refused by the server and the file keeps its bytes. Plain serve still needs a key."""
     import threading
@@ -646,6 +668,7 @@ def test_sec_a_damaged_model_is_answered_not_dropped(ada, base, tmp_path):
 
 
 def test_use19_command_line(ada, monkeypatch):
+    # specgraph: REQ-USE-19
     """The option of serve reaches the server."""
     from specgraph import server as SV
     got = []
@@ -656,6 +679,7 @@ def test_use19_command_line(ada, monkeypatch):
 
 
 def test_use06_exactly_one_key_must_be_loaded(ada, keys, only_key):
+    # specgraph: REQ-USE-06
     """Owner decision: with several keys in the agent the tool does not run; it never guesses."""
     from specgraph.server import serve
     import specgraph.stamp as S

@@ -215,6 +215,18 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | AIL-12 | In the editor a click on a concept lists its elements and those of its narrower concepts as a search. |
 | AIL-13 | Without an AI file the editor has no such tab; an AI file that is unreadable or changed outside the tool is reported in the tab and does not disturb the rest of the editor. |
 
+## REF — references from code (0.8.0, ADR-046)
+
+| ID | Requirement |
+|---|---|
+| REF-01 | `sg.py refs` finds the labels (or ids) written after the marker `specgraph:` in a code tree given apart from the model, in any language; text without the marker is never a reference; `refs <label>` lists where one element is mentioned. |
+| REF-02 | `refs --check` fails on a word that names no element, a marker without labels, or a rejected or deprecated element, and names the model it used (path, commit, date); a model with a broken stamp is refused. |
+| REF-03 | `refs --check --staged` checks only the staged files, read from the Git index, and never writes the index. |
+| REF-04 | The settings of a code tree are in `specgraph-refs.json` (model, paths, tests, exclude), overridden by flags; only those paths are read, hidden, binary and large files are skipped, no link is followed and nothing goes over the network. |
+| REF-05 | The output of `refs` is capped like `sql` and says what was left out; its exit code counts every finding. |
+| REF-06 | A full `refs` writes `code_refs` and `code_refs_source` (code folder, commit, time) into the index. |
+| REF-07 | `install-hooks --code` installs `refs --check --staged` in a code repository's pre-commit hook, beside the model's own hook where there is one. |
+
 ## IDs with no recorded meaning
 
 `USE-03`, `USE-04` and `DOC-01`..`DOC-04` are mentioned in `docs/REQUIREMENTS-COVERAGE.md` and

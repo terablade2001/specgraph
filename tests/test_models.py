@@ -61,6 +61,7 @@ def remote(two, repo, tmp_path):
 
 
 def test_chk06_the_list_is_read_from_gitattributes():
+    # specgraph: REQ-CHK-06
     text = ("* text=auto\n# a.json merge=specgraph\nspec.json text eol=lf merge=specgraph\n/sub/b.json merge=specgraph\n"
             "spec.ai.json merge=specgraph-ai\n*.json merge=specgraph\nx.json merge=union\n")
     assert hooks.listed(text) == (["spec.json", "sub/b.json"], ["*.json"])
@@ -68,6 +69,7 @@ def test_chk06_the_list_is_read_from_gitattributes():
 
 
 def test_chk06_a_commit_is_checked_for_every_listed_model(two, repo):
+    # specgraph: REQ-CHK-06
     for store, name in ((two[0], "specmodel.json"), (two[1], "sub/second.json")):
         hand_edit(store, "by hand")
         git(repo, "add", "-A")
@@ -85,6 +87,7 @@ def test_chk06_a_commit_is_checked_for_every_listed_model(two, repo):
 
 
 def test_chk06_the_second_models_log_and_ai_file_are_checked_too(two, repo):
+    # specgraph: REQ-CHK-06
     a, b = two
     b.apply([{"op": "element.delete", "args": {"id": min(b.load()["elements"])}}])
     git(repo, "add", "sub/second.json")
@@ -104,6 +107,7 @@ def test_chk06_the_second_models_log_and_ai_file_are_checked_too(two, repo):
 
 
 def test_chk06_unlisted_and_missing_models_are_ignored(two, repo, keys):
+    # specgraph: REQ-CHK-06
     free = Store(path=str(repo / "playground.json"), key=keys["ada"])
     free.init("ada")
     fill(free)
@@ -117,6 +121,7 @@ def test_chk06_unlisted_and_missing_models_are_ignored(two, repo, keys):
 
 
 def test_chk06_a_wildcard_line_is_a_note(two, repo, capsys, monkeypatch):
+    # specgraph: REQ-CHK-06
     with open(repo / ATTR, "a", encoding="utf-8", newline="\n") as fh:
         fh.write("*.spec merge=specgraph\n")
     git(repo, "add", "-A")
@@ -126,6 +131,7 @@ def test_chk06_a_wildcard_line_is_a_note(two, repo, capsys, monkeypatch):
 
 
 def test_chk06_a_line_cannot_be_removed_while_its_model_is_tracked(two, repo):
+    # specgraph: REQ-CHK-06 REQ-CHK-07
     unlist(repo, "specmodel.json")
     git(repo, "add", "-A")
     code, out = run(repo, "commit", "-q", "-m", "unlist")
@@ -145,6 +151,7 @@ def test_chk06_a_line_cannot_be_removed_while_its_model_is_tracked(two, repo):
 
 
 def test_chk06_a_push_is_checked_for_every_listed_model(two, remote, repo):
+    # specgraph: REQ-CHK-06
     hand_edit(two[0], "by hand")
     commit(repo, "hand edit, hook skipped")
     code, out = run(repo, "push")
@@ -152,6 +159,7 @@ def test_chk06_a_push_is_checked_for_every_listed_model(two, remote, repo):
 
 
 def test_chk06_a_removed_line_is_found_at_push(two, remote, repo):
+    # specgraph: REQ-CHK-06 REQ-CHK-07
     unlist(repo, "specmodel.json")
     commit(repo, "unlist, hook skipped")
     code, out = run(repo, "push")
@@ -159,6 +167,7 @@ def test_chk06_a_removed_line_is_found_at_push(two, remote, repo):
 
 
 def test_chk06_listed_edited_and_unlisted_in_one_push(two, remote, repo, keys, capsys):
+    # specgraph: REQ-CHK-06 REQ-CHK-08
     c = Store(path=str(repo / "third.json"), key=keys["ada"])
     c.init("ada")
     fill(c)
@@ -180,6 +189,7 @@ def test_chk06_listed_edited_and_unlisted_in_one_push(two, remote, repo, keys, c
 
 
 def test_chk06_a_merge_must_keep_the_lines(two, remote, repo):
+    # specgraph: REQ-CHK-06 REQ-CHK-07
     git(repo, "switch", "-q", "-c", "side", "HEAD")
     (repo / "x.txt").write_text("x")
     commit(repo, "side work")
@@ -197,6 +207,7 @@ def test_chk06_a_merge_must_keep_the_lines(two, remote, repo):
 
 
 def test_chk06_a_merge_must_keep_a_line_only_the_other_side_has(two, remote, repo, keys):
+    # specgraph: REQ-CHK-06 REQ-CHK-07
     git(repo, "switch", "-q", "-c", "side")
     c = Store(path=str(repo / "third.json"), key=keys["ada"])
     c.init("ada")
@@ -212,6 +223,7 @@ def test_chk06_a_merge_must_keep_a_line_only_the_other_side_has(two, remote, rep
 
 
 def test_chk06_hooks_of_older_versions_check_all_models(two, repo):
+    # specgraph: REQ-CHK-06
     path = repo / ".git" / "hooks" / "pre-commit"
     text = path.read_text(encoding="utf-8")
     assert "check --staged" in text
@@ -226,6 +238,7 @@ def test_chk06_hooks_of_older_versions_check_all_models(two, repo):
 
 
 def test_chk06_a_missing_model_error_names_the_listed_ones(two, repo, capsys, monkeypatch):
+    # specgraph: REQ-CHK-06
     os.rename(repo / "specmodel.json", repo / "other.json")
     monkeypatch.chdir(repo)
     for cmd in (["sql", "--schema"], ["ai", "status"], ["validate"], ["--file", "typo.json", "search", "x"]):
@@ -241,6 +254,7 @@ def test_chk06_a_missing_model_error_names_the_listed_ones(two, repo, capsys, mo
 @pytest.mark.parametrize("name", ["my model.json", "m[1].json", "#m.json", "!m.json", "a$(x).json", "a`x`.json",
                                   "a'b.json"])
 def test_chk06_paths_git_cannot_list_are_refused(repo, keys, name):
+    # specgraph: REQ-CHK-06
     s = Store(path=str(repo / name), key=keys["ada"])
     s.init("ada")
     before = sorted(os.listdir(repo / ".git" / "hooks"))
@@ -250,6 +264,7 @@ def test_chk06_paths_git_cannot_list_are_refused(repo, keys, name):
 
 
 def test_chk06_ai_files_of_two_models_merge_each_with_its_own_users(two, repo, keys, only_key, tmp_path):
+    # specgraph: REQ-CHK-06
     a, b = two
     both = [s for s in two]
     for s in both:
@@ -278,6 +293,7 @@ def test_chk06_ai_files_of_two_models_merge_each_with_its_own_users(two, repo, k
 
 
 def test_chk06_the_old_ai_driver_setting_is_refused(two, repo, capsys, monkeypatch):
+    # specgraph: REQ-CHK-06
     a, _ = two
     cfg = git(repo, "config", "merge.specgraph-ai.driver")
     assert "%P" in cfg and "--file" not in cfg
@@ -292,6 +308,7 @@ def test_chk06_the_old_ai_driver_setting_is_refused(two, repo, capsys, monkeypat
 
 
 def test_sec_a_listed_model_whose_folder_is_gone_blocks_nothing(two, remote, repo, capsys):
+    # specgraph: REQ-CHK-06
     git(repo, "rm", "-q", "-r", "sub")
     unlist(repo, "sub/second.json")
     git(repo, "add", "-A")
@@ -313,12 +330,14 @@ def test_sec_a_listed_model_whose_folder_is_gone_blocks_nothing(two, remote, rep
 
 
 def test_sec_the_list_holds_only_paths_inside_the_repository():
+    # specgraph: REQ-CHK-06
     bad = ["../other/m.json", "a/../../m.json", "C:/x/m.json", "a$(x).json", "a`x`.json", "a'b.json", "a\x1bb.json"]
     paths, wild = hooks.listed("".join("%s merge=specgraph\n" % b for b in bad) + "a..b/ok.json merge=specgraph\n")
     assert paths == ["a..b/ok.json"] and wild == bad
 
 
 def test_sec_notes_never_print_control_characters(two, repo, capsys, monkeypatch):
+    # specgraph: REQ-CHK-06
     with open(repo / ATTR, "a", encoding="utf-8", newline="\n") as fh:
         fh.write("a\x1b[31mred.json merge=specgraph\n")
     git(repo, "add", "-A")
@@ -353,6 +372,7 @@ def list_again(repo):
 
 
 def test_int06_a_stranger_cannot_take_over_a_removed_model(two, remote, repo, keys, capsys):
+    # specgraph: REQ-INT-06
     earlier = git(repo, "rev-parse", "--short=10", "HEAD").strip()
     remove(repo)
     git(repo, "push", "-q")                                                # the removal alone is allowed
@@ -370,6 +390,7 @@ def test_int06_a_stranger_cannot_take_over_a_removed_model(two, remote, repo, ke
 
 
 def test_int06_removed_and_taken_over_in_one_push(two, remote, repo, keys):
+    # specgraph: REQ-INT-06
     remove(repo)
     fresh(two[0], "eve", keys["eve"])
     list_again(repo)
@@ -379,6 +400,7 @@ def test_int06_removed_and_taken_over_in_one_push(two, remote, repo, keys):
 
 
 def test_int06_a_model_added_again_must_have_its_line(two, remote, repo, keys):
+    # specgraph: REQ-INT-06
     """Without its line nothing would check it, nor any later change of it."""
     remove(repo)
     git(repo, "push", "-q")
@@ -401,6 +423,7 @@ def test_int06_a_model_added_again_must_have_its_line(two, remote, repo, keys):
 
 
 def test_int06_a_user_cannot_become_administrator_that_way(two, repo, keys):
+    # specgraph: REQ-INT-06
     remove(repo)
     fresh(two[0], "bob", keys["bob"])
     list_again(repo)
@@ -410,6 +433,7 @@ def test_int06_a_user_cannot_become_administrator_that_way(two, repo, keys):
 
 
 def test_int06_an_administrator_may_restore_or_start_again(two, remote, repo, keys, capsys):
+    # specgraph: REQ-INT-06
     remove(repo)
     fresh(two[0], "ada", keys["ada"])
     list_again(repo)
@@ -423,6 +447,7 @@ def test_int06_an_administrator_may_restore_or_start_again(two, remote, repo, ke
 
 
 def test_int06_locks_still_count(two, repo, keys, only_key):
+    # specgraph: REQ-INT-06
     only_key(keys["bob"])
     bob = Store(path=two[0].path, key=keys["bob"])
     folder = min(two[0].load()["folders"])
@@ -437,6 +462,7 @@ def test_int06_locks_still_count(two, repo, keys, only_key):
 
 
 def test_int06_an_unreadable_version_in_between_changes_nothing(two, repo, keys):
+    # specgraph: REQ-INT-06
     (repo / "specmodel.json").write_text("{ not json\n")
     commit(repo, "broken")
     fresh(two[0], "eve", keys["eve"])
@@ -448,6 +474,7 @@ def test_int06_an_unreadable_version_in_between_changes_nothing(two, repo, keys)
 
 
 def test_int06_merge_with_a_side_that_removed_it(two, repo, keys):
+    # specgraph: REQ-INT-06
     """The version of the other side counts as a parent: no false alarm, and no way around."""
     git(repo, "switch", "-q", "-c", "side")
     eid = min(two[0].load()["elements"])
@@ -470,6 +497,7 @@ def test_int06_merge_with_a_side_that_removed_it(two, repo, keys):
 
 
 def test_int06_the_ai_file_of_a_removed_model(two, repo, keys):
+    # specgraph: REQ-INT-06
     a = two[0]
     A.AIStore(a).apply([{"op": "ai.vocab.add", "args": {"label": "X", "definition": "x"}}])
     commit(repo, "vocabulary")
@@ -490,6 +518,7 @@ def test_int06_the_ai_file_of_a_removed_model(two, repo, keys):
 
 
 def test_int06_adopt_uses_the_earlier_users(two, repo, keys, only_key):
+    # specgraph: REQ-INT-06
     from specgraph.store import StoreError
     remove(repo)
     fresh(two[0], "eve", keys["eve"])
@@ -499,6 +528,7 @@ def test_int06_adopt_uses_the_earlier_users(two, repo, keys, only_key):
 
 
 def test_int06_init_speaks_up(two, repo, keys, only_key, monkeypatch, capsys):
+    # specgraph: REQ-INT-06
     monkeypatch.chdir(repo)
     earlier = git(repo, "rev-parse", "--short=10", "HEAD").strip()
     os.remove(two[0].path)                                                 # by accident, not even committed
@@ -519,6 +549,7 @@ def test_int06_init_speaks_up(two, repo, keys, only_key, monkeypatch, capsys):
 
 
 def test_int06_a_first_version_is_still_the_first(tmp_path, keys, only_key, monkeypatch, capsys):
+    # specgraph: REQ-INT-06
     only_key(keys["ada"])
     git(tmp_path, "init", "-q")
     git(tmp_path, "config", "user.name", "Ada")

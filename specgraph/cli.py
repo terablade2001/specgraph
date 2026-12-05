@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 
 from . import TOOL_NAME, VERSION, DEFAULT_UNDO
@@ -210,6 +211,95 @@ def cmd_sql(store, a):
     return 0
 
 
+def _refs_place(a):
+    """(model path, code folder, settings) of `refs` (ADR-046 §4): flags first, then specgraph-refs.json."""
+    from . import refs as R
+    code_dir = os.path.abspath(a.code) if a.code else None
+    if code_dir is None:
+        if not os.path.isfile(os.path.join(os.getcwd(), R.SETTINGS)):
+            raise StoreError("give the code folder with --code DIR, or run where a %s is" % R.SETTINGS)
+        code_dir = os.getcwd()
+    if not os.path.isdir(code_dir):
+        raise StoreError("the code folder %s does not exist" % code_dir)
+    settings = R.load_settings(code_dir)
+    if a.file:
+        model = os.path.abspath(a.file)
+    elif settings["model"]:
+        model = os.path.normpath(os.path.join(code_dir, settings["model"]))
+    else:
+        model = Store().path
+    return model, code_dir, settings
+
+
+def cmd_refs(store, a):
+    from . import index as I, refs as R
+    limit = _cap(a.limit, "SPECGRAPH_SQL_LIMIT", 50)
+    width = _cap(a.width, "SPECGRAPH_SQL_WIDTH", 200)
+    if a.staged and not a.check:
+        raise StoreError("--staged is for --check")
+    try:
+        model, code_dir, settings = _refs_place(a)
+        if not os.path.isfile(model):
+            raise StoreError("cannot read the model %s" % model)
+        res = R.scan(model, code_dir, settings, a.staged)
+    except R.RefsError as exc:
+        raise StoreError(str(exc))
+    except I.IndexRefused as exc:
+        raise StoreError(str(exc))
+    try:
+        integrity = res["integrity"]
+        if R.broken(integrity):
+            raise StoreError("%s: %s; code is not checked against a model whose stamp is broken" % (res["model"], integrity))
+        if integrity not in (None, "ok"):
+            print("%s: warning: %s" % (TOOL_NAME, integrity), file=sys.stderr)
+        if not a.staged:
+            R.write_index(res["info"], code_dir, res["refs"])
+    finally:
+        I.release(res["info"])
+
+    def capped(lines, more):
+        shown = lines if not limit else lines[:limit]
+        for line in shown:
+            line = re.sub(r"[\x00-\x1f\x7f]", "?", line)        # a file name cannot send escape codes to the terminal
+            print(line[:width] + "…" if width and len(line) > width else line)
+        if len(shown) < len(lines):
+            print("+%d more: %s" % (len(lines) - len(shown), more))
+
+    if a.element:
+        word = a.element
+        ids = {r[0] for r in res["refs"] if r[0] and (r[1] == word or r[0] == word)}
+        if not ids:
+            con = I._open_ro(I.index_path(model))
+            try:
+                hit = con.execute("SELECT id FROM elements WHERE label = ? OR id = ?", (word, word)).fetchone()
+            finally:
+                con.close()
+            if not hit:
+                raise StoreError("%r names no element in %s" % (word, res["model"]))
+            ids = {hit[0]}
+        lines = ["%s:%d  %s" % (r[2], r[3], r[4]) for r in res["refs"] if r[0] in ids]
+        capped(lines, 'sg.py sql "SELECT file, line, kind FROM code_refs WHERE element = ..."')
+        print("(%d reference(s) in %s)" % (len(lines), res["model"]))
+        return 0
+    if a.check:
+        capped(res["findings"], 'sg.py sql "SELECT * FROM code_refs WHERE element IS NULL"' if not a.staged
+               else "run with --limit 0")
+        if res["findings"]:
+            print("%d finding(s) in the code, against %s" % (len(res["findings"]), res["model"]))
+            return 1
+        if not a.staged:
+            print("ok")
+        return 0
+    tests = sum(r[4] == "test" for r in res["refs"])
+    print("model: %s" % res["model"])
+    print("code: %s: %d files scanned, %d skipped (binary or over 1 MB)" % (code_dir.replace(os.sep, "/"), res["files"],
+                                                                         len(res["skipped"])))
+    print("%d reference(s): %d in tests, %d in code; %d element(s) mentioned; %d finding(s)%s" % (
+        len(res["refs"]), tests, len(res["refs"]) - tests, len({r[0] for r in res["refs"] if r[0]}),
+        len(res["findings"]), " (refs --check lists them)" if res["findings"] else ""))
+    return 0
+
+
 def cmd_ai_apply(store, a):
     from . import ai as AI
     if a.ops_file:
@@ -378,7 +468,7 @@ def cmd_audit(store, a):
 
 
 def cmd_install_hooks(store, a):
-    for line in hooks.install(store, a.force):
+    for line in (hooks.install_code(os.getcwd(), a.force) if a.code else hooks.install(store, a.force)):
         print(line)
 
 
@@ -474,6 +564,17 @@ def build_parser():
                     help="characters shown of a cell (default: SPECGRAPH_SQL_WIDTH or 200; 0 = whole)")
     sp.add_argument("--json", action="store_true",
                     help="JSON: columns, rows, total, truncatedRows, truncatedCells")
+    sp = add("refs", cmd_refs, "references to the model written in code and tests after the specgraph marker "
+             "(ADR-046); read-only")
+    sp.add_argument("element", nargs="?", help="label or id: where this element is mentioned")
+    sp.add_argument("--code", metavar="DIR", help="the code folder (default: the folder of specgraph-refs.json "
+                    "in the current folder)")
+    sp.add_argument("--check", action="store_true", help="list the findings; exit 1 when there is one")
+    sp.add_argument("--staged", action="store_true", help="with --check: only the staged files, read from the git index")
+    sp.add_argument("--limit", type=int, metavar="N",
+                    help="lines shown (default: SPECGRAPH_SQL_LIMIT or 50; 0 = all)")
+    sp.add_argument("--width", type=int, metavar="N",
+                    help="characters shown of a line (default: SPECGRAPH_SQL_WIDTH or 200; 0 = whole)")
     sp = sub.add_parser("ai", help="AI labels (ADR-034): apply operations, status, list operations")
     aisub = sp.add_subparsers(dest="aicmd", required=True)
     ap = aisub.add_parser("apply", help="apply AI operations (JSON list) - the write path of the AI file")
@@ -519,6 +620,8 @@ def build_parser():
     sp.add_argument("--quiet", action="store_true")
     sp = add("install-hooks", cmd_install_hooks, "one-time setup of hooks and merge driver for this clone")
     sp.add_argument("--force", action="store_true")
+    sp.add_argument("--code", action="store_true", help="in a code repository: a pre-commit hook that runs "
+                    "refs --check --staged (ADR-046); no merge drivers")
     sp = add("merge-driver", cmd_merge_driver, "(called by git)")
     sp.add_argument("base")
     sp.add_argument("ours")

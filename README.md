@@ -12,7 +12,7 @@ and the history is Git.
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
-> **Version 0.7.0**, an early version: it works for its author, on Windows with
+> **Version 0.8.0**, an early version: it works for its author, on Windows with
 > Python 3.13. Linux and macOS should work but are not checked. Nobody independent has reviewed the signing and the
 > security: see [Good to know](#good-to-know).
 
@@ -85,6 +85,29 @@ Copy `sg.py` and the folder `specgraph/` into your repository first, or stay in 
 and send you their **public** key; you add them under *Users*. No key yet, or a message you don't understand:
 [setup in the user guide](docs/GUIDE.md#setup-once-per-person-about-two-minutes).
 
+## From specifications to code
+
+Write in a test or in code which specification it serves, with the marker `specgraph:` and one or more labels:
+
+```python
+def test_refund_needs_a_reason():
+    # specgraph: REQ-PAY-04 REQ-PAY-05
+```
+
+Any language works: a comment, a docstring or `<!-- specgraph: ADR-012 -->`. Text without the marker is never read. Then:
+
+```
+python sg.py --file <model> refs --code <code folder>            # how many references, to how many elements
+python sg.py --file <model> refs --code <code folder> REQ-PAY-04 # where one element is mentioned
+python sg.py --file <model> refs --code <code folder> --check    # exit 1 on a label that names no element,
+                                                                  # or a rejected or deprecated one
+```
+
+The model and the code may live in different branches, folders or repositories: give the model as a path, for example a checkout
+of your specifications branch. A small `specgraph-refs.json` in the code folder saves the options; `install-hooks --code` then
+checks the staged files on every commit. specgraph never fetches: a label that is missing may just mean that your copy of the model
+is older than the code, and the message says which model it used. Details: [user guide](docs/GUIDE.md#references-from-code).
+
 ## Working with AI agents
 
 Agents ask the model through `sg.py` and never open the file: that is exact, cheap on tokens, and works at 10 000 elements. They
@@ -101,6 +124,7 @@ Then ask in plain words, for example on this project's own model:
 | You ask | The agent uses |
 |---|---|
 | What breaks if we change REQ-STO-06? | `impact`, `trace` |
+| Which tests check REQ-STO-06? | `refs REQ-STO-06` |
 | Which approved requirements have no test? | `sql` (coverage, links) |
 | Explain everything about protecting people from losing work | AI labels, then `show` |
 | Do any decisions about locking contradict each other? | AI labels, links, notes |
@@ -151,7 +175,7 @@ Everything in detail, for you and your agent: [docs/AGENTS.md](docs/AGENTS.md).
   can also change the tool or the history: protect the branch if you need more. What the signatures prove and do not
   prove: ADR-003 in [docs/ADRS.md](docs/ADRS.md).
 - **Security.** The editor listens only on your machine, needs a one-time token and never runs content of a model. The tool never
-  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.7.0.
+  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.8.0.
 - **Repositories you do not trust.** `serve --read-only` starts no program that such a repository names. Other commands start
   none of the known ones, but Git itself obeys the settings in its `.git` folder: do not work in an unpacked or shared one
   you do not trust. A clone made by you is fine.

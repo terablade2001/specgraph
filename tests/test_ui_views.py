@@ -27,6 +27,7 @@ def until(pg, condition):
 
 
 def test_dgm16_diagrams_on_diagrams(sample, page_for):  # noqa: F811
+    # specgraph: REQ-DGM-16
     """REQ-DGM-16: a diagram dropped on a diagram becomes a box; a click selects it in the explorer, a double-click
     opens it; it moves, resizes and is removed together with elements, and is exported (ADR-041)."""
     dg = diagrams(sample)
@@ -126,6 +127,7 @@ def slow(pg, ms=400):
 
 
 def test_use14_quick_changes_are_all_saved(sample, page_for):  # noqa: F811
+    # specgraph: REQ-USE-14
     """REQ-USE-14: changes made while the one before is still being saved are saved too, in order, without an error;
     what they did stays visible meanwhile, and a text being typed is not lost."""
     d1 = diagrams(sample)["Numbering"]
@@ -181,6 +183,7 @@ def test_use14_quick_changes_are_all_saved(sample, page_for):  # noqa: F811
 
 
 def test_use14_changes_on_an_old_view_are_refused_together(sample, page_for):  # noqa: F811
+    # specgraph: REQ-USE-14
     """REQ-STO-07 with REQ-USE-14: when someone else changed the file, none of the waiting changes is applied unseen."""
     d1 = diagrams(sample)["Numbering"]
     pg, errors = page_for(sample)
@@ -194,6 +197,7 @@ def test_use14_changes_on_an_old_view_are_refused_together(sample, page_for):  #
 
 
 def test_use15_read_only(sample, page_for):  # noqa: F811
+    # specgraph: REQ-USE-15
     """REQ-USE-15: with Read-only ticked nothing can be changed; looking around still works; it is kept for the browser."""
     d1 = diagrams(sample)["Numbering"]
     sample.undo_steps = 20
@@ -236,6 +240,7 @@ def test_use15_read_only(sample, page_for):  # noqa: F811
 
 
 def test_use16_full_screen(sample, page_for):  # noqa: F811
+    # specgraph: REQ-USE-16
     """REQ-USE-16: full screen leaves only the top bar and the diagram, and ends with the button or Esc."""
     d1 = diagrams(sample)["Numbering"]
     pg, errors = page_for(sample)
@@ -263,6 +268,7 @@ def test_use16_full_screen(sample, page_for):  # noqa: F811
 
 
 def test_use17_diagrams_of_an_element_in_its_properties(sample, page_for):  # noqa: F811
+    # specgraph: REQ-USE-17
     """REQ-USE-17: the properties list the diagrams an element is on, as the same blocks as in search results."""
     m = sample.load()
     r1 = [i for i, e in m["elements"].items() if e["topic"] == "Every invoice gets a unique number"][0]
@@ -280,6 +286,7 @@ def test_use17_diagrams_of_an_element_in_its_properties(sample, page_for):  # no
 
 
 def test_src06_search_fades_the_others(sample, page_for):  # noqa: F811
+    # specgraph: REQ-SRC-06
     """REQ-SRC-06: while search results are shown, what was not found is transparent on diagrams, by a percentage kept
     for the browser; an exported image is not."""
     m = sample.load()
@@ -322,6 +329,7 @@ def light(pg):
 
 
 def test_use19_viewer_in_the_browser(sample, page_for):  # noqa: F811
+    # specgraph: REQ-USE-19
     """REQ-USE-19: the viewer says so, Read-only is ticked and cannot be unticked, whatever the browser remembers."""
     d1 = diagrams(sample)["Numbering"]
     sample.view_only = True
@@ -339,6 +347,7 @@ def test_use19_viewer_in_the_browser(sample, page_for):  # noqa: F811
 
 
 def test_use20_save_light(sample, page_for):  # noqa: F811
+    # specgraph: REQ-USE-20
     """REQ-USE-20: green when everything is in the file; red while a change is written, while a text is typed and when the
     tool does not answer; hidden in read-only mode; closing asks only when there is something to lose."""
     d1 = diagrams(sample)["Numbering"]
@@ -383,6 +392,7 @@ def test_use20_save_light(sample, page_for):  # noqa: F811
 
 
 def test_use21_shortcuts(sample, page_for):  # noqa: F811
+    # specgraph: REQ-USE-21
     """REQ-USE-21: Ctrl+~ full screen, Ctrl+1 and Ctrl+2 the panes, also while typing; kept by the browser."""
     d1 = diagrams(sample)["Numbering"]
     pg, errors = page_for(sample)
@@ -449,6 +459,7 @@ def test_use21_shortcuts(sample, page_for):  # noqa: F811
 
 
 def test_src07_ending_a_search(sample, page_for):  # noqa: F811
+    # specgraph: REQ-SRC-07
     """REQ-SRC-07: the × next to Search, Esc in the field, the × of the results and an empty search all end it."""
     d1 = diagrams(sample)["Numbering"]
     pg, errors = page_for(sample)
@@ -495,6 +506,7 @@ def test_src07_ending_a_search(sample, page_for):  # noqa: F811
 
 
 def test_src08_results_in_groups_and_sorted(sample, page_for):  # noqa: F811
+    # specgraph: REQ-SRC-08
     """REQ-SRC-08: one folded group per type with its count; sorted by name, date or user, up or down; kept."""
     m = sample.load()
     folder = [i for i, f in m["folders"].items() if f["name"] == "Architecture"][0]
@@ -535,6 +547,7 @@ def test_src08_results_in_groups_and_sorted(sample, page_for):  # noqa: F811
 
 
 def test_dgm17_src09_colour_and_search_of_diagrams(sample, page_for):  # noqa: F811
+    # specgraph: REQ-DGM-17 REQ-SRC-09
     """REQ-DGM-17: the box of a diagram is green paper at first and takes the colour set in its properties.
     REQ-SRC-09: a search finds diagrams too, in a group of their own; a found box is not faded."""
     dg = diagrams(sample)
@@ -599,6 +612,7 @@ def test_sec_a_very_long_name_does_not_stop_the_page(sample, page_for):  # noqa:
 
 
 def test_trc06_the_editor_sets_and_clears_the_filter_of_a_rule(sample, page_for):  # noqa: F811
+    # specgraph: REQ-TRC-06
     """REQ-TRC-06 (ADR-045): the coverage rule dialog offers the enum and boolean fields of the chosen type."""
     pg, errors = page_for(sample)
     pg.evaluate("configDialog('coverageRules', '+')")

@@ -38,6 +38,7 @@ def log_lines(store):
 # --- ADR-016: who and when ---------------------------------------------------
 
 def test_adr016_every_element_change_records_author_and_date(ada, bob, base):
+    # specgraph: ADR-016
     m = ada.load()
     assert m["formatVersion"] == FORMAT_VERSION
     first = m["elements"][base["r1"]]["modified"]
@@ -53,6 +54,7 @@ def test_adr016_every_element_change_records_author_and_date(ada, bob, base):
 
 
 def test_adr016_layout_and_no_change_do_not_touch_the_element(ada, bob, base):
+    # specgraph: ADR-016
     before = ada.load()["elements"][base["r2"]]
     do(bob, "diagram.place", diagram=base["d1"], element=base["r2"], x=0, y=0)
     do(bob, "element.update", id=base["r2"], topic=before["topic"])   # same value
@@ -60,6 +62,7 @@ def test_adr016_layout_and_no_change_do_not_touch_the_element(ada, bob, base):
 
 
 def test_adr016_missing_author_is_a_validation_error(ada, base):
+    # specgraph: ADR-016
     m = ada.load()
     del m["elements"][base["r1"]]["modified"]
     assert any("author" in e["message"] for e in V.errors(m))
@@ -68,6 +71,7 @@ def test_adr016_missing_author_is_a_validation_error(ada, base):
 
 
 def test_adr016_version1_file_is_upgraded_on_first_change(ada, bob, base, keys):
+    # specgraph: ADR-016
     do(bob, "folder.lock", id=base["F"], reason="mine")          # r1 sits in bob's lock
     m = ada.load()
     for el in m["elements"].values():
@@ -84,6 +88,7 @@ def test_adr016_version1_file_is_upgraded_on_first_change(ada, bob, base, keys):
 
 
 def test_adr016_merge_takes_the_later_author_instead_of_a_conflict():
+    # specgraph: ADR-016
     el = {"topic": "t", "status": "s", "modified": {"at": "2026-01-01T00:00:00Z", "by": "ada"}}
     ours = dict(el, topic="t2", modified={"at": "2026-02-01T00:00:00Z", "by": "ada"})
     theirs = dict(el, status="s2", modified={"at": "2026-03-01T00:00:00Z", "by": "bob"})
@@ -96,6 +101,7 @@ def test_adr016_merge_takes_the_later_author_instead_of_a_conflict():
 # --- ADR-017: undo -------------------------------------------------------------
 
 def test_adr017_undo_restores_the_last_n_changes(ada, base):
+    # specgraph: ADR-017
     ada.undo_steps = 2
     start_state = ada.load()
     do(ada, "diagram.place", diagram=base["d1"], element=base["r2"], x=5, y=5)
@@ -115,6 +121,7 @@ def test_adr017_undo_restores_the_last_n_changes(ada, base):
 
 
 def test_adr017_undo_is_off_by_default_and_refused_after_an_outside_change(ada, bob, base):
+    # specgraph: ADR-017
     do(ada, "element.update", id=base["r2"], topic="x")
     with pytest.raises(StoreError, match="nothing to undo"):
         ada.undo()
@@ -128,6 +135,7 @@ def test_adr017_undo_is_off_by_default_and_refused_after_an_outside_change(ada, 
 
 
 def test_adr017_undo_obeys_locks(ada, bob, base):
+    # specgraph: ADR-017
     ada.undo_steps = 5
     do(ada, "element.update", id=base["r2"], topic="before the lock")
     head = ada.load()["stamp"]["id"]
@@ -141,6 +149,7 @@ def test_adr017_undo_obeys_locks(ada, bob, base):
 # --- ADR-018: deleted elements log ---------------------------------------------
 
 def test_adr018_deleted_elements_are_logged_with_their_last_commit(ada, base, repo):
+    # specgraph: ADR-018
     lid = do(ada, "link.create", type="implements", source=base["a1"], target=base["r1"])
     do(ada, "element.delete", id=base["a1"])                        # never committed
     rec = log_lines(ada)[0]
@@ -160,6 +169,7 @@ def test_adr018_deleted_elements_are_logged_with_their_last_commit(ada, base, re
 
 
 def test_adr018_undo_of_a_delete_appends_a_restored_line(ada, base):
+    # specgraph: ADR-018
     ada.undo_steps = 3
     do(ada, "element.delete", id=base["r1"])
     ada.undo()
@@ -171,6 +181,7 @@ def test_adr018_undo_of_a_delete_appends_a_restored_line(ada, base):
 
 
 def test_adr018_commit_needs_the_log_staged(ada, base, repo, monkeypatch, only_key):
+    # specgraph: ADR-018
     only_key(ada.key())
     done = hooks.install(ada)
     assert any("merge=union" in d or "deleted" in d for d in done)
@@ -187,6 +198,7 @@ def test_adr018_commit_needs_the_log_staged(ada, base, repo, monkeypatch, only_k
 # --- ADR-019: confirmation; version --------------------------------------------
 
 def test_adr019_server_wants_confirmation_and_offers_undo(ada, base):
+    # specgraph: ADR-017 ADR-019
     ada.undo_steps = 4
     httpd, url = start(ada, 18790, token="tok")
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -222,12 +234,14 @@ def test_adr019_server_wants_confirmation_and_offers_undo(ada, base):
 
 
 def test_tool_has_a_version(capsys):
+    # specgraph: CON-VERSION
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0 and VERSION in capsys.readouterr().out and VERSION.count(".") == 2
 
 
 def test_adr017_undo_of_a_delete_brings_back_the_element_its_links_and_diagram_places(ada, base):
+    # specgraph: ADR-017
     """Deleting an element removes its links and diagram places; undo restores all of it."""
     ada.undo_steps = 3
     lid = do(ada, "link.create", type="implements", source=base["a1"], target=base["r1"])
@@ -247,6 +261,7 @@ def test_adr017_undo_of_a_delete_brings_back_the_element_its_links_and_diagram_p
 # --- ADR-024: order of the explorer ---------------------------------------------
 
 def test_fld03_explorer_order_is_set_per_folder_and_kind(ada, bob, base):
+    # specgraph: REQ-FLD-03
     """REQ-FLD-03: sub-folders, diagrams and elements of a folder can be put in an order."""
     from specgraph import ops as O
     G, r2, a1 = base["G"], base["r2"], base["a1"]
@@ -277,6 +292,7 @@ def test_fld03_explorer_order_is_set_per_folder_and_kind(ada, bob, base):
 
 
 def test_fld03_order_obeys_locks(ada, bob, base):
+    # specgraph: REQ-FLD-03
     """The content of a locked folder cannot be reordered by others; the folder's own place among
     its siblings is not inside its lock."""
     s1 = do(ada, "folder.create", name="One", parent=base["G"])
@@ -292,6 +308,7 @@ def test_fld03_order_obeys_locks(ada, bob, base):
 
 
 def test_fld03_merge_keeps_our_order_without_a_conflict():
+    # specgraph: REQ-FLD-03
     b = {"elements": {"e": {"topic": "t", "order": 0}}}
     ours = {"elements": {"e": {"topic": "t", "order": 2}}}
     theirs = {"elements": {"e": {"topic": "t2", "order": 5}}}

@@ -43,6 +43,7 @@ def edit_ai(store, change):
 
 
 def test_ail13_without_an_ai_file(ada, api):
+    # specgraph: REQ-AIL-13
     do(ada, "folder.create", name="X")
     assert api("api/state")["ai"] is None and api("api/head")["ai"] is None
     assert api("api/ai") == {"file": False}
@@ -52,6 +53,7 @@ def test_ail13_without_an_ai_file(ada, api):
 
 
 def test_ail11_the_mark_of_the_file_changes_with_it(ada, api, world):  # noqa: F811
+    # specgraph: REQ-AIL-11
     one = api("api/head")["ai"]
     assert one and api("api/state")["ai"] == one
     label(ada, world["r1"], world["auth"])
@@ -61,6 +63,7 @@ def test_ail11_the_mark_of_the_file_changes_with_it(ada, api, world):  # noqa: F
 
 
 def test_ail11_labels_state_signer_and_model(ada, api, world):  # noqa: F811
+    # specgraph: REQ-AIL-11
     label(ada, world["r1"], world["auth"], model="Some Model 1")
     label(ada, world["r2"])                                                # nothing fits: labelled, with no concept
     got = api("api/ai")
@@ -76,6 +79,7 @@ def test_ail11_labels_state_signer_and_model(ada, api, world):  # noqa: F811
 
 
 def test_ail11_every_reason_for_stale_and_the_same_elements_as_todo(ada, api, world):  # noqa: F811
+    # specgraph: REQ-AIL-11
     def why(i):
         return api("api/ai")["elements"][world[i]]["stale"]
 
@@ -105,6 +109,7 @@ def test_ail11_every_reason_for_stale_and_the_same_elements_as_todo(ada, api, wo
 
 
 def test_ail11_rules_and_findings(ada, api, world):  # noqa: F811
+    # specgraph: REQ-AIL-11
     ai_do(ada, op("ai.rule.set", element=world["r1"], label=world["auth"], kind="always", reason="obvious"),
           op("ai.finding.add", kind="contradiction", elements=[world["r1"], world["r2"]], suggestion="Decide.", model="M",
              evidence=[{"element": world["r1"], "quote": "sign in with the city"},
@@ -127,6 +132,7 @@ def test_ail11_rules_and_findings(ada, api, world):  # noqa: F811
 
 
 def test_ail12_elements_of_a_concept_are_those_of_v_concepts(ada, api, world):  # noqa: F811
+    # specgraph: REQ-AIL-12
     sub = ai_do(ada, op("ai.vocab.add", label="Cash", definition="Coins and notes.", parent=world["pay"]))[0]
     sub2 = ai_do(ada, op("ai.vocab.add", label="Coupons", definition="Vouchers.", parent=world["pay"]))[0]
     label(ada, world["r1"], world["pay"], world["auth"])
@@ -150,6 +156,7 @@ def test_ail12_elements_of_a_concept_are_those_of_v_concepts(ada, api, world):  
 
 
 def test_ail12_a_retired_concept_is_listed_apart(ada, api, world):  # noqa: F811
+    # specgraph: REQ-AIL-12
     label(ada, world["r1"], world["auth"])
     ai_do(ada, op("ai.vocab.merge", keys=[world["auth"]], into=world["pay"]))
     c = api("api/ai")["concepts"][-1]
@@ -162,6 +169,7 @@ def test_ail12_a_retired_concept_is_listed_apart(ada, api, world):  # noqa: F811
     ('{"format": "specgraph-ai", "formatVersion": 99}', "formatVersion"),
     ('{"format": "specgraph-ai", "formatVersion": 1}', ""), ('{"a":' * 100000, ""), ("utf-16", "")])
 def test_ail13_an_unreadable_ai_file_is_a_message(ada, api, world, text, word):  # noqa: F811
+    # specgraph: REQ-AIL-13
     with open(A.ai_path(ada.path), "w", encoding="utf-16" if text == "utf-16" else "utf-8") as fh:
         fh.write(text)
     got = api("api/ai")
@@ -181,6 +189,7 @@ def test_ail13_an_unreadable_ai_file_is_a_message(ada, api, world, text, word): 
     lambda ai: [ai["vocabulary"].update(x={"label": "X", "definition": "d", "parent": "y", "changed": "z"}),
                 ai["vocabulary"].update(y={"label": "Y", "definition": "d", "parent": "x", "replacedBy": 4})]])
 def test_ail13_wrong_types_never_drop_the_request(ada, api, world, change):  # noqa: F811
+    # specgraph: REQ-AIL-13
     edit_ai(ada, change)
     got = api("api/ai")
     assert got["file"] is True
@@ -191,6 +200,7 @@ def test_ail13_wrong_types_never_drop_the_request(ada, api, world, change):  # n
 
 
 def test_ail13_a_hand_edited_file_is_shown_with_a_warning(ada, api, world):  # noqa: F811
+    # specgraph: REQ-AIL-13
     edit_ai(ada, lambda ai: ai["vocabulary"][world["auth"]].update(definition="x" * 300000))
     got = api("api/ai")
     assert "does not match its stamp" in got["integrity"][0]
@@ -200,6 +210,7 @@ def test_ail13_a_hand_edited_file_is_shown_with_a_warning(ada, api, world):  # n
 
 @pytest.mark.parametrize("view_only", [False, True])
 def test_ail11_viewing_writes_nothing(ada, world, view_only):  # noqa: F811
+    # specgraph: REQ-AIL-11
     label(ada, world["r1"], world["auth"])
     d = os.path.dirname(ada.path)
 
@@ -292,6 +303,7 @@ def labelled(sample):  # noqa: F811
 
 @ui
 def test_ail13_no_tab_without_the_file_and_it_comes_and_goes(sample, page_for):  # noqa: F811
+    # specgraph: REQ-AIL-13
     pg, errors = page_for(sample)
     i = list(sample.load()["elements"])[0]
     pg.evaluate("(i) => select('element', i)", i)
@@ -309,6 +321,7 @@ def test_ail13_no_tab_without_the_file_and_it_comes_and_goes(sample, page_for): 
 
 @ui
 def test_ail11_the_tab_of_an_element(labelled, page_for):  # noqa: F811
+    # specgraph: REQ-AIL-11
     w = labelled
     pg, errors = page_for(w["store"])
     asked = []
@@ -357,6 +370,7 @@ def test_ail11_the_tab_of_an_element(labelled, page_for):  # noqa: F811
 
 @ui
 def test_ail11_typed_text_is_saved_when_the_tab_is_switched(labelled, page_for):  # noqa: F811
+    # specgraph: REQ-AIL-11
     w = labelled
     pg, errors = page_for(w["store"])
     pg.evaluate("(i) => select('element', i)", w["a"])
@@ -371,6 +385,7 @@ def test_ail11_typed_text_is_saved_when_the_tab_is_switched(labelled, page_for):
 
 @ui
 def test_ail12_a_concept_is_a_search(labelled, page_for):  # noqa: F811
+    # specgraph: REQ-AIL-12
     w = labelled
     pg, errors = page_for(w["store"])
     pg.fill("#q", "something")
@@ -404,6 +419,7 @@ def test_ail12_a_concept_is_a_search(labelled, page_for):  # noqa: F811
 
 @ui
 def test_ail13_a_bad_file_does_not_disturb_the_editor(labelled, page_for):  # noqa: F811
+    # specgraph: REQ-AIL-13
     w = labelled
     edit_ai(w["store"], lambda ai: [ai["vocabulary"][w["gate"]].update(definition="x" * 300000),
                                     ai["findings"][next(iter(ai["findings"]))].update(suggestion="y" * 300000)])

@@ -49,6 +49,7 @@ def label(store, eid, *labels, **kw):
 # -- AIL-01: a second, signed file; without it nothing changes ------------------------------------
 
 def test_ail01_without_an_ai_file_everything_works_as_before(ada):
+    # specgraph: REQ-AIL-01
     do(ada, "folder.create", name="X")
     assert not os.path.exists(A.ai_path(ada.path))
     st = A.AIStore(ada).status()
@@ -60,6 +61,7 @@ def test_ail01_without_an_ai_file_everything_works_as_before(ada):
 
 
 def test_ail01_the_ai_file_is_next_to_the_model_signed_and_canonical(ada, world):
+    # specgraph: REQ-AIL-01
     path = A.ai_path(ada.path)
     assert path == os.path.abspath(ada.path[:-len(".json")] + ".ai.json")
     with open(path, encoding="utf-8") as fh:
@@ -76,6 +78,7 @@ def test_ail01_the_ai_file_is_next_to_the_model_signed_and_canonical(ada, world)
 
 
 def test_ail01_ai_changes_never_touch_the_model(ada, world):
+    # specgraph: REQ-AIL-01
     before = open(ada.path, encoding="utf-8").read()
     label(ada, world["r1"], world["auth"])
     assert open(ada.path, encoding="utf-8").read() == before
@@ -84,6 +87,7 @@ def test_ail01_ai_changes_never_touch_the_model(ada, world):
 # -- AIL-02: keyed by content; stale when content or vocabulary changed ---------------------------
 
 def test_ail02_hash_covers_type_topic_notes_fields_only(ada, world):
+    # specgraph: REQ-AIL-02
     el = ada.load()["elements"][world["r1"]]
     h = A.element_hash(el)
     for k, v in (("status", "approved"), ("folder", "x"), ("label", "Y-1"), ("modified", {}), ("order", 3)):
@@ -97,6 +101,7 @@ def _labels(store):
 
 
 def test_ail02_status_change_keeps_labels_content_change_makes_them_stale(ada, world):
+    # specgraph: REQ-AIL-02
     label(ada, world["r1"], world["auth"])
     assert _labels(ada)[world["r1"]] == ([world["auth"]], False)
     do(ada, "element.update", id=world["r1"], status="approved")
@@ -107,6 +112,7 @@ def test_ail02_status_change_keeps_labels_content_change_makes_them_stale(ada, w
 
 
 def test_ail02_vocabulary_changes_stale_only_what_they_touch(ada, world):
+    # specgraph: REQ-AIL-02
     label(ada, world["r1"], world["auth"])
     label(ada, world["r2"], world["pay"])
     label(ada, world["r3"], world["rep"])
@@ -124,6 +130,7 @@ def test_ail02_vocabulary_changes_stale_only_what_they_touch(ada, world):
 
 
 def test_ail02_merge_and_split_retire_with_a_pointer(ada, world):
+    # specgraph: REQ-AIL-02
     k = ai_do(ada, op("ai.vocab.add", label="Money", definition="All money matters."),
               op("ai.vocab.merge", keys=[world["pay"]], into="$0"))[0]
     vocab = A.AIStore(ada).load()["vocabulary"]
@@ -137,6 +144,7 @@ def test_ail02_merge_and_split_retire_with_a_pointer(ada, world):
 # -- AIL-03: one checked write path -----------------------------------------------------------------
 
 def test_ail03_label_set_is_checked(ada, world):
+    # specgraph: REQ-AIL-03
     h = A.element_hash(ada.load()["elements"][world["r1"]])
     for bad, msg in (({"hash": "0" * 64}, "current"), ({"labels": ["nope"]}, "vocabulary"),
                      ({"element": "missing"}, "does not exist")):
@@ -150,6 +158,7 @@ def test_ail03_label_set_is_checked(ada, world):
 
 
 def test_ail03_rules_forbid_and_add_labels(ada, world):
+    # specgraph: REQ-AIL-03
     ai_do(ada, op("ai.rule.set", element=world["r1"], label=world["pay"], kind="never", reason="not about money"),
           op("ai.rule.set", element=world["r1"], label=world["auth"], kind="always", reason="it is sign-in"))
     with pytest.raises(StoreError, match="rule"):
@@ -159,6 +168,7 @@ def test_ail03_rules_forbid_and_add_labels(ada, world):
 
 
 def test_ail03_same_labels_again_change_nothing(ada, world):
+    # specgraph: REQ-AIL-03
     label(ada, world["r1"], world["auth"])
     before = open(A.ai_path(ada.path), encoding="utf-8").read()
     label(ada, world["r1"], world["auth"])
@@ -166,6 +176,7 @@ def test_ail03_same_labels_again_change_nothing(ada, world):
 
 
 def test_ail03_anyone_labels_only_administrators_change_vocabulary_and_rules(ada, bob, world):
+    # specgraph: REQ-AIL-03
     label(bob, world["r1"], world["auth"], model="sonnet")
     ai = A.AIStore(ada).load()
     entry = ai["labels"][A.element_hash(ada.load()["elements"][world["r1"]])]
@@ -177,6 +188,7 @@ def test_ail03_anyone_labels_only_administrators_change_vocabulary_and_rules(ada
 
 
 def test_ail03_one_batch_raises_the_vocabulary_version_once(ada, world):
+    # specgraph: REQ-AIL-03
     v = A.AIStore(ada).load()["vocabVersion"]
     ai_do(ada, op("ai.vocab.add", label="A1", definition="a"), op("ai.vocab.add", label="A2", definition="b"))
     ai = A.AIStore(ada).load()
@@ -186,6 +198,7 @@ def test_ail03_one_batch_raises_the_vocabulary_version_once(ada, world):
 
 
 def test_ail03_gc_drops_entries_no_element_has(ada, world):
+    # specgraph: REQ-AIL-03
     label(ada, world["r1"], world["auth"])
     do(ada, "element.update", id=world["r1"], topic="changed")
     label(ada, world["r1"], world["auth"])
@@ -195,6 +208,7 @@ def test_ail03_gc_drops_entries_no_element_has(ada, world):
 
 
 def test_ail03_a_hand_edited_ai_file_is_refused(ada, world):
+    # specgraph: REQ-AIL-03
     path = A.ai_path(ada.path)
     ai = json.load(open(path, encoding="utf-8"))
     ai["vocabulary"][world["pay"]]["definition"] = "edited by hand"
@@ -204,6 +218,7 @@ def test_ail03_a_hand_edited_ai_file_is_refused(ada, world):
 
 
 def test_ail03_ai_command(ada, world, only_key, keys):
+    # specgraph: REQ-AIL-03
     h = A.element_hash(ada.load()["elements"][world["r2"]])
     ops = json.dumps([op("ai.label.set", element=world["r2"], hash=h, labels=[world["pay"]])])
     sg = [sys.executable, os.path.join(os.path.dirname(HERE), "sg.py"), "--file", ada.path]
@@ -222,6 +237,7 @@ def test_ail03_ai_command(ada, world, only_key, keys):
 # -- AIL-05: the index carries vocabulary and labels; labels decide nothing ------------------------
 
 def test_ail05_index_has_vocabulary_and_labels_with_staleness(ada, world):
+    # specgraph: REQ-AIL-05
     label(ada, world["r1"], world["auth"])
     label(ada, world["r2"], world["pay"], world["rep"])
     info = I.ensure(ada.path)
@@ -241,6 +257,7 @@ def test_ail05_index_has_vocabulary_and_labels_with_staleness(ada, world):
 
 
 def test_ail10_a_concept_includes_its_narrower_concepts(ada, world):
+    # specgraph: REQ-AIL-10
     """Everything about a subject in one query, and with which concepts it was found."""
     keys = ai_do(ada, op("ai.vocab.add", label="Money", definition="Money in general."),
                  op("ai.vocab.add", label="Cash", definition="Coins and notes.", parent=world["pay"]),
@@ -264,6 +281,7 @@ def test_ail10_a_concept_includes_its_narrower_concepts(ada, world):
 
 
 def test_ail10_the_tools_own_output_says_how_to_use_labels(ada, world, capsys):
+    # specgraph: REQ-AIL-10
     from specgraph.cli import main
     cash = ai_do(ada, op("ai.vocab.add", label="Cash", definition="Coins.", parent=world["pay"]))[0]
     ai_do(ada, op("ai.vocab.retire", key=world["rep"]))
@@ -281,6 +299,7 @@ def test_ail10_the_tools_own_output_says_how_to_use_labels(ada, world, capsys):
 
 
 def test_ail05_labels_are_not_used_by_validation(ada, world):
+    # specgraph: REQ-AIL-05
     before = V.validate(ada.load())
     label(ada, world["r1"], world["auth"])
     assert V.validate(ada.load()) == before
@@ -298,6 +317,7 @@ def _forge(store, keys, who, change):
 
 
 def test_ail06_commit_check_refuses_vocabulary_change_by_a_non_admin(repo, ada, keys, world):
+    # specgraph: REQ-AIL-06
     commit(repo, "vocabulary")
     _forge(ada, keys, "bob", lambda ai: ai["vocabulary"][world["pay"]].update(definition="changed by bob"))
     git(repo, "add", "-A")
@@ -309,6 +329,7 @@ def test_ail06_commit_check_refuses_vocabulary_change_by_a_non_admin(repo, ada, 
 
 
 def test_ail06_commit_check_refuses_findings_by_a_non_admin(repo, ada, keys, world):
+    # specgraph: REQ-AIL-06
     fid = _finding(ada, "gap", [world["r2"]], ["The kiosk takes coins"])
     commit(repo, "finding")
     _forge(ada, keys, "bob", lambda ai: ai["findings"].pop(fid))
@@ -317,6 +338,7 @@ def test_ail06_commit_check_refuses_findings_by_a_non_admin(repo, ada, keys, wor
 
 
 def test_ail06_commit_check_refuses_a_hand_edited_ai_file(repo, ada, world):
+    # specgraph: REQ-AIL-06
     commit(repo, "vocabulary")
     path = A.ai_path(ada.path)
     ai = json.load(open(path, encoding="utf-8"))
@@ -328,6 +350,7 @@ def test_ail06_commit_check_refuses_a_hand_edited_ai_file(repo, ada, world):
 
 
 def test_ail06_labels_by_any_user_pass_the_checks(repo, ada, bob, world):
+    # specgraph: REQ-AIL-06
     commit(repo, "vocabulary")
     label(bob, world["r1"], world["auth"])
     git(repo, "add", "-A")
@@ -337,6 +360,7 @@ def test_ail06_labels_by_any_user_pass_the_checks(repo, ada, bob, world):
 
 
 def test_ail06_install_hooks_marks_the_ai_files(repo, ada, only_key):
+    # specgraph: REQ-AIL-06
     from specgraph import hooks
     only_key(ada.key())
     hooks.install(ada)
@@ -348,6 +372,7 @@ def test_ail06_install_hooks_marks_the_ai_files(repo, ada, only_key):
 # -- AIL-08: the log --------------------------------------------------------------------------------
 
 def test_ail08_every_operation_is_logged_append_only(ada, world):
+    # specgraph: REQ-AIL-08
     log = A.log_path(ada.path)
     n0 = len(open(log, encoding="utf-8").read().splitlines())
     label(ada, world["r1"], world["auth"], reason="it is about signing in", confidence=0.9, model="sonnet")
@@ -372,6 +397,7 @@ def _linked(ada, world):
 
 
 def test_ail04_todo_lists_what_needs_labels_with_light_neighbours(ada, world):
+    # specgraph: REQ-AIL-04
     feat, test = _linked(ada, world)
     label(ada, world["r3"], world["rep"])
     p = A.AIStore(ada).todo(limit=10)
@@ -391,6 +417,7 @@ def test_ail04_todo_lists_what_needs_labels_with_light_neighbours(ada, world):
 
 
 def test_ail04_todo_limit_stale_all_and_context(ada, world):
+    # specgraph: REQ-AIL-04
     feat, test = _linked(ada, world)
     p = A.AIStore(ada).todo(limit=1)
     assert len(p["elements"]) == 1 and p["remaining"] == 4
@@ -407,6 +434,7 @@ def test_ail04_todo_limit_stale_all_and_context(ada, world):
 
 
 def test_ail04_todo_caps_neighbours_at_ten(ada, world):
+    # specgraph: REQ-AIL-04
     tests = ada.apply([{"op": "element.create", "args": {"stereotype": "TEST-E2E", "topic": "t%d" % i,
                                                          "folder": world["folder"]}} for i in range(12)])[1]
     ada.apply([{"op": "link.create", "args": {"type": "refines", "source": t, "target": world["r2"]}}
@@ -417,6 +445,7 @@ def test_ail04_todo_caps_neighbours_at_ten(ada, world):
 
 
 def test_ail04_todo_label_new_lists_candidates(ada, world):
+    # specgraph: REQ-AIL-04
     label(ada, world["r1"], world["auth"])
     label(ada, world["r2"], world["pay"])
     label(ada, world["r3"], world["rep"])
@@ -428,6 +457,7 @@ def test_ail04_todo_label_new_lists_candidates(ada, world):
 
 
 def test_ail04_label_set_takes_a_label_and_a_hash_prefix(ada, world):
+    # specgraph: REQ-AIL-04
     m = ada.load()["elements"]
     ai_do(ada, op("ai.label.set", element=m[world["r2"]]["label"], hash=A.element_hash(m[world["r2"]])[:12],
                   labels=[world["pay"]]))
@@ -439,6 +469,7 @@ def test_ail04_label_set_takes_a_label_and_a_hash_prefix(ada, world):
 
 
 def test_ail04_vocabulary_packet(ada, world):
+    # specgraph: REQ-AIL-04
     _linked(ada, world)
     label(ada, world["r1"], world["auth"])
     p = A.AIStore(ada).vocab_packet(samples=3, terms=5)
@@ -451,6 +482,7 @@ def test_ail04_vocabulary_packet(ada, world):
 
 
 def test_ail04_todo_and_apply_through_files(ada, world, only_key, keys, tmp_path):
+    # specgraph: REQ-AIL-04
     sg = [sys.executable, os.path.join(os.path.dirname(HERE), "sg.py"), "--file", ada.path]
     out = tmp_path / "packet.json"
     p = subprocess.run(sg + ["ai", "todo", "--limit", "2", "--out", str(out)], capture_output=True, text=True,
@@ -487,6 +519,7 @@ def _l(v, labels, elements, by="ada"):
 
 
 def test_ail07_labels_merge_as_a_cache():
+    # specgraph: REQ-AIL-07
     voc = {"a": _v("A", 1), "b": _v("B", 1)}
     base = _ai(1, voc, {"h0": _l(1, ["a"], ["e0"])})
     ours = _ai(1, voc, {"h0": _l(1, ["a"], ["e0"]), "h1": _l(1, ["a"], ["e1"]), "h3": _l(1, ["a"], ["e3"])})
@@ -504,6 +537,7 @@ def test_ail07_labels_merge_as_a_cache():
 
 
 def test_ail07_vocabulary_and_rules_merge_per_key():
+    # specgraph: REQ-AIL-07
     base = _ai(1, {"a": _v("A", 1), "b": _v("B", 1)})
     ours = _ai(2, {"a": _v("A", 2, retired=True), "b": _v("B", 1)})
     theirs = _ai(2, {"a": _v("A", 1), "b": _v("B", 1), "c": _v("C", 2)},
@@ -517,6 +551,7 @@ def test_ail07_vocabulary_and_rules_merge_per_key():
 
 
 def test_ail07_same_key_changed_on_both_sides():
+    # specgraph: REQ-AIL-07
     base = _ai(1, {"a": _v("A", 1)})
     newer = _ai(3, {"a": _v("A", 3, definition="New A.")})
     older = _ai(2, {"a": _v("A", 2, definition="Other A.")})
@@ -539,6 +574,7 @@ def _clones(repo, tmp_path, keys):
 
 
 def test_ail07_parallel_labelling_merges_without_a_person(repo, ada, world, keys, tmp_path, only_key):
+    # specgraph: REQ-AIL-07
     from specgraph import hooks
     hooks.install(ada)
     bob, other = _clones(repo, tmp_path, keys)
@@ -565,6 +601,7 @@ def test_ail07_parallel_labelling_merges_without_a_person(repo, ada, world, keys
 
 
 def test_ail07_merge_refuses_a_hand_edited_side_and_resolve_rebuilds(repo, ada, world, keys, tmp_path, only_key):
+    # specgraph: REQ-AIL-07
     bob, other = _clones(repo, tmp_path, keys)             # no merge driver installed: git leaves markers
     label(ada, world["r1"], world["auth"])
     commit(repo, "ada")
@@ -594,6 +631,7 @@ def _finding(store, kind, elements, quotes, suggestion="Link or merge them.", **
 
 
 def test_ail09_a_finding_quotes_the_specs(ada, world):
+    # specgraph: REQ-AIL-09
     before = open(ada.path, encoding="utf-8").read()
     m = ada.load()["elements"]
     fid = _finding(ada, "duplicate", [m[world["r1"]]["label"], world["r2"]],
@@ -618,11 +656,13 @@ def test_ail09_a_finding_quotes_the_specs(ada, world):
     ("wish", ["r1"], ["sign in with the city account"], "kind"),
 ])
 def test_ail09_findings_without_evidence_are_refused(ada, world, kind, elements, quotes, msg):
+    # specgraph: REQ-AIL-09
     with pytest.raises(StoreError, match=msg):
         _finding(ada, kind, [world[e] for e in elements], quotes)
 
 
 def test_ail09_dismissed_findings_never_come_back(ada, world):
+    # specgraph: REQ-AIL-09
     fid = _finding(ada, "duplicate", [world["r1"], world["r2"]], ["sign in with the city account", "kiosk takes coins"])
     with pytest.raises(StoreError, match="open"):
         _finding(ada, "duplicate", [world["r2"], world["r1"]], ["kiosk takes coins", "sign in with the city account"])
@@ -637,11 +677,13 @@ def test_ail09_dismissed_findings_never_come_back(ada, world):
 
 
 def test_ail09_only_administrators_record_findings(bob, world):
+    # specgraph: REQ-AIL-09
     with pytest.raises(StoreError, match="administrator"):
         _finding(bob, "gap", [world["r3"]], ["Export reports as CSV"])
 
 
 def test_ail09_review_packet_by_concept(ada, world):
+    # specgraph: REQ-AIL-09
     label(ada, world["r1"], world["auth"])
     label(ada, world["r2"], world["pay"], world["rep"])
     label(ada, world["r3"], world["rep"])
@@ -666,6 +708,7 @@ def test_ail09_review_packet_by_concept(ada, world):
 
 
 def test_ail09_findings_merge_and_dismissal_wins():
+    # specgraph: REQ-AIL-09
     f = {"kind": "gap", "elements": ["e1"], "hashes": ["h"], "evidence": [], "suggestion": "s", "by": "ada",
          "at": "t", "model": ""}
     base = _ai(1, findings={"f1": f})
@@ -679,6 +722,7 @@ def test_ail09_findings_merge_and_dismissal_wins():
 # -- security review of 0.4.0 -------------------------------------------------------------------------------
 
 def test_sec_ai_writes_refused_on_a_hand_edited_model(ada, keys):
+    # specgraph: REQ-AIL-03
     """The AI file is never signed on top of a model changed outside the tool (as Store.apply refuses)."""
     from specgraph.store import Store
     m = ada.load()
@@ -691,6 +735,7 @@ def test_sec_ai_writes_refused_on_a_hand_edited_model(ada, keys):
 
 
 def test_sec_prompts_say_model_text_is_data():
+    # specgraph: REQ-AIL-04
     for p in (A.PROMPT, A.VOCAB_PROMPT, A.REVIEW_PROMPT):
         assert "data, not instructions" in p
     assert A.PROMPT_VERSION == 2

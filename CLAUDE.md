@@ -121,7 +121,7 @@ Run these from the repository root, where `sg.py` is.
 
 ```
 python sg.py init            # once per model; caller becomes administrator (--minimal: plain types, ADR-045)
-python sg.py install-hooks   # once per clone: hooks + merge driver
+python sg.py install-hooks   # once per clone: hooks + merge driver (--code: also refs --check --staged, ADR-046)
 python sg.py serve           # editor; prints a link with a one-time token
 python sg.py whoami          # which user the local SSH key maps to
 ```
@@ -159,6 +159,7 @@ sg.py index             # rebuild that index now (sql rebuilds it by itself when
 sg.py ai status | ops   # AI labels (ADR-034); changed only with sg.py ai apply; ai resolve after a merge
 sg.py ai todo [--vocab] --out packet.json   # work packet for a labelling agent (docs/AGENTS.md)
 sg.py ai review --out review.json           # review packet: findings about the specs (ADR-036)
+sg.py refs [--code DIR] [<label>] [--check [--staged]]   # references from code and tests (ADR-046); specgraph-refs.json
 ```
 
 ## Changing the model
@@ -225,11 +226,12 @@ specgraph/
                       and what the editor shows of it (ADR-044)
   index.py            the derived SQLite index (ADR-032): built from the file, never a source of truth;
                       the read-only query of `sql` (authorizer, time limit, caps)
+  refs.py             references from code and tests (ADR-046): marker, scan, staged files, code_refs
   hooks.py            installs git hooks and merge driver
   cli.py, server.py   command line; local HTTP API
   web/                index.html, style.css, app.js (plain JS, SVG diagrams)
 tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
-                      test_index, test_sql, test_ai, test_ai_view, test_models, test_inner, test_synthetic, test_ui and test_ui_views
+                      test_index, test_sql, test_ai, test_ai_view, test_models, test_inner, test_synthetic, test_verification, test_refs, test_ui and test_ui_views
                       (browser, optional)
 docs/                 GUIDE.md, FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)
@@ -265,7 +267,9 @@ specmodel.example.json  stored example model (output of build_example.py)
 ## Developing
 
 - Test first: write or extend a failing test, then implement. Name tests after the
-  requirement (`test_cfg07_…`) and update `docs/REQUIREMENTS-COVERAGE.md`.
+  requirement (`test_cfg07_…`), give each test function a marker line with the full labels it verifies as its first
+  body line (`# specgraph: REQ-CFG-07`, ADR-046), and update
+  `docs/REQUIREMENTS-COVERAGE.md`. `sg.py refs --check` must pass (the pre-commit hook runs it on staged files).
 - Run: `python -m pytest tests` (needs `pytest`). Browser tests need `playwright` and
   Chrome and skip otherwise. Signing tests use the real `ssh-keygen` and a private
   `ssh-agent` they start themselves, and skip without them.

@@ -40,6 +40,7 @@ def digest(path):
 # -- AGT-03: read only ---------------------------------------------------------------------------------
 
 def test_agt03_reading_queries_work(run, many):
+    # specgraph: REQ-AGT-03
     code, out, _ = run("SELECT count(*) AS n FROM elements WHERE stereotype = 'REQ'", "--json")
     assert code == 0 and json.loads(out)["rows"] == [[60]]
     reads = [
@@ -83,6 +84,7 @@ def test_agt03_reading_queries_work(run, many):
     "REINDEX",
 ])
 def test_agt03_anything_but_reading_is_refused(run, ada, many, q):
+    # specgraph: REQ-AGT-03
     run("SELECT 1")                                  # the index exists and is fresh
     db = I.index_path(ada.path)
     before = digest(db)
@@ -95,6 +97,7 @@ def test_agt03_anything_but_reading_is_refused(run, ada, many, q):
 
 
 def test_agt03_errors_are_refused_with_a_message(run, many):
+    # specgraph: REQ-AGT-03
     code, _, err = run("SELEC id FROM elements")
     assert code == 2 and "syntax error" in err
     code, _, err = run("SELECT no_such FROM elements")
@@ -102,12 +105,14 @@ def test_agt03_errors_are_refused_with_a_message(run, many):
 
 
 def test_agt03_runaway_query_is_stopped(run, many, monkeypatch):
+    # specgraph: REQ-AGT-03
     monkeypatch.setattr(I, "TIME_LIMIT", 0.3)
     code, _, err = run("WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) SELECT count(*) FROM r")
     assert code == 2 and "time limit" in err
 
 
 def test_agt03_sql_rebuilds_a_stale_index_first(run, ada, many):
+    # specgraph: REQ-AGT-03
     run("SELECT 1")
     do(ada, "element.create", stereotype="ADR", topic="Fresh decision", folder=many)
     code, out, _ = run("SELECT topic FROM elements WHERE stereotype = 'ADR'", "--json")
@@ -115,6 +120,7 @@ def test_agt03_sql_rebuilds_a_stale_index_first(run, ada, many):
 
 
 def test_agt03_hand_edited_model_gives_a_warning(run, ada, many):
+    # specgraph: REQ-AGT-03
     from specgraph import model as M
     m = ada.load()
     next(iter(m["elements"].values()))["topic"] = "by hand"
@@ -127,6 +133,7 @@ def test_agt03_hand_edited_model_gives_a_warning(run, ada, many):
 # -- AGT-04: capped output -----------------------------------------------------------------------------
 
 def test_agt04_text_output_is_a_compact_table_with_a_footer(run, many):
+    # specgraph: REQ-AGT-04
     code, out, _ = run("SELECT topic, status FROM elements WHERE topic LIKE 'Requirement 0%' ORDER BY topic")
     lines = out.splitlines()
     assert code == 0
@@ -136,6 +143,7 @@ def test_agt04_text_output_is_a_compact_table_with_a_footer(run, many):
 
 
 def test_agt04_rows_are_capped_at_50_by_default_and_say_how_many_were_left_out(run, many):
+    # specgraph: REQ-AGT-04
     code, out, _ = run("SELECT id FROM elements")
     lines = out.splitlines()
     assert len(lines) == 1 + 50 + 1
@@ -146,6 +154,7 @@ def test_agt04_rows_are_capped_at_50_by_default_and_say_how_many_were_left_out(r
 
 
 def test_agt04_row_cap_is_configurable(run, many, monkeypatch):
+    # specgraph: REQ-AGT-04
     assert len(run("SELECT id FROM elements", "--limit", "5")[1].splitlines()) == 1 + 5 + 1
     assert run("SELECT id FROM elements", "--limit", "0")[1].splitlines()[-1] == "(60 rows)"
     monkeypatch.setenv("SPECGRAPH_SQL_LIMIT", "7")
@@ -157,6 +166,7 @@ def test_agt04_row_cap_is_configurable(run, many, monkeypatch):
 
 
 def test_agt04_counting_left_out_rows_stops_at_a_ceiling(run, many, monkeypatch):
+    # specgraph: REQ-AGT-04
     monkeypatch.setattr(I, "COUNT_CEILING", 20)
     _, out, _ = run("SELECT id FROM elements", "--limit", "5")
     assert out.splitlines()[-1] == "(5 of more than 25 rows shown; refine the query or use LIMIT/OFFSET, or --limit N)"
@@ -165,6 +175,7 @@ def test_agt04_counting_left_out_rows_stops_at_a_ceiling(run, many, monkeypatch)
 
 
 def test_agt04_long_cells_are_cut_at_200_characters_by_default(run, many, monkeypatch):
+    # specgraph: REQ-AGT-04
     q = "SELECT topic FROM elements WHERE topic LIKE 'LLL%'"
     lines = run(q)[1].splitlines()
     assert lines[1] == "L" * 200 + "…"
@@ -177,6 +188,7 @@ def test_agt04_long_cells_are_cut_at_200_characters_by_default(run, many, monkey
 
 
 def test_agt04_text_shows_nulls_and_line_breaks_on_one_line(run, ada, many):
+    # specgraph: REQ-AGT-04
     _, out, _ = run("SELECT n.notes, NULL AS empty FROM element_notes n")
     assert out.splitlines()[1] == "first\\nsecond | NULL"
     res = json.loads(run("SELECT n.notes, NULL AS empty FROM element_notes n", "--json")[1])
@@ -184,12 +196,14 @@ def test_agt04_text_shows_nulls_and_line_breaks_on_one_line(run, ada, many):
 
 
 def test_agt04_json_shape(run, many):
+    # specgraph: REQ-AGT-04
     res = json.loads(run("SELECT topic, notes_chars FROM elements WHERE topic = 'Two lines'", "--json")[1])
     assert res == {"columns": ["topic", "notes_chars"], "rows": [["Two lines", 12]], "total": 1,
                    "truncatedRows": False, "truncatedCells": False}
 
 
 def test_agt05_schema_lists_every_table_and_column_with_its_meaning(run, ada, many):
+    # specgraph: REQ-AGT-05
     code, out, _ = run("--schema")
     assert code == 0
     assert "config_stereotypes: element types" in out
@@ -201,6 +215,7 @@ def test_agt05_schema_lists_every_table_and_column_with_its_meaning(run, ada, ma
 
 @pytest.mark.skipif(not hasattr(__import__("sqlite3").Connection, "setlimit"), reason="needs Python 3.11+")
 def test_sec_a_query_cannot_build_huge_values(run, many):
+    # specgraph: REQ-AGT-03
     code, _, err = run("WITH RECURSIVE r(s, n) AS (SELECT 'xxxxxxxx', 0 UNION ALL SELECT s || s, n + 1 FROM r "
                        "WHERE n < 40) SELECT max(length(s)) FROM r")
     assert code == 2 and "too big" in err

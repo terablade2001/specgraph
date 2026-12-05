@@ -925,6 +925,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "29d44afb6e9c74fc5c8b7a64d1d0e114c7bbcd686e7d01d4af0107c2e6ddbfc6": {
+   "by": "terablade2001",
+   "elements": [
+    "ed98b1ae-dc7b-408d-93e3-17f08008f8d5"
+   ],
+   "labels": [
+    "finding-content",
+    "identifiers",
+    "traceability"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "2a0abef3576d13fa5fe92a02c4242cf3f1d99ad74834adbac90e84eb2e7c457b": {
    "by": "terablade2001",
    "elements": [
@@ -1132,6 +1145,19 @@
    "model": "Claude Opus 5.5",
    "v": 1
   },
+  "34a4a43c454beaf9cf4ffb445b1bbf1dd2ec0f58f703a0b3f2dc0fe30a2b8c09": {
+   "by": "terablade2001",
+   "elements": [
+    "86069b5b-f2e6-4648-8bc9-76cbe74762bc"
+   ],
+   "labels": [
+    "deletion-and-retirement",
+    "traceability",
+    "validation"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "352fefd9187048437a4b1101cff2d85d1f56b6c4f5261ccd7d0b629de5e81251": {
    "by": "terablade2001",
    "elements": [
@@ -1222,6 +1248,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "383a329116412e53bb34c91a05fb48c2031d0bedf8f6f931b443b2fffc1ac2fe": {
+   "by": "terablade2001",
+   "elements": [
+    "1f50cd7e-589b-40d6-ae30-0bd8790237d5"
+   ],
+   "labels": [
+    "querying-at-scale",
+    "traceability"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "3899f34055aac229bf00b8f7eda9e637da7c713f78360014c16254ee10c85309": {
    "by": "terablade2001",
    "elements": [
@@ -1301,6 +1339,30 @@
     "agent-use"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "3ae4e7b21b2ac98cfb7b955eb7ef0274d460a91b3326b3c49333779043030c39": {
+   "by": "terablade2001",
+   "elements": [
+    "268e6f59-91a1-4940-9559-0b6aae3856e6"
+   ],
+   "labels": [
+    "testing",
+    "traceability"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
+  "3affad2600619a623623503607e5ac89b02b83255a36ed967092e178f47eb01f": {
+   "by": "terablade2001",
+   "elements": [
+    "a0eca5a6-3b5c-4413-8b5b-68c83cec8b37"
+   ],
+   "labels": [
+    "testing",
+    "traceability"
+   ],
+   "model": "Claude Opus 5.5",
    "v": 1
   },
   "3b15ace3844de5bfd24884f7b31fa9d17916ac32bc58908e183baf2251e02a33": {
@@ -1456,6 +1518,18 @@
     "tamper-detection"
    ],
    "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "4376d41d49b4d6a1d800c721d9c18bf4e210c9cd23710efec08cb3a3e123ad48": {
+   "by": "terablade2001",
+   "elements": [
+    "a6eda759-3978-446f-a6a2-bd540ffe9cf2"
+   ],
+   "labels": [
+    "traceability",
+    "validation"
+   ],
+   "model": "Claude Opus 5.5",
    "v": 1
   },
   "437ca18875a04b7ecd8b267aa2796be9ee6ddf86a2c891207b4d7934a58033b4": {
@@ -2036,6 +2110,19 @@
    "model": "Claude Opus 5.5",
    "v": 1
   },
+  "5e79bb3e2f7bae802533ae5a36e71e6af85f6137da9b63476b8452d400072ab9": {
+   "by": "terablade2001",
+   "elements": [
+    "2d975b90-5253-4afb-8676-f79c0e8a470a"
+   ],
+   "labels": [
+    "attack-surface",
+    "customization",
+    "local-operation"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "5e8222a6a8953f0202b4919176b76c39faad996ff7bb9d1a8192256d0ef36da3": {
    "by": "terablade2001",
    "elements": [
@@ -2608,6 +2695,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "7dd5c0e66ddef0503bd442765d3dcf55bae6688243a47951698060c7ee4ec8fd": {
+   "by": "terablade2001",
+   "elements": [
+    "2de72eeb-4e45-41a6-946a-61889eca6674"
+   ],
+   "labels": [
+    "identifiers",
+    "traceability"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "7df6456e915f8ad1b5df423909838bb1a539404cd3e467c7123e15327b0c1d7c": {
    "by": "terablade2001",
    "elements": [
@@ -2691,6 +2790,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "8179474f46a15d91fbd989b085a0a6180cb1bef19920aee6b3b759dfb3fd5b23": {
+   "by": "terablade2001",
+   "elements": [
+    "608a66bf-f12e-4987-9eaf-fed3dac0ff39"
+   ],
+   "labels": [
+    "commit-and-push-checks",
+    "testing",
+    "traceability"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "8197bf941d93c18d3660a8cb5a2e4f7816f6ff84d50e1144157364a2cae595cb": {
    "by": "terablade2001",
    "elements": [
@@ -2734,6 +2846,18 @@
     "attribution"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "839766aa0ea682c6e86f1033b3cc3c671f69b74574f03093e286653b1b94dece": {
+   "by": "terablade2001",
+   "elements": [
+    "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f"
+   ],
+   "labels": [
+    "testing",
+    "traceability"
+   ],
+   "model": "Claude Opus 5.5",
    "v": 1
   },
   "83ea1286dc96c368239918b8f4b5f249aa769497551adf476357c52340cbebf1": {
@@ -3076,6 +3200,18 @@
    "model": "Claude Opus 5.5",
    "v": 1
   },
+  "95a5b4ccb7d591ffc1b9bea792d2b91927768591eda231502c318bc8cf0a5fb8": {
+   "by": "terablade2001",
+   "elements": [
+    "c3a9175f-1070-4d3e-be9e-a8130b5941c0"
+   ],
+   "labels": [
+    "commit-and-push-checks",
+    "git-integration"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "963b757c3cc0780afbea1b9602d65de2ac311e5452c538132fb7040658e0767d": {
    "by": "terablade2001",
    "elements": [
@@ -3161,6 +3297,18 @@
     "finding-content"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "993f13f246b6e5de36fcf26a03bbd8f066c685a1479dd76f725c289eca0fb7d6": {
+   "by": "terablade2001",
+   "elements": [
+    "d09a54d3-86a8-4cde-b464-d0714000989a"
+   ],
+   "labels": [
+    "agent-use",
+    "querying-at-scale"
+   ],
+   "model": "Claude Opus 5.5",
    "v": 1
   },
   "9964489e617b70f2f146f6a8f15c7d4db3ba03e3db52f8ccf30502e186859530": {
@@ -4950,6 +5098,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "edd2e0645f0e32e69dd3a7c12f0f7b251e9aea804c559e3dadd731542fcf226d": {
+   "by": "terablade2001",
+   "elements": [
+    "54df5d1b-bc68-4686-977b-d5200337e620"
+   ],
+   "labels": [
+    "commit-and-push-checks",
+    "installation-and-environment"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
   "ee400643ca8058f916f67c550bf6eb326c62d07392f39d6d141491a62a3fb3c0": {
    "by": "terablade2001",
    "elements": [
@@ -5126,6 +5286,19 @@
    "labels": [
     "diagram-drawing",
     "editor-interaction"
+   ],
+   "model": "Claude Opus 5.5",
+   "v": 1
+  },
+  "f8a10af38057c94e892e7f5368c520720e0ab7adf92def497bd194a29410606a": {
+   "by": "terablade2001",
+   "elements": [
+    "8dac5b3d-4011-4d3d-a1c2-92318770bf9c"
+   ],
+   "labels": [
+    "commit-and-push-checks",
+    "testing",
+    "traceability"
    ],
    "model": "Claude Opus 5.5",
    "v": 1
@@ -5325,16 +5498,16 @@
  "promptVersion": 2,
  "rules": {},
  "stamp": {
-  "at": "2026-12-05T08:29:57Z",
-  "contentHash": "sha256:b02c733f61a9f247d13527c5161a447337f37db2f98bcfa87ed4846ef17f15a6",
-  "id": "f06c5031-f3b1-44cc-a1e1-078a913c6d4c",
-  "op": "batch:ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.la",
+  "at": "2026-12-05T12:16:51Z",
+  "contentHash": "sha256:91fe84694349c21a817b250e7997b6d8a8f389d0a61d1c79dc5654e11c12bbe9",
+  "id": "9d02dfe8-d347-482e-b395-ae1431093bf9",
+  "op": "batch:ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set",
   "prev": [
-   "0bb9e980-b8b3-4e1f-b89c-3ccdfbcb9d39"
+   "f06c5031-f3b1-44cc-a1e1-078a913c6d4c"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQFkybGhKZYsB0P8+0e8BNsYR3P73cEIBNAWm/GWU4a9+T3zebJCoSq6Lkm\nCYRApyruI36lrdcsXggETMdvvWKw8=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQIQ/eG7WAkHO3NmLlwAHM+qr9LWP0FDGeDCF4LaJECQFdjpLxDhDCNvD68\nGFvie1xdzJCzsSAVH6B28YOtWjxQU=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
-  "toolVersion": "0.7.0",
+  "toolVersion": "0.8.0",
   "user": "terablade2001"
  },
  "vocabVersion": 1,

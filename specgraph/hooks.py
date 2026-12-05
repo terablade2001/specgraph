@@ -32,10 +32,21 @@ def _script():
     return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sg.py")
 
 
+REFS_ARGS = "refs --check --staged"
+
+
+def _refs_line(cmd):
+    return "%s %s || exit 1\n" % (cmd, REFS_ARGS)
+
+
 def _cmd(store):
+    return _cmd_at(store.root)
+
+
+def _cmd_at(root):
     script = _script()
     try:
-        rel = os.path.relpath(script, store.root)
+        rel = os.path.relpath(script, root)
         if not rel.startswith(".."):
             script = rel.replace(os.sep, "/")
     except ValueError:
@@ -69,9 +80,12 @@ def install(store, force=False):
         path = os.path.join(hooks_dir, name)
         if os.path.exists(path):
             with open(path, "r", encoding="utf-8", errors="replace") as fh:
-                if MARK not in fh.read() and not force:
-                    done.append("SKIPPED %s: a hook already exists (use --force to replace it)" % name)
-                    continue
+                old = fh.read()
+            if MARK not in old and not force:
+                done.append("SKIPPED %s: a hook already exists (use --force to replace it)" % name)
+                continue
+            if name == "pre-commit" and MARK in old and " %s " % REFS_ARGS in old:
+                body += _refs_line(cmd)                 # keep the code check of install-hooks --code (ADR-046)
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("#!/bin/sh\n%s\n%s" % (MARK, body))
         os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
@@ -99,3 +113,32 @@ def install(store, force=False):
                 fh.write(("" if not existing or existing.endswith("\n") else "\n") + line + "\n")
             done.append(note)
     return done
+
+
+def install_code(cwd, force=False):
+    """`install-hooks --code` (ADR-046 §8): a pre-commit hook running `refs --check --staged` in a code
+    repository. No merge drivers and no .gitattributes lines; beside the model's own hook it adds one line."""
+    root = gitio.repo_root(cwd)
+    if not root:
+        raise gitio.GitError("not inside a git repository")
+    cmd = _cmd_at(root)
+    _, hooks_dir = gitio.git(root, "rev-parse", "--git-path", "hooks")
+    hooks_dir = os.path.join(root, hooks_dir.strip())
+    os.makedirs(hooks_dir, exist_ok=True)
+    path = os.path.join(hooks_dir, "pre-commit")
+    old = None
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            old = fh.read()
+    if old is not None and MARK not in old and not force:
+        return ["SKIPPED pre-commit: a hook already exists (use --force to replace it)"]
+    if old is not None and MARK in old:
+        if " %s " % REFS_ARGS in old:
+            return ["pre-commit already runs %s" % REFS_ARGS]
+        text = old + ("" if old.endswith("\n") else "\n") + _refs_line(cmd)
+    else:
+        text = "#!/bin/sh\n%s\n%s" % (MARK, _refs_line(cmd))
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return ["installed pre-commit hook: %s (reads %s in the repository root)" % (REFS_ARGS, "specgraph-refs.json")]
