@@ -3,10 +3,11 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
-## 0.7.0 — not released yet
+## 0.7.0 — 2026-12-05
 
 Design: ADR-045 (approved by the owner, 2026-12-05). No file format change: 0.6.0 and 0.7.0 can be used on the same model; 0.6.0
-ignores a rule's filter and checks the rule on every element of its type.
+ignores a rule's filter and checks the rule on every element of its type. The security review (`docs/SECURITY-REVIEW.md`) covers
+this version.
 
 ### New
 

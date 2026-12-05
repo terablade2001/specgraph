@@ -214,3 +214,27 @@ def test_trc06_older_tools_keep_the_filter(ada):
     assert conflicts == [] and merged["config"]["coverageRules"][k] == dict(
         RULE, description="Renamed by an old tool", fields={"verification": ["Test"]})
     assert ada.load()["formatVersion"] == 3
+
+
+# -- security review of 0.7.0 ----
+
+BAD_FILTERS = [5, "verification", ["verification"], {"verification": 5}, {"verification": "Test"},
+               {"verification": [["Test"]]}, {"verification": [{"a": 1}]}, {"priority": None}, {"verification": [1.5, True]}]
+
+
+@pytest.mark.parametrize("bad", BAD_FILTERS)
+def test_sec_a_damaged_filter_is_reported_and_stops_nothing(ada, bad):
+    """Security review 0.7.0: a model made by hand or by a stranger may hold any value in `fields`; validate, coverage,
+    the index and the other rules keep working, and the problem is reported."""
+    fid = do(ada, "folder.create", name="F")
+    do(ada, "element.create", stereotype="REQ", topic="t", folder=fid, fields={"verification": "Test"})
+    do(ada, "config.put", kind="coverageRules", value=dict(RULE, description="Good rule"))
+    m = ada.load()
+    m["config"]["coverageRules"]["bad"] = dict(RULE, description="Bad rule", fields=bad)
+    problems = V.validate(m)
+    assert any(p["level"] == "error" and "fields" in p["message"] for p in problems)
+    assert [r for r, _, _ in V.coverage_violations(m) if r != "bad"]                 # the good rule still reports
+    M.save(ada.path, m)                                                              # outside the tool
+    con = sqlite3.connect(I.build(ada.path)["path"])
+    assert con.execute("SELECT count(*) FROM config_coverage_rules").fetchone()[0] == 2
+    con.close()

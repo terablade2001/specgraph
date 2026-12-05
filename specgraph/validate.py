@@ -107,18 +107,21 @@ def rule_filter_errors(rule, config):
         return []
     if not isinstance(flt, dict):
         return ["fields must be an object of field keys and lists of values"]
-    defs = (config["stereotypes"].get(rule.get("stereotype")) or {}).get("fields", {})
+    st = config["stereotypes"].get(rule.get("stereotype"))
+    defs = st.get("fields") if isinstance(st, dict) else None
+    defs = defs if isinstance(defs, dict) else {}
     errs = []
     for fkey, values in flt.items():
         fdef = defs.get(fkey)
-        if fdef is None:
+        if not isinstance(fdef, dict):
             errs.append("fields: type %s has no field %r" % (rule.get("stereotype"), fkey))
         elif fdef.get("type") not in ("enum", "boolean"):
             errs.append("fields: %r is a %s field; a rule can filter only on enum or boolean fields" % (fkey, fdef.get("type")))
         elif not isinstance(values, list) or not values:
             errs.append("fields: %r needs a list of values" % fkey)
         else:
-            allowed = (fdef.get("options") or []) if fdef["type"] == "enum" else [True, False]
+            allowed = fdef.get("options") if fdef["type"] == "enum" else [True, False]
+            allowed = allowed if isinstance(allowed, list) else []
             for v in values:
                 if v is not None and not any(v is a or (fdef["type"] == "enum" and v == a) for a in allowed):
                     errs.append("fields: %r is not one of the values of %r (or null for not set)" % (v, fkey))
@@ -131,8 +134,14 @@ def rule_applies(rule, element):
         return False
     if rule.get("statuses") is not None and element.get("status") not in rule["statuses"]:
         return False
+    flt = rule.get("fields") or {}
+    if not isinstance(flt, dict):
+        return False                     # a damaged filter (made outside the tool): validation reports it
     have = element.get("fields") or {}
-    for fkey, values in (rule.get("fields") or {}).items():
+    have = have if isinstance(have, dict) else {}
+    for fkey, values in flt.items():
+        if not isinstance(values, list):
+            return False
         v = have.get(fkey)
         if v in ("", None):
             v = None

@@ -622,3 +622,16 @@ def test_trc06_the_editor_sets_and_clears_the_filter_of_a_rule(sample, page_for)
     pg.click("#cfgSave")
     settle(pg, 300)
     assert "fields" not in sample.load()["config"]["coverageRules"][key] and errors == []
+
+
+def test_sec_a_damaged_filter_does_not_break_the_rule_dialog(sample, page_for):  # noqa: F811
+    """Security review 0.7.0: a model made outside the tool may hold any value in a rule's `fields` or in options."""
+    pg, errors = page_for(sample)
+    pg.evaluate("""() => { S.model.config.stereotypes.REQ.fields.priority.options = 7;
+        S.model.config.coverageRules.bad = { description: 'Bad', stereotype: 'REQ', statuses: null, linkType: 'verifies',
+          direction: 'incoming', other: null }; }""")
+    for bad in ('5', '"x"', '["verification"]', '{"verification": 5, "priority": "Must"}', '{"verification": [{"a": 1}]}'):
+        pg.evaluate("(src) => { S.model.config.coverageRules.bad.fields = JSON.parse(src); configDialog('coverageRules', 'bad'); }", bad)
+        assert "Verification" in pg.inner_text("#cfgFilter"), bad
+        pg.evaluate("closeModal()")
+    assert errors == []

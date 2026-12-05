@@ -1598,14 +1598,15 @@ function configDialog(kind, key) {
       const box = h('div', { id: 'cfgFilter' });
       drawFilter = () => {
         const defs = ((cfg().stereotypes[val.stereotype] || {}).fields) || {};
-        const keys = Object.keys(defs).filter((fk) => defs[fk].type === 'enum' || defs[fk].type === 'boolean');
+        const keys = Object.keys(defs).filter((fk) => defs[fk] && (defs[fk].type === 'enum' || defs[fk].type === 'boolean'));
         const now = {};
-        keys.forEach((fk) => { if (val.fields && val.fields[fk]) now[fk] = val.fields[fk]; });
+        const old = val.fields && typeof val.fields === 'object' && !Array.isArray(val.fields) ? val.fields : {};
+        keys.forEach((fk) => { if (Array.isArray(old[fk])) now[fk] = old[fk]; });   /* a damaged filter is dropped from the form */
         val.fields = now;
         const tick = (fk, v, text) => h('label', {}, h('input', { type: 'checkbox', disabled: dis, 'data-field': fk, 'data-value': JSON.stringify(v), checked: (val.fields[fk] || []).includes(v),
           onchange: (e) => { const list = (val.fields[fk] || []).filter((x) => x !== v); if (e.target.checked) list.push(v); if (list.length) val.fields[fk] = list; else delete val.fields[fk]; } }), text);
         put(clear(box), keys.length ? keys.map((fk) => h('div', { class: 'checks' }, h('b', {}, (defs[fk].label || fk) + ': '),
-          (defs[fk].type === 'enum' ? defs[fk].options.map((o) => [o, o]) : [[true, 'yes'], [false, 'no']]).map(([v, text]) => tick(fk, v, text)),
+          (defs[fk].type === 'enum' ? (Array.isArray(defs[fk].options) ? defs[fk].options : []).map((o) => [o, String(o)]) : [[true, 'yes'], [false, 'no']]).map(([v, text]) => tick(fk, v, text)),
           tick(fk, null, 'not set')))
           : h('p', { class: 'mute' }, 'This type has no enum or boolean fields to filter on.'));
       };

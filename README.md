@@ -12,7 +12,7 @@ and the history is Git.
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
-> **Version 0.7.0, not released yet** (the last release is 0.6.0). An early version: it works for its author, on Windows with
+> **Version 0.7.0**, an early version: it works for its author, on Windows with
 > Python 3.13. Linux and macOS should work but are not checked. Nobody independent has reviewed the signing and the
 > security: see [Good to know](#good-to-know).
 
@@ -151,7 +151,7 @@ Everything in detail, for you and your agent: [docs/AGENTS.md](docs/AGENTS.md).
   can also change the tool or the history: protect the branch if you need more. What the signatures prove and do not
   prove: ADR-003 in [docs/ADRS.md](docs/ADRS.md).
 - **Security.** The editor listens only on your machine, needs a one-time token and never runs content of a model. The tool never
-  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.6.0.
+  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.7.0.
 - **Repositories you do not trust.** `serve --read-only` starts no program that such a repository names. Other commands start
   none of the known ones, but Git itself obeys the settings in its `.git` folder: do not work in an unpacked or shared one
   you do not trust. A clone made by you is fine.

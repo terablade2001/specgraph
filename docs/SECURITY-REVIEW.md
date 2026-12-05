@@ -1,11 +1,11 @@
-# Security review of specgraph 0.6.0
+# Security review of specgraph 0.7.0
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
-- **Date:** 2026-11-30 (0.5.0, and again for 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
-- **Version:** 0.6.0, branch `7-AI_Layer_tab_in_the_editor`, commit `f8d5cab` plus the fixes of points 27 to 31, committed together
-  with this document. The files and hashes are listed at the end.
-- **Builds on:** the reviews of 0.3.1, 0.4.0 and 0.5.0 (Claude, model Opus 5.5). Everything changed since 0.5.0 was read and tried; the
-  unchanged files were checked against their 0.5.0 hashes and not read again line by line.
+- **Date:** 2026-12-05 (0.7.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
+- **Version:** 0.7.0, branch `9-model_cleanup_init_minimal_verification_field_and_filtered_coverage_rules`, commit `f04890c` plus
+  the fix of point 32, committed together with this document. The files and hashes are listed at the end.
+- **Builds on:** the reviews of 0.3.1, 0.4.0, 0.5.0 and 0.6.0 (Claude, model Opus 5.5). Everything changed since 0.6.0 was read and
+  tried; the unchanged files were checked against their 0.6.0 hashes and not read again line by line.
 - **Question asked:** does the software do harm on purpose (steal data, communicate in secret, run hidden
   code), and does it have security weaknesses?
 
@@ -15,29 +15,33 @@
 - It is **not a cryptographic signature**. An AI model holds no signing key. The statement is tied to the
   code by the file hashes at the end. If a file's hash differs, this review does not cover that file.
 - It is **not a certification, a guarantee or an independent audit**. Claude models wrote this code, the same
-  model version wrote most of the changes of 0.4.0, 0.5.0 and 0.6.0 and this review. No human security specialist has reviewed it.
+  model version wrote most of the changes of 0.4.0 to 0.7.0 and this review. No human security specialist has reviewed it.
 - A review can show that problems were not found. It cannot prove that none exist.
 
 ## Result
 
-**No harmful behaviour was found.** The changes of 0.6.0 contain no network code, start no new program (checking the AI file's
-signature uses `ssh-keygen`, as before), read no private key, write no file, and run no text from a model or an AI file as a program. No
-library was added.
+**No harmful behaviour was found.** The changes of 0.7.0 contain no network code, start no program, read no key, write no new
+file, and run no text from a model as a program. No library was added. They are small: new default configuration, `init --minimal`,
+and a filter on coverage rules.
 
-**No high- or medium-severity weakness was found. Five low-severity points were found in 0.6.0 and are fixed**, each with a test
-(points 27 to 31); points 27, 28 and 30 only affect one browser tab of the person who opens a damaged or hostile
-model, point 29 the waiting time. Point 29 also exists in 0.4.0 and 0.5.0, on the command line.
-The weaknesses of the earlier reviews (points 1 to 5, 16 to 19 and 22 to 25) remain
-fixed. No known weakness is left open; what the tool does not protect against by design is in points 6 to 15, 20, 21 and 26.
-
-One more bug of earlier versions is fixed in 0.6.0. It is not a security weakness, but it damaged content: on Windows, piped JSON was
-read in the system's code page (`cli.py`, see the changelog).
+**No high- or medium-severity weakness was found. One low-severity point was found in 0.7.0 and is fixed** with tests (point 32): a
+damaged filter in a model made outside the tool stopped validation, and with it the editor, the commit check and the index. It never
+was in a release. The weaknesses of the earlier reviews (points 1 to 5, 16 to 19, 22 to 25 and 27 to 31) remain fixed. No known
+weakness is left open; what the tool does not protect against by design is in points 6 to 15, 20, 21 and 26.
 
 **Who this is safe for:** people who trust each other, working on a repository only they can push to, best with a protected
 branch. There the checks mainly catch accidents. **Not safe for:** letting people you do not trust push. They can change the
 tool, its hooks or the history, and whoever opens a repository to them must protect the branch and review every change.
 
-## What changed since 0.5.0
+## What changed since 0.6.0
+
+- `defaults.py`, `model.py`, `store.py`, `cli.py` (ADR-045): new entries in the default configuration of new models, and
+  `init --minimal` with a smaller one. Configuration only, written once by `init`.
+- `validate.py`, `ops.py`, `index.py`, `app.js`: coverage rules may carry `fields`, a filter on field values. It is read from the
+  model, so from models of strangers too (`serve --read-only`, `sql`), checked by `config.put` and reported by validation; one more
+  column in the index; one more part of the rule dialog, drawn with `h()`.
+
+## What changed in 0.6.0 (since 0.5.0)
 
 - The AI Layer tab (ADR-044; `ai.py`, `server.py`, `query.py`, `app.js`, `style.css`): the editor's server reads the AI file and
   answers `/api/ai` and a search by concept. Both need the token, like every call; there is no new call that changes
@@ -88,6 +92,18 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 | Secrets | Unchanged: no private key or passphrase is read; signing goes through `ssh-agent`. |
 | Dynamic code | None in the new code. Text from the model and from agents is stored, compared or shown, never run. A finding's `ops` is a suggestion stored as data; the tool never runs it. |
 | Dependencies | Python standard library only (`sqlite3` is part of it). |
+
+## How 0.7.0 was checked
+
+1. **Reading the code.** All changes since 0.6.0 in `specgraph/` were read (about 130 added lines of Python and 30 of the page) and
+   searched for network, process, file, environment, dynamic-code and string-built-HTML calls. None were added.
+2. **Trials:** nine damaged filters in a model saved outside the tool (a number, text, a list instead of an object; a number, text,
+   nested lists or objects instead of a list of values; a field that does not exist; values of the wrong type), through validation,
+   the coverage rules and the index; five of them and options that are not a list in the rule dialog in Chrome. This found point 32.
+   The audit hook of the earlier reviews was not run again: no call of that kind was added.
+3. **Tests.** All 338 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome); one browser
+   test of the shortcuts failed once by timing in a full run and passed three times when run again. Ten were added by
+   this review (`test_sec_*` in `test_verification.py` and `test_ui_views.py`).
 
 ## How 0.6.0 was checked
 
@@ -241,6 +257,15 @@ The next five were found and fixed in the review of 0.6.0:
     Windows then contacts. **Fix:** the editor reads only an ordinary file there
     (`test_sec_a_link_in_place_of_the_ai_file_is_not_followed`). The model file you name yourself may still be a link.
 
+Found and fixed in the review of 0.7.0:
+
+32. **Low: a damaged filter on a coverage rule stopped validation.** `fields` is meant to be an object of lists; a model made by hand or
+    by a stranger may hold anything there. A number or text raised an error in validation, so the editor did not open the model (also
+    with `serve --read-only`), and `validate`, `check` and the index stopped. The rule dialog stopped on such a filter, or on options
+    that are not a list. Found before any release. **Fix:** a damaged filter makes the rule apply to nothing and is reported as an
+    error; the other rules work; the dialog drops what it cannot show
+    (`test_sec_a_damaged_filter_is_reported_and_stops_nothing`, `test_sec_a_damaged_filter_does_not_break_the_rule_dialog`).
+
 ### Limit of reading other people's repositories
 
 26. **Git decides what it starts.** The settings known to start programs while reading are switched off (point 22), but a later
@@ -305,37 +330,37 @@ The next five were found and fixed in the review of 0.6.0:
 
 ## Reviewed files
 
-44 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
+45 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
 them against `git ls-files -s`.
 
 | File | Git object id |
 |---|---|
 | `.gitattributes` | `edaf7d8eff3e80a52c039e69b9ad10bbac6983ba` |
 | `.gitignore` | `79e7df79c878e7ba22974b15f76ef037ef9aa1c9` |
-| `sample/build_example.py` | `a145d0581a333cefa64d5922a48b124d2e00bacb` |
+| `sample/build_example.py` | `d24fc50c61b0bd180864879cde9d252e604d1fd0` |
 | `sample/build_sample.py` | `1d2198c4fc2789e364ee3b7a925e875222d49e8f` |
 | `sample/build_synthetic.py` | `3028996e4fd00b42fdf2713e07fb632cb07ced65` |
 | `sg.py` | `368f799da2624a4ef9d5d68039b61bce277ad6fd` |
-| `specgraph/__init__.py` | `78571d18b3e2b7affc2104593f710cdbf26d172b` |
+| `specgraph/__init__.py` | `623e65a367edae969bc5b6ce84bf0822c54e2c6f` |
 | `specgraph/__main__.py` | `8dc43872898801f27d1945e099aac3bdc255c005` |
 | `specgraph/ai.py` | `f7875e318008afa6ab23f872828495a63aec5622` |
 | `specgraph/audit.py` | `7101d68b3020abd56bbc41ed4cd674beaded7cf5` |
-| `specgraph/cli.py` | `8ce16a4d563a3e312ca35976b2402c104acecb42` |
-| `specgraph/defaults.py` | `78e6545ddfb929c87ffb9448e9f5fe83768accd1` |
+| `specgraph/cli.py` | `ab876b2d9005aea1d6ef87015b2dad6ede043d68` |
+| `specgraph/defaults.py` | `52f266458f75dc7f9dd0aea6dde1a78103760851` |
 | `specgraph/gitio.py` | `9e93d2ef08b304a4f842c1397b6999c38e669ce3` |
 | `specgraph/history.py` | `a798ea78ead91c371a86fe7ce8ba799761704784` |
 | `specgraph/hooks.py` | `250c71c62a600ed6c0eac6417c714b491eef4770` |
-| `specgraph/index.py` | `7589366f90ea603eb9a0cbedd88b4cf5b97ff975` |
+| `specgraph/index.py` | `308454516aece23f80355bf4547b467b3a988867` |
 | `specgraph/merge.py` | `2c0589dcd40b6d18b4cc22755ff5550f52494854` |
-| `specgraph/model.py` | `1ba7b04b00c28d8e807cc34b009c5fd634eef9a0` |
-| `specgraph/ops.py` | `044659c154f2fe4ea847af1aa574598384a9a78f` |
+| `specgraph/model.py` | `bc3fffebb9386d06138861ea99c84e576ce485d2` |
+| `specgraph/ops.py` | `d021bab4786a9d42d3705975eb549efb6113ff70` |
 | `specgraph/query.py` | `c2196bc6de20c7e72d337f62ac8d4b184899de98` |
 | `specgraph/rules.py` | `e2fedf80844b10b5b019c8fe13768b435d550c53` |
 | `specgraph/server.py` | `9f5e6592ba6c270c89414887bddea7ca2f9578db` |
 | `specgraph/stamp.py` | `42c0a2897f9632c245efabe7d0479c5ddd685407` |
-| `specgraph/store.py` | `6aabbc3365b25b80aa7ada1f933735fabe6186d4` |
-| `specgraph/validate.py` | `e2090b28abbf31f016bf09c2d07e5a8f90d7654a` |
-| `specgraph/web/app.js` | `5f5620ed7a4a550280e1fda4396434010be6fcdd` |
+| `specgraph/store.py` | `689f15220e23b959be2b84c4176befa5477249f8` |
+| `specgraph/validate.py` | `fcbe3ec832ba1f6af37d9e032b063863b95ed87d` |
+| `specgraph/web/app.js` | `15a8036fa692709c7fe71e45326addad4f93f446` |
 | `specgraph/web/favicon.svg` | `8b45d7c799fdde7aa783ce28d9f6c37596926cad` |
 | `specgraph/web/index.html` | `476c8da013a01f9df740ebdfa42dfae584a90969` |
 | `specgraph/web/style.css` | `19b6660ba490fc4358e73b78ba68a1c697707bfa` |
@@ -343,7 +368,7 @@ them against `git ls-files -s`.
 | `tests/test_ai.py` | `43fcb2c3751b485f9f4e373a8e0818906f4f0d94` |
 | `tests/test_ai_view.py` | `558bb427857fb48622989236f5fe472f16f7a8f1` |
 | `tests/test_changes.py` | `0600fe14ef624d7d2d3345245abf167d54960ea1` |
-| `tests/test_core.py` | `d68a7d9675557753b0c7b4eca29b42bc0ad94d59` |
+| `tests/test_core.py` | `74ec5323eec4c0a19e9b16d7f54cdfcd772adccf` |
 | `tests/test_descriptions.py` | `e162f905bddd348400511749fdc80ca032ecb2e4` |
 | `tests/test_example.py` | `c8634f58c44151ad09d8dbac5dbeb93253641816` |
 | `tests/test_index.py` | `6744a62559fcf0ea04f0edbdb2d6630d157b7365` |
@@ -352,5 +377,6 @@ them against `git ls-files -s`.
 | `tests/test_models.py` | `a957b85423bdce5292a611ced507cfa931237d52` |
 | `tests/test_sql.py` | `4584ceec86b4dc668720d450bc1a9afe22669642` |
 | `tests/test_synthetic.py` | `1bca8cc586af59f7b05a57e39b04f8f5f8c8c037` |
-| `tests/test_ui.py` | `5f60d6fb828ed4a427800e1e536189094ea797ea` |
-| `tests/test_ui_views.py` | `bb65a93950ba527e134349108a04dba33e791f7c` |
+| `tests/test_ui.py` | `87aa67746ce6e36c8335f2fe0f5bc884b1b8b395` |
+| `tests/test_ui_views.py` | `9588c54884ab02e416bd484f168657aa5f342126` |
+| `tests/test_verification.py` | `8d883eaee1fd4b8f083660cd62e3b5c2c4a3449b` |
