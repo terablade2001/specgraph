@@ -764,6 +764,8 @@ function renderTabs() {
       } }), 'Auto size'),
     h('label', { title: 'Small overview of the whole diagram at the bottom right' },
       h('input', { id: 'miniOn', type: 'checkbox', checked: miniOn(), onchange: (e) => setMiniOn(e.target.checked) }), 'Overview'),
+    h('label', { title: 'Draw links in front of the boxes instead of behind them (Ctrl+E)' },
+      h('input', { id: 'linksFront', type: 'checkbox', checked: frontOn(), onchange: (e) => setFrontOn(e.target.checked) }), 'Links in front'),
     lockOf(S.model.diagrams[S.active].folder) ? h('span', { class: 'lk', style: 'color:#b91c1c' }, '🔒 diagram locked by ' + lockOf(S.model.diagrams[S.active].folder).owner) : null);
 }
 
@@ -1007,8 +1009,10 @@ function renderDiagram() {
       sv('circle', { cx: 0.75, cy: 0.75, r: 0.75, fill: '#9ca3af' }))),
       sv('rect', { width: '100%', height: '100%', fill: 'url(#grid)', 'pointer-events': 'none' })); }
   const vp = sv('g', { id: 'vp', transform: 'translate(' + v.x + ',' + v.y + ') scale(' + v.k + ')', 'font-family': FONT });
-  visibleLinks(d).forEach((lid) => put(vp, drawLink(d, lid)));
+  const links = () => visibleLinks(d).forEach((lid) => put(vp, drawLink(d, lid)));
+  if (!frontOn()) links();
   boxIds(d).forEach((id) => { const g = d.nodes[id] ? drawNode(id, d.nodes[id]) : drawInner(id, d.inner[id]); if (g) put(vp, g); });
+  if (frontOn()) links();
   if (S.drag && S.drag.type === 'connect') { const c = centerOf(d.nodes[S.drag.from]);
     put(vp, sv('line', { x1: c[0], y1: c[1], x2: S.drag.to[0], y2: S.drag.to[1], stroke: '#1d4ed8', 'stroke-width': 2, 'stroke-dasharray': '4 3', 'pointer-events': 'none' })); }
   if (S.drag && S.drag.type === 'region' && S.drag.to) { const r = regionRect(S.drag);
@@ -1019,6 +1023,13 @@ function renderDiagram() {
 
 // ---- diagrams: overview (ADR-028) ---------------------------------------------
 const MINI = { w: 200, h: 140, pad: 6 };
+/* Links behind the boxes (the default) or in front of them: view state of the browser, never model data. */
+function frontOn() { try { return localStorage.getItem('sgfront') === '1'; } catch (e) { return S.front === true; } }
+function setFrontOn(on) {
+  try { localStorage.setItem('sgfront', on ? '1' : '0'); } catch (e) { S.front = on; }
+  const c = $('linksFront'); if (c) c.checked = on;
+  renderDiagram();
+}
 function miniOn() { try { return localStorage.getItem('sgmini') !== '0'; } catch (e) { return S.miniOff !== true; } }
 function setMiniOn(on) { try { localStorage.setItem('sgmini', on ? '1' : '0'); } catch (e) { S.miniOff = !on; } renderMini(); }
 /* The part of the diagram in view, in diagram coordinates: [x, y, w, h]. */
@@ -1314,6 +1325,7 @@ function bindCanvas() {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'a' && S.active) {
       e.preventDefault(); return selectNodes(boxIds(S.model.diagrams[S.active]));
     }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyE') { e.preventDefault(); if (!e.repeat) setFrontOn(!frontOn()); return; }
     if (e.key === 'Delete' && selNodes().length)
       post(removeOps(selNodes()));
   });

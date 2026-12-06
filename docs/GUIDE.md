@@ -194,6 +194,9 @@ Your browser opens the editor (it only listens on your own machine).
     fits the selected elements at once. Switch it off for manual sizes of any shape.
   - **Overview:** the small map at the bottom right shows the whole diagram and a box for the part in view.
     Click anywhere in it to look there, or drag the box. *Overview* in the diagram tools hides it.
+  - **Links in front:** links are drawn behind the boxes. *Links in front* in the diagram tools, or Ctrl+E while no
+    text field has focus, draws them over the boxes, so a link or label hidden under a box can be seen; Ctrl+E again
+    puts them back. The browser remembers it; an exported image shows the order on screen.
   - **Snap to grid:** on by default. *Snap* in the diagram tools switches it, *Grid* sets the size in diagram
     pixels (default 20). New, moved and resized elements land on the grid, which is shown as darker dots
     in place of the plain background. When several move, the

@@ -272,7 +272,7 @@ specmodel.example.json  stored example model (output of build_example.py)
   element, no links.
 - The editor sends one change at a time (`send` in `app.js`); the next is based on the answer to the one before.
 - The order of the explorer is the optional `order` of folders, diagrams and elements, written only by
-  `folder.order` (ADR-024). Open folders, pane sizes, read-only, full screen, the tab of the right pane and fading are view state of the browser, never model data.
+  `folder.order` (ADR-024). Open folders, pane sizes, read-only, full screen, the tab of the right pane, fading and links in front are view state of the browser, never model data.
 - The tool version is `VERSION` in `specgraph/__init__.py` (shown by `--version`, in the editor
   bar and in every stamp). Raise it when behaviour changes.
 

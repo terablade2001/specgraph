@@ -3,6 +3,16 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
+## 0.11.0 — 2026-12-06
+
+No format change.
+
+### New
+
+- **Links in front of the boxes or behind them.** *Links in front* in the diagram tools, or Ctrl+E while no text field has
+  focus, draws the links and their labels over the boxes, so a link hidden under a box can be seen; again for behind, as
+  before. The browser remembers the choice; it is not part of the model. An exported image shows the order on screen.
+
 ## 0.10.0 — 2026-12-06
 
 Templates: worked examples of how to model a method or a field, to look at in the browser or to import into a model as one
