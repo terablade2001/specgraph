@@ -1476,8 +1476,13 @@ function menu(e, items) {
 }
 function hideMenu() { $('menu').hidden = true; }
 function modal(title, body, buttons) {
+  /* A dialog the user resized keeps its size while it is redrawn (the configuration dialog redraws on every choice). */
+  const was = !$('overlay').hidden && $('overlay').querySelector('.modal');
+  const size = was && was.style.width ? [was.style.width, was.style.height] : null;
   const o = clear($('overlay'));
-  put(o, h('div', { class: 'modal' }, h('h2', {}, title), body, h('div', { class: 'foot' }, buttons)));
+  const box = h('div', { class: 'modal' }, h('h2', {}, title), body, h('div', { class: 'foot' }, buttons));
+  if (size) { box.style.width = size[0]; box.style.height = size[1]; }
+  put(o, box);
   o.hidden = false;
   const first = o.querySelector('input,textarea,select');
   if (first) first.focus();

@@ -666,6 +666,21 @@ def test_trc07_the_editor_sets_cover_and_level_of_a_rule(sample, page_for):  # n
     assert rule["cover"] == "link" and rule["linkType"] and rule["direction"] == "incoming" and errors == []
 
 
+def test_cfg01_the_configuration_dialog_can_be_resized_and_keeps_its_size(sample, page_for):  # noqa: F811
+    # specgraph: REQ-CFG-01
+    """Owner's request (0.9.0): a dialog can be made larger, and the configuration dialog keeps that size between rules."""
+    pg, errors = page_for(sample)
+    pg.evaluate("configDialog('coverageRules', '+')")
+    assert pg.evaluate("getComputedStyle(document.querySelector('.modal')).resize") == "both"
+    pg.evaluate("() => { const m = document.querySelector('.modal'); m.style.width = '1100px'; m.style.height = '600px'; }")
+    pg.click(".modal .list .row >> nth=0")                                # the dialog is drawn again for that rule
+    box = pg.locator(".modal").bounding_box()
+    assert abs(box["width"] - 1100) < 2 and abs(box["height"] - 600) < 2 and errors == []
+    pg.click(".modal .foot button:text-is('Close')")
+    pg.evaluate("configDialog('coverageRules', '+')")                     # a new dialog starts at its own size
+    assert pg.evaluate("document.querySelector('.modal').style.width") == ""
+
+
 def test_sec_a_damaged_filter_does_not_break_the_rule_dialog(sample, page_for):  # noqa: F811
     """Security review 0.7.0: a model made outside the tool may hold any value in a rule's `fields` or in options."""
     pg, errors = page_for(sample)
