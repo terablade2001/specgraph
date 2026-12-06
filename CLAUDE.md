@@ -251,6 +251,7 @@ sample/                build_example.py (stored example), build_sample.py (demo 
                       build_synthetic.py (large seeded model for the evaluations)
 evals/                agent evaluations: questions, scoring, recorded baseline (not part of the tool)
 specmodel.example.json  stored example model (output of build_example.py)
+SpecGraph_flier.pdf   the owner's flier, made outside the repository (pictures of 0.10.0); never edit or rebuild it
 ```
 
 ## Design invariants (do not break without an ADR)

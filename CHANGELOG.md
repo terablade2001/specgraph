@@ -5,13 +5,18 @@ Changes of the tool that a user or an agent can notice, newest first. The versio
 
 ## 0.11.0 — 2026-12-06
 
-No format change.
+No format change. The security review (`docs/SECURITY-REVIEW.md`) covers this version.
 
 ### New
 
 - **Links in front of the boxes or behind them.** *Links in front* in the diagram tools, or Ctrl+E while no text field has
   focus, draws the links and their labels over the boxes, so a link hidden under a box can be seen; again for behind, as
   before. The browser remembers the choice; it is not part of the model. An exported image shows the order on screen.
+
+### Documentation
+
+- **A flier**, `SpecGraph_flier.pdf`: what specgraph is and what it is for, in twelve pages of pictures, linked at the start of the
+  README. Its pictures show 0.10.0.
 
 ## 0.10.0 — 2026-12-06
 

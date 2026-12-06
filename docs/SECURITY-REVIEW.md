@@ -1,11 +1,11 @@
-# Security review of specgraph 0.10.0
+# Security review of specgraph 0.11.0
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
-- **Date:** 2026-12-06 (0.9.0 and 0.10.0); 2026-12-05 (0.7.0 and 0.8.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
-- **Version:** 0.10.0, on the branch `15-Domain_templates_as_examples_IBIS_SDK_Business_Economics_Knowledge_imported_into_a_model_as_one_signed_change`
-  after commit `4105cc9`, with the fixes of points 39 and 40, committed together with this document. The files and hashes are listed at the end.
-- **Builds on:** the reviews of 0.3.1 to 0.9.0 (Claude, model Opus 5.5). Everything changed since 0.9.0 was read and tried; the
-  unchanged files were checked against their 0.9.0 hashes and not read again line by line.
+- **Date:** 2026-12-06 (0.9.0 to 0.11.0); 2026-12-05 (0.7.0 and 0.8.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
+- **Version:** 0.11.0, on the branch `17-Show_diagram_links_in_front_of_boxes_or_behind_them` after commit `38dd607`, committed
+  together with this document. The files and hashes are listed at the end. 0.10.0 was reviewed after commit `4105cc9`.
+- **Builds on:** the reviews of 0.3.1 to 0.10.0 (Claude, model Opus 5.5). Everything changed since 0.10.0 was read and tried; the
+  unchanged files were checked against their 0.10.0 hashes and not read again line by line.
 - **Question asked:** does the software do harm on purpose (steal data, communicate in secret, run hidden
   code), and does it have security weaknesses?
 
@@ -15,12 +15,16 @@
 - It is **not a cryptographic signature**. An AI model holds no signing key. The statement is tied to the
   code by the file hashes at the end. If a file's hash differs, this review does not cover that file.
 - It is **not a certification, a guarantee or an independent audit**. Claude models wrote this code, the same
-  model version wrote most of the changes of 0.4.0 to 0.10.0 and this review. No human security specialist has reviewed it.
+  model version wrote most of the changes of 0.4.0 to 0.11.0 and this review. No human security specialist has reviewed it.
 - A review can show that problems were not found. It cannot prove that none exist.
 
 ## Result
 
-**No harmful behaviour was found.** The changes of 0.10.0 contain no network code and start no new program. Templates are JSON
+**No harmful behaviour was found.** 0.11.0 adds one view setting of the browser, links in front of the boxes or behind them,
+kept in the browser's own storage, and the key Ctrl+E. It sends no request, writes nothing to the model and builds the page with
+`h()` and `sv()` as before. **No weakness was found in 0.11.0, and no new limit.** The text below about 0.10.0 is kept as it was.
+
+**0.10.0.** The changes of 0.10.0 contain no network code and start no new program. Templates are JSON
 files read and checked in full before use; an import is one batch of the existing operations, through the same write path and
 checks as any change; a preview writes an unsigned copy to a new temporary folder and opens it with the read-only viewer. No text
 of a template is run. No library was added.
@@ -46,7 +50,15 @@ known weakness is left open; what the tool does not protect against by design is
 branch. There the checks mainly catch accidents. **Not safe for:** letting people you do not trust push. They can change the
 tool, its hooks or the history, and whoever opens a repository to them must protect the branch and review every change.
 
-## What changed since 0.9.0
+## What changed since 0.10.0
+
+- `web/app.js`: the setting *Links in front* (`localStorage` key `sgfront`, on only when it is exactly `1`), a checkbox in the
+  diagram tools, Ctrl+E, and the order in which links and boxes are drawn. An exported image is the drawing on screen, as before.
+- `__init__.py`: the version.
+- `SpecGraph_flier.pdf` (new, not code): the owner's flier, made outside the repository. The tool never reads it. Its text was
+  read, and its objects were searched for scripts, actions, embedded files and links: there are none.
+
+## What changed in 0.10.0 (since 0.9.0)
 
 - `templates.py` (new): reads a template file (JSON, standard library), checks all of it before use, and builds the import as a
   batch of existing operations, a simulation of it, and the model of a preview. Paths come only from the command line or the fixed
@@ -142,6 +154,15 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 | Secrets | Unchanged: no private key or passphrase is read; signing goes through `ssh-agent`. |
 | Dynamic code | None in the new code. Text from the model and from agents is stored, compared or shown, never run. A finding's `ops` is a suggestion stored as data; the tool never runs it. |
 | Dependencies | Python standard library only (`sqlite3` is part of it). |
+
+## How 0.11.0 was checked
+
+1. **Reading the code.** The change in `web/app.js` (13 added lines, one changed) was read; it calls no network, file or dynamic-code function.
+2. **Trials:** in the read-only viewer, the stored setting was set to markup, `true`, `1 ` with a space, `{}` and 100,000
+   characters: each was read as off, the checkbox stayed clear, nothing was added to the page and the console showed no error.
+   Switching the setting on and off sent no request to the server.
+3. **Tests.** All 523 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). One was added for
+   0.11.0, in `test_ui_views.py`.
 
 ## How 0.10.0 was checked
 
@@ -482,19 +503,20 @@ Found and fixed in the review of 0.7.0:
 
 ## Reviewed files
 
-52 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
+53 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
 them against `git ls-files -s`. The template files and their sources are covered by `templates/CONTENT-REVIEW.md`.
 
 | File | Git object id |
 |---|---|
 | `.gitattributes` | `edaf7d8eff3e80a52c039e69b9ad10bbac6983ba` |
 | `.gitignore` | `79e7df79c878e7ba22974b15f76ef037ef9aa1c9` |
+| `SpecGraph_flier.pdf` | `fe3a4b45c423673ab7514bd10cf309967d25f8eb` |
 | `sample/build_example.py` | `d24fc50c61b0bd180864879cde9d252e604d1fd0` |
 | `sample/build_sample.py` | `1d2198c4fc2789e364ee3b7a925e875222d49e8f` |
 | `sample/build_synthetic.py` | `3028996e4fd00b42fdf2713e07fb632cb07ced65` |
 | `sg.py` | `368f799da2624a4ef9d5d68039b61bce277ad6fd` |
 | `specgraph-refs.json` | `bc428f75e10c5f07daefd19be229f7441daa9195` |
-| `specgraph/__init__.py` | `10ae35d339c212fdf496c148aa500f961e98ad60` |
+| `specgraph/__init__.py` | `3f3898760b35c53b4b48bb3bc1a6380d8c5e4a00` |
 | `specgraph/__main__.py` | `8dc43872898801f27d1945e099aac3bdc255c005` |
 | `specgraph/ai.py` | `cc72dea8ac121bccd593d3bb42cf5c852d310e39` |
 | `specgraph/audit.py` | `c8268e12a8357609c1d4fbd872744887fb11b837` |
@@ -515,7 +537,7 @@ them against `git ls-files -s`. The template files and their sources are covered
 | `specgraph/store.py` | `7872bbd87f9a57ed375bd25b5aaf8a38b02ef9df` |
 | `specgraph/templates.py` | `b2dd1cf98ac44085a21bc80d16cb5ee3e48a64ef` |
 | `specgraph/validate.py` | `42e953516d24336676b8bda7d673df2d579e2a4f` |
-| `specgraph/web/app.js` | `5a40343de4757d82a334235420b06526c32e0fe1` |
+| `specgraph/web/app.js` | `b7b26a7081b73690f29938536fba1add490dd8bc` |
 | `specgraph/web/favicon.svg` | `8b45d7c799fdde7aa783ce28d9f6c37596926cad` |
 | `specgraph/web/index.html` | `476c8da013a01f9df740ebdfa42dfae584a90969` |
 | `specgraph/web/style.css` | `76fcb0f49c983c1591bbd24e9bef10085c0f6770` |
@@ -537,5 +559,5 @@ them against `git ls-files -s`. The template files and their sources are covered
 | `tests/test_synthetic.py` | `8ba6b7917c8d61b022d377998c5cc3a169622457` |
 | `tests/test_templates.py` | `400f0b8e821cbd26ec996aac1c447949348d65da` |
 | `tests/test_ui.py` | `ad895b4da756a3a548044ce2a8bd074ad85e9d4b` |
-| `tests/test_ui_views.py` | `dccbf5b20ab668f2c6d23c7d989f78e89c2499a4` |
+| `tests/test_ui_views.py` | `d73a5a6fd549e07d6c61acbe32e32a9593f81461` |
 | `tests/test_verification.py` | `6df8f52b6698151bd7d9e76470ea404fdfcbcd2e` |
