@@ -144,33 +144,46 @@ def check_change(olds, new, actor):
     return sorted(set(out))
 
 
+def _rules(model):
+    """The coverage rules of a model; {} when the configuration is not what the tool writes (`adopt` signs any content,
+    and the audit must still report the other findings)."""
+    cfg = model.get("config") if isinstance(model, dict) else None
+    rules = cfg.get("coverageRules") if isinstance(cfg, dict) else None
+    return rules if isinstance(rules, dict) else {}
+
+
 def _rule(r):
     """A coverage rule as format 4 reads it (an older file has no cover or level: link and report)."""
     return dict({"cover": "link", "level": "report"}, **r) if isinstance(r, dict) else r
 
 
+def _level(r):
+    return r.get("level") if isinstance(r, dict) else None
+
+
 def _gates(model):
-    return {k for k, r in ((model.get("config") or {}).get("coverageRules") or {}).items()
+    return {k for k, r in _rules(model).items()
             if isinstance(r, dict) and r.get("level") == "gate" and r.get("cover", "link") == "link"}
 
 
 def gate_rule_changes(olds, new, actor):
     """ADR-047 §5: only an administrator creates, changes or deletes a rule that is a gate before or after."""
     def rules_of(m):
-        return {k: _rule(r) for k, r in ((m.get("config") or {}).get("coverageRules") or {}).items()}
+        return {k: _rule(r) for k, r in _rules(m).items()}
     after = rules_of(new)
     out = []
     for old in olds:
-        if (old.get("users", {}).get(actor) or {}).get("role") == "admin":
+        user = (old.get("users") if isinstance(old.get("users"), dict) else {}).get(actor)
+        if isinstance(user, dict) and user.get("role") == "admin":
             return []
     befores = [rules_of(o) for o in olds]
     for key in sorted(set(after).union(*befores)):
         a = after.get(key)
         if any(b.get(key) == a for b in befores):
             continue                                       # unchanged, or taken over from a parent of a merge
-        if (a or {}).get("level") == "gate" or any((b.get(key) or {}).get("level") == "gate" for b in befores):
-            name = ((a or {}).get("description") or next((b[key].get("description") for b in befores if b.get(key)), "")
-                    or key)
+        if _level(a) == "gate" or any(_level(b.get(key)) == "gate" for b in befores):
+            name = next((r.get("description") for r in [a] + [b.get(key) for b in befores]
+                         if isinstance(r, dict) and r.get("description")), key)
             out.append("only an administrator may create, change or delete the gate rule '%s' (changed by %s)"
                        % (name, actor))
     return out
@@ -193,12 +206,12 @@ def gate_violations(olds, new):
             added.setdefault(rk, []).append(eid)
     out = []
     for rk, eids in sorted(added.items()):
-        rule = new["config"]["coverageRules"][rk]
+        rule = _rules(new)[rk]
         name = rule.get("description") or rk
         els = new.get("elements", {})
         names = sorted((els.get(e) or {}).get("label") or e[:8] for e in eids)
         shown = ", ".join(names[:GATE_NAMES]) + (" (+%d more)" % (len(names) - GATE_NAMES) if len(names) > GATE_NAMES else "")
-        changed = any(_rule(((o.get("config") or {}).get("coverageRules") or {}).get(rk)) != _rule(rule) for o in olds)
+        changed = any(_rule(_rules(o).get(rk)) != _rule(rule) for o in olds)
         if changed:
             out.append("the gate rule '%s' cannot be created, turned on or made stricter while elements break it: %s. "
                        "Fix them first, or keep it at level report" % (name, shown))

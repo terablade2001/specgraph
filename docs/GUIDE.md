@@ -249,6 +249,38 @@ Your browser opens the editor (it only listens on your own machine).
 Then commit and push as usual. Git history is the history of the model; *History* on an
 element shows it in words ("status Proposed → Validated, by bob, 2026-11-13").
 
+### Coverage rules
+
+A coverage rule says what every element of a kind must have, for example *"every implemented REQ is verified by a test"*
+(Configure → Coverage rules, ADR-047). Each rule has:
+
+| Setting | Values |
+|---|---|
+| Type, statuses, *only where* | which elements the rule applies to |
+| *Is covered by* | `link`: a link in the model (then link type, direction and the type at the other end); `test`: a marker in a test; `code`: a marker in code that is not a test; `marker`: either |
+| *Level* | `report`: a warning, nothing is refused; `gate`: binding |
+
+What checks what:
+
+- **Link rules** are checked on the model. At level `report` they are warnings under *Check* and in `validate`. At level `gate` the
+  tool refuses a change that **adds** a violation: in the editor, in `apply`, in the commit and push hooks and in `audit`. Existing
+  violations do not block unrelated work, and a fix is always possible in the right order: **add the new link first**, then remove
+  the old one or change the status, type or field. Turning a gate on while elements break it is refused and lists them; set it to
+  `report`, fix them, then turn it on.
+- **Rules covered by markers** (`test`, `code`, `marker`) need the code, which the model never sees. Only a full `sg.py refs` checks
+  them (see [References from code](#references-from-code)): at level `report` it lists the gaps; at level `gate` `refs --check`
+  fails on them. `validate`, the model's hooks and `refs --check --staged` ignore them.
+- **Only an administrator** creates, changes or deletes a rule that is a gate before or after the change. A gate can stop urgent
+  work: an administrator can set it back to `report`, and that change is recorded like any other.
+- Elements in a retired status (`rejected`, `deprecated`) are never gaps.
+
+Several rules on the same elements all apply: *covered by a `verifies` link* and *named in tests* are two rules.
+
+**Upgrading to 0.9.0.** Rules gained *covered by* and *level*, so the file format is now version 4. 0.9.0 reads older models and
+writes version 4 on the first change (existing rules become `link`, `report`: nothing changes in behaviour). A tool before
+0.9.0 refuses a version-4 file, so upgrade everyone working on a model together, CI and code repositories that run `refs`
+included.
+
 ## Branch workflow
 
 - The tool works on whatever branch is checked out (ADR-024). Which branch the model is edited on is your
@@ -268,7 +300,7 @@ element shows it in words ("status Proposed → Validated, by bob, 2026-11-13").
 | When | What runs |
 |---|---|
 | every change in the tool | validation of the change, lock rules, identity, signed stamp |
-| `git commit` (hook) | `sg.py check --staged`: valid model, intact stamp, known signer, locks respected |
+| `git commit` (hook) | `sg.py check --staged`: valid model, intact stamp, known signer, locks respected, no new violation of a gate rule |
 | `git commit` in a code repository (hook of `install-hooks --code`) | `sg.py refs --check --staged`: the labels written in the staged files name elements that are not rejected or deprecated |
 | `git push` (hook) | `sg.py audit --push`: only the commits being pushed that the remote does not have yet |
 | any time | `sg.py audit` reports every commit of the history that broke a rule, even if hooks were skipped |
@@ -327,6 +359,13 @@ Findings: a word that names no element; a marker without labels; a mention of an
 uncommitted changes. Output is capped like `sql` (`--limit`, `--width`, `SPECGRAPH_SQL_LIMIT`, `SPECGRAPH_SQL_WIDTH`; 0 = no
 cap); the exit code counts every finding. Exit 2: a usage or settings error, or a model whose stamp is broken (code is not
 checked against an untrusted model).
+
+**Gaps of coverage rules** (from 0.9.0, ADR-047). When the model has rules covered by markers ([Coverage rules](#coverage-rules)),
+a full `refs` also checks the other way round: each element such a rule applies to must be named in a test, in code or in either.
+The summary counts the gaps; `--check` lists them. A gap of a rule at level `report` is printed and does not change the exit code
+(`ok; N gap(s) of coverage rules at level report`); a gap of a rule at level `gate` is a finding and exits 1. `--staged` sees only
+some files, so it never reports gaps. After a full `refs`, `sql` answers them too, through the tables `coverage_scope` and
+`code_refs`.
 
 **Model and code apart.** The model is a path; it does not need to be in the code's repository. When your specifications live on
 their own branch, keep a checkout or worktree of that branch and name its model file. specgraph never fetches, pulls or pushes.

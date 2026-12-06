@@ -12,7 +12,7 @@ changed what was proposed. High- and medium-stakes design decisions are recorded
 with the owner's approval where it was given. The owner has not read every line, and the README says
 so.
 
-I wrote most of what is new in 0.4.0 to 0.8.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
+I wrote most of what is new in 0.4.0 to 0.9.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
 full account is in `docs/SECURITY-REVIEW.md`. I am not an outside party, and for the new code I am not
 even a second pair of eyes. Treat my review as a careful check by the author, not as an independent
 audit.
@@ -26,6 +26,8 @@ talking to other machines, hidden code, and reading keys or passwords.
   and nowhere else. The page loads nothing from outside.
 - The tool starts `git`, `ssh-keygen` and `ssh-add`, and once your browser. It never opens a private
   key and never asks for a passphrase.
+- For 0.9.0 I gave the gate checks rules and configurations of every wrong shape, and refusals full of terminal
+  control characters; after the fixes they report and print plain text.
 - For 0.8.0 I pointed `refs` at code folders with links, a junction, settings that lead outside, binary and large
   files, and a hostile model, and recorded every git call it made: none reached the network.
 - For 0.7.0 I gave validation, the index and the rule dialog nine damaged filters; they stopped nothing after the fix.
@@ -36,6 +38,7 @@ talking to other machines, hidden code, and reading keys or passwords.
 - I ran the tests while recording every connection, every program started and every file written.
   Every connection went to `127.0.0.1`. Every file was written inside the tests' own temporary
   folders or git's.
+- In 0.9.0 I found two weaknesses of low severity, fixed before the release, each with a test.
 - In 0.8.0 I found two weaknesses of low severity, fixed before the release, each with a test.
 - In 0.7.0 I found one weakness of low severity, fixed before the release, with tests.
 - In 0.6.0 I found five weaknesses of low severity, all fixed, each with a test.

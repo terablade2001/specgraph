@@ -3,6 +3,50 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
+## 0.9.0 — 2026-12-06
+
+**Upgrade everyone on a model together, CI and code repositories that run `refs` included.** The file format is now version 4:
+0.9.0 reads versions 1 to 4 and writes version 4 on the first change; a tool before 0.9.0 refuses a version-4 file
+("unsupported formatVersion"). The upgrade gives every coverage rule `cover: "link"` and `level: "report"`, so nothing changes in
+behaviour, and a merge of a version-3 and a version-4 side is valid. Design: ADR-047 (approved by the owner, 2026-12-05). The
+index has schema version 8 and is rebuilt by itself. The security review (`docs/SECURITY-REVIEW.md`) covers this version.
+
+### New
+
+- **Coverage rules covered by code or tests:** a rule's *covered by* is `link` (as before), `test` (a marker in a test), `code`
+  (a marker in code that is not a test) or `marker` (either), for example *"an implemented requirement is named in tests"*.
+  A full `sg.py refs` lists the elements such a rule applies to that no marker names (gaps). `validate` and
+  `refs --check --staged` never check them; elements in a retired status are never gaps.
+- **Levels:** every rule is at level `report` (a warning, or a listed gap; the exit code is unchanged) or `gate`. A gap of a gate
+  code rule is a finding of `refs --check` (exit 1). A gate link rule refuses a change that adds a violation, in the editor,
+  `apply`, the commit and push hooks and `audit`; existing violations do not block other work, and the message says how to fix in
+  order (add the new link first). Turning a gate on while elements break it is refused and lists them (10, then "+N more").
+- **Only an administrator** creates, changes or deletes a rule that is a gate before or after the change.
+- **Tests by pattern** in `specgraph-refs.json`: an entry of `tests` holding `*`, `?` or `[` is a pattern (`**/tests/**`,
+  `**/*_test.go`); any other entry is a folder, as before.
+- **Index:** `config_coverage_rules.cover` and `.level`, `coverage_violations.level`, and the table `coverage_scope(rule, element)`
+  for the gaps of code rules in `sql`.
+- **Editor:** the rule form has *Is covered by* and *Level*, and shows the link fields only for link rules; *Check* marks gate
+  violations; dialogs can be resized and the configuration dialog keeps its size; long error messages stay longer on screen.
+
+### Fixed (found by the security review, never released)
+
+- The commit check and `audit` no longer stop with an error on a signed model whose coverage rule is not an object.
+- `apply`, `check` and `audit` replace control characters in model text they print (labels, topics, rule descriptions) by `?`.
+
+### Documentation
+
+- `docs/GUIDE.md`: *Coverage rules*; gaps in *References from code*; who writes `specgraph-refs.json`; a monorepo walkthrough,
+  from scratch, with a script `scripts/check-specs.sh` to run by hand, in CI or by an agent, and a try-it on your machine.
+- `docs/AGENTS.md`: checking a code repository against a model on another branch, a fixed procedure; an agent that may not run
+  the check says why and gives the user the command.
+
+### This project
+
+- New requirements REQ-STO-09, REQ-TRC-07, REQ-TRC-08, REQ-REF-08, REQ-CHK-09, RISK-15 and the tests TEST-GATES. The new code
+  rule *"An implemented requirement is named in tests"* and the `verifies` rule on implemented requirements are gates; the
+  `refines` and `implements` rules stay reports.
+
 ## 0.8.0 — 2026-12-05
 
 Design: ADR-046 (approved by the owner, 2026-12-05). No file format change: nothing is added to the model, and 0.7.0 and 0.8.0 can

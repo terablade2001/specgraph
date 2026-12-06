@@ -1,7 +1,7 @@
 # Requirement → test
 
 `core` = tests/test_core.py, `integ` = tests/test_integrity.py, `changes` = tests/test_changes.py,
-`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `models` = tests/test_models.py, `inner` = tests/test_inner.py, `refs` = tests/test_refs.py, `ui` = tests/test_ui.py and `views` = tests/test_ui_views.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
+`example` = tests/test_example.py, `descriptions` = tests/test_descriptions.py, `index` = tests/test_index.py, `sql` = tests/test_sql.py, `ai` = tests/test_ai.py, `models` = tests/test_models.py, `inner` = tests/test_inner.py, `refs` = tests/test_refs.py, `gates` = tests/test_gates.py, `ui` = tests/test_ui.py and `views` = tests/test_ui_views.py (browser). What each requirement says: `docs/REQUIREMENTS.md`.
 
 | Requirement | Covered by |
 |---|---|
@@ -12,6 +12,7 @@
 | STO-06 | integ `test_sto06_parallel_*`, `test_sto06_same_field_*`, `test_merge3_*`, `test_merge_without_driver_*` |
 | STO-07 | core `test_sto07_*`; integ server test (stale base → 409) |
 | STO-08 | integ `test_int03_sto08_*`; docs/FORMAT.md |
+| STO-09 | gates `test_sto09_*` (reads 1 to 4; a version-3 file upgraded on its first change; no change in behaviour; merge of versions 3 and 4 without conflict; a reader of 1 to 3 refuses version 4) |
 | ELM-01, ELM-02, ELM-04 | core `test_elm01_02_04_*` |
 | ELM-03 | core `test_elm03_*`; integ `test_sto06_parallel_*` |
 | ELM-05 | core `test_elm05_dgm03_*`; ui |
@@ -51,7 +52,9 @@
 | TRC-04 | core `test_trc04_matrix`, impact in `test_trc01_*`; ui |
 | TRC-05 | core `test_trc05_*` |
 | TRC-06 | verification `test_trc06_*` (match, `null` for not set, no filter, two fields and boolean, 7 wrong filters, removing a used field or option, moving the rule to another type, index, kept by older tools); views `test_trc06_*` (set and clear in the dialog) |
-| CFG-01, CFG-02, CFG-05 | core `test_cfg01_*`; ui (new link type in the dialog) |
+| TRC-07 | gates `test_trc07_*` (a new rule is `link`, `report`; a code rule has no link fields; cover and level checked; `validate` skips code rules; index columns and `coverage_scope`); views `test_trc07_*` (*Covered by* and *Level* in the dialog) |
+| TRC-08 | gates `test_trc08_*` (a status change, a link delete, a field change, a type change and a test delete refused, each fixed by the new link first; a batch checked at its end; unrelated change allowed; turning a gate on lists the violators; relaxing allowed; administrators only; code rules never stop a model change; validate and index mark gates); views `test_trc08_*` (Check marks GATE, the refusal is shown) |
+| CFG-01, CFG-02, CFG-05 | core `test_cfg01_*`; ui (new link type in the dialog); views `test_cfg01_*` (the dialog is resized and keeps its size) |
 | CFG-03 | core `test_cfg03_*`; ui. Status transitions (MAY) not built |
 | CFG-04 | core `test_cfg04_*` |
 | CFG-06 | core `test_cfg06_*` |
@@ -81,10 +84,11 @@
 | REF-01 | refs `test_ref01_*` (markers in Python, JS and Markdown with a label and an id; fixture text without the marker; one element's mentions; read only through the index; a full scan of this repository within 5 s). Every test function of this repository carries a marker line, checked by `refs --check` |
 | REF-02 | refs `test_ref02_*` (clean code passes; unknown, deprecated, rejected, other words and an empty marker found, the model's path and commit named; broken stamp refused; usage error) |
 | REF-03 | refs `test_ref03_*` (only staged changes, the staged text wins over the disk, the index is not written; outside git refused) |
-| REF-04 | refs `test_ref04_*` (settings file, flags win; 5 wrong settings and non-JSON refused; hidden, excluded, linked, binary and large files skipped; no git network command, no remote) |
+| REF-04 | refs `test_ref04_*` (settings file, flags win; tests as folders or patterns; 5 wrong settings and non-JSON refused; hidden, excluded, linked, binary and large files skipped; no git network command, no remote) |
 | REF-05 | refs `test_ref05_*` (50 lines and "+N more", `--limit 0`, `SPECGRAPH_SQL_LIMIT`, `--width`; exit code counts all) |
 | REF-06 | refs `test_ref06_*` (`code_refs` rows, NULL element for an unknown label, source folder and commit; `sql` and `--schema`) |
 | REF-07 | refs `test_ref07_*` (alone in a code repository: a bad commit is refused and a good one passes; beside the model hook and kept by `install-hooks --force`; a foreign hook is kept) |
+| REF-08 | gates `test_ref08_*` (report lists gaps and passes; gate fails; tests, code or either; a new marker closes a gap; `--staged` ignores code rules; `sql` answers the gaps; output unchanged without code rules) |
 | AIL-08 | ai `test_ail08_*` (one log line per operation with reason, confidence, model, stamp) |
 | SRC-01, SRC-02, SRC-05 | core `test_src01_02_05_*`; ui |
 | SRC-03, SRC-04 | ui |
@@ -107,6 +111,7 @@
 | CHK-06 | models `test_chk06_*` (16 tests: the error for a missing model names the listed ones, the list, commit and push checks of every listed model with its log and AI file, removed lines at commit, merge and push, unlisted and missing models, wildcard lines, old hooks, unlistable paths, AI files of two models merged with their own users, old driver setting refused, `audit --all`) |
 | CHK-07 | models `test_chk06_a_line_*`, `test_chk06_a_removed_line_*`, `test_chk06_a_merge_must_keep_*` |
 | CHK-08 | models `test_chk06_listed_edited_and_unlisted_*` |
+| CHK-09 | gates `test_chk09_*` (`check --staged` and `audit` refuse a change made around the tool; a merge that creates a violation is refused) |
 | CMD-01 | core `test_batch_ops_are_atomic`, `test_cli_delete_requires_confirmation` |
 | HST-01 | integ `test_sto04_hst01_*` |
 | USE-01 | ui |

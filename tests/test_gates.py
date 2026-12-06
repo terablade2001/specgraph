@@ -434,3 +434,41 @@ def test_chk09_a_merge_that_creates_a_violation_is_refused(ada, gated):
     merged, conflicts = MG.merge3(base, ours, theirs)
     assert conflicts == [] and not merged["links"].get(gated["l1"]) and not merged["links"].get(l2)
     assert any("gate rule" in v and "REQ-1" in v for v in R.check_change([ours, theirs], merged, "ada"))
+
+
+# -- security review of 0.9.0 --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("bad", ["text", ["a"], 5, None, {"level": "gate", "cover": 3, "stereotype": ["x"], "statuses": "x"},
+                                 {"level": "gate", "cover": "link", "stereotype": ["x"], "statuses": "x", "linkType": 1,
+                                  "direction": "up", "other": [], "fields": "x", "description": 7}])
+def test_sec_a_signed_model_with_a_malformed_rule_does_not_stop_the_checks(bad):
+    # specgraph: REQ-TRC-08 REQ-CHK-03
+    # `adopt` signs any content, so the audit may meet a rule or a configuration that the tool would never write. The
+    # gate checks must then report or ignore it, never stop with an exception that hides the findings of later commits.
+    base = {"users": {"bob": {"role": "user"}}, "config": {"coverageRules": {}, "stereotypes": {}, "statuses": {},
+            "linkTypes": {}}, "elements": {}, "links": {}, "folders": {}, "diagrams": {}}
+    odd = M.clone(base)
+    odd["config"]["coverageRules"]["r"] = bad
+    for olds, new in (([base], odd), ([odd], base), ([odd], odd), ([base, odd], odd)):
+        assert isinstance(R.check_change(olds, new, "bob"), list)
+    for cfg in ({"coverageRules": "x"}, {"coverageRules": None}, None, "x"):
+        weird = dict(base, config=cfg)
+        assert isinstance(R.check_change([base], weird, "bob"), list)
+        assert isinstance(R.check_change([weird], base, "bob"), list)
+
+
+def test_sec_refusals_never_send_control_characters_to_the_terminal(ada, gated, repo, monkeypatch, capsys):
+    # specgraph: REQ-TRC-08 REQ-CHK-09
+    # A refusal names labels and the rule's description, written by others; `apply`, `check` and `audit` print them.
+    do(ada, "element.update", id=gated["r1"], label="REQ-\x1b[2J1")
+    do(ada, "config.put", kind="coverageRules", key=gated["rule"],
+       value=dict(GATE, description="Verified \x1b]0;owned\x07 rule"))
+    commit(repo, "gated")
+    assert main(["--file", ada.path, "apply", json.dumps([{"op": "link.delete", "args": {"id": gated["l1"]}}])]) == 2
+    bypass(monkeypatch, ada, "link.delete", id=gated["l1"])
+    git(repo, "add", "-A")
+    assert main(["--file", ada.path, "check", "--staged"]) == 1
+    commit(repo, "made with --no-verify")
+    assert main(["--file", ada.path, "audit"]) == 1
+    out = "".join(capsys.readouterr())
+    assert "gate rule" in out and "\x1b" not in out and "\x07" not in out

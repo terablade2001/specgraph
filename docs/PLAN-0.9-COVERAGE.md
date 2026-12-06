@@ -14,7 +14,7 @@ Each phase ends with a review by the owner before the next one starts. Model cha
 | 1. Format 4 and code rules | done (commit 924d2c8; resizable dialogs 4ff4aea) |
 | 2. Gates | done (commit 4064129) |
 | 2b. Test patterns in `specgraph-refs.json` (ADR-047 §10) | done, owner's request 2026-12-06 |
-| 3. Release preparation | next |
+| 3. Release preparation | done |
 
 ## Phase 1: format 4 and code rules
 

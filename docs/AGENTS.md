@@ -90,8 +90,8 @@ SELECT e.label, e.stereotype, e.topic FROM up JOIN elements e ON e.id = up.id
 WHERE e.label <> 'FEAT-1234abcd';
 -- what it traces to: swap source and target. Add a depth column (depth + 1 … WHERE depth < 3) to stop early.
 
--- coverage problems per rule, and in one folder tree
-SELECT rule, count(*) FROM coverage_violations GROUP BY rule;
+-- coverage problems of link rules per rule (level: report or gate), and in one folder tree
+SELECT rule, level, count(*) FROM coverage_violations GROUP BY rule, level;
 SELECT e.label, e.topic FROM coverage_violations v JOIN elements e ON e.id = v.element
 WHERE e.folder_path = 'Billing' OR e.folder_path LIKE 'Billing/%';
 
@@ -259,7 +259,10 @@ python sg.py apply '[{"op": "element.update", "args": {"id": "<id>", "status": "
   `diagram.place`, `diagram.layout` or `diagram.remove` (ADR-041). The index lists the boxes in `diagram_diagrams`.
 
 - Output: `{"ok": true, "results": [ids or null, ...], "stamp": "<stamp id>"}`. Exit code 2 with a
-  message on stderr when refused (validation, lock, identity).
+  message on stderr when refused (validation, lock, identity, a gate rule).
+- A coverage rule at level `gate` refuses a change that adds a violation (ADR-047). Do the change in the order the message
+  says: add the new link first, then remove the old one or change the status, type or field. Never relax or delete a gate to
+  get a change through: only an administrator changes a gate, and that is the user's decision; tell them what was refused.
 - `element.delete` needs `--yes`; without it the command prints where the element is used and exits 3.
 - `python sg.py ops` lists every operation with its arguments.
 - `element.update` with a new `stereotype` also replaces the label by a generated one of the new type

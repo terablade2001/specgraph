@@ -20,6 +20,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | STO-06 | People working in parallel can merge: different items or fields merge cleanly, the same field changed twice is surfaced with both values kept. |
 | STO-07 | A session holding an old view is told to reload instead of overwriting newer changes. |
 | STO-08 | Agents read the model through read-only commands and change it through a command; the file itself stays plain, readable JSON. |
+| STO-09 | Format version 4: an older model is upgraded on its first change without a change in behaviour, a tool before 0.9.0 refuses version 4, and a merge of a version-3 and a version-4 side is valid (ADR-047). *From 0.9.0.* |
 
 ## ELM — elements
 
@@ -81,6 +82,8 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | TRC-04 | A matrix of element type × element type for chosen link types, and impact analysis (downstream). |
 | TRC-05 | Coverage rules are configurable and violations are reported. |
 | TRC-06 | A coverage rule can be limited to elements whose enum or boolean fields have given values, "not set" included; a field or value a rule uses cannot be removed (ADR-045). *From 0.7.0.* |
+| TRC-07 | A coverage rule is covered by a link, or by a marker in tests, in code or in either; the link fields belong to link rules only, and `validate` never checks a rule covered by markers (ADR-047). *From 0.9.0.* |
+| TRC-08 | A link rule at level `gate` refuses a change that adds a violation, in the tool, the hooks and the audit, and names the elements; a fix in the right order is always possible; only an administrator creates, changes or deletes a gate (ADR-047). *From 0.9.0.* |
 
 ## CFG — configuration
 
@@ -153,6 +156,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | CHK-06 | The hooks check every listed model that a commit or push changes; nobody chooses a model. A model is listed by its line in the root .gitattributes; install-hooks writes it and refuses a path that git cannot list (ADR-038). *From 0.4.0.* |
 | CHK-07 | A model's line in .gitattributes cannot be removed while the model is in git: a commit, a merge or a push that does so is refused (ADR-038). |
 | CHK-08 | A full audit can cover every model that was listed in any audited commit, and the lines removed (audit --all, ADR-038). |
+| CHK-09 | The hooks and the audit refuse a commit or merge that adds a violation of a gate rule, also one made around the tool (ADR-047). *From 0.9.0.* |
 
 ## HST, USE, DOC
 
@@ -222,10 +226,11 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | REF-01 | `sg.py refs` finds the labels (or ids) written after the marker `specgraph:` in a code tree given apart from the model, in any language; text without the marker is never a reference; `refs <label>` lists where one element is mentioned. |
 | REF-02 | `refs --check` fails on a word that names no element, a marker without labels, or a rejected or deprecated element, and names the model it used (path, commit, date); a model with a broken stamp is refused. |
 | REF-03 | `refs --check --staged` checks only the staged files, read from the Git index, and never writes the index. |
-| REF-04 | The settings of a code tree are in `specgraph-refs.json` (model, paths, tests, exclude), overridden by flags; only those paths are read, hidden, binary and large files are skipped, no link is followed and nothing goes over the network. |
+| REF-04 | The settings of a code tree are in `specgraph-refs.json` (model, paths, tests, exclude), overridden by flags; an entry of `tests` is a folder or, from 0.9.0, a pattern such as `**/*_test.go` (ADR-047 §10); only those paths are read, hidden, binary and large files are skipped, no link is followed and nothing goes over the network. |
 | REF-05 | The output of `refs` is capped like `sql` and says what was left out; its exit code counts every finding. |
 | REF-06 | A full `refs` writes `code_refs` and `code_refs_source` (code folder, commit, time) into the index. |
 | REF-07 | `install-hooks --code` installs `refs --check --staged` in a code repository's pre-commit hook, beside the model's own hook where there is one. |
+| REF-08 | A full `refs` lists the elements a coverage rule covered by markers applies to that no marker of the required kind names; at level `report` the exit code is unchanged, at level `gate` `refs --check` exits 1; `--staged` ignores such rules (ADR-047). *From 0.9.0.* |
 
 ## IDs with no recorded meaning
 

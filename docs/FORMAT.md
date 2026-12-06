@@ -1,4 +1,4 @@
-# Model file format (version 3)
+# Model file format (version 4)
 
 One UTF-8 JSON file, `specmodel.json`. Readable without the tool; **written only by the tool**.
 
@@ -8,7 +8,7 @@ line (plus the stamp block).
 
 ```
 {
- "format": "specgraph-model", "formatVersion": 2,
+ "format": "specgraph-model", "formatVersion": 4,
  "settings":  { },               // nothing is kept here now; an old "branch" entry is ignored (ADR-024)
  "config":    { "stereotypes": {...}, "statuses": {...}, "linkTypes": {...}, "coverageRules": {...} },
  "users":     { "<name>": { "role": "admin" | "user", "keys": ["ssh-ed25519 AAAA..."] } },
@@ -69,7 +69,12 @@ Keys of stereotypes, statuses, link types and fields start with a letter and con
 - `linkTypes.<key>`: `label, description, lineStyle (solid|dashed|dotted), color, sourceArrow, targetArrow
   (none|open|triangle|hollow-triangle|diamond|hollow-diamond), showLabel, routing, traceable
   (optional, missing = true), sources, targets (lists of stereotype keys or null = any), retired`.
-- `coverageRules.<key>`: `description, stereotype, statuses, linkType, direction (incoming|outgoing), other, fields?`.
+- `coverageRules.<key>`: `description, stereotype, statuses, cover, level, linkType?, direction?, other?, fields?` (ADR-047).
+  `cover`: `link` (a link in the model), `test` (a marker in a test), `code` (a marker in code that is not a test) or `marker`
+  (either). `linkType`, `direction (incoming|outgoing)` and `other` are required for `cover: link` and absent otherwise. `level`:
+  `report` (a warning, or a gap listed by `refs`) or `gate` (a change that adds a violation of a link rule is refused; a gap of a
+  code rule fails `refs --check`). Only an administrator creates, changes or deletes a rule that is a gate before or after the
+  change. Rules covered by markers are checked only by a full `sg.py refs`, never by `validate`.
   `fields` (optional, ADR-045): `{ "<field key>": [values] }`; the rule applies only to elements whose value of each named
   field is in its list (all fields must match). Only enum and boolean fields of the rule's type; values are their options
   (`true`/`false`) or `null` for a field that is not set. Missing or `{}`: no filter. Readers before 0.7.0 ignore the key
@@ -108,6 +113,12 @@ After a merge where both sides changed the same value: `conflicts` is a list of
 place until a person chooses. A model with conflicts fails validation and cannot be committed.
 
 ## Older versions
+
+Version 3 had no `cover` and `level` on coverage rules. The tool (0.9.0 and later) still reads such a file; the first change
+through the tool (or a merge) writes it back as version 4 and gives every rule without them `cover: "link"` and
+`level: "report"`, so nothing changes in behaviour. A merge of a version-3 and a version-4 side is valid: the upgrade is not a
+conflict. A tool before 0.9.0 refuses a version-4 file ("unsupported formatVersion"), so upgrade everyone working on a model
+together, CI and code repositories that run `refs` included.
 
 Version 2 had no `description` on stereotypes, statuses and link types. The tool still reads such a file; the first
 change through the tool (or a merge) writes it back as version 3 and adds `description: ""` where it is missing.
