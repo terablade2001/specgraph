@@ -14,8 +14,11 @@ reads a model that 0.10.0 changed. The security review (`docs/SECURITY-REVIEW.md
 - **Five bundled templates** in `templates/`, learning material of general knowledge: `ibis` (a question, its options, arguments
   for and against, and the ADR that decides; worked example *how to store recorded times*), `sdk` (about 145 terms of SDKs and
   runtimes on microcontrollers, microprocessors and PCs, and twelve open design questions), `business`, `economics` and
-  `knowledge` (types, links, report rules and a glossary each). How their content was written and checked:
+  `knowledge` (types, links, report rules, a worked example and a glossary each). How their content was written and checked:
   `templates/README.md` and `templates/CONTENT-REVIEW.md`.
+- **Diagrams in every template**, gathered in its folder `Diagrams`: the diagram of each worked example, which uses every type
+  and link of its template, and a concept map of each glossary section (24 in all), whose terms are joined by `relates to`
+  links labelled with the relation and read from the upper term to the lower one.
 - **`sg.py template list | show | preview | import`.** `preview` opens all of a template in the read-only viewer, from a
   temporary copy outside the repository that is deleted when the viewer stops; it needs no key. `import` adds the chosen parts
   (`--parts`, default schema and content) into a new folder (or `--into`) as one change stamped `template.import <id>`;
@@ -24,7 +27,7 @@ reads a model that 0.10.0 changed. The security review (`docs/SECURITY-REVIEW.md
   `--map KEY=OTHER` imports the template's entry under another key. Rules come in only when named with `--rules`, at level
   report; `show` and `--dry-run` say how many violations each would report.
 - **Any template file** can be previewed and imported by its path; it is checked in full first and a wrong one is refused with all
-  its problems. The format: `docs/TEMPLATES.md`.
+  its problems. A folder may hold items of several parts and comes in with any of them. The format: `docs/TEMPLATES.md`.
 - `config.put` takes `new: true` with a `key`, to create an entry under that key.
 
 ### Fixed (found by the security review)

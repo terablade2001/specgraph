@@ -125,7 +125,7 @@ BAD = [
     (_set(["links", "l1", "target"], "nowhere"), "missing element"),
     (_set(["links", "l1", "source"], "q1"), "may not connect"),
     (_set(["folders", "f-sub", "parent"], "nowhere"), "missing parent"),
-    (_set(["elements", "t1", "folder"], "f-ex"), "in part 'content' but its folder"),
+    (_set(["diagrams", "d1", "nodes", "t1"], {"x": 1, "y": 1, "w": 1, "h": 1}), "in part 'example' but its element"),
     (_set(["partOf", "ghost"], "example"), "partOf names 'ghost'"),
     (_set(["partOf", "q1"], "extras"), "part 'extras' is not declared"),
     (_set(["template", "parts", "spare"], "Nothing"), "part 'spare' holds nothing"),
@@ -144,6 +144,15 @@ def test_tpl01_wrong_content_is_refused_with_a_clear_message(tmp_path, change, w
     with pytest.raises(T.TemplateError) as exc:
         T.load(put(tmp_path / "t.template.json", _bad(change)))
     assert words in str(exc.value)
+
+
+def test_tpl01_a_folder_may_hold_items_of_several_parts():
+    # specgraph: REQ-TPL-01
+    t = demo()
+    t["elements"]["t1"]["folder"] = "f-ex"                   # a content term in the example folder
+    t["diagrams"]["d1"]["folder"] = "f-sub"                  # an example diagram in a content folder
+    t["folders"]["f-sub"]["parent"] = "f-ex"                 # a content folder under an example folder
+    assert T.check(t) == []
 
 
 @pytest.mark.parametrize("text,words", [("{not json", "not valid JSON"), ("[]", "must be an object"),
@@ -405,6 +414,32 @@ def test_tpl03_items_whose_type_is_not_imported_are_left_out_and_reported(ada_si
     assert sorted(out["report"]["leftOut"]) == ["element t1: its type TERM is not imported",
                                                 "element t2: its type TERM is not imported"]
     assert out["report"]["created"]["elements"] == 0 and "config" not in out["report"] or not out["report"]["config"]
+
+
+def test_tpl03_a_folder_is_created_when_anything_chosen_lies_in_it(ada, tmp_path, capsys):
+    # specgraph: REQ-TPL-03
+    t = demo()
+    t["folders"]["f-diagrams"] = {"name": "Diagrams", "parent": None}     # in part content by default
+    t["partOf"]["f-diagrams"] = "example"
+    t["diagrams"]["d1"]["folder"] = "f-diagrams"                          # an example diagram
+    t["elements"]["t2"]["folder"] = "f-diagrams"                          # and a content term
+    names = lambda out: sorted(o["args"]["name"] for o in out["operations"] if o["op"] == "folder.create")
+    code, out = run(ada, tmp_path, capsys, "--dry-run", "--parts", "schema,content", t=t)
+    assert code in (0, None), out
+    assert names(out) == ["Basics", "Demo", "Demo terms", "Diagrams"]      # Diagrams holds a chosen term
+    code, out = run(ada, tmp_path, capsys, "--dry-run", "--parts", "schema,example", t=t)
+    assert names(out) == ["Demo", "Demo example", "Diagrams"]             # its own part
+    t["partOf"]["f-diagrams"] = "content"
+    t["elements"]["t2"]["folder"] = "f-sub"
+    code, out = run(ada, tmp_path, capsys, "--dry-run", "--parts", "schema,example", t=t)
+    assert names(out) == ["Demo", "Demo example", "Diagrams"]             # needed by the example diagram
+    code, out = run(ada, tmp_path, capsys, "--dry-run", "--parts", "schema", t=t)
+    assert names(out) == ["Demo"]                                         # nothing chosen lies in it
+    t["folders"]["f-sub"]["parent"] = "f-diagrams"
+    code, out = run(ada, tmp_path, capsys, "--dry-run", "--parts", "schema,example", t=t)
+    assert names(out) == ["Demo", "Demo example", "Diagrams"]             # Basics holds nothing chosen
+    code, out = run(ada, tmp_path, capsys, "--dry-run", "--parts", "schema,content", t=t)
+    assert names(out) == ["Basics", "Demo", "Demo terms", "Diagrams"]     # the parent of a chosen folder
 
 
 def test_tpl03_config_put_creates_a_new_entry_under_a_given_key(ada):
@@ -709,6 +744,71 @@ def test_tpl10_to_12_pattern_types_rules_and_glossary(tid, types, rules):
     m = T.preview_model(t)
     for key, r in m["config"]["coverageRules"].items():                    # each rule is about a type of the template
         assert r["stereotype"] in types and r["level"] == "report", key
+
+
+# -- REQ-TPL-13: diagrams that show how the items of a template connect ---------------------------------------
+
+def _overlap(a, b):
+    return a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"]
+
+
+@pytest.mark.parametrize("tid", T.bundled_ids())
+def test_tpl13_every_bundled_template_gathers_its_diagrams_in_a_folder_diagrams(tid):
+    # specgraph: REQ-TPL-13
+    t = T.load(tid)
+    folders = [lid for lid, f in t["folders"].items() if f["name"] == "Diagrams"]
+    assert len(folders) == 1 and t["folders"][folders[0]]["parent"] is None, tid
+    assert t["diagrams"] and all(d["folder"] == folders[0] for d in t["diagrams"].values()), tid
+    for did, d in t["diagrams"].items():                              # readable: no box covers another
+        boxes = list(d["nodes"].values())
+        assert not any(_overlap(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:]), (tid, did)
+    m = T.preview_model(t)                                            # the preview shows them all
+    assert sorted(d["name"] for d in m["diagrams"].values()) == sorted(d["name"] for d in t["diagrams"].values())
+
+
+@pytest.mark.parametrize("tid", ["sdk", "business", "economics", "knowledge"])
+def test_tpl13_each_glossary_section_has_a_concept_map_of_all_its_terms(tid):
+    # specgraph: REQ-TPL-13
+    t = T.load(tid)
+    sections = {}
+    for lid, e in t["elements"].items():
+        if e["stereotype"] == "TERM":
+            sections.setdefault(e["folder"], set()).add(lid)
+    maps = {d["name"]: d for d in t["diagrams"].values() if d["name"].startswith("Concept map: ")}
+    assert len(maps) == len(sections), tid
+    for folder, terms in sections.items():
+        d = maps["Concept map: " + t["folders"][folder]["name"]]
+        assert set(d["nodes"]) == terms, (tid, folder)
+        links = [l for l in t["links"].values() if l["source"] in terms or l["target"] in terms]
+        assert {e for l in links for e in (l["source"], l["target"])} == terms, (tid, folder)   # none left alone
+        for l in links:                     # 'relates to' with the relation as its label, read from top to bottom
+            assert l["type"] == "relates_to" and l["label"].strip(), (tid, l)
+            assert d["nodes"][l["source"]]["y"] < d["nodes"][l["target"]]["y"], (tid, l)
+        assert T.part_of(t, "diagrams", next(k for k, v in t["diagrams"].items() if v is d)) == "content"
+    assert t["config"]["linkTypes"]["relates_to"] == D.default_config()["linkTypes"]["relates_to"]
+
+
+@pytest.mark.parametrize("tid", ["ibis", "business", "economics", "knowledge"])
+def test_tpl13_a_worked_example_uses_every_type_and_link_type_and_has_its_diagram(tid):
+    # specgraph: REQ-TPL-13
+    t = T.load(tid)
+    example = {lid for lid, e in t["elements"].items() if T.part_of(t, "elements", lid) == "example"}
+    types = {t["elements"][lid]["stereotype"] for lid in example}
+    assert types == set(t["config"]["stereotypes"]) - {"TERM"}, tid
+    used = {l["type"] for lid, l in t["links"].items() if T.part_of(t, "links", lid) == "example"}
+    assert used == set(t["config"]["linkTypes"]) - {"relates_to"}, tid
+    shown = [d for lid, d in t["diagrams"].items() if T.part_of(t, "diagrams", lid) == "example"]
+    assert len(shown) == 1 and set(shown[0]["nodes"]) == example, tid
+
+
+def test_tpl13_the_diagrams_folder_comes_with_whichever_part_brings_a_diagram():
+    # specgraph: REQ-TPL-13
+    t, model = T.load("business"), _targets()["default"]
+    for parts, maps in ((["schema", "content"], 4), (["schema", "example"], 1), (["schema"], 0)):
+        ops, _report = T.build(t, model, parts)
+        folders = [o["args"]["name"] for o in ops if o["op"] == "folder.create"]
+        assert folders.count("Diagrams") == (1 if maps else 0), parts
+        assert [o["op"] for o in ops].count("diagram.create") == maps, parts
 
 
 def test_sec_input_nested_too_deeply_is_refused_not_crashed(tmp_path, capsys):

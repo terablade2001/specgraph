@@ -10,7 +10,7 @@
    "content": "The glossary: about 145 terms in twelve sections, from API layering to the design process.",
    "questions": "Design questions that most SDKs for heterogeneous systems have to answer, left open."
   },
-  "howTo": "Use the glossary to agree on words before writing requirements, and to learn or check the common vocabulary of SDK and\nruntime design for embedded and PC systems. Every term comes in as Proposed: read it, change the wording to your\nproject's meaning, and set it to Approved, or Deprecated when the project should not use the word.\n\nThe design questions are a checklist, not answers: each is Open. To answer one, import the IBIS template as well,\nadd its options and arguments, and record the decision in an ADR.\n\nThe definitions are short and general. Standards and methods are named only where they are widely known; their names\nbelong to their owners."
+  "howTo": "Use the glossary to agree on words before writing requirements, and to learn or check the common vocabulary of SDK and\nruntime design for embedded and PC systems. Every term comes in as Proposed: read it, change the wording to your\nproject's meaning, and set it to Approved, or Deprecated when the project should not use the word.\n\nThe folder Diagrams holds a concept map of each glossary section: how its terms relate. In a concept map, read each\nlink from the upper term to the lower one: \"Mutex prevents Race condition\". The links are of the type relates to, with\nthe relation as their label.\n\nThe design questions are a checklist, not answers: each is Open. To answer one, import the IBIS template as well,\nadd its options and arguments, and record the decision in an ADR.\n\nThe definitions are short and general. Standards and methods are named only where they are widely known; their names\nbelong to their owners."
  },
  "config": {
   "stereotypes": {
@@ -88,7 +88,22 @@
     "retired": false
    }
   },
-  "linkTypes": {},
+  "linkTypes": {
+   "relates_to": {
+    "description": "A loose association for orientation only; not followed for traceability.",
+    "label": "relates to",
+    "lineStyle": "dotted",
+    "color": "#9ca3af",
+    "sourceArrow": "none",
+    "targetArrow": "none",
+    "showLabel": false,
+    "routing": "straight",
+    "traceable": false,
+    "sources": null,
+    "targets": null,
+    "retired": false
+   }
+  },
   "coverageRules": {}
  },
  "folders": {
@@ -99,6 +114,10 @@
   "f-glossary-api-and-layering": {
    "name": "API and layering",
    "parent": "f-glossary"
+  },
+  "f-diagrams": {
+   "name": "Diagrams",
+   "parent": null
   },
   "f-glossary-data-and-memory": {
    "name": "Data and memory",
@@ -1407,8 +1426,1744 @@
    "fields": {}
   }
  },
- "links": {},
- "diagrams": {},
+ "links": {
+  "m-api-and-layering-01": {
+   "type": "relates_to",
+   "source": "term-sdk-software-development-kit",
+   "target": "term-api-application-programming-interface",
+   "label": "ships"
+  },
+  "m-api-and-layering-02": {
+   "type": "relates_to",
+   "source": "term-sdk-software-development-kit",
+   "target": "term-runtime",
+   "label": "can include"
+  },
+  "m-api-and-layering-03": {
+   "type": "relates_to",
+   "source": "term-public-api",
+   "target": "term-api-application-programming-interface",
+   "label": "is part of"
+  },
+  "m-api-and-layering-04": {
+   "type": "relates_to",
+   "source": "term-internal-api",
+   "target": "term-api-application-programming-interface",
+   "label": "is part of"
+  },
+  "m-api-and-layering-05": {
+   "type": "relates_to",
+   "source": "term-abi-application-binary-interface",
+   "target": "term-api-application-programming-interface",
+   "label": "is the binary-level counterpart of"
+  },
+  "m-api-and-layering-06": {
+   "type": "relates_to",
+   "source": "term-opaque-handle",
+   "target": "term-abi-application-binary-interface",
+   "label": "keeps stable"
+  },
+  "m-api-and-layering-07": {
+   "type": "relates_to",
+   "source": "term-facade",
+   "target": "term-public-api",
+   "label": "can form"
+  },
+  "m-api-and-layering-08": {
+   "type": "relates_to",
+   "source": "term-language-binding",
+   "target": "term-public-api",
+   "label": "makes usable from another language"
+  },
+  "m-api-and-layering-09": {
+   "type": "relates_to",
+   "source": "term-platform-abstraction-layer",
+   "target": "term-layered-architecture",
+   "label": "is a layer of"
+  },
+  "m-api-and-layering-10": {
+   "type": "relates_to",
+   "source": "term-plug-in",
+   "target": "term-api-application-programming-interface",
+   "label": "is loaded through a defined"
+  },
+  "m-api-and-layering-11": {
+   "type": "relates_to",
+   "source": "term-runtime",
+   "target": "term-layered-architecture",
+   "label": "can follow"
+  },
+  "m-data-and-memory-01": {
+   "type": "relates_to",
+   "source": "term-zero-copy",
+   "target": "term-buffer",
+   "label": "shares instead of copying"
+  },
+  "m-data-and-memory-02": {
+   "type": "relates_to",
+   "source": "term-shared-memory",
+   "target": "term-zero-copy",
+   "label": "enables"
+  },
+  "m-data-and-memory-03": {
+   "type": "relates_to",
+   "source": "term-static-allocation",
+   "target": "term-dynamic-allocation",
+   "label": "contrasts with"
+  },
+  "m-data-and-memory-04": {
+   "type": "relates_to",
+   "source": "term-dynamic-allocation",
+   "target": "term-heap-fragmentation",
+   "label": "can cause"
+  },
+  "m-data-and-memory-05": {
+   "type": "relates_to",
+   "source": "term-dynamic-allocation",
+   "target": "term-memory-leak",
+   "label": "can cause"
+  },
+  "m-data-and-memory-06": {
+   "type": "relates_to",
+   "source": "term-memory-pool",
+   "target": "term-heap-fragmentation",
+   "label": "avoids"
+  },
+  "m-data-and-memory-07": {
+   "type": "relates_to",
+   "source": "term-ownership",
+   "target": "term-memory-leak",
+   "label": "prevents"
+  },
+  "m-data-and-memory-08": {
+   "type": "relates_to",
+   "source": "term-ownership",
+   "target": "term-lifetime",
+   "label": "decides the end of"
+  },
+  "m-data-and-memory-09": {
+   "type": "relates_to",
+   "source": "term-alignment",
+   "target": "term-buffer",
+   "label": "applies to"
+  },
+  "m-data-and-memory-10": {
+   "type": "relates_to",
+   "source": "term-endianness",
+   "target": "term-buffer",
+   "label": "orders the bytes in"
+  },
+  "m-data-and-memory-11": {
+   "type": "relates_to",
+   "source": "term-dma-direct-memory-access",
+   "target": "term-buffer",
+   "label": "fills or empties"
+  },
+  "m-data-and-memory-12": {
+   "type": "relates_to",
+   "source": "term-dma-direct-memory-access",
+   "target": "term-cache-coherence",
+   "label": "needs care for"
+  },
+  "m-data-and-memory-13": {
+   "type": "relates_to",
+   "source": "term-cache-coherence",
+   "target": "term-shared-memory",
+   "label": "matters for"
+  },
+  "m-data-and-memory-14": {
+   "type": "relates_to",
+   "source": "term-memory-mapped-i-o",
+   "target": "term-dma-direct-memory-access",
+   "label": "is often used to set up"
+  },
+  "m-dataflow-graphs-01": {
+   "type": "relates_to",
+   "source": "term-dataflow-graph",
+   "target": "term-node",
+   "label": "is made of"
+  },
+  "m-dataflow-graphs-02": {
+   "type": "relates_to",
+   "source": "term-dataflow-graph",
+   "target": "term-edge",
+   "label": "is made of"
+  },
+  "m-dataflow-graphs-03": {
+   "type": "relates_to",
+   "source": "term-node",
+   "target": "term-port",
+   "label": "has"
+  },
+  "m-dataflow-graphs-04": {
+   "type": "relates_to",
+   "source": "term-edge",
+   "target": "term-port",
+   "label": "connects"
+  },
+  "m-dataflow-graphs-05": {
+   "type": "relates_to",
+   "source": "term-pipeline",
+   "target": "term-dataflow-graph",
+   "label": "is a chain-shaped"
+  },
+  "m-dataflow-graphs-06": {
+   "type": "relates_to",
+   "source": "term-topological-order",
+   "target": "term-node",
+   "label": "orders"
+  },
+  "m-dataflow-graphs-07": {
+   "type": "relates_to",
+   "source": "term-back-pressure",
+   "target": "term-edge",
+   "label": "flows back along"
+  },
+  "m-dataflow-graphs-08": {
+   "type": "relates_to",
+   "source": "term-stream",
+   "target": "term-pipeline",
+   "label": "flows through"
+  },
+  "m-dataflow-graphs-09": {
+   "type": "relates_to",
+   "source": "term-batch",
+   "target": "term-stream",
+   "label": "groups items of"
+  },
+  "m-dataflow-graphs-10": {
+   "type": "relates_to",
+   "source": "term-graph-compilation",
+   "target": "term-dataflow-graph",
+   "label": "plans the execution of"
+  },
+  "m-execution-and-concurrency-01": {
+   "type": "relates_to",
+   "source": "term-thread",
+   "target": "term-process",
+   "label": "runs inside"
+  },
+  "m-execution-and-concurrency-02": {
+   "type": "relates_to",
+   "source": "term-task",
+   "target": "term-thread",
+   "label": "is often the equivalent of"
+  },
+  "m-execution-and-concurrency-03": {
+   "type": "relates_to",
+   "source": "term-scheduler",
+   "target": "term-thread",
+   "label": "decides which runs"
+  },
+  "m-execution-and-concurrency-04": {
+   "type": "relates_to",
+   "source": "term-scheduler",
+   "target": "term-task",
+   "label": "runs"
+  },
+  "m-execution-and-concurrency-05": {
+   "type": "relates_to",
+   "source": "term-rtos-real-time-operating-system",
+   "target": "term-scheduler",
+   "label": "provides"
+  },
+  "m-execution-and-concurrency-06": {
+   "type": "relates_to",
+   "source": "term-bare-metal",
+   "target": "term-rtos-real-time-operating-system",
+   "label": "runs without"
+  },
+  "m-execution-and-concurrency-07": {
+   "type": "relates_to",
+   "source": "term-rtos-real-time-operating-system",
+   "target": "term-hard-real-time",
+   "label": "supports"
+  },
+  "m-execution-and-concurrency-08": {
+   "type": "relates_to",
+   "source": "term-soft-real-time",
+   "target": "term-hard-real-time",
+   "label": "is less strict than"
+  },
+  "m-execution-and-concurrency-09": {
+   "type": "relates_to",
+   "source": "term-interrupt-service-routine-isr",
+   "target": "term-interrupt",
+   "label": "handles"
+  },
+  "m-execution-and-concurrency-10": {
+   "type": "relates_to",
+   "source": "term-mutex",
+   "target": "term-race-condition",
+   "label": "prevents"
+  },
+  "m-execution-and-concurrency-11": {
+   "type": "relates_to",
+   "source": "term-semaphore",
+   "target": "term-mutex",
+   "label": "is a counting relative of"
+  },
+  "m-execution-and-concurrency-12": {
+   "type": "relates_to",
+   "source": "term-mutex",
+   "target": "term-deadlock",
+   "label": "can lead to"
+  },
+  "m-execution-and-concurrency-13": {
+   "type": "relates_to",
+   "source": "term-mutex",
+   "target": "term-priority-inversion",
+   "label": "can cause"
+  },
+  "m-execution-and-concurrency-14": {
+   "type": "relates_to",
+   "source": "term-lock-free",
+   "target": "term-mutex",
+   "label": "avoids"
+  },
+  "m-execution-and-concurrency-15": {
+   "type": "relates_to",
+   "source": "term-event-loop",
+   "target": "term-callback",
+   "label": "calls"
+  },
+  "m-execution-and-concurrency-16": {
+   "type": "relates_to",
+   "source": "term-asynchronous-call",
+   "target": "term-callback",
+   "label": "reports through"
+  },
+  "m-execution-and-concurrency-17": {
+   "type": "relates_to",
+   "source": "term-watchdog",
+   "target": "term-task",
+   "label": "detects a hung"
+  },
+  "m-hardware-and-backends-01": {
+   "type": "relates_to",
+   "source": "term-heterogeneous-system",
+   "target": "term-accelerator",
+   "label": "combines"
+  },
+  "m-hardware-and-backends-02": {
+   "type": "relates_to",
+   "source": "term-heterogeneous-system",
+   "target": "term-soc-system-on-a-chip",
+   "label": "can be built on"
+  },
+  "m-hardware-and-backends-03": {
+   "type": "relates_to",
+   "source": "term-soc-system-on-a-chip",
+   "target": "term-accelerator",
+   "label": "contains"
+  },
+  "m-hardware-and-backends-04": {
+   "type": "relates_to",
+   "source": "term-soc-system-on-a-chip",
+   "target": "term-peripheral",
+   "label": "contains"
+  },
+  "m-hardware-and-backends-05": {
+   "type": "relates_to",
+   "source": "term-dsp-digital-signal-processor",
+   "target": "term-accelerator",
+   "label": "is a kind of"
+  },
+  "m-hardware-and-backends-06": {
+   "type": "relates_to",
+   "source": "term-gpu-graphics-processing-unit",
+   "target": "term-accelerator",
+   "label": "is a kind of"
+  },
+  "m-hardware-and-backends-07": {
+   "type": "relates_to",
+   "source": "term-npu-neural-processing-unit",
+   "target": "term-accelerator",
+   "label": "is a kind of"
+  },
+  "m-hardware-and-backends-08": {
+   "type": "relates_to",
+   "source": "term-mcu-microcontroller-unit",
+   "target": "term-peripheral",
+   "label": "contains"
+  },
+  "m-hardware-and-backends-09": {
+   "type": "relates_to",
+   "source": "term-mpu-microprocessor-unit",
+   "target": "term-mcu-microcontroller-unit",
+   "label": "differs from"
+  },
+  "m-hardware-and-backends-10": {
+   "type": "relates_to",
+   "source": "term-backend",
+   "target": "term-accelerator",
+   "label": "implements the interface for"
+  },
+  "m-hardware-and-backends-11": {
+   "type": "relates_to",
+   "source": "term-offloading",
+   "target": "term-accelerator",
+   "label": "moves work to"
+  },
+  "m-hardware-and-backends-12": {
+   "type": "relates_to",
+   "source": "term-fallback",
+   "target": "term-accelerator",
+   "label": "is used when there is no"
+  },
+  "m-hardware-and-backends-13": {
+   "type": "relates_to",
+   "source": "term-hal-hardware-abstraction-layer",
+   "target": "term-peripheral",
+   "label": "gives one interface to"
+  },
+  "m-hardware-and-backends-14": {
+   "type": "relates_to",
+   "source": "term-device-driver",
+   "target": "term-peripheral",
+   "label": "controls"
+  },
+  "m-hardware-and-backends-15": {
+   "type": "relates_to",
+   "source": "term-bsp-board-support-package",
+   "target": "term-device-driver",
+   "label": "contains"
+  },
+  "m-hardware-and-backends-16": {
+   "type": "relates_to",
+   "source": "term-cross-compilation",
+   "target": "term-toolchain",
+   "label": "uses"
+  },
+  "m-hardware-and-backends-17": {
+   "type": "relates_to",
+   "source": "term-toolchain",
+   "target": "term-mcu-microcontroller-unit",
+   "label": "builds programs for"
+  },
+  "m-interfaces-schemas-and-versions-01": {
+   "type": "relates_to",
+   "source": "term-semantic-versioning",
+   "target": "term-breaking-change",
+   "label": "marks with a major version"
+  },
+  "m-interfaces-schemas-and-versions-02": {
+   "type": "relates_to",
+   "source": "term-breaking-change",
+   "target": "term-backward-compatibility",
+   "label": "breaks"
+  },
+  "m-interfaces-schemas-and-versions-03": {
+   "type": "relates_to",
+   "source": "term-forward-compatibility",
+   "target": "term-backward-compatibility",
+   "label": "is the reverse of"
+  },
+  "m-interfaces-schemas-and-versions-04": {
+   "type": "relates_to",
+   "source": "term-deprecation",
+   "target": "term-breaking-change",
+   "label": "comes before"
+  },
+  "m-interfaces-schemas-and-versions-05": {
+   "type": "relates_to",
+   "source": "term-serialization",
+   "target": "term-schema",
+   "label": "follows"
+  },
+  "m-interfaces-schemas-and-versions-06": {
+   "type": "relates_to",
+   "source": "term-idl-interface-definition-language",
+   "target": "term-schema",
+   "label": "can define"
+  },
+  "m-interfaces-schemas-and-versions-07": {
+   "type": "relates_to",
+   "source": "term-feature-flag",
+   "target": "term-configuration",
+   "label": "is a kind of"
+  },
+  "m-interfaces-schemas-and-versions-08": {
+   "type": "relates_to",
+   "source": "term-configuration",
+   "target": "term-schema",
+   "label": "is checked against"
+  },
+  "m-clients-and-integration-01": {
+   "type": "relates_to",
+   "source": "term-host-application",
+   "target": "term-client",
+   "label": "is a kind of"
+  },
+  "m-clients-and-integration-02": {
+   "type": "relates_to",
+   "source": "term-sample-application",
+   "target": "term-client",
+   "label": "is a small example of"
+  },
+  "m-clients-and-integration-03": {
+   "type": "relates_to",
+   "source": "term-host-application",
+   "target": "term-dependency",
+   "label": "needs"
+  },
+  "m-clients-and-integration-04": {
+   "type": "relates_to",
+   "source": "term-integration",
+   "target": "term-dependency",
+   "label": "brings together"
+  },
+  "m-clients-and-integration-05": {
+   "type": "relates_to",
+   "source": "term-static-linking",
+   "target": "term-dependency",
+   "label": "includes"
+  },
+  "m-clients-and-integration-06": {
+   "type": "relates_to",
+   "source": "term-dynamic-linking",
+   "target": "term-dependency",
+   "label": "loads"
+  },
+  "m-validation-and-contracts-01": {
+   "type": "relates_to",
+   "source": "term-design-by-contract",
+   "target": "term-precondition",
+   "label": "specifies with"
+  },
+  "m-validation-and-contracts-02": {
+   "type": "relates_to",
+   "source": "term-design-by-contract",
+   "target": "term-postcondition",
+   "label": "specifies with"
+  },
+  "m-validation-and-contracts-03": {
+   "type": "relates_to",
+   "source": "term-design-by-contract",
+   "target": "term-invariant",
+   "label": "specifies with"
+  },
+  "m-validation-and-contracts-04": {
+   "type": "relates_to",
+   "source": "term-assertion",
+   "target": "term-invariant",
+   "label": "checks"
+  },
+  "m-validation-and-contracts-05": {
+   "type": "relates_to",
+   "source": "term-assertion",
+   "target": "term-precondition",
+   "label": "can check"
+  },
+  "m-validation-and-contracts-06": {
+   "type": "relates_to",
+   "source": "term-input-validation",
+   "target": "term-undefined-behaviour",
+   "label": "prevents"
+  },
+  "m-validation-and-contracts-07": {
+   "type": "relates_to",
+   "source": "term-coding-standard",
+   "target": "term-undefined-behaviour",
+   "label": "forbids constructs with"
+  },
+  "m-validation-and-contracts-08": {
+   "type": "relates_to",
+   "source": "term-static-analysis",
+   "target": "term-coding-standard",
+   "label": "checks code against"
+  },
+  "m-errors-and-observability-01": {
+   "type": "relates_to",
+   "source": "term-error-code",
+   "target": "term-exception",
+   "label": "is an alternative to"
+  },
+  "m-errors-and-observability-02": {
+   "type": "relates_to",
+   "source": "term-graceful-degradation",
+   "target": "term-fault-tolerance",
+   "label": "is a partial form of"
+  },
+  "m-errors-and-observability-03": {
+   "type": "relates_to",
+   "source": "term-fail-safe",
+   "target": "term-graceful-degradation",
+   "label": "stops in a safe state, unlike"
+  },
+  "m-errors-and-observability-04": {
+   "type": "relates_to",
+   "source": "term-log-level",
+   "target": "term-logging",
+   "label": "filters"
+  },
+  "m-errors-and-observability-05": {
+   "type": "relates_to",
+   "source": "term-observability",
+   "target": "term-logging",
+   "label": "builds on"
+  },
+  "m-errors-and-observability-06": {
+   "type": "relates_to",
+   "source": "term-observability",
+   "target": "term-tracing",
+   "label": "builds on"
+  },
+  "m-errors-and-observability-07": {
+   "type": "relates_to",
+   "source": "term-observability",
+   "target": "term-metric",
+   "label": "builds on"
+  },
+  "m-errors-and-observability-08": {
+   "type": "relates_to",
+   "source": "term-telemetry",
+   "target": "term-metric",
+   "label": "sends"
+  },
+  "m-errors-and-observability-09": {
+   "type": "relates_to",
+   "source": "term-crash-dump",
+   "target": "term-logging",
+   "label": "adds to"
+  },
+  "m-errors-and-observability-10": {
+   "type": "relates_to",
+   "source": "term-exception",
+   "target": "term-logging",
+   "label": "can be recorded by"
+  },
+  "m-performance-01": {
+   "type": "relates_to",
+   "source": "term-jitter",
+   "target": "term-latency",
+   "label": "is variation in"
+  },
+  "m-performance-02": {
+   "type": "relates_to",
+   "source": "term-throughput",
+   "target": "term-latency",
+   "label": "is often traded against"
+  },
+  "m-performance-03": {
+   "type": "relates_to",
+   "source": "term-wcet-worst-case-execution-time",
+   "target": "term-latency",
+   "label": "bounds"
+  },
+  "m-performance-04": {
+   "type": "relates_to",
+   "source": "term-determinism",
+   "target": "term-jitter",
+   "label": "keeps small"
+  },
+  "m-performance-05": {
+   "type": "relates_to",
+   "source": "term-profiling",
+   "target": "term-bottleneck",
+   "label": "finds"
+  },
+  "m-performance-06": {
+   "type": "relates_to",
+   "source": "term-profiling",
+   "target": "term-footprint",
+   "label": "measures"
+  },
+  "m-performance-07": {
+   "type": "relates_to",
+   "source": "term-bottleneck",
+   "target": "term-throughput",
+   "label": "limits"
+  },
+  "m-performance-08": {
+   "type": "relates_to",
+   "source": "term-benchmark",
+   "target": "term-throughput",
+   "label": "measures"
+  },
+  "m-performance-09": {
+   "type": "relates_to",
+   "source": "term-power-budget",
+   "target": "term-throughput",
+   "label": "limits"
+  },
+  "m-testing-01": {
+   "type": "relates_to",
+   "source": "term-integration-test",
+   "target": "term-unit-test",
+   "label": "builds on"
+  },
+  "m-testing-02": {
+   "type": "relates_to",
+   "source": "term-system-test",
+   "target": "term-integration-test",
+   "label": "builds on"
+  },
+  "m-testing-03": {
+   "type": "relates_to",
+   "source": "term-regression-test",
+   "target": "term-unit-test",
+   "label": "reruns tests such as"
+  },
+  "m-testing-04": {
+   "type": "relates_to",
+   "source": "term-continuous-integration",
+   "target": "term-regression-test",
+   "label": "runs"
+  },
+  "m-testing-05": {
+   "type": "relates_to",
+   "source": "term-continuous-integration",
+   "target": "term-fuzzing",
+   "label": "can run"
+  },
+  "m-testing-06": {
+   "type": "relates_to",
+   "source": "term-test-double",
+   "target": "term-unit-test",
+   "label": "replaces components in"
+  },
+  "m-testing-07": {
+   "type": "relates_to",
+   "source": "term-test-vector",
+   "target": "term-unit-test",
+   "label": "defines input and output for"
+  },
+  "m-testing-08": {
+   "type": "relates_to",
+   "source": "term-code-coverage",
+   "target": "term-unit-test",
+   "label": "measures the reach of"
+  },
+  "m-testing-09": {
+   "type": "relates_to",
+   "source": "term-hil-hardware-in-the-loop",
+   "target": "term-system-test",
+   "label": "is a way to run"
+  },
+  "m-testing-10": {
+   "type": "relates_to",
+   "source": "term-hil-hardware-in-the-loop",
+   "target": "term-simulator",
+   "label": "uses"
+  },
+  "m-testing-11": {
+   "type": "relates_to",
+   "source": "term-emulator",
+   "target": "term-simulator",
+   "label": "imitates more closely than"
+  },
+  "m-design-process-01": {
+   "type": "relates_to",
+   "source": "term-architecture-decision-record-adr",
+   "target": "term-trade-off",
+   "label": "records"
+  },
+  "m-design-process-02": {
+   "type": "relates_to",
+   "source": "term-design-review",
+   "target": "term-architecture-decision-record-adr",
+   "label": "examines"
+  },
+  "m-design-process-03": {
+   "type": "relates_to",
+   "source": "term-spike",
+   "target": "term-architecture-decision-record-adr",
+   "label": "informs"
+  },
+  "m-design-process-04": {
+   "type": "relates_to",
+   "source": "term-prototype",
+   "target": "term-design-review",
+   "label": "is shown in"
+  },
+  "m-design-process-05": {
+   "type": "relates_to",
+   "source": "term-traceability",
+   "target": "term-requirement",
+   "label": "follows links from"
+  },
+  "m-design-process-06": {
+   "type": "relates_to",
+   "source": "term-requirement",
+   "target": "term-portability",
+   "label": "can demand"
+  },
+  "m-design-process-07": {
+   "type": "relates_to",
+   "source": "term-requirement",
+   "target": "term-maintainability",
+   "label": "can demand"
+  },
+  "m-design-process-08": {
+   "type": "relates_to",
+   "source": "term-technical-debt",
+   "target": "term-maintainability",
+   "label": "lowers"
+  },
+  "m-design-process-09": {
+   "type": "relates_to",
+   "source": "term-reference-implementation",
+   "target": "term-requirement",
+   "label": "shows the intended behaviour of"
+  }
+ },
+ "diagrams": {
+  "d-api-and-layering": {
+   "name": "Concept map: API and layering",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-opaque-handle": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-facade": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-language-binding": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-sdk-software-development-kit": {
+     "x": 980,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-abi-application-binary-interface": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-internal-api": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-plug-in": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-public-api": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-platform-abstraction-layer": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-runtime": {
+     "x": 1220,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-api-application-programming-interface": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-layered-architecture": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-data-and-memory": {
+   "name": "Concept map: Data and memory",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-memory-mapped-i-o": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-dma-direct-memory-access": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-cache-coherence": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-shared-memory": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-zero-copy": {
+     "x": 20,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-alignment": {
+     "x": 260,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-endianness": {
+     "x": 500,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-buffer": {
+     "x": 260,
+     "y": 870,
+     "w": 200,
+     "h": 84
+    },
+    "term-static-allocation": {
+     "x": 860,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-ownership": {
+     "x": 1100,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-memory-pool": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-dynamic-allocation": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-lifetime": {
+     "x": 1220,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-heap-fragmentation": {
+     "x": 860,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-memory-leak": {
+     "x": 1100,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-dataflow-graphs": {
+   "name": "Concept map: Dataflow graphs",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-batch": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-stream": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-pipeline": {
+     "x": 140,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-graph-compilation": {
+     "x": 380,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-topological-order": {
+     "x": 20,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-dataflow-graph": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-back-pressure": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-node": {
+     "x": 140,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-edge": {
+     "x": 380,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-port": {
+     "x": 260,
+     "y": 870,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-execution-and-concurrency": {
+   "name": "Concept map: Execution and concurrency",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-bare-metal": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-rtos-real-time-operating-system": {
+     "x": 140,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-soft-real-time": {
+     "x": 380,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-scheduler": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-hard-real-time": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-watchdog": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-task": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-thread": {
+     "x": 260,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-process": {
+     "x": 260,
+     "y": 870,
+     "w": 200,
+     "h": 84
+    },
+    "term-semaphore": {
+     "x": 860,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-lock-free": {
+     "x": 1100,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-mutex": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-race-condition": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-deadlock": {
+     "x": 980,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-priority-inversion": {
+     "x": 1220,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-event-loop": {
+     "x": 20,
+     "y": 1040,
+     "w": 200,
+     "h": 84
+    },
+    "term-asynchronous-call": {
+     "x": 260,
+     "y": 1040,
+     "w": 200,
+     "h": 84
+    },
+    "term-callback": {
+     "x": 140,
+     "y": 1210,
+     "w": 200,
+     "h": 84
+    },
+    "term-interrupt-service-routine-isr": {
+     "x": 500,
+     "y": 1040,
+     "w": 200,
+     "h": 84
+    },
+    "term-interrupt": {
+     "x": 500,
+     "y": 1210,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-hardware-and-backends": {
+   "name": "Concept map: Hardware and backends",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-bsp-board-support-package": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-cross-compilation": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-heterogeneous-system": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-mpu-microprocessor-unit": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-device-driver": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-toolchain": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-soc-system-on-a-chip": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-dsp-digital-signal-processor": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-gpu-graphics-processing-unit": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-npu-neural-processing-unit": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-backend": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-offloading": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-fallback": {
+     "x": 980,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-mcu-microcontroller-unit": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-hal-hardware-abstraction-layer": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-accelerator": {
+     "x": 740,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-peripheral": {
+     "x": 500,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-interfaces-schemas-and-versions": {
+   "name": "Concept map: Interfaces, schemas and versions",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-semantic-versioning": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-deprecation": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-forward-compatibility": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-breaking-change": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-backward-compatibility": {
+     "x": 140,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-feature-flag": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-serialization": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-idl-interface-definition-language": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-configuration": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-schema": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-clients-and-integration": {
+   "name": "Concept map: Clients and integration",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-sample-application": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-host-application": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-integration": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-static-linking": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-dynamic-linking": {
+     "x": 980,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-client": {
+     "x": 380,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-dependency": {
+     "x": 620,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-validation-and-contracts": {
+   "name": "Concept map: Validation and contracts",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-assertion": {
+     "x": 140,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-design-by-contract": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-precondition": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-invariant": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-postcondition": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-static-analysis": {
+     "x": 860,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-input-validation": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-coding-standard": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-undefined-behaviour": {
+     "x": 860,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-errors-and-observability": {
+   "name": "Concept map: Errors and observability",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-error-code": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-observability": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-telemetry": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-exception": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-log-level": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-tracing": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-crash-dump": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-metric": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-logging": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-fail-safe": {
+     "x": 1220,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-graceful-degradation": {
+     "x": 1220,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-fault-tolerance": {
+     "x": 1220,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-performance": {
+   "name": "Concept map: Performance",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-determinism": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-profiling": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-benchmark": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-power-budget": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-jitter": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-bottleneck": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-footprint": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-throughput": {
+     "x": 380,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-wcet-worst-case-execution-time": {
+     "x": 620,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-latency": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-testing": {
+   "name": "Concept map: Testing",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-hil-hardware-in-the-loop": {
+     "x": 140,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-emulator": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-continuous-integration": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-system-test": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-simulator": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-regression-test": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-fuzzing": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-integration-test": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-test-double": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-code-coverage": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-test-vector": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-unit-test": {
+     "x": 380,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-design-process": {
+   "name": "Concept map: Design process",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-traceability": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-reference-implementation": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-requirement": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-technical-debt": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-portability": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-maintainability": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-prototype": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-spike": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-design-review": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-architecture-decision-record-adr": {
+     "x": 620,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-trade-off": {
+     "x": 620,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  }
+ },
  "partOf": {
   "f-design-questions": "questions",
   "question-may-the-sdk-allocate-memory-dynamically-after-start-up": "questions",

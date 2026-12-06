@@ -21,8 +21,11 @@
 **Nothing was found that is not general knowledge, and no product is named or described.** Every text was written by Claude for
 specgraph, from general knowledge, in its own wording, and was not copied from a standard, book, website or any other document.
 The examples are general textbook situations: the IBIS example asks how to store recorded times, a question every system that
-records events across time zones meets. No organisation, project, customer or person is named; the only numbers are the year
-of IBIS, the steps of a method, the weights of the PERT formula and a count of terms.
+records events across time zones meets; the Business example sets a goal for answering customer requests; the Economics example
+weighs buying against building a tool for a manual task; the Knowledge example decides whether to add a cache. No organisation,
+project, customer or person is named. The only numbers are the year of IBIS, the steps of a method, the weights of the PERT
+formula, a count of terms, and the amounts of the Business and Economics examples (a baseline and target in percent, costs,
+benefits and a budget in hours and in euros, a number of people), which are marked as illustrative.
 
 **Methods and standards are named only to identify them**, as public knowledge: IBIS (Werner Kunz and Horst Rittel, 1970),
 MISRA C, PERT, OKR, SWOT, Net Promoter Score, Business Model Canvas, Brooks's law and semantic versioning. `README.md` in this
@@ -39,26 +42,31 @@ read for errors of fact; none was found after the corrections listed below.
 
 | Template | Elements | Words of text | Read |
 |---|---|---|---|
-| `ibis` | 15 (and 18 links, one diagram) | about 670 | all |
-| `sdk` | 157 (145 terms, 12 questions) | about 3,180 | all |
-| `business` | 47 terms | about 1,240 | all |
-| `economics` | 45 terms | about 1,230 | all |
-| `knowledge` | 45 terms | about 1,150 | all |
+| `ibis` | 15 (18 links, 1 diagram) | about 700 | all |
+| `sdk` | 157: 145 terms, 12 questions (130 links, 12 diagrams) | about 3,630 | all |
+| `business` | 56: 47 terms, 9 in the example (51 links, 5 diagrams) | about 1,600 | all |
+| `economics` | 58: 45 terms, 13 in the example (54 links, 5 diagrams) | about 1,630 | all |
+| `knowledge` | 55: 45 terms, 10 in the example (49 links, 5 diagrams) | about 1,530 | all |
 
 Read in full: every name, description and how-to text of the templates, every type, status, link type and rule description,
-every element's topic and notes, every folder name, the four sources in `src/` and the generator.
+every element's topic, notes and field values, every link label (the 253 relations of the concept maps), every folder and
+diagram name, the four sources in `src/` and the generator. Three diagrams were looked at in the viewer; the layout of
+the others is checked by tests only.
 
 ## How it was checked
 
 1. **Reading.** Every text listed above was read in full, for errors of fact, for wording that could come from a known source,
-   and for anything that names or describes a product, an organisation or a person.
+   and for anything that names or describes a product, an organisation or a person. Each relation of a concept map was read
+   as a sentence, from the upper term to the lower one, and checked against the definitions of both terms.
 2. **Searches over the shipped files.** Every word starting with a capital letter was listed and read: apart from ordinary
    words and abbreviations of the fields (API, DMA, RTOS, KPI, NPV, …), the only names are the methods and standards above. No
    link, address, e-mail address or trademark sign occurs. Every number was listed (see *Result*).
 3. **Consistency, by tests** (`tests/test_templates.py`): the stored templates are exactly what `build_templates.py` builds; a
    type, status or link type shared by several templates is defined identically in each; a term that appears in several
    glossaries has one definition; each template imports alone into a default, a minimal and an example model without errors, and
-   all of them together give the same configuration in either order; each example satisfies its own rules.
+   all of them together give the same configuration in either order; each example satisfies its own rules and uses every type
+   and link type of its template; every glossary term is on its section's concept map and in at least one relation, and every
+   relation reads downward; no box of a diagram covers another.
 
 ## Found and corrected before the release
 
@@ -67,6 +75,10 @@ every element's topic and notes, every folder name, the four sources in `src/` a
 2. *Assumption* was both a type and a glossary term in Economics, defined twice. The glossary term was removed there; the type
    and the Knowledge glossary keep it.
 3. The SDK description gave a wrong number of terms; it was corrected to the real count.
+4. Five relations of the concept maps were reworded. One was not true in general: *a hardware abstraction layer sits above
+   the device drivers* holds in some systems, while in many embedded ones the drivers use the abstraction layer; it now says
+   that the layer gives one interface to peripherals. The other four read badly as sentences or named the wrong term
+   (*a plug-in extends the runtime*, where a plug-in is loaded by its host program through an interface).
 
 ## Reviewed files
 
@@ -74,13 +86,13 @@ every element's topic and notes, every folder name, the four sources in `src/` a
 
 | File | Git object id |
 |---|---|
-| `business.template.json` | `9034aad6330142f500c73417cfcc91d8e34043fd` |
-| `economics.template.json` | `9fce94d731fceac21c9db45971cf3d02f3aa9abf` |
-| `ibis.template.json` | `33e591750e7c36099fadc2a1b29b12da1f247974` |
-| `knowledge.template.json` | `cae20b1c230277d049f619abff1bae463ef70524` |
-| `sdk.template.json` | `83c1b1c1581f86c1a72474ac1e02e88dcd4c5e41` |
-| `build_templates.py` | `afdb03c2688cb75645cca018da554e90e2f3addd` |
-| `src/business.md` | `e8f7aebf71ca4bbea5e48142923794c6bc40a62f` |
-| `src/economics.md` | `abf503072de4097b6813fa43413355b66a98a8ae` |
-| `src/knowledge.md` | `2752579da7e56c6bf82ee7d92dea220f3a2f4c37` |
-| `src/sdk.md` | `857a9e43928c1418c0ece22eab126fd7220340e9` |
+| `business.template.json` | `79382981812fe4087664e5fbb39d0209d2dd6e29` |
+| `economics.template.json` | `c2c50fe4931d9ebb7d30259ebb796f25c4c0e501` |
+| `ibis.template.json` | `8f56a46cd8435aa2ae7f9fff61a539338bc60fbe` |
+| `knowledge.template.json` | `29bf965eb1440f74592eaa8c3a71bb28904ffa0c` |
+| `sdk.template.json` | `bb698abbeb19aa8679c516df3cf461959230dc57` |
+| `build_templates.py` | `a42e7e16ceb40881e8db618b1dde6f576763908f` |
+| `src/business.md` | `2ed235236ac22a1b0ddd318c4b3b6661655e0257` |
+| `src/economics.md` | `a72d6dd33d20a4bb7bad4b83797c7606634c3f07` |
+| `src/knowledge.md` | `3038d81a7125202ece0337d44e1dac6aa8544eff` |
+| `src/sdk.md` | `c24226350bb595c514ae6eb9e6426954671b4aff` |

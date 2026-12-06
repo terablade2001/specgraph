@@ -8,9 +8,10 @@
   "parts": {
    "schema": "The types Cost, Benefit, Budget, Resource, Assumption and Option, the default type ADR, the type Term, their statuses and links.",
    "rules": "Coverage rules at level report: every cost and every benefit belongs to something.",
-   "content": "A glossary of common terms of economics, cost and estimation."
+   "content": "A glossary of common terms of economics, cost and estimation.",
+   "example": "A worked example: buy or build a tool for a manual task, with costs, benefits, a budget and resources."
   },
-  "howTo": "Attach costs and benefits to the options of a question or to a decision (cost of, benefit of), so that options can be\ncompared on the same terms. Give each an amount, a unit (a currency, person-days, hours) and a period. Costs can be\ncharged to a budget; work needs resources. Every estimate rests on assumptions: write them down and link what relies on\nthem, so that a changed assumption shows which numbers and decisions to look at again.\n\nThe Option type is the same as in the IBIS template, so both can be used together. The rules report costs and benefits\nthat belong to nothing. Glossary terms come in as Proposed.\n\nThe numbers in a model are estimates. Methods are named only where they are widely known."
+  "howTo": "Attach costs and benefits to the options of a question or to a decision (cost of, benefit of), so that options can be\ncompared on the same terms. Give each an amount, a unit (a currency, person-days, hours) and a period. Costs can be\ncharged to a budget; work needs resources. Every estimate rests on assumptions: write them down and link what relies on\nthem, so that a changed assumption shows which numbers and decisions to look at again.\n\nThe folder Diagrams holds the diagram of the worked example, which uses every type and link, and a concept map of each\nglossary section. In a concept map, read each link from the upper term to the lower one: \"Forecast is a kind of\nEstimate\". The links are of the type relates to, with the relation as their label.\n\nThe Option type is the same as in the IBIS template, so both can be used together. The rules report costs and benefits\nthat belong to nothing. Glossary terms come in as Proposed.\n\nThe numbers in a model are estimates. Methods are named only where they are widely known."
  },
  "config": {
   "stereotypes": {
@@ -313,6 +314,20 @@
     "sources": null,
     "targets": null,
     "retired": false
+   },
+   "relates_to": {
+    "description": "A loose association for orientation only; not followed for traceability.",
+    "label": "relates to",
+    "lineStyle": "dotted",
+    "color": "#9ca3af",
+    "sourceArrow": "none",
+    "targetArrow": "none",
+    "showLabel": false,
+    "routing": "straight",
+    "traceable": false,
+    "sources": null,
+    "targets": null,
+    "retired": false
    }
   },
   "coverageRules": {
@@ -347,6 +362,10 @@
    "name": "Basic ideas",
    "parent": "f-glossary"
   },
+  "f-diagrams": {
+   "name": "Diagrams",
+   "parent": null
+  },
   "f-glossary-costs": {
    "name": "Costs",
    "parent": "f-glossary"
@@ -358,6 +377,10 @@
   "f-glossary-budgets-and-estimates": {
    "name": "Budgets and estimates",
    "parent": "f-glossary"
+  },
+  "ex": {
+   "name": "Example: buy or build a tool for a manual task",
+   "parent": null
   }
  },
  "elements": {
@@ -720,9 +743,881 @@
    "status": "proposed",
    "folder": "f-glossary-budgets-and-estimates",
    "fields": {}
+  },
+  "buy": {
+   "stereotype": "OPTION",
+   "topic": "Buy a subscription to an existing tool",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "build": {
+   "stereotype": "OPTION",
+   "topic": "Build the tool in-house",
+   "notes": "",
+   "status": "rejected",
+   "folder": "ex",
+   "fields": {}
+  },
+  "adr": {
+   "stereotype": "ADR",
+   "topic": "Buy a subscription; look at the decision again after one year",
+   "notes": "Over three years buying costs less, and the time saved starts months earlier.",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "volume": {
+   "stereotype": "ASSUMPTION",
+   "topic": "The amount of work stays about the same for three years",
+   "notes": "If it grows a lot, the price of the subscription and the saving both change.",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "fee": {
+   "stereotype": "COST",
+   "topic": "Subscription fee",
+   "notes": "The numbers are illustrative.",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "amount": 6000,
+    "unit": "EUR",
+    "period": "per year"
+   }
+  },
+  "setup": {
+   "stereotype": "COST",
+   "topic": "Setting up the tool and training people",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "amount": 80,
+    "unit": "hours",
+    "period": "once"
+   }
+  },
+  "develop": {
+   "stereotype": "COST",
+   "topic": "Developing the tool",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "amount": 600,
+    "unit": "hours",
+    "period": "once"
+   }
+  },
+  "maintain": {
+   "stereotype": "COST",
+   "topic": "Maintaining the tool",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "amount": 120,
+    "unit": "hours",
+    "period": "per year"
+   }
+  },
+  "saved": {
+   "stereotype": "BENEFIT",
+   "topic": "Time no longer spent on the manual task",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "amount": 900,
+    "unit": "hours",
+    "period": "per year"
+   }
+  },
+  "errors": {
+   "stereotype": "BENEFIT",
+   "topic": "Fewer typing errors",
+   "notes": "Real, but hard to put a number on.",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "budget": {
+   "stereotype": "BUDGET",
+   "topic": "Budget for tools",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "amount": 10000,
+    "unit": "EUR",
+    "period": "per year"
+   }
+  },
+  "admin": {
+   "stereotype": "RESOURCE",
+   "topic": "Administrator time",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "quantity": 0.1,
+    "unit": "people"
+   }
+  },
+  "devs": {
+   "stereotype": "RESOURCE",
+   "topic": "Developer time",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "quantity": 2,
+    "unit": "people"
+   }
   }
  },
- "links": {},
- "diagrams": {},
- "partOf": {}
+ "links": {
+  "m-basic-ideas-01": {
+   "type": "relates_to",
+   "source": "term-scarcity",
+   "target": "term-trade-off",
+   "label": "forces"
+  },
+  "m-basic-ideas-02": {
+   "type": "relates_to",
+   "source": "term-opportunity-cost",
+   "target": "term-trade-off",
+   "label": "measures what is given up in"
+  },
+  "m-basic-ideas-03": {
+   "type": "relates_to",
+   "source": "term-incentive",
+   "target": "term-trade-off",
+   "label": "influences the choice in"
+  },
+  "m-basic-ideas-04": {
+   "type": "relates_to",
+   "source": "term-marginal-benefit",
+   "target": "term-marginal-cost",
+   "label": "is weighed against"
+  },
+  "m-basic-ideas-05": {
+   "type": "relates_to",
+   "source": "term-diminishing-returns",
+   "target": "term-marginal-benefit",
+   "label": "lowers"
+  },
+  "m-basic-ideas-06": {
+   "type": "relates_to",
+   "source": "term-economies-of-scale",
+   "target": "term-diminishing-returns",
+   "label": "contrasts with"
+  },
+  "m-basic-ideas-07": {
+   "type": "relates_to",
+   "source": "term-price-elasticity-of-demand",
+   "target": "term-supply-and-demand",
+   "label": "describes demand in"
+  },
+  "m-basic-ideas-08": {
+   "type": "relates_to",
+   "source": "term-externality",
+   "target": "term-supply-and-demand",
+   "label": "is not priced in"
+  },
+  "m-basic-ideas-09": {
+   "type": "relates_to",
+   "source": "term-inflation",
+   "target": "term-supply-and-demand",
+   "label": "raises the prices set by"
+  },
+  "m-basic-ideas-10": {
+   "type": "relates_to",
+   "source": "term-scarcity",
+   "target": "term-supply-and-demand",
+   "label": "underlies"
+  },
+  "m-costs-01": {
+   "type": "relates_to",
+   "source": "term-fixed-cost",
+   "target": "term-variable-cost",
+   "label": "contrasts with"
+  },
+  "m-costs-02": {
+   "type": "relates_to",
+   "source": "term-direct-cost",
+   "target": "term-indirect-cost",
+   "label": "contrasts with"
+  },
+  "m-costs-03": {
+   "type": "relates_to",
+   "source": "term-unit-cost",
+   "target": "term-fixed-cost",
+   "label": "includes a share of"
+  },
+  "m-costs-04": {
+   "type": "relates_to",
+   "source": "term-unit-cost",
+   "target": "term-variable-cost",
+   "label": "includes"
+  },
+  "m-costs-05": {
+   "type": "relates_to",
+   "source": "term-depreciation",
+   "target": "term-capital-expenditure-capex",
+   "label": "spreads"
+  },
+  "m-costs-06": {
+   "type": "relates_to",
+   "source": "term-amortization",
+   "target": "term-depreciation",
+   "label": "is the counterpart for intangible assets of"
+  },
+  "m-costs-07": {
+   "type": "relates_to",
+   "source": "term-operating-expenditure-opex",
+   "target": "term-capital-expenditure-capex",
+   "label": "contrasts with"
+  },
+  "m-costs-08": {
+   "type": "relates_to",
+   "source": "term-total-cost-of-ownership-tco",
+   "target": "term-capital-expenditure-capex",
+   "label": "includes"
+  },
+  "m-costs-09": {
+   "type": "relates_to",
+   "source": "term-total-cost-of-ownership-tco",
+   "target": "term-operating-expenditure-opex",
+   "label": "includes"
+  },
+  "m-costs-10": {
+   "type": "relates_to",
+   "source": "term-life-cycle-cost",
+   "target": "term-total-cost-of-ownership-tco",
+   "label": "covers more stages than"
+  },
+  "m-costs-11": {
+   "type": "relates_to",
+   "source": "term-make-or-buy-decision",
+   "target": "term-total-cost-of-ownership-tco",
+   "label": "compares"
+  },
+  "m-costs-12": {
+   "type": "relates_to",
+   "source": "term-sunk-cost",
+   "target": "term-make-or-buy-decision",
+   "label": "should not count in"
+  },
+  "m-costs-13": {
+   "type": "relates_to",
+   "source": "term-cost-of-delay",
+   "target": "term-make-or-buy-decision",
+   "label": "counts in"
+  },
+  "m-value-over-time-01": {
+   "type": "relates_to",
+   "source": "term-time-value-of-money",
+   "target": "term-discount-rate",
+   "label": "is expressed by"
+  },
+  "m-value-over-time-02": {
+   "type": "relates_to",
+   "source": "term-net-present-value-npv",
+   "target": "term-discount-rate",
+   "label": "uses"
+  },
+  "m-value-over-time-03": {
+   "type": "relates_to",
+   "source": "term-net-present-value-npv",
+   "target": "term-cash-flow",
+   "label": "sums"
+  },
+  "m-value-over-time-04": {
+   "type": "relates_to",
+   "source": "term-internal-rate-of-return-irr",
+   "target": "term-net-present-value-npv",
+   "label": "is the rate that sets to zero"
+  },
+  "m-value-over-time-05": {
+   "type": "relates_to",
+   "source": "term-return-on-investment-roi",
+   "target": "term-cash-flow",
+   "label": "is computed from"
+  },
+  "m-value-over-time-06": {
+   "type": "relates_to",
+   "source": "term-payback-period",
+   "target": "term-cash-flow",
+   "label": "is read from"
+  },
+  "m-value-over-time-07": {
+   "type": "relates_to",
+   "source": "term-profit-margin",
+   "target": "term-break-even-point",
+   "label": "is zero at"
+  },
+  "m-value-over-time-08": {
+   "type": "relates_to",
+   "source": "term-break-even-point",
+   "target": "term-cash-flow",
+   "label": "can be found from"
+  },
+  "m-budgets-and-estimates-01": {
+   "type": "relates_to",
+   "source": "term-forecast",
+   "target": "term-budget",
+   "label": "informs"
+  },
+  "m-budgets-and-estimates-02": {
+   "type": "relates_to",
+   "source": "term-variance",
+   "target": "term-budget",
+   "label": "compares the actual value with"
+  },
+  "m-budgets-and-estimates-03": {
+   "type": "relates_to",
+   "source": "term-contingency",
+   "target": "term-budget",
+   "label": "is added to"
+  },
+  "m-budgets-and-estimates-04": {
+   "type": "relates_to",
+   "source": "term-contingency",
+   "target": "term-estimate",
+   "label": "is added to"
+  },
+  "m-budgets-and-estimates-05": {
+   "type": "relates_to",
+   "source": "term-forecast",
+   "target": "term-estimate",
+   "label": "is a kind of"
+  },
+  "m-budgets-and-estimates-06": {
+   "type": "relates_to",
+   "source": "term-three-point-estimate",
+   "target": "term-estimate",
+   "label": "is a kind of"
+  },
+  "m-budgets-and-estimates-07": {
+   "type": "relates_to",
+   "source": "term-cost-benefit-analysis",
+   "target": "term-estimate",
+   "label": "uses"
+  },
+  "m-budgets-and-estimates-08": {
+   "type": "relates_to",
+   "source": "term-sensitivity-analysis",
+   "target": "term-cost-benefit-analysis",
+   "label": "checks the result of"
+  },
+  "m-budgets-and-estimates-09": {
+   "type": "relates_to",
+   "source": "term-budget",
+   "target": "term-resource",
+   "label": "sets aside"
+  },
+  "m-budgets-and-estimates-10": {
+   "type": "relates_to",
+   "source": "term-brooks-s-law",
+   "target": "term-resource",
+   "label": "warns against adding"
+  },
+  "x01": {
+   "type": "cost_of",
+   "source": "fee",
+   "target": "buy",
+   "label": ""
+  },
+  "x02": {
+   "type": "cost_of",
+   "source": "setup",
+   "target": "buy",
+   "label": ""
+  },
+  "x03": {
+   "type": "cost_of",
+   "source": "develop",
+   "target": "build",
+   "label": ""
+  },
+  "x04": {
+   "type": "cost_of",
+   "source": "maintain",
+   "target": "build",
+   "label": ""
+  },
+  "x05": {
+   "type": "benefit_of",
+   "source": "saved",
+   "target": "buy",
+   "label": ""
+  },
+  "x06": {
+   "type": "benefit_of",
+   "source": "saved",
+   "target": "build",
+   "label": ""
+  },
+  "x07": {
+   "type": "benefit_of",
+   "source": "errors",
+   "target": "buy",
+   "label": ""
+  },
+  "x08": {
+   "type": "benefit_of",
+   "source": "errors",
+   "target": "build",
+   "label": ""
+  },
+  "x09": {
+   "type": "charged_to",
+   "source": "fee",
+   "target": "budget",
+   "label": ""
+  },
+  "x10": {
+   "type": "needs",
+   "source": "buy",
+   "target": "admin",
+   "label": ""
+  },
+  "x11": {
+   "type": "needs",
+   "source": "build",
+   "target": "devs",
+   "label": ""
+  },
+  "x12": {
+   "type": "relies_on",
+   "source": "adr",
+   "target": "volume",
+   "label": ""
+  },
+  "x13": {
+   "type": "relies_on",
+   "source": "saved",
+   "target": "volume",
+   "label": ""
+  }
+ },
+ "diagrams": {
+  "d-basic-ideas": {
+   "name": "Concept map: Basic ideas",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-opportunity-cost": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-incentive": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-scarcity": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-price-elasticity-of-demand": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-externality": {
+     "x": 980,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-inflation": {
+     "x": 1220,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-trade-off": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-supply-and-demand": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-economies-of-scale": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-diminishing-returns": {
+     "x": 20,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-marginal-benefit": {
+     "x": 20,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-marginal-cost": {
+     "x": 20,
+     "y": 870,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-costs": {
+   "name": "Concept map: Costs",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-amortization": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-sunk-cost": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-cost-of-delay": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-depreciation": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-life-cycle-cost": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-make-or-buy-decision": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-total-cost-of-ownership-tco": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-operating-expenditure-opex": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-capital-expenditure-capex": {
+     "x": 260,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-unit-cost": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-fixed-cost": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-variable-cost": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-direct-cost": {
+     "x": 980,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-indirect-cost": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-value-over-time": {
+   "name": "Concept map: Value over time",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-internal-rate-of-return-irr": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-profit-margin": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-return-on-investment-roi": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-payback-period": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-net-present-value-npv": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-break-even-point": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-time-value-of-money": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-cash-flow": {
+     "x": 380,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-discount-rate": {
+     "x": 620,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-budgets-and-estimates": {
+   "name": "Concept map: Budgets and estimates",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-variance": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-forecast": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-contingency": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-sensitivity-analysis": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-three-point-estimate": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-budget": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-cost-benefit-analysis": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-brooks-s-law": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-estimate": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-resource": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-example": {
+   "name": "Example: buy or build a tool for a manual task",
+   "folder": "f-diagrams",
+   "nodes": {
+    "adr": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "volume": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "buy": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "build": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "fee": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "setup": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "saved": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "errors": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "develop": {
+     "x": 980,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "maintain": {
+     "x": 1220,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "budget": {
+     "x": 140,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "admin": {
+     "x": 380,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "devs": {
+     "x": 1100,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  }
+ },
+ "partOf": {
+  "ex": "example",
+  "buy": "example",
+  "build": "example",
+  "adr": "example",
+  "volume": "example",
+  "fee": "example",
+  "setup": "example",
+  "develop": "example",
+  "maintain": "example",
+  "saved": "example",
+  "errors": "example",
+  "budget": "example",
+  "admin": "example",
+  "devs": "example",
+  "x01": "example",
+  "x02": "example",
+  "x03": "example",
+  "x04": "example",
+  "x05": "example",
+  "x06": "example",
+  "x07": "example",
+  "x08": "example",
+  "x09": "example",
+  "x10": "example",
+  "x11": "example",
+  "x12": "example",
+  "x13": "example",
+  "d-example": "example"
+ }
 }

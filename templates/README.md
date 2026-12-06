@@ -5,11 +5,14 @@ They are learning material: general, publicly known knowledge, written for specg
 
 | File | Template | Parts |
 |---|---|---|
-| `ibis.template.json` | IBIS: questions, options and arguments, with a worked example and a diagram | schema, rules, example |
+| `ibis.template.json` | IBIS: questions, options and arguments, with a worked example | schema, rules, example |
 | `sdk.template.json` | SDK terminology for software on heterogeneous embedded and PC systems, and open design questions | schema, content, questions |
-| `business.template.json` | Business: goals, stakeholders, capabilities and measures, with a glossary | schema, rules, content |
-| `economics.template.json` | Economics: costs, benefits, budgets and assumptions, with a glossary | schema, rules, content |
-| `knowledge.template.json` | Knowledge: claims, sources, verifications and lessons, with a glossary | schema, rules, content |
+| `business.template.json` | Business: goals, stakeholders, capabilities and measures, with a worked example and a glossary | schema, rules, content, example |
+| `economics.template.json` | Economics: costs, benefits, budgets and assumptions, with a worked example and a glossary | schema, rules, content, example |
+| `knowledge.template.json` | Knowledge: claims, sources, verifications and lessons, with a worked example and a glossary | schema, rules, content, example |
+
+Each template gathers its diagrams in a folder **Diagrams**: the diagram of its worked example, and a concept map of each
+glossary section, read from the upper term to the lower one.
 
 ```
 python sg.py template preview <id>     # look at all of it in the read-only viewer; changes nothing, needs no key
@@ -37,8 +40,9 @@ How to use them, and the format of a template: [docs/TEMPLATES.md](../docs/TEMPL
 ## Changing a template
 
 The templates are built by `build_templates.py` (standard library only) and stored; never edit a `.template.json` by hand. The
-glossaries and questions are in `src/*.md`, one item per line (`- **Term**: definition.`); the types, statuses, link types and
-rules are in the script. Definitions shared by several templates, and keys that the default configuration also has, are written
+glossaries and questions are in `src/*.md`, one item per line (`- **Term**: definition.`), with the relations of each section's
+concept map (`> Term | relation | Other term`); the types, statuses, link types, rules and worked examples are in the
+script, which also lays out the diagrams. Definitions shared by several templates, and keys that the default configuration also has, are written
 once there, so they are identical everywhere.
 
 ```

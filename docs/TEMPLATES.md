@@ -67,7 +67,9 @@ differ. Read those and use `--map` when the model's entry means something else.
 
 **Items.** Every folder, element, link and diagram gets a new id, and every element a new label; local ids never reach
 the model. An element whose type or status is not in the model after the configuration step (its part was not chosen)
-is left out, and so is a link whose type or end is left out; the report lists them under `leftOut`.
+is left out, and so is a link whose type or end is left out; the report lists them under `leftOut`. A folder comes in
+when its own part is chosen, or when anything chosen lies in it (with its parent folders), so one folder `Diagrams` can
+hold the diagrams of several parts.
 
 **Report.** `config` (what happened to each entry), `created` (counts), `leftOut`, `into`, `violations` (what the
 imported rules report after the import) and, after a real import, `folder` (the id of the new top-level folder). A dry
@@ -122,8 +124,9 @@ take the model's empty value: `notes` "", `fields` {}, a link's `label` "", a di
 **Parts** (`partOf`) say which part each piece belongs to, so a user can import only some parts. A key of `partOf`
 is a local id or a configuration entry written `kind.KEY` (`stereotypes.QUESTION`). Not named: configuration entries
 are in part `schema`, coverage rules in part `rules`, items in part `content`. Coverage rules are always in part
-`rules`. Every part used must be declared in the header and every declared part must hold something. A folder's
-subfolders, elements and diagrams are in the same part as the folder, and so are a diagram's boxes and inner boxes.
+`rules`. Every part used must be declared in the header and every declared part must hold something. A diagram's
+boxes and inner boxes are in the same part as the diagram. A folder may hold items of several parts: it is imported with
+any of them.
 
 **The check.** Besides the rules above, the template is checked as a model: it is turned into a model with its local
 ids, no users and no stamp, and every error of `sg.py validate` (unknown types, statuses a type does not allow, links
@@ -133,6 +136,8 @@ a link type does not allow, missing folders, wrong field values, ...) is a probl
 
 - Put the configuration in part `schema`, the rules in part `rules`, a worked example in its own part and a glossary
   in another, so each can be imported alone.
+- Show how the items connect: a diagram of the worked example, and concept maps of a glossary, gathered in one folder
+  `Diagrams`.
 - A key the default configuration also has (`proposed`, `approved`, `refines`, ...) should have the default
   definition, so that it reads `same` against a model made with the defaults.
 - Choose keys that say what they are (`QUESTION`, `option_for`): a key that already exists in a model with another
@@ -144,9 +149,15 @@ a link type does not allow, missing folders, wrong field values, ...) is a probl
 |---|---|---|
 | `ibis` | IBIS: questions, options and arguments | schema, rules, example |
 | `sdk` | SDK terminology: software on heterogeneous embedded and PC systems | schema, content, questions |
-| `business` | Business: goals, stakeholders, capabilities and measures | schema, rules, content |
-| `economics` | Economics: costs, benefits, budgets and assumptions | schema, rules, content |
-| `knowledge` | Knowledge: claims, sources, verifications and lessons | schema, rules, content |
+| `business` | Business: goals, stakeholders, capabilities and measures | schema, rules, content, example |
+| `economics` | Economics: costs, benefits, budgets and assumptions | schema, rules, content, example |
+| `knowledge` | Knowledge: claims, sources, verifications and lessons | schema, rules, content, example |
+
+**Diagrams.** Every bundled template gathers its diagrams in a top-level folder `Diagrams`. IBIS, Business, Economics and
+Knowledge have a worked example that uses every type and link of the template, with its diagram. The four glossaries have
+a concept map of each section (24 in all): its terms joined by `relates to` links whose label names the relation. A
+concept map is read from the upper term to the lower one ("Customer *is a kind of* Stakeholder"), since `relates to`
+draws no arrow. The concept maps come with part `content`, the example diagram with part `example`.
 
 **IBIS** (Issue-Based Information System, Kunz and Rittel, 1970) argues a decision in the open. A *Question* is
 answered by *Options* (`responds to`); *Arguments* `support` or `object to` an option and are `based on` the
@@ -167,18 +178,22 @@ observability, performance, testing, design process), and a separate part `quest
 
 **Business** models why an organisation does something: Goal, Stakeholder, Capability, Value proposition, Business
 process, KPI (unit, baseline, target) and Business rule, with the default B-REQ. Links: serves, measures, matters to,
-enables, governs. Rules: every business requirement serves a goal; every KPI measures a goal.
+enables, governs. Rules: every business requirement serves a goal; every KPI measures a goal. Its example sets a goal
+for answering customer requests, with its measure, the capability, process and rule behind it, and who it matters to.
 
 **Economics** weighs options and decisions: Cost, Benefit and Budget (amount, unit, period), Resource and Assumption,
 with Option (as in IBIS) and the default ADR. Links: cost of, benefit of, charged to, needs, relies on. Rules: every
-cost and every benefit belongs to something.
+cost and every benefit belongs to something. Its example weighs buying against building a tool for a manual task.
 
 **Knowledge** records what a team believes and why: Claim, Source, Verification, Assumption, Hypothesis and Lesson
 learned, with the default ADR. Links: comes from, checks, learned from, relies on. Rules: every claim comes from a
-source; a validated claim has a verification.
+source; a validated claim has a verification. Its example decides whether to add a cache, from a hypothesis and a claim
+that were checked, an assumption, two sources and a lesson.
 
 The glossary terms (type Term) come in as Proposed: adapt the wording and approve them. A term that appears in several
-glossaries has one definition. The four glossaries are written from markdown sources in `templates/src/`.
+glossaries has one definition. The four glossaries are written from markdown sources in `templates/src/`: an item is
+`- **Term**: definition.`, a relation of the section's concept map is `> Term | relation | Other term`. Every term of a
+section is in at least one relation; the generator lays each map out in rows so that every link goes downward.
 
 The bundled templates are built by `templates/build_templates.py` (standard library only) and stored; a test builds
 them again and fails on any difference. Definitions that several templates share, and keys that the default

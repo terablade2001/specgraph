@@ -89,9 +89,9 @@
 | REF-06 | refs `test_ref06_*` (`code_refs` rows, NULL element for an unknown label, source folder and commit; `sql` and `--schema`) |
 | REF-07 | refs `test_ref07_*` (alone in a code repository: a bad commit is refused and a good one passes; beside the model hook and kept by `install-hooks --force`; a foreign hook is kept) |
 | REF-08 | gates `test_ref08_*` (report lists gaps and passes; gate fails; tests, code or either; a new marker closes a gap; `--staged` ignores code rules; `sql` answers the gaps; output unchanged without code rules) |
-| TPL-01 | templates `test_tpl01_*` (a valid template; about 30 kinds of wrong content each refused with its message; not JSON; unknown names; bundled file name; huge file; the model form is valid), `test_sec_*` (wrong types anywhere and deep nesting refused, never crashed) |
+| TPL-01 | templates `test_tpl01_*` (a valid template; about 30 kinds of wrong content each refused with its message; not JSON; unknown names; bundled file name; huge file; the model form is valid; a folder may hold items of several parts), `test_sec_*` (wrong types anywhere and deep nesting refused, never crashed) |
 | TPL-02 | templates `test_tpl02_*` (list with a broken entry; found from any folder; show with clashes and without a model; a wrong template refused; nothing changes), `test_sec_*` (plain text in the terminal; a bundled id is not replaced by a local file) |
-| TPL-03 | templates `test_tpl03_*` (dry run changes nothing; one stamp, new ids, no local id left; second tree; `--into` by path; a lock refuses and nothing is written; left-out items reported; `config.put` with a new key) |
+| TPL-03 | templates `test_tpl03_*` (dry run changes nothing; one stamp, new ids, no local id left; second tree; `--into` by path; a lock refuses and nothing is written; left-out items reported; `config.put` with a new key; a folder with items of several parts comes with any of them) |
 | TPL-04 | templates `test_tpl04_*` (reused and never overwritten, differences reported; `--map` to a new and to an existing key; five wrong maps refused) |
 | TPL-05 | templates `test_tpl05_*` (no rule unless chosen; a chosen rule is a report and its violations equal `validate`'s; unknown rule refused) |
 | TPL-06 | templates `test_tpl06_*` (every part and rule, no user, no stamp; served read-only from a temporary folder outside the repository and removed; a preview note, not a stamp warning; a wrong template refused) |
@@ -99,6 +99,7 @@
 | TPL-08 | templates `test_tpl08_*`, `test_tpl07_a_bundled_template_imports_by_its_id` |
 | TPL-09 | templates `test_tpl09_*` |
 | TPL-10..12 | templates `test_tpl10_to_12_*` |
+| TPL-13 | templates `test_tpl13_*` (one folder Diagrams holding every diagram, no box over another; a concept map of every glossary section with all its terms, `relates to` links with a label, each going downward; a worked example with every type and link type and its diagram; the folder comes with whichever part brings a diagram) |
 | AIL-08 | ai `test_ail08_*` (one log line per operation with reason, confidence, model, stamp) |
 | SRC-01, SRC-02, SRC-05 | core `test_src01_02_05_*`; ui |
 | SRC-03, SRC-04 | ui |

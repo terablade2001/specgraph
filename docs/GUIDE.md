@@ -611,6 +611,10 @@ and no rule, and puts everything into a new top-level folder named after the tem
 Any JSON file in the template format can be previewed and imported by its path; it is checked in full first, and a wrong one is
 refused with all its problems. The format, and how to write a template: [docs/TEMPLATES.md](TEMPLATES.md).
 
+Each bundled template gathers its diagrams in a folder `Diagrams`: the diagram of its worked example (part `example`) and
+a concept map of each glossary section (part `content`). A concept map joins terms with `relates to` links whose label is
+the relation; read each link from the upper term to the lower one. The folder comes with whichever part brings a diagram.
+
 ## Example model
 
 `specmodel.example.json` is a complete model to look at: 26 elements of 11 types (B-REQ, U-REQ,

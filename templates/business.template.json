@@ -8,9 +8,10 @@
   "parts": {
    "schema": "The types Goal, Stakeholder, Capability, Value proposition, Business process, KPI and Business rule, the default type B-REQ, the type Term, their statuses and links.",
    "rules": "Coverage rules at level report: every business requirement serves a goal, and every KPI measures one.",
-   "content": "A glossary of common business and strategy terms."
+   "content": "A glossary of common business and strategy terms.",
+   "example": "A worked example: answering customer requests, with one element of every type and every link."
   },
-  "howTo": "Start from the goals: what the organisation wants to reach, and how progress is measured (a KPI measures a goal).\nBusiness requirements (B-REQ) say what is needed to reach a goal and serve it. Stakeholders are linked to what matters\nto them; capabilities say what the organisation must be able to do, business processes how it does it, and business\nrules the statements that constrain it. A value proposition says what a group of customers gains, and capabilities\nenable it.\n\nThe rules report business requirements that serve no goal and measures that measure nothing. Glossary terms come in as\nProposed: adapt the wording to the organisation and approve them.\n\nMethods are named only where they are widely known; their names belong to their owners."
+  "howTo": "Start from the goals: what the organisation wants to reach, and how progress is measured (a KPI measures a goal).\nBusiness requirements (B-REQ) say what is needed to reach a goal and serve it. Stakeholders are linked to what matters\nto them; capabilities say what the organisation must be able to do, business processes how it does it, and business\nrules the statements that constrain it. A value proposition says what a group of customers gains, and capabilities\nenable it.\n\nThe folder Diagrams holds the diagram of the worked example, which uses every type and link, and a concept map of each\nglossary section. In a concept map, read each link from the upper term to the lower one: \"Customer is a kind of\nStakeholder\". The links are of the type relates to, with the relation as their label.\n\nThe rules report business requirements that serve no goal and measures that measure nothing. Glossary terms come in as\nProposed: adapt the wording to the organisation and approve them.\n\nMethods are named only where they are widely known; their names belong to their owners."
  },
  "config": {
   "stereotypes": {
@@ -264,6 +265,20 @@
     ],
     "targets": null,
     "retired": false
+   },
+   "relates_to": {
+    "description": "A loose association for orientation only; not followed for traceability.",
+    "label": "relates to",
+    "lineStyle": "dotted",
+    "color": "#9ca3af",
+    "sourceArrow": "none",
+    "targetArrow": "none",
+    "showLabel": false,
+    "routing": "straight",
+    "traceable": false,
+    "sources": null,
+    "targets": null,
+    "retired": false
    }
   },
   "coverageRules": {
@@ -298,6 +313,10 @@
    "name": "Strategy",
    "parent": "f-glossary"
   },
+  "f-diagrams": {
+   "name": "Diagrams",
+   "parent": null
+  },
   "f-glossary-customers-and-value": {
    "name": "Customers and value",
    "parent": "f-glossary"
@@ -309,6 +328,10 @@
   "f-glossary-measuring-and-requirements": {
    "name": "Measuring and requirements",
    "parent": "f-glossary"
+  },
+  "ex": {
+   "name": "Example: answering customer requests",
+   "parent": null
   }
  },
  "elements": {
@@ -687,9 +710,785 @@
    "status": "proposed",
    "folder": "f-glossary-measuring-and-requirements",
    "fields": {}
+  },
+  "goal": {
+   "stereotype": "GOAL",
+   "topic": "Customers get an answer to a request within one working day",
+   "notes": "A goal that the people who answer requests can influence and that customers notice.",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "customers": {
+   "stereotype": "STAKEHOLDER",
+   "topic": "Customers who send requests",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "team": {
+   "stereotype": "STAKEHOLDER",
+   "topic": "The team that answers requests",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "kpi": {
+   "stereotype": "KPI",
+   "topic": "Share of requests answered within one working day",
+   "notes": "The numbers are illustrative.",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "unit": "%",
+    "baseline": 60,
+    "target": 90
+   }
+  },
+  "value": {
+   "stereotype": "VALUE-PROP",
+   "topic": "Quick, reliable answers about an order",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "capability": {
+   "stereotype": "CAPABILITY",
+   "topic": "Handle customer requests",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "process": {
+   "stereotype": "PROCESS",
+   "topic": "Answer a customer request",
+   "notes": "Receive the request, find the answer, reply, and close the request.",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "rule": {
+   "stereotype": "BUSINESS-RULE",
+   "topic": "A request without an answer after four working hours goes to a team lead",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "req": {
+   "stereotype": "B-REQ",
+   "topic": "Every request is recorded with the time it arrived",
+   "notes": "Without the time of arrival the KPI cannot be measured.",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
   }
  },
- "links": {},
- "diagrams": {},
- "partOf": {}
+ "links": {
+  "m-strategy-01": {
+   "type": "relates_to",
+   "source": "term-vision",
+   "target": "term-mission",
+   "label": "builds on"
+  },
+  "m-strategy-02": {
+   "type": "relates_to",
+   "source": "term-strategy",
+   "target": "term-vision",
+   "label": "is a chosen way toward"
+  },
+  "m-strategy-03": {
+   "type": "relates_to",
+   "source": "term-swot-analysis",
+   "target": "term-strategy",
+   "label": "informs"
+  },
+  "m-strategy-04": {
+   "type": "relates_to",
+   "source": "term-strategy",
+   "target": "term-competitive-advantage",
+   "label": "aims at"
+  },
+  "m-strategy-05": {
+   "type": "relates_to",
+   "source": "term-core-competency",
+   "target": "term-competitive-advantage",
+   "label": "is a source of"
+  },
+  "m-strategy-06": {
+   "type": "relates_to",
+   "source": "term-strategy",
+   "target": "term-goal",
+   "label": "sets"
+  },
+  "m-strategy-07": {
+   "type": "relates_to",
+   "source": "term-objective",
+   "target": "term-goal",
+   "label": "is a step toward"
+  },
+  "m-strategy-08": {
+   "type": "relates_to",
+   "source": "term-okr-objectives-and-key-results",
+   "target": "term-objective",
+   "label": "pairs key results with"
+  },
+  "m-strategy-09": {
+   "type": "relates_to",
+   "source": "term-initiative",
+   "target": "term-objective",
+   "label": "is started to reach"
+  },
+  "m-strategy-10": {
+   "type": "relates_to",
+   "source": "term-roadmap",
+   "target": "term-initiative",
+   "label": "orders and times"
+  },
+  "m-customers-and-value-01": {
+   "type": "relates_to",
+   "source": "term-customer",
+   "target": "term-stakeholder",
+   "label": "is a kind of"
+  },
+  "m-customers-and-value-02": {
+   "type": "relates_to",
+   "source": "term-user",
+   "target": "term-stakeholder",
+   "label": "is a kind of"
+  },
+  "m-customers-and-value-03": {
+   "type": "relates_to",
+   "source": "term-market-segment",
+   "target": "term-customer",
+   "label": "groups"
+  },
+  "m-customers-and-value-04": {
+   "type": "relates_to",
+   "source": "term-value-proposition",
+   "target": "term-market-segment",
+   "label": "is promised to"
+  },
+  "m-customers-and-value-05": {
+   "type": "relates_to",
+   "source": "term-business-model",
+   "target": "term-value-proposition",
+   "label": "delivers"
+  },
+  "m-customers-and-value-06": {
+   "type": "relates_to",
+   "source": "term-business-model-canvas",
+   "target": "term-business-model",
+   "label": "describes"
+  },
+  "m-customers-and-value-07": {
+   "type": "relates_to",
+   "source": "term-revenue-stream",
+   "target": "term-business-model",
+   "label": "is part of"
+  },
+  "m-customers-and-value-08": {
+   "type": "relates_to",
+   "source": "term-channel",
+   "target": "term-customer",
+   "label": "reaches"
+  },
+  "m-customers-and-value-09": {
+   "type": "relates_to",
+   "source": "term-customer-journey",
+   "target": "term-customer",
+   "label": "is the path of"
+  },
+  "m-customers-and-value-10": {
+   "type": "relates_to",
+   "source": "term-net-promoter-score",
+   "target": "term-customer",
+   "label": "measures the loyalty of"
+  },
+  "m-customers-and-value-11": {
+   "type": "relates_to",
+   "source": "term-churn",
+   "target": "term-customer",
+   "label": "counts the loss of"
+  },
+  "m-operations-01": {
+   "type": "relates_to",
+   "source": "term-business-process",
+   "target": "term-capability",
+   "label": "realises"
+  },
+  "m-operations-02": {
+   "type": "relates_to",
+   "source": "term-process-owner",
+   "target": "term-business-process",
+   "label": "is responsible for"
+  },
+  "m-operations-03": {
+   "type": "relates_to",
+   "source": "term-value-stream",
+   "target": "term-business-process",
+   "label": "runs through"
+  },
+  "m-operations-04": {
+   "type": "relates_to",
+   "source": "term-business-rule",
+   "target": "term-business-process",
+   "label": "constrains"
+  },
+  "m-operations-05": {
+   "type": "relates_to",
+   "source": "term-business-rule",
+   "target": "term-policy",
+   "label": "makes concrete"
+  },
+  "m-operations-06": {
+   "type": "relates_to",
+   "source": "term-lead-time",
+   "target": "term-value-stream",
+   "label": "is measured along"
+  },
+  "m-operations-07": {
+   "type": "relates_to",
+   "source": "term-cycle-time",
+   "target": "term-business-process",
+   "label": "is measured in"
+  },
+  "m-operations-08": {
+   "type": "relates_to",
+   "source": "term-bottleneck",
+   "target": "term-value-stream",
+   "label": "limits"
+  },
+  "m-operations-09": {
+   "type": "relates_to",
+   "source": "term-service-level-agreement-sla",
+   "target": "term-lead-time",
+   "label": "can set a target for"
+  },
+  "m-operations-10": {
+   "type": "relates_to",
+   "source": "term-outsourcing",
+   "target": "term-business-process",
+   "label": "hands to an outside organisation"
+  },
+  "m-measuring-and-requirements-01": {
+   "type": "relates_to",
+   "source": "term-leading-indicator",
+   "target": "term-kpi-key-performance-indicator",
+   "label": "is a kind of"
+  },
+  "m-measuring-and-requirements-02": {
+   "type": "relates_to",
+   "source": "term-lagging-indicator",
+   "target": "term-kpi-key-performance-indicator",
+   "label": "is a kind of"
+  },
+  "m-measuring-and-requirements-03": {
+   "type": "relates_to",
+   "source": "term-kpi-key-performance-indicator",
+   "target": "term-baseline",
+   "label": "starts from"
+  },
+  "m-measuring-and-requirements-04": {
+   "type": "relates_to",
+   "source": "term-kpi-key-performance-indicator",
+   "target": "term-target",
+   "label": "aims at"
+  },
+  "m-measuring-and-requirements-05": {
+   "type": "relates_to",
+   "source": "term-business-case",
+   "target": "term-scope",
+   "label": "argues for the work in"
+  },
+  "m-measuring-and-requirements-06": {
+   "type": "relates_to",
+   "source": "term-scope",
+   "target": "term-business-requirement",
+   "label": "includes"
+  },
+  "m-measuring-and-requirements-07": {
+   "type": "relates_to",
+   "source": "term-scope",
+   "target": "term-deliverable",
+   "label": "includes"
+  },
+  "m-measuring-and-requirements-08": {
+   "type": "relates_to",
+   "source": "term-milestone",
+   "target": "term-deliverable",
+   "label": "can mark the hand-over of"
+  },
+  "m-measuring-and-requirements-09": {
+   "type": "relates_to",
+   "source": "term-use-case",
+   "target": "term-business-requirement",
+   "label": "details"
+  },
+  "m-measuring-and-requirements-10": {
+   "type": "relates_to",
+   "source": "term-user-story",
+   "target": "term-business-requirement",
+   "label": "details"
+  },
+  "m-measuring-and-requirements-11": {
+   "type": "relates_to",
+   "source": "term-acceptance-criterion",
+   "target": "term-user-story",
+   "label": "is a condition of"
+  },
+  "x01": {
+   "type": "measures",
+   "source": "kpi",
+   "target": "goal",
+   "label": ""
+  },
+  "x02": {
+   "type": "matters_to",
+   "source": "goal",
+   "target": "customers",
+   "label": ""
+  },
+  "x03": {
+   "type": "serves",
+   "source": "value",
+   "target": "goal",
+   "label": ""
+  },
+  "x04": {
+   "type": "serves",
+   "source": "capability",
+   "target": "goal",
+   "label": ""
+  },
+  "x05": {
+   "type": "serves",
+   "source": "req",
+   "target": "goal",
+   "label": ""
+  },
+  "x06": {
+   "type": "enables",
+   "source": "capability",
+   "target": "value",
+   "label": ""
+  },
+  "x07": {
+   "type": "enables",
+   "source": "process",
+   "target": "capability",
+   "label": ""
+  },
+  "x08": {
+   "type": "governs",
+   "source": "rule",
+   "target": "process",
+   "label": ""
+  },
+  "x09": {
+   "type": "matters_to",
+   "source": "process",
+   "target": "team",
+   "label": ""
+  }
+ },
+ "diagrams": {
+  "d-strategy": {
+   "name": "Concept map: Strategy",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-swot-analysis": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-roadmap": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-strategy": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-core-competency": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-initiative": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-okr-objectives-and-key-results": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-vision": {
+     "x": 140,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-competitive-advantage": {
+     "x": 380,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-objective": {
+     "x": 620,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-mission": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-goal": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-customers-and-value": {
+   "name": "Concept map: Customers and value",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-business-model-canvas": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-revenue-stream": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-business-model": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-value-proposition": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-channel": {
+     "x": 20,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-customer-journey": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-net-promoter-score": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-churn": {
+     "x": 740,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-market-segment": {
+     "x": 980,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-customer": {
+     "x": 380,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-user": {
+     "x": 620,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-stakeholder": {
+     "x": 500,
+     "y": 870,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-operations": {
+   "name": "Concept map: Operations",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-business-rule": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-service-level-agreement-sla": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-policy": {
+     "x": 140,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-lead-time": {
+     "x": 380,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-bottleneck": {
+     "x": 620,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-process-owner": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-cycle-time": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-outsourcing": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-value-stream": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-business-process": {
+     "x": 380,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-capability": {
+     "x": 380,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-measuring-and-requirements": {
+   "name": "Concept map: Measuring and requirements",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-business-case": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-acceptance-criterion": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-use-case": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-scope": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-user-story": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-milestone": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-business-requirement": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-deliverable": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-leading-indicator": {
+     "x": 980,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-lagging-indicator": {
+     "x": 1220,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-kpi-key-performance-indicator": {
+     "x": 1100,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-baseline": {
+     "x": 980,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-target": {
+     "x": 1220,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-example": {
+   "name": "Example: answering customer requests",
+   "folder": "f-diagrams",
+   "nodes": {
+    "customers": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "goal": {
+     "x": 240,
+     "y": 12,
+     "w": 240,
+     "h": 100
+    },
+    "kpi": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "value": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "capability": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "req": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "process": {
+     "x": 140,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "rule": {
+     "x": 380,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "team": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  }
+ },
+ "partOf": {
+  "ex": "example",
+  "goal": "example",
+  "customers": "example",
+  "team": "example",
+  "kpi": "example",
+  "value": "example",
+  "capability": "example",
+  "process": "example",
+  "rule": "example",
+  "req": "example",
+  "x01": "example",
+  "x02": "example",
+  "x03": "example",
+  "x04": "example",
+  "x05": "example",
+  "x06": "example",
+  "x07": "example",
+  "x08": "example",
+  "x09": "example",
+  "d-example": "example"
+ }
 }

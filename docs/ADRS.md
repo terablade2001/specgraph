@@ -1214,3 +1214,15 @@ model byte-identical; a second import gives a second tree; the preview cannot wr
 plain text; each bundled template imports alone into a default model, a minimal model and a model built like the example
 (`sample/build_example.py`), and all of them together, in two orders, give the same configuration; the generated templates match
 their sources.
+
+**Amendment, 2026-12-06 (owner's request and choices): diagrams.** The bundled templates show how their items connect.
+1. Every bundled template gathers its diagrams in one top-level folder `Diagrams`.
+2. Business, Economics and Knowledge get a part `example`, as IBIS has: a worked example that uses every type and link type
+   of the template, and its diagram.
+3. Every glossary section gets a concept map: its terms joined by links of the default type `relates_to`, whose label names
+   the relation. New typed link types (*is a kind of*, *is part of*) were rejected: more schema to import. As `relates_to`
+   draws no arrow, the generator lays a map out in rows so that every link goes from an upper term to a lower one; a map is
+   read from top to bottom. The relations are written in the sources: `> Term | relation | Other term`.
+4. Format: a folder may hold items of several parts. It is imported when its own part is chosen or when anything chosen
+   lies in it, with its parent folders. One folder per part was rejected: two folders where one was asked for. A diagram's
+   boxes stay in the diagram's part. No model format change.

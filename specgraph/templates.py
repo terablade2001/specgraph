@@ -201,18 +201,13 @@ def _parts_problems(t):
     for p in sorted(used - declared):
         if p not in (t.get("partOf") or {}).values():
             out.append("part %r is used but not declared in the header" % p)
-    folders, diagrams = t.get("folders", {}), t.get("diagrams", {})
+    diagrams = t.get("diagrams", {})
 
     def same(coll, lid, what, other_coll, other):
         if isinstance(other, str) and other in t.get(other_coll, {}) and                 part_of(t, coll, lid) != part_of(t, other_coll, other):
             out.append("%s %r is in part %r but its %s %r is in part %r" % (
                 coll[:-1], lid, part_of(t, coll, lid), what, other, part_of(t, other_coll, other)))
-    for lid, f in folders.items():
-        same("folders", lid, "parent", "folders", f.get("parent"))
-    for lid, e in t.get("elements", {}).items():
-        same("elements", lid, "folder", "folders", e.get("folder"))
-    for lid, d in diagrams.items():
-        same("diagrams", lid, "folder", "folders", d.get("folder"))
+    for lid, d in diagrams.items():               # a folder may hold items of several parts (imported on need)
         for eid in d["nodes"] if isinstance(d.get("nodes"), dict) else ():
             same("diagrams", lid, "element", "elements", eid)
         for other in (d.get("inner") or {}) if isinstance(d.get("inner"), dict) else ():
@@ -466,8 +461,13 @@ def build(t, model, parts=None, rules=None, into=None, maps=None):
 
     take = lambda coll: [lid for lid in sorted(t.get(coll) or {}) if part_of(t, coll, lid) in chosen]
     folders = t.get("folders") or {}
-    pending = take("folders")
-    while pending:                                               # parents first; a parent is in the same part
+    need = set(take("folders")) | {t[c][lid].get("folder") for c in ("elements", "diagrams") for lid in take(c)}
+    for lid in list(need):                       # a folder comes in when anything chosen lies in it, with its parents
+        while lid in folders and folders[lid].get("parent") is not None:
+            lid = folders[lid]["parent"]
+            need.add(lid)
+    pending = sorted(lid for lid in need if lid in folders)
+    while pending:                                               # parents first
         ready = [lid for lid in pending if folders[lid].get("parent") is None or folders[lid]["parent"] in new]
         for lid in ready:
             f = folders[lid]

@@ -10,7 +10,7 @@
    "rules": "Coverage rules at level report: every option responds to a question, a decided question is resolved by a decision, an approved option is chosen by one.",
    "example": "A worked example: how to store recorded times, with three options, their arguments, the requirements they rest on and the decision."
   },
-  "howTo": "IBIS was described by Werner Kunz and Horst Rittel in 1970 for problems where people disagree about the answer. Use it when a decision is contested or will be questioned later.\n\n1. Write the question so that several answers are possible (Question, status Open).\n2. Add each option that responds to it (Option, responds to the question).\n3. Add arguments: each supports or objects to one option. Link an argument to the requirement it is based on, so that a change of the requirement shows which arguments to read again.\n4. Decide in an ADR that resolves the question and chooses one option. Set the chosen option to Approved, the others to Rejected, and the question to Decided.\n\nRejected options and their arguments stay in the model: they record why the choice was made. The rules report options that answer no question and decisions that are not written down."
+  "howTo": "IBIS was described by Werner Kunz and Horst Rittel in 1970 for problems where people disagree about the answer. Use it when a decision is contested or will be questioned later.\n\n1. Write the question so that several answers are possible (Question, status Open).\n2. Add each option that responds to it (Option, responds to the question).\n3. Add arguments: each supports or objects to one option. Link an argument to the requirement it is based on, so that a change of the requirement shows which arguments to read again.\n4. Decide in an ADR that resolves the question and chooses one option. Set the chosen option to Approved, the others to Rejected, and the question to Decided.\n\nRejected options and their arguments stay in the model: they record why the choice was made. The rules report options that answer no question and decisions that are not written down. The folder Diagrams holds the diagram of the example."
  },
  "config": {
   "stereotypes": {
@@ -302,6 +302,10 @@
   "ex": {
    "name": "Example: how to store recorded times",
    "parent": null
+  },
+  "f-diagrams": {
+   "name": "Diagrams",
+   "parent": null
   }
  },
  "elements": {
@@ -538,8 +542,8 @@
  },
  "diagrams": {
   "d": {
-   "name": "How to store recorded times",
-   "folder": "ex",
+   "name": "Example: how to store recorded times",
+   "folder": "f-diagrams",
    "nodes": {
     "q": {
      "x": 700,
@@ -638,6 +642,7 @@
  "partOf": {
   "ex": "example",
   "d": "example",
+  "f-diagrams": "example",
   "q": "example",
   "r-order": "example",
   "r-local": "example",

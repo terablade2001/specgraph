@@ -6,12 +6,17 @@ description: Types for modelling why an organisation does something: goals, stak
 part schema: The types Goal, Stakeholder, Capability, Value proposition, Business process, KPI and Business rule, the default type B-REQ, the type Term, their statuses and links.
 part rules: Coverage rules at level report: every business requirement serves a goal, and every KPI measures one.
 part content: A glossary of common business and strategy terms.
+part example: A worked example: answering customer requests, with one element of every type and every link.
 ---
 Start from the goals: what the organisation wants to reach, and how progress is measured (a KPI measures a goal).
 Business requirements (B-REQ) say what is needed to reach a goal and serve it. Stakeholders are linked to what matters
 to them; capabilities say what the organisation must be able to do, business processes how it does it, and business
 rules the statements that constrain it. A value proposition says what a group of customers gains, and capabilities
 enable it.
+
+The folder Diagrams holds the diagram of the worked example, which uses every type and link, and a concept map of each
+glossary section. In a concept map, read each link from the upper term to the lower one: "Customer is a kind of
+Stakeholder". The links are of the type relates to, with the relation as their label.
 
 The rules report business requirements that serve no goal and measures that measure nothing. Glossary terms come in as
 Proposed: adapt the wording to the organisation and approve them.
@@ -30,6 +35,16 @@ Methods are named only where they are widely known; their names belong to their 
 - **Competitive advantage**: Something that lets an organisation serve its customers better or at lower cost than its rivals, and that is hard to copy.
 - **Core competency**: A combination of skills and knowledge central to what an organisation does well.
 - **SWOT analysis**: Listing an organisation's strengths and weaknesses (internal) and its opportunities and threats (external), to inform strategy.
+> Vision | builds on | Mission
+> Strategy | is a chosen way toward | Vision
+> SWOT analysis | informs | Strategy
+> Strategy | aims at | Competitive advantage
+> Core competency | is a source of | Competitive advantage
+> Strategy | sets | Goal
+> Objective | is a step toward | Goal
+> OKR (objectives and key results) | pairs key results with | Objective
+> Initiative | is started to reach | Objective
+> Roadmap | orders and times | Initiative
 
 ## content TERM: Glossary/Customers and value
 - **Stakeholder**: A person, group or organisation that affects or is affected by a decision or a piece of work.
@@ -44,6 +59,17 @@ Methods are named only where they are widely known; their names belong to their 
 - **Customer journey**: The steps a customer goes through when becoming aware of, buying and using a product or service.
 - **Net Promoter Score**: A measure of customer loyalty based on how likely customers say they are to recommend a product or company.
 - **Churn**: The share of customers who stop buying or using a product in a given period.
+> Customer | is a kind of | Stakeholder
+> User | is a kind of | Stakeholder
+> Market segment | groups | Customer
+> Value proposition | is promised to | Market segment
+> Business model | delivers | Value proposition
+> Business Model Canvas | describes | Business model
+> Revenue stream | is part of | Business model
+> Channel | reaches | Customer
+> Customer journey | is the path of | Customer
+> Net Promoter Score | measures the loyalty of | Customer
+> Churn | counts the loss of | Customer
 
 ## content TERM: Glossary/Operations
 - **Capability**: Something an organisation is able to do, described independently of who does it or how.
@@ -57,6 +83,16 @@ Methods are named only where they are widely known; their names belong to their 
 - **Bottleneck**: The part of a system or process with the least capacity, which limits the performance or output of the whole.
 - **Service level agreement (SLA)**: An agreement between a provider and a customer on the level of service to be delivered, such as availability or response time, and what happens if it is not met.
 - **Outsourcing**: Having an outside organisation perform work that could be done inside.
+> Business process | realises | Capability
+> Process owner | is responsible for | Business process
+> Value stream | runs through | Business process
+> Business rule | constrains | Business process
+> Business rule | makes concrete | Policy
+> Lead time | is measured along | Value stream
+> Cycle time | is measured in | Business process
+> Bottleneck | limits | Value stream
+> Service level agreement (SLA) | can set a target for | Lead time
+> Outsourcing | hands to an outside organisation | Business process
 
 ## content TERM: Glossary/Measuring and requirements
 - **KPI (key performance indicator)**: A measure that shows how well an organisation is progressing toward a goal.
@@ -72,3 +108,14 @@ Methods are named only where they are widely known; their names belong to their 
 - **Use case**: A description of how a user interacts with a system to reach a goal.
 - **User story**: A short description of a need from a user's point of view, often in the form "as a role I want something so that some benefit".
 - **Acceptance criterion**: A condition that a result must meet to be accepted by a customer or user.
+> Leading indicator | is a kind of | KPI (key performance indicator)
+> Lagging indicator | is a kind of | KPI (key performance indicator)
+> KPI (key performance indicator) | starts from | Baseline
+> KPI (key performance indicator) | aims at | Target
+> Business case | argues for the work in | Scope
+> Scope | includes | Business requirement
+> Scope | includes | Deliverable
+> Milestone | can mark the hand-over of | Deliverable
+> Use case | details | Business requirement
+> User story | details | Business requirement
+> Acceptance criterion | is a condition of | User story

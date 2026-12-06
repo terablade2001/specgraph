@@ -8,9 +8,10 @@
   "parts": {
    "schema": "The types Claim, Source, Verification, Assumption, Hypothesis and Lesson learned, the default type ADR, the type Term, their statuses and links.",
    "rules": "Coverage rules at level report: every claim comes from a source, and every validated claim has a verification.",
-   "content": "A glossary of common terms of evidence, reasoning and learning."
+   "content": "A glossary of common terms of evidence, reasoning and learning.",
+   "example": "A worked example: should a cache be added, with claims, sources, checks, an assumption and a lesson."
   },
-  "howTo": "Write a claim for each statement the work depends on, and link it to the source it comes from. When someone checks it,\nadd a verification that checks the claim, and set the claim to Validated or Rejected. Assumptions are taken as true\nwithout proof; hypotheses are stated so that a test can show them wrong. Decisions rely on claims and assumptions:\nwhen one of them turns out wrong, the links show which decisions to look at again. Lessons learned record what\nexperience taught, and what they were learned from.\n\nThe Assumption type is the same as in the Economics template, so both can be used together. The rules report claims\nwithout a source and validated claims that nobody checked. Glossary terms come in as Proposed."
+  "howTo": "Write a claim for each statement the work depends on, and link it to the source it comes from. When someone checks it,\nadd a verification that checks the claim, and set the claim to Validated or Rejected. Assumptions are taken as true\nwithout proof; hypotheses are stated so that a test can show them wrong. Decisions rely on claims and assumptions:\nwhen one of them turns out wrong, the links show which decisions to look at again. Lessons learned record what\nexperience taught, and what they were learned from.\n\nThe folder Diagrams holds the diagram of the worked example, which uses every type and link, and a concept map of each\nglossary section. In a concept map, read each link from the upper term to the lower one: \"Deduction is a kind of\nInference\". The links are of the type relates to, with the relation as their label.\n\nThe Assumption type is the same as in the Economics template, so both can be used together. The rules report claims\nwithout a source and validated claims that nobody checked. Glossary terms come in as Proposed."
  },
  "config": {
   "stereotypes": {
@@ -259,6 +260,20 @@
     "sources": null,
     "targets": null,
     "retired": false
+   },
+   "relates_to": {
+    "description": "A loose association for orientation only; not followed for traceability.",
+    "label": "relates to",
+    "lineStyle": "dotted",
+    "color": "#9ca3af",
+    "sourceArrow": "none",
+    "targetArrow": "none",
+    "showLabel": false,
+    "routing": "straight",
+    "traceable": false,
+    "sources": null,
+    "targets": null,
+    "retired": false
    }
   },
   "coverageRules": {
@@ -295,6 +310,10 @@
    "name": "Evidence and sources",
    "parent": "f-glossary"
   },
+  "f-diagrams": {
+   "name": "Diagrams",
+   "parent": null
+  },
   "f-glossary-reasoning": {
    "name": "Reasoning",
    "parent": "f-glossary"
@@ -306,6 +325,10 @@
   "f-glossary-learning-and-organising-knowledge": {
    "name": "Learning and organising knowledge",
    "parent": "f-glossary"
+  },
+  "ex": {
+   "name": "Example: should a cache be added",
+   "parent": null
   }
  },
  "elements": {
@@ -668,9 +691,782 @@
    "status": "proposed",
    "folder": "f-glossary-learning-and-organising-knowledge",
    "fields": {}
+  },
+  "adr": {
+   "stereotype": "ADR",
+   "topic": "Add a cache with a one-hour expiry in front of the database",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "hyp": {
+   "stereotype": "HYPOTHESIS",
+   "topic": "A cache in front of the database halves the median response time",
+   "notes": "Stated so that a measurement can show it wrong.",
+   "status": "validated",
+   "folder": "ex",
+   "fields": {}
+  },
+  "claim": {
+   "stereotype": "CLAIM",
+   "topic": "Most requests read data that changed more than an hour ago",
+   "notes": "",
+   "status": "validated",
+   "folder": "ex",
+   "fields": {}
+  },
+  "stale": {
+   "stereotype": "CLAIM",
+   "topic": "A cache can return old data after the source has changed",
+   "notes": "General knowledge about caches; not checked for this system.",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "loadtest": {
+   "stereotype": "VERIFICATION",
+   "topic": "Load test with and without the cache",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "method": "The same recorded requests replayed on a copy of the system",
+    "result": "confirms"
+   }
+  },
+  "logcount": {
+   "stereotype": "VERIFICATION",
+   "topic": "Count of reads by the age of the data",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "method": "Analysis of the request logs",
+    "result": "confirms"
+   }
+  },
+  "traffic": {
+   "stereotype": "ASSUMPTION",
+   "topic": "The recorded requests resemble real traffic",
+   "notes": "",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "logs": {
+   "stereotype": "SOURCE",
+   "topic": "Request logs of one month",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "reference": "request log export"
+   }
+  },
+  "book": {
+   "stereotype": "SOURCE",
+   "topic": "A textbook chapter on caching",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {
+    "reference": "chapter on caching"
+   }
+  },
+  "lesson": {
+   "stereotype": "LESSON",
+   "topic": "Measure how old the data is before choosing an expiry time",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
   }
  },
- "links": {},
- "diagrams": {},
- "partOf": {}
+ "links": {
+  "m-evidence-and-sources-01": {
+   "type": "relates_to",
+   "source": "term-evidence",
+   "target": "term-claim",
+   "label": "supports or weakens"
+  },
+  "m-evidence-and-sources-02": {
+   "type": "relates_to",
+   "source": "term-fact",
+   "target": "term-claim",
+   "label": "is a confirmed"
+  },
+  "m-evidence-and-sources-03": {
+   "type": "relates_to",
+   "source": "term-opinion",
+   "target": "term-evidence",
+   "label": "is not based on"
+  },
+  "m-evidence-and-sources-04": {
+   "type": "relates_to",
+   "source": "term-evidence",
+   "target": "term-source",
+   "label": "comes from"
+  },
+  "m-evidence-and-sources-05": {
+   "type": "relates_to",
+   "source": "term-primary-source",
+   "target": "term-source",
+   "label": "is a kind of"
+  },
+  "m-evidence-and-sources-06": {
+   "type": "relates_to",
+   "source": "term-secondary-source",
+   "target": "term-source",
+   "label": "is a kind of"
+  },
+  "m-evidence-and-sources-07": {
+   "type": "relates_to",
+   "source": "term-secondary-source",
+   "target": "term-primary-source",
+   "label": "interprets"
+  },
+  "m-evidence-and-sources-08": {
+   "type": "relates_to",
+   "source": "term-citation",
+   "target": "term-source",
+   "label": "identifies"
+  },
+  "m-evidence-and-sources-09": {
+   "type": "relates_to",
+   "source": "term-provenance",
+   "target": "term-evidence",
+   "label": "records the origin of"
+  },
+  "m-evidence-and-sources-10": {
+   "type": "relates_to",
+   "source": "term-peer-review",
+   "target": "term-claim",
+   "label": "examines"
+  },
+  "m-evidence-and-sources-11": {
+   "type": "relates_to",
+   "source": "term-single-source-of-truth",
+   "target": "term-source",
+   "label": "names one authoritative"
+  },
+  "m-reasoning-01": {
+   "type": "relates_to",
+   "source": "term-inference",
+   "target": "term-premise",
+   "label": "starts from"
+  },
+  "m-reasoning-02": {
+   "type": "relates_to",
+   "source": "term-assumption",
+   "target": "term-premise",
+   "label": "can serve as"
+  },
+  "m-reasoning-03": {
+   "type": "relates_to",
+   "source": "term-deduction",
+   "target": "term-inference",
+   "label": "is a kind of"
+  },
+  "m-reasoning-04": {
+   "type": "relates_to",
+   "source": "term-induction",
+   "target": "term-inference",
+   "label": "is a kind of"
+  },
+  "m-reasoning-05": {
+   "type": "relates_to",
+   "source": "term-abduction",
+   "target": "term-inference",
+   "label": "is a kind of"
+  },
+  "m-reasoning-06": {
+   "type": "relates_to",
+   "source": "term-abduction",
+   "target": "term-hypothesis",
+   "label": "proposes"
+  },
+  "m-reasoning-07": {
+   "type": "relates_to",
+   "source": "term-hypothesis",
+   "target": "term-falsifiability",
+   "label": "needs"
+  },
+  "m-reasoning-08": {
+   "type": "relates_to",
+   "source": "term-uncertainty",
+   "target": "term-induction",
+   "label": "remains in"
+  },
+  "m-reasoning-09": {
+   "type": "relates_to",
+   "source": "term-correlation",
+   "target": "term-causation",
+   "label": "does not show"
+  },
+  "m-reasoning-10": {
+   "type": "relates_to",
+   "source": "term-confounding-variable",
+   "target": "term-correlation",
+   "label": "creates a false"
+  },
+  "m-checking-and-bias-01": {
+   "type": "relates_to",
+   "source": "term-verification",
+   "target": "term-validation",
+   "label": "differs from"
+  },
+  "m-checking-and-bias-02": {
+   "type": "relates_to",
+   "source": "term-replication",
+   "target": "term-reproducibility",
+   "label": "goes further than"
+  },
+  "m-checking-and-bias-03": {
+   "type": "relates_to",
+   "source": "term-replication",
+   "target": "term-verification",
+   "label": "strengthens"
+  },
+  "m-checking-and-bias-04": {
+   "type": "relates_to",
+   "source": "term-sampling-bias",
+   "target": "term-sample",
+   "label": "distorts"
+  },
+  "m-checking-and-bias-05": {
+   "type": "relates_to",
+   "source": "term-survivorship-bias",
+   "target": "term-sampling-bias",
+   "label": "is a kind of"
+  },
+  "m-checking-and-bias-06": {
+   "type": "relates_to",
+   "source": "term-confirmation-bias",
+   "target": "term-cognitive-bias",
+   "label": "is a kind of"
+  },
+  "m-checking-and-bias-07": {
+   "type": "relates_to",
+   "source": "term-anchoring",
+   "target": "term-cognitive-bias",
+   "label": "is a kind of"
+  },
+  "m-checking-and-bias-08": {
+   "type": "relates_to",
+   "source": "term-base-rate",
+   "target": "term-cognitive-bias",
+   "label": "is often overlooked through"
+  },
+  "m-checking-and-bias-09": {
+   "type": "relates_to",
+   "source": "term-confirmation-bias",
+   "target": "term-verification",
+   "label": "can skew"
+  },
+  "m-learning-and-organising-knowledge-01": {
+   "type": "relates_to",
+   "source": "term-retrospective",
+   "target": "term-lesson-learned",
+   "label": "produces"
+  },
+  "m-learning-and-organising-knowledge-02": {
+   "type": "relates_to",
+   "source": "term-blameless-review",
+   "target": "term-lesson-learned",
+   "label": "produces"
+  },
+  "m-learning-and-organising-knowledge-03": {
+   "type": "relates_to",
+   "source": "term-blameless-review",
+   "target": "term-root-cause-analysis",
+   "label": "often uses"
+  },
+  "m-learning-and-organising-knowledge-04": {
+   "type": "relates_to",
+   "source": "term-five-whys",
+   "target": "term-root-cause-analysis",
+   "label": "is a technique of"
+  },
+  "m-learning-and-organising-knowledge-05": {
+   "type": "relates_to",
+   "source": "term-lesson-learned",
+   "target": "term-explicit-knowledge",
+   "label": "is recorded as"
+  },
+  "m-learning-and-organising-knowledge-06": {
+   "type": "relates_to",
+   "source": "term-tacit-knowledge",
+   "target": "term-explicit-knowledge",
+   "label": "is written down as"
+  },
+  "m-learning-and-organising-knowledge-07": {
+   "type": "relates_to",
+   "source": "term-knowledge-base",
+   "target": "term-explicit-knowledge",
+   "label": "holds"
+  },
+  "m-learning-and-organising-knowledge-08": {
+   "type": "relates_to",
+   "source": "term-taxonomy",
+   "target": "term-knowledge-base",
+   "label": "organises"
+  },
+  "m-learning-and-organising-knowledge-09": {
+   "type": "relates_to",
+   "source": "term-ontology",
+   "target": "term-taxonomy",
+   "label": "adds relationships to"
+  },
+  "m-learning-and-organising-knowledge-10": {
+   "type": "relates_to",
+   "source": "term-glossary",
+   "target": "term-knowledge-base",
+   "label": "can be part of"
+  },
+  "x01": {
+   "type": "relies_on",
+   "source": "adr",
+   "target": "hyp",
+   "label": ""
+  },
+  "x02": {
+   "type": "relies_on",
+   "source": "adr",
+   "target": "claim",
+   "label": ""
+  },
+  "x03": {
+   "type": "checks",
+   "source": "loadtest",
+   "target": "hyp",
+   "label": ""
+  },
+  "x04": {
+   "type": "checks",
+   "source": "logcount",
+   "target": "claim",
+   "label": ""
+  },
+  "x05": {
+   "type": "relies_on",
+   "source": "loadtest",
+   "target": "traffic",
+   "label": ""
+  },
+  "x06": {
+   "type": "comes_from",
+   "source": "claim",
+   "target": "logs",
+   "label": ""
+  },
+  "x07": {
+   "type": "comes_from",
+   "source": "stale",
+   "target": "book",
+   "label": ""
+  },
+  "x08": {
+   "type": "learned_from",
+   "source": "lesson",
+   "target": "logcount",
+   "label": ""
+  },
+  "x09": {
+   "type": "relies_on",
+   "source": "adr",
+   "target": "stale",
+   "label": ""
+  }
+ },
+ "diagrams": {
+  "d-evidence-and-sources": {
+   "name": "Concept map: Evidence and sources",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-opinion": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-provenance": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-secondary-source": {
+     "x": 860,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-fact": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-peer-review": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-evidence": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-citation": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-single-source-of-truth": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-primary-source": {
+     "x": 1220,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-claim": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-source": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-reasoning": {
+   "name": "Concept map: Reasoning",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-abduction": {
+     "x": 140,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-uncertainty": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-deduction": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-induction": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-hypothesis": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-inference": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-assumption": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-falsifiability": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-premise": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-confounding-variable": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-correlation": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-causation": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-checking-and-bias": {
+   "name": "Concept map: Checking and bias",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-replication": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-confirmation-bias": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-anchoring": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-base-rate": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-reproducibility": {
+     "x": 140,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-verification": {
+     "x": 380,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-cognitive-bias": {
+     "x": 620,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-validation": {
+     "x": 380,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-survivorship-bias": {
+     "x": 980,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-sampling-bias": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-sample": {
+     "x": 980,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-learning-and-organising-knowledge": {
+   "name": "Concept map: Learning and organising knowledge",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-retrospective": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-blameless-review": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-five-whys": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-ontology": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-lesson-learned": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-root-cause-analysis": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-glossary": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-taxonomy": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-tacit-knowledge": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-knowledge-base": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-explicit-knowledge": {
+     "x": 380,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-example": {
+   "name": "Example: should a cache be added",
+   "folder": "f-diagrams",
+   "nodes": {
+    "adr": {
+     "x": 140,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "lesson": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "hyp": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "claim": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "stale": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "loadtest": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "logcount": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "traffic": {
+     "x": 20,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "logs": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "book": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  }
+ },
+ "partOf": {
+  "ex": "example",
+  "adr": "example",
+  "hyp": "example",
+  "claim": "example",
+  "stale": "example",
+  "loadtest": "example",
+  "logcount": "example",
+  "traffic": "example",
+  "logs": "example",
+  "book": "example",
+  "lesson": "example",
+  "x01": "example",
+  "x02": "example",
+  "x03": "example",
+  "x04": "example",
+  "x05": "example",
+  "x06": "example",
+  "x07": "example",
+  "x08": "example",
+  "x09": "example",
+  "d-example": "example"
+ }
 }

@@ -97,14 +97,16 @@ python sg.py template preview ibis
 
 | Template | The case it shows | Preview |
 |---|---|---|
-| `ibis` | **IBIS**: a contested decision argued in the open. A question, the options that respond to it, arguments for and against each, the requirements they rest on, and the ADR that decides. Example: *how to store recorded times* (local time, UTC, or local time with its offset), with a diagram | `python sg.py template preview ibis` |
-| `sdk` | **SDK terminology**: about 145 general terms of SDKs and runtimes on microcontrollers, microprocessors and PCs with accelerators, in twelve sections (API layering, memory, dataflow graphs, concurrency, hardware, versions, errors, performance, testing …), and twelve open design questions | `python sg.py template preview sdk` |
-| `business` | **Business**: goals, stakeholders, capabilities, value propositions, processes, KPIs and business rules, traced to business requirements; a glossary of strategy and business terms | `python sg.py template preview business` |
-| `economics` | **Economics**: costs, benefits, budgets, resources and assumptions on options and decisions; a glossary of cost, value-over-time and estimation terms | `python sg.py template preview economics` |
-| `knowledge` | **Knowledge**: claims, the sources they come from, verifications, hypotheses and lessons learned, and the decisions that rely on them; a glossary of evidence and reasoning terms | `python sg.py template preview knowledge` |
+| `ibis` | **IBIS**: a contested decision argued in the open. A question, the options that respond to it, arguments for and against each, the requirements they rest on, and the ADR that decides. Example: *how to store recorded times* (local time, UTC, or local time with its offset) | `python sg.py template preview ibis` |
+| `sdk` | **SDK terminology**: about 145 general terms of SDKs and runtimes on microcontrollers, microprocessors and PCs with accelerators, in twelve sections (API layering, memory, dataflow graphs, concurrency, hardware, versions, errors, performance, testing …), each with a concept map, and twelve open design questions | `python sg.py template preview sdk` |
+| `business` | **Business**: goals, stakeholders, capabilities, value propositions, processes, KPIs and business rules, traced to business requirements. Example: *answering customer requests*; a glossary of strategy and business terms | `python sg.py template preview business` |
+| `economics` | **Economics**: costs, benefits, budgets, resources and assumptions on options and decisions. Example: *buy or build a tool for a manual task*; a glossary of cost, value-over-time and estimation terms | `python sg.py template preview economics` |
+| `knowledge` | **Knowledge**: claims, the sources they come from, verifications, hypotheses and lessons learned, and the decisions that rely on them. Example: *should a cache be added*; a glossary of evidence and reasoning terms | `python sg.py template preview knowledge` |
 
-The viewer opens with the template's own folder. In IBIS, double-click the diagram *How to store recorded times*; in the
-others, open the folders of the glossary. Ctrl+C in the terminal stops the viewer and deletes its temporary copy.
+Start with the folder **Diagrams** of each template: double-click a diagram to open it. *Example: …* shows a worked
+example that uses every type and link of the template. *Concept map: …* shows how the terms of one glossary section relate;
+read each link from the upper term to the lower one ("Mutex *prevents* Race condition"). Ctrl+C in the terminal stops the
+viewer and deletes its temporary copy.
 
 To read a template as text, or to add it to your model as one signed change that you can revert like any commit:
 

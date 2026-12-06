@@ -238,12 +238,13 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 |---|---|
 | TPL-01 | A template file is read and checked in full before anything uses it; a wrong template is refused with every problem listed, and a value of a wrong type, or input nested too deeply, gives a problem, never a crash. |
 | TPL-02 | `template list` shows the bundled templates; `template show` gives a template's header, parts, rules and how its configuration meets the model; a bundled id wins over a file of that name. |
-| TPL-03 | `template import` adds the chosen parts as one signed change of existing operations, stamped `template.import <id>`, with `--parts`, `--into` and `--dry-run`; every item gets a new id; items whose type or ends are not imported are left out and reported. |
+| TPL-03 | `template import` adds the chosen parts as one signed change of existing operations, stamped `template.import <id>`, with `--parts`, `--into` and `--dry-run`; every item gets a new id; items whose type or ends are not imported are left out and reported; a folder comes in when anything chosen lies in it. |
 | TPL-04 | An import reuses a configuration key the model has, never overwrites it, and reports how it differs; `--map KEY=OTHER` imports a key under another one. |
 | TPL-05 | A template's rules are imported only when named with `--rules`, at level report; `show` and `--dry-run` give the violations each would report. |
 | TPL-06 | `template preview` opens the whole template in the read-only viewer, as a temporary unsigned model outside the repository that never reaches the user's model. |
 | TPL-07 | The bundled templates are built by `templates/build_templates.py` and stored; each imports alone into a default, a minimal and an example model; shared definitions and shared terms are identical. |
 | TPL-08..12 | The bundled templates IBIS (with a worked example), SDK terminology (with open design questions), Business, Economics and Knowledge. |
+| TPL-13 | Every bundled template gathers its diagrams in a folder `Diagrams`: a worked example with every type and link type and its diagram, and a concept map of each glossary section, read from top to bottom. |
 
 ## IDs with no recorded meaning
 

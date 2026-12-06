@@ -50,7 +50,8 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 
 - `templates.py` (new): reads a template file (JSON, standard library), checks all of it before use, and builds the import as a
   batch of existing operations, a simulation of it, and the model of a preview. Paths come only from the command line or the fixed
-  `templates/` folder; a template id is limited to `[a-z][a-z0-9-]`, so the preview file name stays in its folder.
+  `templates/` folder; a template id is limited to `[a-z][a-z0-9-]`, so the preview file name stays in its folder. A folder of a
+  template comes in when anything chosen lies in it; that set is built from the template's own local ids only.
 - `cli.py`: `template list | show | preview | import`. `preview` writes the copy into a folder made by `tempfile.mkdtemp` and removes
   it in a `finally` when the viewer stops; it opens the existing server with `read_only` set. `import` calls `Store.apply` with the
   stamp operation `template.import <id>`. Every JSON reader refuses data nested too deeply (point 39).
@@ -59,7 +60,8 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 - `ops.py`: `config.put` creates an entry under a given key with `new: true`, checked against the key pattern.
 - `validate.py`: values of the wrong type are reported instead of raising errors (point 41).
 - `web/app.js`: one more state key and the text of the preview banner, built with `h()`.
-- `templates/`: five template files, their sources and the generator, which runs only when called by hand or by a test.
+- `templates/`: five template files, their sources and the generator, which runs only when called by hand or by a test. The
+  generator also lays out the diagrams; it reads only its sources in `templates/src/`.
 
 ## What changed in 0.9.0 (since 0.8.0)
 
@@ -153,7 +155,7 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
    `show` and `import`; the preview viewer refusing every change and showing no stamp warning, and its folder removed on Ctrl+C. The
    first trials found points 39 to 41; after the fixes every case is refused or reported, never a crash.
 3. **Content.** The texts of the templates were read in full; what was checked is in `templates/CONTENT-REVIEW.md`.
-4. **Tests.** All 506 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). 90 were added for
+4. **Tests.** All 522 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). 106 were added for
    0.10.0, in `test_templates.py`, five of them by this review (`test_sec_*`); each was seen failing before its fix.
 
 ## How 0.9.0 was checked
@@ -509,13 +511,13 @@ them against `git ls-files -s`. The template files and their sources are covered
 | `specgraph/server.py` | `9b8012ca99781e5217876eaf3291d2c4da70f0a2` |
 | `specgraph/stamp.py` | `42c0a2897f9632c245efabe7d0479c5ddd685407` |
 | `specgraph/store.py` | `7872bbd87f9a57ed375bd25b5aaf8a38b02ef9df` |
-| `specgraph/templates.py` | `099d35b9c6d8f639a0226aa16ea7f16f17224d55` |
+| `specgraph/templates.py` | `b2dd1cf98ac44085a21bc80d16cb5ee3e48a64ef` |
 | `specgraph/validate.py` | `42e953516d24336676b8bda7d673df2d579e2a4f` |
 | `specgraph/web/app.js` | `5a40343de4757d82a334235420b06526c32e0fe1` |
 | `specgraph/web/favicon.svg` | `8b45d7c799fdde7aa783ce28d9f6c37596926cad` |
 | `specgraph/web/index.html` | `476c8da013a01f9df740ebdfa42dfae584a90969` |
 | `specgraph/web/style.css` | `76fcb0f49c983c1591bbd24e9bef10085c0f6770` |
-| `templates/build_templates.py` | `afdb03c2688cb75645cca018da554e90e2f3addd` |
+| `templates/build_templates.py` | `a42e7e16ceb40881e8db618b1dde6f576763908f` |
 | `tests/conftest.py` | `1555d157ab8f95c6db45a844b8ebc2f2fc7b80d7` |
 | `tests/test_ai.py` | `f3ab22613059d7aeee5df218dd30d36a2107eddb` |
 | `tests/test_ai_view.py` | `a9b89f2205521396eee3fb5eaea7ac5f43ec335d` |
@@ -531,7 +533,7 @@ them against `git ls-files -s`. The template files and their sources are covered
 | `tests/test_refs.py` | `56d7d7d1c5e613ccb18fad12a5dda32b279bd065` |
 | `tests/test_sql.py` | `7a9587b6d4c7caa66474d82fbb22b8dc52ae1855` |
 | `tests/test_synthetic.py` | `8ba6b7917c8d61b022d377998c5cc3a169622457` |
-| `tests/test_templates.py` | `b60113173ba332f075b2b9525251b8b6e2443883` |
+| `tests/test_templates.py` | `400f0b8e821cbd26ec996aac1c447949348d65da` |
 | `tests/test_ui.py` | `ad895b4da756a3a548044ce2a8bd074ad85e9d4b` |
 | `tests/test_ui_views.py` | `dccbf5b20ab668f2c6d23c7d989f78e89c2499a4` |
 | `tests/test_verification.py` | `6df8f52b6698151bd7d9e76470ea404fdfcbcd2e` |
