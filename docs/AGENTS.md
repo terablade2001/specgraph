@@ -162,9 +162,9 @@ the root of the code repository, on the user's branch; never switch it.
 4. **The script** `scripts/check-specs.sh`, so every later check is one command: the one in `docs/GUIDE.md`, *Example: a
    monorepo, from scratch*, step 8, with `SG`, the branch and the worktree filled in. Committed or kept local, as in step 3.
    Then offer the user one line for their repository's agent instructions (`CLAUDE.md`, `AGENTS.md`): *"To check specification
-   references, run `sh scripts/check-specs.sh` and report its output; read nothing else for it."* An agent's permission
-   settings may stop a script it has not seen: tell the user they can allow that one command there (and only that one), so
-   it runs without a prompt.
+   references, run `sh scripts/check-specs.sh` and report its output; read nothing else for it. If you may not run it, say why
+   and give me the command to run myself."* An agent's permission settings may stop a script it has not seen: tell the user
+   they can allow that one command there (and only that one), so it runs without a prompt.
 
 **The check, every time.** When `scripts/check-specs.sh` exists, run it, ask nothing and read nothing else: no docs, no listing,
 no git status. Without the script, the same three steps by hand:
@@ -176,7 +176,10 @@ python "$SG" refs --check
 ```
 
 Exit 0: no findings; say so in one line. Exit 1: report the finding lines as printed and the closing line (the model's commit).
-Exit 2: a usage or settings problem; report it. Never edit the code, the model or the settings to make the check pass, and do not
+Exit 2: a usage or settings problem; report it. If you may not run the script or the commands (a permission setting refuses
+them, or anything else), do not work around it with other commands: tell the user why, in one line, and give them the command
+to run themselves from the repository's root, `sh scripts/check-specs.sh` (or the three commands above when there is no
+script). Never edit the code, the model or the settings to make the check pass, and do not
 raise the caps; for more, use `refs <label>` or `sql` on `code_refs`. `refs --check --staged` is for commit hooks only: it sees
 no code rules.
 

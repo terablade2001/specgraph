@@ -453,7 +453,7 @@ shop/                                   code repository, branch dev
    a marker in tests). Level `report` lists the gaps; level `gate` (an administrator sets it) makes `refs --check` fail on them.
 
 8. **Every day and in CI**, the full check, the only one that sees code rules. Save it once as a script, for example
-   `scripts/check-specs.sh`, and run that: by hand, in CI, or by an agent you already work with, which then spends a few hundred
+   `scripts/check-specs.sh`, and run that: by hand, in CI, or by an agent you already work with, which then spends about 1,000
    tokens on it instead of working out the steps. Commit it for the team, or keep it local with
    `echo scripts/check-specs.sh >> .git/info/exclude`.
 
@@ -471,7 +471,7 @@ shop/                                   code repository, branch dev
 
    Run it with `sh scripts/check-specs.sh`. Extra arguments go to `refs --check`, such as `--limit 0`. To let an agent you
    work with run it without a prompt, allow that one command in the agent's permission settings; a check then costs it about
-   2,000 tokens.
+   1,000 tokens. An agent that may not run it says why and gives you the command to run yourself (`docs/AGENTS.md`).
 
 | Where | What it checks |
 |---|---|
