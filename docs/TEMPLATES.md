@@ -6,7 +6,7 @@ template is untrusted input: a file that does not pass the check is refused with
 in part.
 
 The templates shipped with the tool are in `templates/` (`<id>.template.json`). A template can also be any file given
-by its path.
+by its path. A bundled id wins over a file of the same name in the current folder; give such a file by its path (`./ibis`).
 
 ## Commands
 

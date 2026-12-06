@@ -709,3 +709,48 @@ def test_tpl10_to_12_pattern_types_rules_and_glossary(tid, types, rules):
     m = T.preview_model(t)
     for key, r in m["config"]["coverageRules"].items():                    # each rule is about a type of the template
         assert r["stereotype"] in types and r["level"] == "report", key
+
+
+def test_sec_input_nested_too_deeply_is_refused_not_crashed(tmp_path, capsys):
+    # specgraph: REQ-TPL-01
+    # json.loads raises RecursionError, not ValueError, on deep nesting: a template, a model and operations (point 39)
+    deep = "[" * 200000 + "]" * 200000
+    assert main(["template", "show", put(tmp_path / "deep.template.json", deep)]) == 2
+    assert main(["--file", put(tmp_path / "deep.json", deep), "validate"]) == 2
+    assert main(["--file", put(tmp_path / "deep.json", deep), "apply", "[" * 5000 + "]" * 5000]) == 2
+    t, cur = demo(), {}
+    t["elements"]["q1"]["fields"]["owner"] = cur
+    for _ in range(950):                                      # read, then too deep for what follows
+        cur["a"] = {}
+        cur = cur["a"]
+    assert main(["template", "show", put(tmp_path / "mid.template.json", t)]) == 2
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and "nested too deeply" in err and "not valid JSON" in err
+
+
+def test_sec_a_bundled_id_is_not_replaced_by_a_file_of_that_name(tmp_path, monkeypatch, capsys):
+    # specgraph: REQ-TPL-02
+    t = demo()
+    t["template"]["id"] = "ibis"
+    put(tmp_path / "ibis", t)                                 # planted in the folder the command runs in
+    monkeypatch.chdir(tmp_path)
+    capsys.readouterr()
+    assert main(["template", "show", "ibis"]) in (0, None)
+    assert json.loads(capsys.readouterr().out)["template"]["name"] == T.load("ibis")["template"]["name"] != "Demo"
+    assert main(["template", "show", "./ibis"]) in (0, None)          # the file, named by its path
+    assert json.loads(capsys.readouterr().out)["template"]["name"] == "Demo"
+
+
+def test_sec_a_model_with_wrong_types_is_validated_not_crashed(tmp_path, capsys):
+    # specgraph: REQ-TPL-01
+    # The fix of the template check is in validation, so a hand-made model seen with serve --read-only gains it too (point 41)
+    from specgraph import model as M
+    m = T.as_model(demo())
+    for path, bad in ((("elements", "q1", "stereotype"), ["QUESTION"]), (("links", "l1", "type"), {"a": 1}),
+                      (("folders", "f-sub", "parent"), ["f-terms"]), (("diagrams", "d1", "folder"), [])):
+        broken = copy.deepcopy(m)
+        broken[path[0]][path[1]][path[2]] = bad
+        assert [p for p in V.validate(broken) if p["level"] == "error"]
+        assert main(["--file", put(tmp_path / "m.json", M.dumps(broken) if hasattr(M, "dumps") else broken),
+                     "validate"]) in (0, 1, 2)
+    assert "Traceback" not in capsys.readouterr().err

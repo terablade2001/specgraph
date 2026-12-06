@@ -71,7 +71,7 @@ def load_settings(code_dir):
     try:
         with open(path, "r", encoding="utf-8-sig") as fh:
             data = json.loads(fh.read())
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise RefsError("cannot read %s: %s" % (path, exc))
     return settings_from(data, code_dir, path)
 

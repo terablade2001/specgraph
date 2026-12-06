@@ -126,6 +126,11 @@ python sg.py serve           # editor; prints a link with a one-time token
 python sg.py whoami          # which user the local SSH key maps to
 ```
 
+Templates (ADR-048): `template list`, `template show <id|path>`, `template preview <id|path>` (read-only viewer of a temporary
+copy), `template import <id|path> [--parts …] [--rules …] [--into …] [--map KEY=OTHER] [--dry-run]` (one signed change).
+The bundled templates are in `templates/`, built by `templates/build_templates.py` from `templates/src/*.md`: never edit a
+`.template.json` by hand; change the script or a source, run it, and update `templates/CONTENT-REVIEW.md` before a release.
+
 `serve` options: `--read-only` (view any model without an SSH key; the server refuses changes, ADR-042), `--port N` (default 8765), `--no-browser`, `--undo N` (undo steps, default 20). Open exactly the printed link;
 without its token the page is refused.
 
@@ -231,13 +236,16 @@ specgraph/
   index.py            the derived SQLite index (ADR-032): built from the file, never a source of truth;
                       the read-only query of `sql` (authorizer, time limit, caps)
   refs.py             references from code and tests (ADR-046): marker, scan, staged files, code_refs
+  templates.py        domain templates (ADR-048): the format and its check, show, the import batch, the preview model
   hooks.py            installs git hooks and merge driver
   cli.py, server.py   command line; local HTTP API
   web/                index.html, style.css, app.js (plain JS, SVG diagrams)
 tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
-                      test_index, test_sql, test_ai, test_ai_view, test_models, test_inner, test_synthetic, test_verification, test_refs, test_gates, test_ui and test_ui_views
+                      test_index, test_sql, test_ai, test_ai_view, test_models, test_inner, test_synthetic, test_verification, test_refs, test_gates, test_templates, test_ui and test_ui_views
                       (browser, optional)
-docs/                 GUIDE.md, FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
+templates/            bundled templates (*.template.json, generated), src/*.md, build_templates.py, README.md,
+                      CONTENT-REVIEW.md (lists a hash per template file: it goes stale when a template changes)
+docs/                 GUIDE.md, FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md, TEMPLATES.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)
 sample/                build_example.py (stored example), build_sample.py (demo for the browser tests),
                       build_synthetic.py (large seeded model for the evaluations)

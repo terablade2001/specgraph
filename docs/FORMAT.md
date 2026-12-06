@@ -22,6 +22,9 @@ line (plus the stamp block).
 }
 ```
 
+Templates (ADR-048) have their own format, `specgraph-template`, described in `docs/TEMPLATES.md`; importing one writes
+an ordinary change to the model and needs no new field.
+
 ## Identity of things
 
 - Every folder, element, link and diagram is stored under its **id**, a random UUID

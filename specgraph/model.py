@@ -50,7 +50,7 @@ def empty_model(minimal=False):
 def parse(text):
     try:
         model = json.loads(text)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise ModelError("model file is not valid JSON (%s). If it contains git "
                          "conflict markers, run the 'resolve' command." % exc)
     if not isinstance(model, dict) or model.get("format") != FORMAT:

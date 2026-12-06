@@ -48,11 +48,14 @@ def bundled_ids():
 
 
 def find(ref):
-    """The path of a template: a file path, or the id of a bundled template."""
-    if os.path.isfile(ref):
-        return ref, False
+    """The path of a template: the id of a bundled template, or a file path.
+
+    A bundled id wins over a file of the same name in the current folder, so that a repository cannot put its own file
+    in place of a bundled template (point 40); such a file is named by its path, ./ibis."""
     if ID.match(ref) and os.path.isfile(os.path.join(BUNDLED_DIR, ref + SUFFIX)):
         return os.path.join(BUNDLED_DIR, ref + SUFFIX), True
+    if os.path.isfile(ref):
+        return ref, False
     ids = bundled_ids()
     raise TemplateError("no template %r: give the path of a template file%s" % (
         ref, ", or one of: " + ", ".join(ids) if ids else ""))
@@ -75,7 +78,7 @@ def read(path):
         raise TemplateError("cannot read %s: %s" % (path, exc))
     try:
         data = json.loads(text)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise TemplateError("%s is not valid JSON: %s" % (path, exc))
     if not isinstance(data, dict):
         raise TemplateError("%s: a template must be an object" % path)

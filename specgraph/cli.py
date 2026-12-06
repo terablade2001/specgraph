@@ -76,7 +76,7 @@ def cmd_apply(store, a):
     text = a.ops if a.ops else _piped()
     try:
         ops = json.loads(text)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise StoreError("operations are not valid JSON: %s" % exc)
     if isinstance(ops, dict):
         ops = [ops]
@@ -378,7 +378,7 @@ def cmd_ai_apply(store, a):
         text = a.ops if a.ops else _piped()
     try:
         ops = json.loads(text)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise StoreError("operations are not valid JSON: %s" % exc)
     if isinstance(ops, dict):
         ops = [ops]
@@ -750,4 +750,7 @@ def main(argv=None):
     except (StoreError, M.ModelError, gitio.GitError, S.IdentityError, T.TemplateError) as exc:
         hint = _other_models(store.path) if store and str(exc).startswith("cannot read") else ""
         print("%s: %s%s" % (TOOL_NAME, _plain(exc), hint), file=sys.stderr)
+        return 2
+    except RecursionError:                    # data nested deeper than Python can follow (point 39)
+        print("%s: the input is nested too deeply to be read" % TOOL_NAME, file=sys.stderr)
         return 2
