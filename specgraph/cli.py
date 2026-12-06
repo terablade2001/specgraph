@@ -7,7 +7,7 @@ import sys
 
 from . import TOOL_NAME, VERSION, DEFAULT_UNDO
 from . import audit as A, gitio, history as H, hooks, merge as MG, model as M
-from . import ops as O, query as Q, stamp as S, validate as V
+from . import ops as O, query as Q, stamp as S, templates as T, validate as V
 from .store import Store, StoreError
 
 
@@ -235,6 +235,23 @@ def _refs_place(a):
     else:
         model = Store().path
     return model, code_dir, settings
+
+
+def cmd_template_list(store, a):
+    _out(T.bundled())
+
+
+def cmd_template_show(store, a):
+    """Header, parts, rules and how each configuration entry meets the current model (ADR-048); reads only."""
+    t = T.load(a.ref)
+    try:
+        model = store.load()
+    except StoreError:
+        model = None
+    out = T.show(t, model)
+    if model is None:
+        out["note"] = "no model at %s: only the template is shown" % store.path
+    _out(out)
 
 
 def cmd_refs(store, a):
@@ -585,6 +602,12 @@ def build_parser():
                     help="lines shown (default: SPECGRAPH_SQL_LIMIT or 50; 0 = all)")
     sp.add_argument("--width", type=int, metavar="N",
                     help="characters shown of a line (default: SPECGRAPH_SQL_WIDTH or 200; 0 = whole)")
+    sp = sub.add_parser("template", help="domain templates (ADR-048): list them, show one")
+    tsub = sp.add_subparsers(dest="templatecmd", required=True)
+    tsub.add_parser("list", help="the templates that come with the tool").set_defaults(fn=cmd_template_list)
+    tp = tsub.add_parser("show", help="a template's header, parts and rules, and how its configuration meets the model")
+    tp.set_defaults(fn=cmd_template_show)
+    tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
     sp = sub.add_parser("ai", help="AI labels (ADR-034): apply operations, status, list operations")
     aisub = sp.add_subparsers(dest="aicmd", required=True)
     ap = aisub.add_parser("apply", help="apply AI operations (JSON list) - the write path of the AI file")
@@ -667,7 +690,7 @@ def main(argv=None):
     try:
         store = Store(a.file)
         return a.fn(store, a) or 0
-    except (StoreError, M.ModelError, gitio.GitError, S.IdentityError) as exc:
+    except (StoreError, M.ModelError, gitio.GitError, S.IdentityError, T.TemplateError) as exc:
         hint = _other_models(store.path) if store and str(exc).startswith("cannot read") else ""
         print("%s: %s%s" % (TOOL_NAME, _plain(exc), hint), file=sys.stderr)
         return 2

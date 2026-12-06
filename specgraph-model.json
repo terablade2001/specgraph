@@ -6210,6 +6210,21 @@
    "stereotype": "ADR",
    "topic": "Viewing without a key, a save light, shortcuts, and search results in groups"
   },
+  "28c0b992-854d-463b-b348-a01b2f374377": {
+   "fields": {
+    "path": "specgraph/templates.py"
+   },
+   "folder": "1889e33d-2ea9-4447-87de-bc30cad55612",
+   "label": "NS-TEMPLATES",
+   "modified": {
+    "at": "2026-12-06T15:51:01Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "NAMESPACE",
+   "topic": "Reads and checks template files and reports what they hold"
+  },
   "2cb033f4-c767-450b-b80c-5042a91d1d80": {
    "fields": {
     "verification": "Test"
@@ -6862,6 +6877,21 @@
    "status": "implemented",
    "stereotype": "ADR",
    "topic": "Link routing"
+  },
+  "4b6fb72a-69e1-403a-847d-857a61db186b": {
+   "fields": {
+    "path": "docs/TEMPLATES.md"
+   },
+   "folder": "3bbd0504-88ea-4eb7-a446-187c981fcf3b",
+   "label": "DOC-TEMPLATES",
+   "modified": {
+    "at": "2026-12-06T15:51:01Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "DOC",
+   "topic": "Template format and commands"
   },
   "4b9b7cea-1247-4fd3-a48b-d2fa93455da8": {
    "fields": {},
@@ -7531,6 +7561,19 @@
    "stereotype": "ADR",
    "topic": "The pre-push hook checks only the commits being pushed"
   },
+  "730bb4b1-71c4-49a7-a504-33dc1ae63796": {
+   "fields": {},
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "FEAT-TPL",
+   "modified": {
+    "at": "2026-12-06T15:51:01Z",
+    "by": "terablade2001"
+   },
+   "notes": "A template holds types, statuses, link types, coverage rules, folders, and optionally a worked example and a glossary, under local ids. It is checked in full before use; the bundled ones are learning examples of general knowledge (ADR-048).",
+   "status": "approved",
+   "stereotype": "FEAT",
+   "topic": "Domain templates: a way of working packaged in a file, shown before use and imported as one signed change"
+  },
   "7319d844-12f8-4b61-8415-f882e9dc890a": {
    "fields": {
     "verification": "Test"
@@ -7961,6 +8004,21 @@
    "status": "implemented",
    "stereotype": "NAMESPACE",
    "topic": "Element history in words, from git"
+  },
+  "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6": {
+   "fields": {
+    "path": "tests/test_templates.py"
+   },
+   "folder": "d68cf326-3826-45b1-b375-b20906a44d10",
+   "label": "TEST-TEMPLATES",
+   "modified": {
+    "at": "2026-12-06T15:51:01Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "TEST-INT",
+   "topic": "Templates: the format and its check, wrong and hostile templates, list and show"
   },
   "8c6f32c2-1b6f-40e1-900a-df7b161493f3": {
    "fields": {},
@@ -8508,6 +8566,21 @@
    "stereotype": "REQ",
    "topic": "The audit checks the whole history or a range of commits"
   },
+  "a6b5a595-2a07-4c3e-822e-b602f1751a83": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-01",
+   "modified": {
+    "at": "2026-12-06T15:51:01Z",
+    "by": "terablade2001"
+   },
+   "notes": "Format specgraph-template (docs/TEMPLATES.md): header, parts, configuration, items under local ids, partOf. The check covers the structure, the local ids, the keys the import sets, the parts, rules covered by a link at level report only, and every validation error of the template read as a model. A template is untrusted input: a value of a wrong type anywhere gives a problem, never a crash; at most 30 problems are listed; exit code 2.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A template file is read and checked in full before anything uses it; a wrong template is refused with every problem listed"
+  },
   "a6eda759-3978-446f-a6a2-bd540ffe9cf2": {
    "fields": {
     "path": "specgraph/refs.py"
@@ -8654,6 +8727,22 @@
    "status": "implemented",
    "stereotype": "TEST-INT",
    "topic": "Read-only SQL with capped output"
+  },
+  "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055": {
+   "fields": {
+    "approval": "owner, 2026-12-06",
+    "stakes": "High"
+   },
+   "folder": "0c0c82c1-9cc2-4b50-87f5-e9d58e058f31",
+   "label": "ADR-048",
+   "modified": {
+    "at": "2026-12-06T15:51:01Z",
+    "by": "terablade2001"
+   },
+   "notes": "Context. Owner's request (2026-12-06). Every team starts by inventing its own types, statuses and links, and the tool offers\nonly two starts: the software default and `init --minimal` (ADR-045). Presets chosen at `init` were rejected (ADR-045, option b):\nthey change what everyone gets and fit only a new model. What is missing is a set of worked examples that show how to model a\nmethod or a field with specgraph, and that people can import to learn the tool and to learn or check general knowledge with it:\ntypes, statuses, link types and rules for a method (IBIS), glossaries of common fields, and an example of their use. The tool\nmust stay free of domain logic, and nothing may enter a model without a person choosing it.\nOptions.\nWhere domain knowledge lives: (a) in the tool's defaults; (b) in template files the tool reads like any other input. (a) is the\ndomain logic the tool avoids; (b).\nHow an import is written: (c) a new signed operation `template.import`; (d) the template turned into one batch of the existing\noperations (`config.put`, `folder.create`, `element.create`, `link.create`, `diagram.place`, with `\"$N\"` for new ids), sent through\n`Store.apply`. (c) duplicates validation, locks and remapping that the operations already do; with (d) the import is one stamp,\nall or nothing, checked like any change by the hooks and `audit`, shown by `history`, and `--dry-run` simply prints the batch.\nWhere the provenance is kept: (e) a new folder field `origin`; (f) the stamp's operation name and the name of the imported folder.\n(e) is a format change: one release after format 4, every user would have to upgrade again. (f) keeps format 4.\nA configuration key that exists already: (g) a choice per clash, with namespaced copies; (h) reuse the existing entry, never\noverwrite it, and report every difference; `--map KEY=OTHER` imports the template's entry under another key or onto another\nexisting one. (g) needs a dialog for every clash; with (h) the default is safe and the person still decides.\nPreview: (i) a viewer of its own; (j) a temporary, unsigned model built from the template, opened with `serve --read-only`\n(ADR-042), which refuses every change. (j).\nEditor: (k) a template menu and an import wizard; (l) none in this task, the command line only. The wizard would be the largest\nand riskiest part, and the command line covers people and agents. (l); a wizard can follow later.\nDecision. (b), (d), (f), (h), (j), (l).\n1. Template files. `templates/<id>.template.json`, format `specgraph-template`, described in `docs/TEMPLATES.md`. The same\n   collections as a model (`config`, `folders`, `elements`, `links`, `diagrams`) with short local ids instead of UUIDs, a header\n   (`id`, `name`, `description`, `kind`, `parts`, `howTo`) and `partOf`, which puts every entry in a part (`schema`, `rules`,\n   `example`, `content`, or a part of the template's own). A template defines every type, status and link type it uses, so it\n   imports into any model, a minimal one included. No version field: git keeps the history. Not allowed in a template:\n   `users`, `stamp`, `modified`, `label`, `lock`, `conflicts`. Any path can be imported; the bundled ones by id. A template file\n   is untrusted input: it is checked in full before anything is built, and its text is shown like any text of a model.\n2. Commands. `template list` (the bundled templates), `template show <id|path>` (header, parts and their counts, rules, and\n   what clashes with the current model), `template preview <id|path>` (§6), `template import <id|path>` with `--parts` (default\n   `schema,content`), `--rules` (none by default, or a list of rule keys), `--into <folder>` (default: a new top-level folder named\n   after the template), `--map KEY=OTHER`, and `--dry-run`. Read commands need no key; an import needs one, like `apply`.\n3. Import. The template is read and checked (structure, local ids, keys, parts) before anything is built. The chosen parts are\n   turned into one batch: configuration first (§4), then folders, elements, links, diagrams and their nodes, each with a new id.\n   References between configuration entries (the statuses of a type, the ends of a link type, the types of a rule) follow the\n   same keys and `--map`. Links whose ends were not chosen, and items of a type that was not imported, are left out and\n   reported. The batch goes through\n   `Store.apply`, so validation, locks, identity and the stamp are those of any change, and a failure writes nothing. The stamp's\n   operation names the template (`template.import <id>`; `Store.apply` takes that name from its caller, where today it lists the\n   operations). Importing the same template twice gives a second, separate tree.\n4. Configuration. A key that the model lacks is created under that key: `config.put` gains a `key` for a new entry (today it\n   derives the key from the label). A key that exists is reused as it is, never overwritten; differences in its definition are\n   reported, so the person can `--map` it instead. Keys in a template that also exist in the default configuration (`ADR`, `RISK`,\n   `proposed`, `approved` and others) are written exactly as the defaults define them, so in a default model they are reused\n   without a difference. Who may import configuration follows today's rules: any registered user may change configuration; only\n   gate rules are reserved to administrators (ADR-047), and a template holds none.\n5. Rules. A template's coverage rules are link rules at level `report`. None is imported unless named in `--rules`, whatever\n   parts are chosen. For each offered rule, `show` and `--dry-run` give the number of violations it would cause after the import.\n   A template never adds a gate.\n6. Preview. The template, all parts, is built into a temporary model file outside the repository (no user, no stamp), and\n   opened with `serve --read-only`. The file is removed when the viewer stops. Nothing of it reaches the user's model.\n7. Bundled templates. IBIS (a contested decision: a question, its options argued for and against requirements, the ADR that\n   resolves it; one example diagram); SDK terminology (a glossary of generally known terms for developing SDKs and runtimes on\n   heterogeneous systems, embedded MCUs and MPUs and PCs: API layering, data and memory, dataflow graphs, execution and\n   concurrency, hardware backends, schemas and versioning, clients, validation, errors and observability, performance,\n   testing and the design process; and the general decision questions such systems raise); Business (goals, stakeholders,\n   capabilities, value propositions, processes, KPIs, business rules, traced to business requirements); Economics (costs,\n   benefits, budgets, resources and assumptions on options and decisions); Knowledge (claims, sources, verifications,\n   assumptions, hypotheses and lessons learned, and the decisions relying on them). Types shared\n   by several templates (`QUESTION`, `TERM`, `ASSUMPTION`, and the shared statuses) are defined identically in each, so importing\n   any of them in any order reuses them.\n8. Content. The templates are learning examples for specgraph, written for it. They hold only generally known and widely\n   accepted concepts, defined in original, plain wording; no text is taken from standards, books or websites, which are named\n   only. A template describes a method or a field, never a product: no product being designed, and no named products (a\n   neutral description is used instead, also for the sources in an example). Standards and methods are public knowledge and may\n   be named to identify them (for example MISRA C, IBIS, OKR, PERT, Net Promoter Score, Business Model Canvas). Examples are\n   general textbook situations that name no real organization, project, customer or person; their numbers are illustrative.\n   `templates/README.md` says that such names are trademarks of their owners, used for reference only. Before the release,\n   Claude reads every shipped template and writes `templates/CONTENT-REVIEW.md` in the form of `docs/SECURITY-REVIEW.md`: what\n   was read, what was found, what it does not prove, and the hash of each file it covers.\n9. Glossaries are generated. `templates/build_templates.py` (standard library only) builds the glossary templates from\n   markdown sources in `templates/src/`. The generated files are stored outputs, like `specmodel.example.json`; a test builds them\n   again and fails on any difference, and checks that every shared definition is identical across templates.\n10. No format change. Models stay at format version 4 and need no upgrade; 0.9.0 can read a model that 0.10.0 changed by an\n    import. The template format is separate and documented in `docs/TEMPLATES.md`.\nConsequences. A team adds a method or a glossary in one reviewed commit, and can revert it the same way. The tool stays free of\ndomain logic; the knowledge is in files anyone can read, copy or write. A reused key with a different meaning is reported but not\nprevented: the person reads the report or uses `--map`. An imported template is not tracked afterwards: updating or removing it\nis a change like any other. The repository grows by the bundled templates and their sources. Not part of it: an import wizard in\nthe editor, updating or removing an imported template, exporting a folder as a template, remote catalogues.\nThis project's model. Requirements for the template format and its check, the import as one change, the preview, the reuse of\nexisting keys, the rules offered at level report, and the bundled templates; a risk *a reused key means something else in the\ntarget model*; tests; this ADR implements them.\nTests first: a template with every kind of wrong content is refused with a clear message; reuse of identical and of different\nexisting keys, and `--map`; every reference remapped and no local id left in the model; a failure writes nothing; folder locks\nrespected; no rule unless chosen, and the violations shown equal those of `validate` after the import; `--dry-run` leaves the\nmodel byte-identical; a second import gives a second tree; the preview cannot write; a hostile template is refused or shown as\nplain text; each bundled template imports alone into a default model, a minimal model and a model built like the example\n(`sample/build_example.py`), and all of them together, in two orders, give the same configuration; the generated templates match\ntheir sources.",
+   "status": "approved",
+   "stereotype": "ADR",
+   "topic": "Domain templates, imported into a model as one signed change"
   },
   "aabafa58-9f26-4bfb-a2ba-e9a5c6234f5c": {
    "fields": {
@@ -9425,6 +9514,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "The editor opens for changing only for someone who can sign with the registered private key (ADR-021)"
+  },
+  "d6768b7a-ecce-4473-87cb-f491a9eea7d7": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-02",
+   "modified": {
+    "at": "2026-12-06T15:51:01Z",
+    "by": "terablade2001"
+   },
+   "notes": "A template is named by the id of a bundled one or by a path. show reports each configuration entry as new, same or differs (with the properties that differ; retired is not compared), and only the template when there is no model. Neither command changes anything; text from the file reaches the terminal as plain text.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "sg.py template list shows the bundled templates; template show gives a template's header, parts, rules and how its configuration meets the model"
   },
   "d76c32cb-570a-4971-8658-7b0c0179eb8c": {
    "fields": {
@@ -10334,6 +10438,11 @@
    "order": 4,
    "parent": null
   },
+  "c9f28716-25af-4467-8f23-5cd8ac72f1e5": {
+   "lock": null,
+   "name": "Templates",
+   "parent": "67dc99ed-e500-490c-b5b8-bb0d4de8943d"
+  },
   "d68cf326-3826-45b1-b375-b20906a44d10": {
    "lock": null,
    "name": "Tests",
@@ -10708,6 +10817,12 @@
    "label": "",
    "source": "1615d417-7502-4445-a81c-4d7c274fb82c",
    "target": "cb57bd4f-961c-4a72-9092-a1d45dd53b4a",
+   "type": "implements"
+  },
+  "11cd6fda-c81a-4fb7-9ae7-0ca8166d6ad5": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "d6768b7a-ecce-4473-87cb-f491a9eea7d7",
    "type": "implements"
   },
   "11d435a5-256d-4bab-9109-d04fc70a945c": {
@@ -11392,6 +11507,12 @@
    "label": "",
    "source": "2cdff4ef-20bc-4c13-93d3-9fd18cec21ce",
    "target": "5eae73b6-0d29-4c43-8c1d-1bc773b57ac7",
+   "type": "implements"
+  },
+  "362a014f-e67d-4266-8864-a866c0863321": {
+   "label": "",
+   "source": "28c0b992-854d-463b-b348-a01b2f374377",
+   "target": "d6768b7a-ecce-4473-87cb-f491a9eea7d7",
    "type": "implements"
   },
   "367a554b-3a4f-4dc8-ab20-41d779ba736d": {
@@ -12240,6 +12361,12 @@
    "target": "99409b7d-793f-4c85-8f5c-606b0ed78bd4",
    "type": "verifies"
   },
+  "5c25f71b-3957-4434-967c-f276ca3e282a": {
+   "label": "",
+   "source": "a6b5a595-2a07-4c3e-822e-b602f1751a83",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "refines"
+  },
   "5c2cb602-1b80-41e4-aee8-84d1cd88ecf2": {
    "label": "",
    "source": "0be24d8e-e765-4232-80dc-6ab7bfbf7a26",
@@ -12575,6 +12702,12 @@
    "source": "6f0aeee9-4564-478d-8fc9-c0dcfa53072b",
    "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
    "type": "refines"
+  },
+  "6fcda465-e17c-4789-8e66-a8ca84e63e23": {
+   "label": "",
+   "source": "28c0b992-854d-463b-b348-a01b2f374377",
+   "target": "17cb50a8-1652-4ecb-acfe-693267851079",
+   "type": "uses"
   },
   "700828b8-d844-4046-8add-4a1ac5807289": {
    "label": "",
@@ -12996,6 +13129,12 @@
    "target": "c9b4aa38-1ac0-40e3-bee5-9646b3158eb3",
    "type": "uses"
   },
+  "832c0917-04cf-4684-91fb-1da4fc4be990": {
+   "label": "",
+   "source": "28c0b992-854d-463b-b348-a01b2f374377",
+   "target": "69c51936-5054-49ea-b262-cd5dac6c6cdf",
+   "type": "part_of"
+  },
   "83c0f1e3-21de-4236-ae2a-ccba876ed592": {
    "label": "test_elm05_dgm03_*",
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
@@ -13031,6 +13170,12 @@
    "source": "082fdaaa-fb52-4715-a515-decfd09b03d5",
    "target": "16cc30af-4584-4b7e-af6a-5400f13c055f",
    "type": "refines"
+  },
+  "85fc17a0-ccab-41dd-93a6-3037f48e3426": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "d6768b7a-ecce-4473-87cb-f491a9eea7d7",
+   "type": "implements"
   },
   "86194ef1-ef58-4501-93ee-79998d3bcd90": {
    "label": "",
@@ -13181,6 +13326,18 @@
    "source": "47bfd4fc-7ecd-4f5b-a920-e5e23bd61f93",
    "target": "e1dca5aa-5f88-4a5f-b119-9be8cf21dc1b",
    "type": "documents"
+  },
+  "8f7e66e3-7964-4d63-b1fc-c7eebb155f06": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "28c0b992-854d-463b-b348-a01b2f374377",
+   "type": "uses"
+  },
+  "9026673e-cdaf-4fbd-a7e3-8944722e4f1b": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "a6b5a595-2a07-4c3e-822e-b602f1751a83",
+   "type": "implements"
   },
   "904cf4c0-ecd2-49ba-b841-113a892ccc82": {
    "label": "",
@@ -13638,6 +13795,12 @@
    "target": "3e6582dd-b54e-4162-a547-2d5c7652d616",
    "type": "implements"
   },
+  "a1f7ece3-5a82-4ff9-b6a2-8da4d89f3243": {
+   "label": "",
+   "source": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "target": "ea606d6e-d66e-4159-aa8d-e291febbeb2e",
+   "type": "refines"
+  },
   "a2d52028-7278-4d35-8f37-8d2d549fbeec": {
    "label": "",
    "source": "73d73f13-033b-46b4-aaa8-bb51da4ec57d",
@@ -13680,6 +13843,12 @@
    "target": "515c1f82-43f2-4390-bd8f-7c06c6a4ebd9",
    "type": "refines"
   },
+  "a50b2799-4326-4afa-a141-0d688e40057b": {
+   "label": "",
+   "source": "28c0b992-854d-463b-b348-a01b2f374377",
+   "target": "a6b5a595-2a07-4c3e-822e-b602f1751a83",
+   "type": "implements"
+  },
   "a5b9f827-89ee-4bb4-a815-2e00995e5702": {
    "label": "test_ref02_*",
    "source": "9b289d16-4e7b-41d6-bdf2-e89a4bfd871f",
@@ -13721,6 +13890,12 @@
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
    "target": "2e16118e-9bf3-4a9d-a541-3540b15d11a5",
    "type": "implements"
+  },
+  "a70b7c43-26fa-42d2-b20c-b1c7153f25b9": {
+   "label": "test_tpl01_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "a6b5a595-2a07-4c3e-822e-b602f1751a83",
+   "type": "verifies"
   },
   "a714e423-3280-4f24-902e-2f09e0d87c5b": {
    "label": "",
@@ -13938,6 +14113,12 @@
    "target": "69d8f16f-b17f-421a-a65f-152629a91880",
    "type": "implements"
   },
+  "b0a10e31-bacc-4b3d-a52a-96fb7105ef2b": {
+   "label": "test_tpl02_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "d6768b7a-ecce-4473-87cb-f491a9eea7d7",
+   "type": "verifies"
+  },
   "b0b696ca-2dc2-4cc3-a0f4-bd8cb58138e1": {
    "label": "",
    "source": "8a11273f-50da-478b-9a97-cd97258fd6e2",
@@ -14063,6 +14244,12 @@
    "source": "e89a524e-36ff-4353-af18-b73afe934fa1",
    "target": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
    "type": "implements"
+  },
+  "b53e2d29-cb8c-45a1-a3bf-1e271dbddc7e": {
+   "label": "",
+   "source": "4b6fb72a-69e1-403a-847d-857a61db186b",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "documents"
   },
   "b551a898-7109-4d90-b56f-601eebe2f60b": {
    "label": "",
@@ -14243,6 +14430,12 @@
    "source": "5f3b1634-84a2-4bba-805c-06bba952a2c7",
    "target": "15e6f936-446a-40ed-a11a-3fe927a50c8a",
    "type": "part_of"
+  },
+  "bd85c4db-39d7-4399-8152-5ada8129c2be": {
+   "label": "",
+   "source": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "target": "3d6ac96d-99e9-470b-a348-a475a3232e96",
+   "type": "refines"
   },
   "be8b5aa7-8de7-477d-b995-d5eb001ffaf7": {
    "label": "",
@@ -14734,6 +14927,12 @@
    "label": "",
    "source": "1b41e83c-0876-487c-acdd-13c7906452c7",
    "target": "515c1f82-43f2-4390-bd8f-7c06c6a4ebd9",
+   "type": "refines"
+  },
+  "d26fde6c-0cb0-4bc2-839d-6cd00c50d5be": {
+   "label": "",
+   "source": "d6768b7a-ecce-4473-87cb-f491a9eea7d7",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
    "type": "refines"
   },
   "d27a1831-3642-4a22-91ce-50924ece8a3e": {
@@ -15795,14 +15994,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-12-06T11:28:59Z",
-  "contentHash": "sha256:51d0b31510c0b4edd1f530a62f30d8497da615e8dac0e5c8d132b4ccf6e448fc",
-  "id": "e7e0cd45-0e76-4348-9376-a327c8c553cb",
-  "op": "batch:element.update,element.update",
+  "at": "2026-12-06T15:51:01Z",
+  "contentHash": "sha256:93ef62c38bfb8823eebf3b8db816c141c85c7d45e36dae2eae0fe5d01484e79f",
+  "id": "9b9d8417-7041-455a-9884-3029a1e07fa8",
+  "op": "batch:folder.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.crea",
   "prev": [
-   "29f61b0b-e5f9-4262-81f8-deb8224929a3"
+   "e7e0cd45-0e76-4348-9376-a327c8c553cb"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQLXvjLenHlKylRvU+kvhrY2t53+/h3PKeyzwkH2sEf2O4MqYcQnS8UTtTH\nRbU/XhikzNdpksAH27RaRAeu0/Dgk=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQIkyGJT0vPgrTHXibmvtCmt1pSFyUkGZ5H1YtoE5Uunk7F7jBMc6N4eMdN\nTvaXwoU05Jv7+weldeAmS+ezH2mg8=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.9.0",
   "user": "terablade2001"

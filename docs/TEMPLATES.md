@@ -1,0 +1,88 @@
+# Templates
+
+A template packages a way of working: element types, statuses, link types, coverage rules, folders, and optionally a
+worked example and a glossary (ADR-048). It is one JSON file, read and checked in full before anything uses it. A
+template is untrusted input: a file that does not pass the check is refused with the list of its problems, never used
+in part.
+
+The templates shipped with the tool are in `templates/` (`<id>.template.json`). A template can also be any file given
+by its path.
+
+## Commands
+
+```
+sg.py template list              # the bundled templates: id, name, kind, description, parts
+sg.py template show <id | path>  # header, parts, rules, and how each configuration entry meets the model
+```
+
+`template show` reads the model (`--file`, or `SPECGRAPH_FILE`, or `specmodel.json`) only to compare. Each
+configuration entry of the template is reported as `new` (the model does not have the key), `same` (the model has it
+with the same definition; `retired` is not compared) or `differs: a, b` (the model has the key with other values of
+those properties). Without a model only the template is shown. Neither command changes anything.
+
+A template that is refused gives exit code 2 and its problems (at most 30 are listed).
+
+## Format
+
+The outline of a template (shortened: the configuration it needs is left out, so this one would be refused; the
+template `demo()` in `tests/test_templates.py` is complete):
+
+```json
+{
+  "format": "specgraph-template",
+  "template": {
+    "id": "demo",
+    "name": "Demo",
+    "description": "A question and its options.",
+    "kind": "pattern",
+    "parts": {"schema": "Types, statuses and link types.", "rules": "One rule.", "example": "A worked example."},
+    "howTo": "When and how to use it."
+  },
+  "config": {"stereotypes": {}, "statuses": {}, "linkTypes": {}, "coverageRules": {}},
+  "folders": {"f-ex": {"name": "Demo example", "parent": null}},
+  "elements": {"q1": {"stereotype": "QUESTION", "topic": "Which way?", "status": "open", "folder": "f-ex"}},
+  "links": {"l1": {"type": "option_for", "source": "o1", "target": "q1"}},
+  "diagrams": {"d1": {"name": "Demo", "folder": "f-ex", "nodes": {"q1": {"x": 20, "y": 20, "w": 200, "h": 80}}}},
+  "partOf": {"f-ex": "example", "q1": "example", "l1": "example", "d1": "example"}
+}
+```
+
+**Header** (`template`):
+
+| Key | Rule |
+|---|---|
+| `id` | lowercase letters, digits and `-`, starting with a letter, at most 40. A bundled template's file is `<id>.template.json` |
+| `name` | text, not empty, at most 200 characters |
+| `description` | text, at most 2,000 characters |
+| `kind` | `pattern`, `knowledge` or `pattern and knowledge` |
+| `parts` | at least one part: a lowercase name and its description (at most 500 characters) |
+| `howTo` | optional text, at most 20,000 characters |
+
+**Configuration** (`config`) holds the same four kinds as a model's configuration, with the same rules
+(docs/FORMAT.md). A template defines every type, status and link type it uses. Its coverage rules are covered by a
+link (`cover` `link`) and are at level `report`: a template never brings a gate.
+
+**Items** (`folders`, `elements`, `links`, `diagrams`) have the keys of a model's items, under short local ids: letters,
+digits, `_` and `-`, at most 64, each used once across all collections. A local id is only a name inside the file; an
+import gives every item a new id. Not allowed, because the import sets them: an element's `modified` and `label`, a
+folder's `lock`. Not allowed at the top: `users`, `stamp`, `conflicts`, `settings`, `formatVersion`. Optional keys
+take the model's empty value: `notes` "", `fields` {}, a link's `label` "", a diagram's `links` {}.
+
+**Parts** (`partOf`) say which part each piece belongs to, so a user can import only some parts. A key of `partOf`
+is a local id or a configuration entry written `kind.KEY` (`stereotypes.QUESTION`). Not named: configuration entries
+are in part `schema`, coverage rules in part `rules`, items in part `content`. Coverage rules are always in part
+`rules`. Every part used must be declared in the header and every declared part must hold something. A folder's
+subfolders, elements and diagrams are in the same part as the folder, and so are a diagram's boxes and inner boxes.
+
+**The check.** Besides the rules above, the template is checked as a model: it is turned into a model with its local
+ids, no users and no stamp, and every error of `sg.py validate` (unknown types, statuses a type does not allow, links
+a link type does not allow, missing folders, wrong field values, ...) is a problem of the template.
+
+## Writing a template
+
+- Put the configuration in part `schema`, the rules in part `rules`, a worked example in its own part and a glossary
+  in another, so each can be imported alone.
+- A key the default configuration also has (`proposed`, `approved`, `refines`, ...) should have the default
+  definition, so that it reads `same` against a model made with the defaults.
+- Choose keys that say what they are (`QUESTION`, `option_for`): a key that already exists in a model with another
+  meaning shows as `differs`.
