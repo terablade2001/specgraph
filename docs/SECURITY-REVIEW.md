@@ -152,8 +152,10 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
    the check, `show`, `import --dry-run` and the preview model); files nested 200,000 levels deep as a model, an AI file, a refs
    settings file, operations of `apply`, a request body of the editor and a template; a file named `ibis` in the current folder; a
    template id and local ids built to leave the folder or to clash with keys; template texts with terminal control characters through
-   `show` and `import`; the preview viewer refusing every change and showing no stamp warning, and its folder removed on Ctrl+C. The
-   first trials found points 39 to 41; after the fixes every case is refused or reported, never a crash.
+   `show` and `import`; the preview viewer refusing every change and showing no stamp warning, and its folder removed on Ctrl+C. After the
+   diagrams were added: a template whose folders form a cycle, which the import follows upward to bring in parent folders; the
+   check refuses it before anything is built, so the walk never meets a cycle.
+   The first trials found points 39 to 41; after the fixes every case is refused or reported, never a crash.
 3. **Content.** The texts of the templates were read in full; what was checked is in `templates/CONTENT-REVIEW.md`.
 4. **Tests.** All 522 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). 106 were added for
    0.10.0, in `test_templates.py`, five of them by this review (`test_sec_*`); each was seen failing before its fix.
