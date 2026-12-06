@@ -658,7 +658,7 @@ def build_parser():
     tp = tsub.add_parser("import", help="import parts of a template into the model as one signed change")
     tp.set_defaults(fn=cmd_template_import)
     tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
-    tp.add_argument("--parts", help="parts to import, separated by commas (default: schema,content)")
+    tp.add_argument("--parts", help="parts to import, separated by commas (default: schema and content, those the template has)")
     tp.add_argument("--rules", help="coverage rules to import, separated by commas (default: none)")
     tp.add_argument("--into", help="folder id or path to import into (default: a new top-level folder)")
     tp.add_argument("--map", action="append", metavar="KEY=OTHER",

@@ -50,7 +50,7 @@ with the same checks as any other change: validation, folder locks, identity, ga
 is written. The stamp's operation is `template.import <id>`, so `history` and the git log show where the change came from;
 to take an import back, revert its commit.
 
-- `--parts`: the parts to import, separated by commas. Default `schema,content`.
+- `--parts`: the parts to import, separated by commas. Default `schema` and `content`, those of them the template has.
 - `--rules`: the coverage rules to import, by key. Default none, whatever parts are chosen. A rule comes in at level
   `report`.
 - `--into`: the folder to import into, by id or by its path of names (`Learning/Methods`). Default a new top-level folder
@@ -137,3 +137,32 @@ a link type does not allow, missing folders, wrong field values, ...) is a probl
   definition, so that it reads `same` against a model made with the defaults.
 - Choose keys that say what they are (`QUESTION`, `option_for`): a key that already exists in a model with another
   meaning shows as `differs`.
+
+## Bundled templates
+
+| Id | Name | Parts |
+|---|---|---|
+| `ibis` | IBIS: questions, options and arguments | schema, rules, example |
+
+**IBIS** (Issue-Based Information System, Kunz and Rittel, 1970) argues a decision in the open. A *Question* is
+answered by *Options* (`responds to`); *Arguments* `support` or `object to` an option and are `based on` the
+requirements they rest on; an *ADR* `resolves` the question and `chooses` one option. The example asks how to store
+recorded times (local time, UTC, or local time with its offset) and decides for UTC.
+
+```
+sg.py template preview ibis                                   # look at all of it first
+sg.py template import ibis                                    # the types, statuses and link types only
+sg.py template import ibis --parts schema,example --rules ibis-option-responds-to-question
+```
+
+The bundled templates are built by `templates/build_templates.py` (standard library only) and stored; a test builds
+them again and fails on any difference. Definitions that several templates share, and keys that the default
+configuration also has, are written once there, so they are identical everywhere and import as `same` into a model made
+with the defaults. Each bundled template imports alone into a default model, a minimal model (`init --minimal`) and a
+model like the stored example, and all of them together give the same configuration in any order. To change a bundled
+template, change the script and run it:
+
+```
+python templates/build_templates.py           # write the templates
+python templates/build_templates.py --check   # exit 1 when a stored template is out of date
+```

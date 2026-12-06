@@ -1,0 +1,675 @@
+{
+ "format": "specgraph-template",
+ "template": {
+  "id": "ibis",
+  "name": "IBIS: questions, options and arguments",
+  "description": "Issue-Based Information System (IBIS), a method for arguing a decision: a question, the options that respond to it, and the arguments for and against each option, resolved by a decision record.",
+  "kind": "pattern",
+  "parts": {
+   "schema": "The types Question, Option and Argument, their statuses and links, with the default types ADR and REQ they connect to.",
+   "rules": "Coverage rules at level report: every option responds to a question, a decided question is resolved by a decision, an approved option is chosen by one.",
+   "example": "A worked example: how to store recorded times, with three options, their arguments, the requirements they rest on and the decision."
+  },
+  "howTo": "IBIS was described by Werner Kunz and Horst Rittel in 1970 for problems where people disagree about the answer. Use it when a decision is contested or will be questioned later.\n\n1. Write the question so that several answers are possible (Question, status Open).\n2. Add each option that responds to it (Option, responds to the question).\n3. Add arguments: each supports or objects to one option. Link an argument to the requirement it is based on, so that a change of the requirement shows which arguments to read again.\n4. Decide in an ADR that resolves the question and chooses one option. Set the chosen option to Approved, the others to Rejected, and the question to Decided.\n\nRejected options and their arguments stay in the model: they record why the choice was made. The rules report options that answer no question and decisions that are not written down."
+ },
+ "config": {
+  "stereotypes": {
+   "QUESTION": {
+    "label": "Question",
+    "description": "A question that needs a decision, worded so that several answers are possible. Its options respond to it; a decision resolves it.",
+    "fill": "#fef3c7",
+    "border": "#b45309",
+    "icon": "?",
+    "shape": "hexagon",
+    "labelPrefix": "Q",
+    "statuses": [
+     "open",
+     "decided"
+    ],
+    "fields": {},
+    "retired": false
+   },
+   "ADR": {
+    "label": "ADR",
+    "description": "Architecture decision: a choice made, the options considered and why. Usually implements requirements.",
+    "fill": "#dbeafe",
+    "border": "#1d4ed8",
+    "icon": "⚖",
+    "shape": "rounded",
+    "labelPrefix": "ADR",
+    "statuses": null,
+    "retired": false,
+    "fields": {
+     "owner": {
+      "label": "Owner",
+      "type": "string"
+     }
+    }
+   },
+   "REQ": {
+    "label": "REQ",
+    "description": "System requirement: one behaviour or quality the product must have, specific enough to test.",
+    "fill": "#dcfce7",
+    "border": "#15803d",
+    "icon": "☑",
+    "shape": "rect",
+    "labelPrefix": "REQ",
+    "statuses": null,
+    "retired": false,
+    "fields": {
+     "priority": {
+      "label": "Priority",
+      "type": "enum",
+      "options": [
+       "Must",
+       "Should",
+       "Could"
+      ]
+     },
+     "owner": {
+      "label": "Owner",
+      "type": "string"
+     },
+     "verification": {
+      "label": "Verification",
+      "type": "enum",
+      "options": [
+       "Test",
+       "Analysis",
+       "Inspection",
+       "Demonstration"
+      ]
+     }
+    }
+   },
+   "OPTION": {
+    "label": "Option",
+    "description": "One possible answer to a question (a position, in IBIS). Arguments support it or object to it; a decision chooses one option and the others are rejected.",
+    "fill": "#e0f2fe",
+    "border": "#0369a1",
+    "icon": "◇",
+    "shape": "rounded",
+    "labelPrefix": "OPT",
+    "statuses": [
+     "proposed",
+     "approved",
+     "rejected"
+    ],
+    "fields": {},
+    "retired": false
+   },
+   "ARGUMENT": {
+    "label": "Argument",
+    "description": "A reason for or against an option, stated so that others can check it. Where it rests on a requirement, it is based on that requirement.",
+    "fill": "#f3f4f6",
+    "border": "#4b5563",
+    "icon": "±",
+    "shape": "rect",
+    "labelPrefix": "ARG",
+    "statuses": null,
+    "fields": {},
+    "retired": false
+   }
+  },
+  "statuses": {
+   "open": {
+    "label": "Open",
+    "description": "Not yet decided or answered.",
+    "color": "#d97706",
+    "symbol": "○",
+    "order": 5,
+    "retired": false
+   },
+   "decided": {
+    "label": "Decided",
+    "description": "Answered by a decision that is written down.",
+    "color": "#0f766e",
+    "symbol": "●",
+    "order": 25,
+    "retired": false
+   },
+   "proposed": {
+    "description": "Written down, not yet agreed.",
+    "label": "Proposed",
+    "color": "#6b7280",
+    "symbol": "?",
+    "order": 10,
+    "retired": false
+   },
+   "approved": {
+    "description": "Agreed by the people who decide; work may start.",
+    "label": "Approved",
+    "color": "#2563eb",
+    "symbol": "✓",
+    "order": 20,
+    "retired": false
+   },
+   "rejected": {
+    "description": "Considered and turned down; kept for the record.",
+    "label": "Rejected",
+    "color": "#dc2626",
+    "symbol": "✕",
+    "order": 50,
+    "retired": false
+   }
+  },
+  "linkTypes": {
+   "responds_to": {
+    "label": "responds to",
+    "description": "The option is a possible answer to the question.",
+    "lineStyle": "solid",
+    "color": "#b45309",
+    "sourceArrow": "none",
+    "targetArrow": "open",
+    "showLabel": true,
+    "routing": "auto",
+    "traceable": true,
+    "sources": [
+     "OPTION"
+    ],
+    "targets": [
+     "QUESTION"
+    ],
+    "retired": false
+   },
+   "supports": {
+    "label": "supports",
+    "description": "The argument is a reason for the option.",
+    "lineStyle": "solid",
+    "color": "#15803d",
+    "sourceArrow": "none",
+    "targetArrow": "open",
+    "showLabel": true,
+    "routing": "auto",
+    "traceable": true,
+    "sources": [
+     "ARGUMENT"
+    ],
+    "targets": [
+     "OPTION"
+    ],
+    "retired": false
+   },
+   "objects_to": {
+    "label": "objects to",
+    "description": "The argument is a reason against the option.",
+    "lineStyle": "solid",
+    "color": "#b91c1c",
+    "sourceArrow": "none",
+    "targetArrow": "open",
+    "showLabel": true,
+    "routing": "auto",
+    "traceable": true,
+    "sources": [
+     "ARGUMENT"
+    ],
+    "targets": [
+     "OPTION"
+    ],
+    "retired": false
+   },
+   "based_on": {
+    "label": "is based on",
+    "description": "The argument rests on this element, often a requirement.",
+    "lineStyle": "dashed",
+    "color": "#6b7280",
+    "sourceArrow": "none",
+    "targetArrow": "open",
+    "showLabel": true,
+    "routing": "auto",
+    "traceable": true,
+    "sources": [
+     "ARGUMENT"
+    ],
+    "targets": null,
+    "retired": false
+   },
+   "resolves": {
+    "label": "resolves",
+    "description": "The decision answers the question.",
+    "lineStyle": "solid",
+    "color": "#1d4ed8",
+    "sourceArrow": "none",
+    "targetArrow": "triangle",
+    "showLabel": true,
+    "routing": "auto",
+    "traceable": true,
+    "sources": [
+     "ADR"
+    ],
+    "targets": [
+     "QUESTION"
+    ],
+    "retired": false
+   },
+   "chooses": {
+    "label": "chooses",
+    "description": "The decision takes this option.",
+    "lineStyle": "solid",
+    "color": "#1d4ed8",
+    "sourceArrow": "none",
+    "targetArrow": "triangle",
+    "showLabel": true,
+    "routing": "auto",
+    "traceable": true,
+    "sources": [
+     "ADR"
+    ],
+    "targets": [
+     "OPTION"
+    ],
+    "retired": false
+   }
+  },
+  "coverageRules": {
+   "ibis-option-responds-to-question": {
+    "description": "Every option responds to a question",
+    "stereotype": "OPTION",
+    "statuses": null,
+    "cover": "link",
+    "level": "report",
+    "linkType": "responds_to",
+    "direction": "outgoing",
+    "other": "QUESTION"
+   },
+   "ibis-decided-question-is-resolved": {
+    "description": "A decided question is resolved by a decision",
+    "stereotype": "QUESTION",
+    "statuses": [
+     "decided"
+    ],
+    "cover": "link",
+    "level": "report",
+    "linkType": "resolves",
+    "direction": "incoming",
+    "other": "ADR"
+   },
+   "ibis-approved-option-is-chosen": {
+    "description": "An approved option is chosen by a decision",
+    "stereotype": "OPTION",
+    "statuses": [
+     "approved"
+    ],
+    "cover": "link",
+    "level": "report",
+    "linkType": "chooses",
+    "direction": "incoming",
+    "other": "ADR"
+   }
+  }
+ },
+ "folders": {
+  "ex": {
+   "name": "Example: how to store recorded times",
+   "parent": null
+  }
+ },
+ "elements": {
+  "q": {
+   "stereotype": "QUESTION",
+   "topic": "How should recorded times be stored?",
+   "notes": "Events are recorded on devices in several time zones and read later by people anywhere.",
+   "status": "decided",
+   "folder": "ex",
+   "fields": {}
+  },
+  "r-order": {
+   "stereotype": "REQ",
+   "topic": "Events recorded at different places can be put in one order",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "r-local": {
+   "stereotype": "REQ",
+   "topic": "People see each time in their own time zone",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "r-dst": {
+   "stereotype": "REQ",
+   "topic": "A recorded time stays unambiguous when clocks change for daylight saving time",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "o-local": {
+   "stereotype": "OPTION",
+   "topic": "Store the local time shown on the recording device",
+   "notes": "",
+   "status": "rejected",
+   "folder": "ex",
+   "fields": {}
+  },
+  "o-utc": {
+   "stereotype": "OPTION",
+   "topic": "Store UTC and convert to local time only for display",
+   "notes": "",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  },
+  "o-offset": {
+   "stereotype": "OPTION",
+   "topic": "Store the local time together with its offset from UTC",
+   "notes": "",
+   "status": "rejected",
+   "folder": "ex",
+   "fields": {}
+  },
+  "a-local-simple": {
+   "stereotype": "ARGUMENT",
+   "topic": "Simple to record, and reads back unchanged on the same device",
+   "notes": "",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "a-local-zones": {
+   "stereotype": "ARGUMENT",
+   "topic": "Local times from different time zones cannot be compared without knowing each zone",
+   "notes": "",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "a-local-dst": {
+   "stereotype": "ARGUMENT",
+   "topic": "When the clocks go back, one local hour happens twice",
+   "notes": "",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "a-utc-order": {
+   "stereotype": "ARGUMENT",
+   "topic": "One time scale for all records: ordering is a plain comparison",
+   "notes": "UTC has no daylight saving time, so it has no repeated or missing hour.",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "a-utc-display": {
+   "stereotype": "ARGUMENT",
+   "topic": "Every display needs the viewer's time zone rules to convert",
+   "notes": "",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "a-offset-both": {
+   "stereotype": "ARGUMENT",
+   "topic": "Keeps the original local time and still allows ordering",
+   "notes": "",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "a-offset-zone": {
+   "stereotype": "ARGUMENT",
+   "topic": "An offset does not name the time zone, so it cannot tell the local time of other dates there",
+   "notes": "",
+   "status": "proposed",
+   "folder": "ex",
+   "fields": {}
+  },
+  "adr": {
+   "stereotype": "ADR",
+   "topic": "Store recorded times in UTC; convert to the viewer's time zone only for display",
+   "notes": "Ordering and unambiguous times outweigh the cost of converting for display.",
+   "status": "approved",
+   "folder": "ex",
+   "fields": {}
+  }
+ },
+ "links": {
+  "l01": {
+   "type": "responds_to",
+   "source": "o-local",
+   "target": "q",
+   "label": ""
+  },
+  "l02": {
+   "type": "responds_to",
+   "source": "o-utc",
+   "target": "q",
+   "label": ""
+  },
+  "l03": {
+   "type": "responds_to",
+   "source": "o-offset",
+   "target": "q",
+   "label": ""
+  },
+  "l04": {
+   "type": "supports",
+   "source": "a-local-simple",
+   "target": "o-local",
+   "label": ""
+  },
+  "l05": {
+   "type": "objects_to",
+   "source": "a-local-zones",
+   "target": "o-local",
+   "label": ""
+  },
+  "l06": {
+   "type": "objects_to",
+   "source": "a-local-dst",
+   "target": "o-local",
+   "label": ""
+  },
+  "l07": {
+   "type": "supports",
+   "source": "a-utc-order",
+   "target": "o-utc",
+   "label": ""
+  },
+  "l08": {
+   "type": "objects_to",
+   "source": "a-utc-display",
+   "target": "o-utc",
+   "label": ""
+  },
+  "l09": {
+   "type": "supports",
+   "source": "a-offset-both",
+   "target": "o-offset",
+   "label": ""
+  },
+  "l10": {
+   "type": "objects_to",
+   "source": "a-offset-zone",
+   "target": "o-offset",
+   "label": ""
+  },
+  "l11": {
+   "type": "based_on",
+   "source": "a-local-zones",
+   "target": "r-order",
+   "label": ""
+  },
+  "l12": {
+   "type": "based_on",
+   "source": "a-local-dst",
+   "target": "r-dst",
+   "label": ""
+  },
+  "l13": {
+   "type": "based_on",
+   "source": "a-utc-order",
+   "target": "r-order",
+   "label": ""
+  },
+  "l14": {
+   "type": "based_on",
+   "source": "a-utc-display",
+   "target": "r-local",
+   "label": ""
+  },
+  "l15": {
+   "type": "based_on",
+   "source": "a-offset-both",
+   "target": "r-order",
+   "label": ""
+  },
+  "l16": {
+   "type": "based_on",
+   "source": "a-offset-zone",
+   "target": "r-local",
+   "label": ""
+  },
+  "l17": {
+   "type": "resolves",
+   "source": "adr",
+   "target": "q",
+   "label": ""
+  },
+  "l18": {
+   "type": "chooses",
+   "source": "adr",
+   "target": "o-utc",
+   "label": ""
+  }
+ },
+ "diagrams": {
+  "d": {
+   "name": "How to store recorded times",
+   "folder": "ex",
+   "nodes": {
+    "q": {
+     "x": 700,
+     "y": 20,
+     "w": 190,
+     "h": 96
+    },
+    "adr": {
+     "x": 1100,
+     "y": 20,
+     "w": 190,
+     "h": 96
+    },
+    "o-local": {
+     "x": 200,
+     "y": 200,
+     "w": 190,
+     "h": 96
+    },
+    "o-utc": {
+     "x": 700,
+     "y": 200,
+     "w": 190,
+     "h": 96
+    },
+    "o-offset": {
+     "x": 1100,
+     "y": 200,
+     "w": 190,
+     "h": 96
+    },
+    "a-local-simple": {
+     "x": 0,
+     "y": 380,
+     "w": 190,
+     "h": 96
+    },
+    "a-local-zones": {
+     "x": 200,
+     "y": 380,
+     "w": 190,
+     "h": 96
+    },
+    "a-local-dst": {
+     "x": 400,
+     "y": 380,
+     "w": 190,
+     "h": 96
+    },
+    "a-utc-order": {
+     "x": 600,
+     "y": 380,
+     "w": 190,
+     "h": 96
+    },
+    "a-utc-display": {
+     "x": 800,
+     "y": 380,
+     "w": 190,
+     "h": 96
+    },
+    "a-offset-both": {
+     "x": 1000,
+     "y": 380,
+     "w": 190,
+     "h": 96
+    },
+    "a-offset-zone": {
+     "x": 1200,
+     "y": 380,
+     "w": 190,
+     "h": 96
+    },
+    "r-order": {
+     "x": 300,
+     "y": 560,
+     "w": 190,
+     "h": 96
+    },
+    "r-local": {
+     "x": 700,
+     "y": 560,
+     "w": 190,
+     "h": 96
+    },
+    "r-dst": {
+     "x": 1100,
+     "y": 560,
+     "w": 190,
+     "h": 96
+    }
+   },
+   "links": {}
+  }
+ },
+ "partOf": {
+  "ex": "example",
+  "d": "example",
+  "q": "example",
+  "r-order": "example",
+  "r-local": "example",
+  "r-dst": "example",
+  "o-local": "example",
+  "o-utc": "example",
+  "o-offset": "example",
+  "a-local-simple": "example",
+  "a-local-zones": "example",
+  "a-local-dst": "example",
+  "a-utc-order": "example",
+  "a-utc-display": "example",
+  "a-offset-both": "example",
+  "a-offset-zone": "example",
+  "adr": "example",
+  "l01": "example",
+  "l02": "example",
+  "l03": "example",
+  "l04": "example",
+  "l05": "example",
+  "l06": "example",
+  "l07": "example",
+  "l08": "example",
+  "l09": "example",
+  "l10": "example",
+  "l11": "example",
+  "l12": "example",
+  "l13": "example",
+  "l14": "example",
+  "l15": "example",
+  "l16": "example",
+  "l17": "example",
+  "l18": "example"
+ }
+}

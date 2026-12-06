@@ -404,7 +404,7 @@ def build(t, model, parts=None, rules=None, into=None, maps=None):
 
     The batch holds only existing operations; "$N" refers to what operation N created. Nothing is written here."""
     declared = t["template"]["parts"]
-    parts = list(DEFAULT_PARTS if parts is None else parts)
+    parts = [p for p in DEFAULT_PARTS if p in declared] if parts is None else list(parts)
     for p in parts:
         if p not in declared:
             raise TemplateError("the template has no part %r (it has: %s)" % (p, ", ".join(sorted(declared))))

@@ -548,3 +548,110 @@ def test_tpl06_preview_refuses_a_wrong_template(tmp_path, capsys):
     t = demo()
     t["elements"]["q1"]["stereotype"] = "ADR"
     assert main(["template", "preview", put(tmp_path / "t.template.json", t), "--no-browser"]) == 2
+
+
+# -- REQ-TPL-07: the bundled templates ---------------------------------------------------------------------
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _targets():
+    """The models every bundled template must import into: default, minimal, and one built like the example."""
+    from specgraph import model as M
+    with open(os.path.join(ROOT, "specmodel.example.json"), encoding="utf-8") as fh:
+        example = M.parse(fh.read())
+    return {"default": M.empty_model(), "minimal": M.empty_model(True), "example": example}
+
+
+def test_tpl07_the_stored_templates_are_what_the_generator_builds():
+    # specgraph: REQ-TPL-07
+    import subprocess
+    import sys
+    p = subprocess.run([sys.executable, os.path.join(ROOT, "templates", "build_templates.py"), "--check"],
+                       capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert T.bundled_ids(), "no bundled template found"
+
+
+@pytest.mark.parametrize("tid", T.bundled_ids())
+def test_tpl07_each_bundled_template_imports_alone_into_any_model(tid):
+    # specgraph: REQ-TPL-07
+    t = T.load(tid)
+    every_rule = sorted(t["config"].get("coverageRules", {}))
+    for name, model in _targets().items():
+        for parts, rules in ((None, None), (sorted(t["template"]["parts"]), every_rule)):
+            ops, report = T.build(t, model, parts, rules)
+            after = T.simulate(model, ops)
+            errors = [p["message"] for p in V.validate(after) if p["level"] == "error"]
+            assert errors == [], (tid, name, errors)
+            assert report["leftOut"] == [], (tid, name, report["leftOut"])
+        if name == "default":                                # a key the defaults have is copied from them
+            for kind, entries in T.clashes(t, model).items():
+                for key, how in entries.items():
+                    assert how in ("new", "same"), (tid, kind, key, how)
+
+
+@pytest.mark.parametrize("tid", T.bundled_ids())
+def test_tpl07_a_bundled_example_keeps_its_own_rules(tid):
+    # specgraph: REQ-TPL-07
+    t = T.load(tid)
+    m = T.preview_model(t)
+    assert V.coverage_violations(m) == []
+    assert T.rule_counts(t, _targets()["default"], sorted(t["template"]["parts"])) == {
+        k: 0 for k in t["config"].get("coverageRules", {})}
+
+
+def test_tpl07_shared_definitions_are_identical_in_every_template():
+    # specgraph: REQ-TPL-07
+    seen = {}
+    for tid in T.bundled_ids():
+        t = T.load(tid)
+        for kind, entries in t["config"].items():
+            for key, value in entries.items():
+                first = seen.setdefault((kind, key), (tid, value))
+                assert first[1] == value, "%s.%s differs between %s and %s" % (kind, key, first[0], tid)
+
+
+def test_tpl07_a_bundled_template_imports_by_its_id(ada_signs, capsys):
+    # specgraph: REQ-TPL-07, REQ-TPL-08
+    capsys.readouterr()
+    assert main(["--file", ada_signs.path, "template", "import", "ibis", "--parts", "schema,example"]) in (0, None)
+    out = json.loads(capsys.readouterr().out)
+    assert out["report"]["created"]["elements"] == 15
+    assert ada_signs.load()["stamp"]["op"] == "template.import ibis"
+
+
+def test_tpl07_all_bundled_templates_together_in_either_order_give_one_configuration():
+    # specgraph: REQ-TPL-07
+    results = []
+    for order in (sorted(T.bundled_ids()), sorted(T.bundled_ids(), reverse=True)):
+        m = _targets()["default"]
+        for tid in order:
+            t = T.load(tid)
+            m = T.simulate(m, T.build(t, m, sorted(t["template"]["parts"]), sorted(t["config"]["coverageRules"]))[0])
+        assert [p["message"] for p in V.validate(m) if p["level"] == "error"] == []
+        results.append(m["config"])
+    assert results[0] == results[1]
+
+
+# -- REQ-TPL-08: the IBIS template ---------------------------------------------------------------------------
+
+def test_tpl08_ibis_example_argues_each_option_and_resolves_the_question():
+    # specgraph: REQ-TPL-08
+    m = T.preview_model(T.load("ibis"))
+    els = m["elements"]
+    of = lambda st: [eid for eid, e in els.items() if e["stereotype"] == st]
+    links = [(l["type"], l["source"], l["target"]) for l in m["links"].values()]
+    (q,) = of("QUESTION")
+    (adr,) = of("ADR")
+    assert els[q]["status"] == "decided" and ("resolves", adr, q) in links
+    for o in of("OPTION"):
+        assert ("responds_to", o, q) in links
+        assert any(t == "supports" and d == o for t, _, d in links)          # every option is argued both ways
+        assert any(t == "objects_to" and d == o for t, _, d in links)
+        chosen = ("chooses", adr, o) in links
+        assert els[o]["status"] == ("approved" if chosen else "rejected")
+    for a in of("ARGUMENT"):                                                # each argument names the option it is about
+        assert sum(1 for t, s, _ in links if s == a and t in ("supports", "objects_to")) == 1
+    (d,) = m["diagrams"].values()
+    assert set(d["nodes"]) == set(els)                                      # the diagram shows the whole example
