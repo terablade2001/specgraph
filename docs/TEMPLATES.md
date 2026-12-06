@@ -143,6 +143,10 @@ a link type does not allow, missing folders, wrong field values, ...) is a probl
 | Id | Name | Parts |
 |---|---|---|
 | `ibis` | IBIS: questions, options and arguments | schema, rules, example |
+| `sdk` | SDK terminology: software on heterogeneous embedded and PC systems | schema, content, questions |
+| `business` | Business: goals, stakeholders, capabilities and measures | schema, rules, content |
+| `economics` | Economics: costs, benefits, budgets and assumptions | schema, rules, content |
+| `knowledge` | Knowledge: claims, sources, verifications and lessons | schema, rules, content |
 
 **IBIS** (Issue-Based Information System, Kunz and Rittel, 1970) argues a decision in the open. A *Question* is
 answered by *Options* (`responds to`); *Arguments* `support` or `object to` an option and are `based on` the
@@ -154,6 +158,27 @@ sg.py template preview ibis                                   # look at all of i
 sg.py template import ibis                                    # the types, statuses and link types only
 sg.py template import ibis --parts schema,example --rules ibis-option-responds-to-question
 ```
+
+**SDK terminology** is a glossary of about 145 generally known terms for SDKs and runtimes that run on microcontrollers,
+microprocessors and PCs, often with accelerators, in twelve sections (API layering, data and memory, dataflow graphs,
+execution and concurrency, hardware and backends, interfaces and versions, clients, validation, errors and
+observability, performance, testing, design process), and a separate part `questions` with twelve open design questions
+(type Question, the same as in IBIS).
+
+**Business** models why an organisation does something: Goal, Stakeholder, Capability, Value proposition, Business
+process, KPI (unit, baseline, target) and Business rule, with the default B-REQ. Links: serves, measures, matters to,
+enables, governs. Rules: every business requirement serves a goal; every KPI measures a goal.
+
+**Economics** weighs options and decisions: Cost, Benefit and Budget (amount, unit, period), Resource and Assumption,
+with Option (as in IBIS) and the default ADR. Links: cost of, benefit of, charged to, needs, relies on. Rules: every
+cost and every benefit belongs to something.
+
+**Knowledge** records what a team believes and why: Claim, Source, Verification, Assumption, Hypothesis and Lesson
+learned, with the default ADR. Links: comes from, checks, learned from, relies on. Rules: every claim comes from a
+source; a validated claim has a verification.
+
+The glossary terms (type Term) come in as Proposed: adapt the wording and approve them. A term that appears in several
+glossaries has one definition. The four glossaries are written from markdown sources in `templates/src/`.
 
 The bundled templates are built by `templates/build_templates.py` (standard library only) and stored; a test builds
 them again and fails on any difference. Definitions that several templates share, and keys that the default

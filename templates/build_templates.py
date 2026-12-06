@@ -54,16 +54,35 @@ SHARED_STEREOTYPES = {
     "QUESTION": stereotype(
         "Question", "A question that needs a decision, worded so that several answers are possible. Its options "
         "respond to it; a decision resolves it.", "Q", "#fef3c7", "#b45309", "?", "hexagon", ["open", "decided"]),
+    "OPTION": stereotype(
+        "Option", "One possible answer to a question (a position, in IBIS). Arguments support it or object to "
+        "it; a decision chooses one option and the others are rejected.", "OPT", "#e0f2fe", "#0369a1",
+        "\u25c7", "rounded", ["proposed", "approved", "rejected"]),
+    "ASSUMPTION": stereotype(
+        "Assumption", "Something taken as true without proof, so that work can go on. Write down what would show it "
+        "wrong; what relies on it must be looked at again when it is.", "ASM", "#fdf4ff", "#86198f", "~", "rect",
+        ["proposed", "validated", "rejected"]),
+    "TERM": stereotype(
+        "Term", "A word or phrase with the meaning the team agrees to use. The topic is the term, the notes hold "
+        "its definition.", "TERM", "#fafaf9", "#57534e", "\u2261", "rect", ["proposed", "approved", "deprecated"]),
 }
 SHARED_STATUSES = {
-    "open": status("Open", "Not yet decided or answered.", "#d97706", "○", 5),
-    "decided": status("Decided", "Answered by a decision that is written down.", "#0f766e", "●", 25),
+    "open": status("Open", "Not yet decided or answered.", "#d97706", "\u25cb", 5),
+    "decided": status("Decided", "Answered by a decision that is written down.", "#0f766e", "\u25cf", 25),
 }
 
 
-def config(stereotypes=(), statuses=(), link_types=None, rules=None, own_stereotypes=None):
+SHARED_LINK_TYPES = {
+    "relies_on": link_type("relies on", "The source holds only while the target holds: when the target turns out "
+                           "wrong, look at the source again.", None, None, "#86198f", "dashed"),
+}
+
+
+def config(stereotypes=(), statuses=(), link_types=None, rules=None, own_stereotypes=None, shared_links=()):
     """A template's configuration: shared or default keys by name, plus its own entries."""
     out = {"stereotypes": {}, "statuses": {}, "linkTypes": dict(link_types or {}), "coverageRules": dict(rules or {})}
+    for key in shared_links:
+        out["linkTypes"][key] = copy.deepcopy(SHARED_LINK_TYPES[key])
     for key in stereotypes:
         out["stereotypes"][key] = copy.deepcopy(SHARED_STEREOTYPES[key]) if key in SHARED_STEREOTYPES \
             else default("stereotypes", key)
@@ -78,13 +97,9 @@ def config(stereotypes=(), statuses=(), link_types=None, rules=None, own_stereot
 
 def ibis():
     stereotypes = {
-        "OPTION": stereotype(
-            "Option", "One possible answer to a question (a position, in IBIS). Arguments support it or object to "
-            "it; a decision chooses one option and the others are rejected.", "OPT", "#e0f2fe", "#0369a1",
-            "◇", "rounded", ["proposed", "approved", "rejected"]),
         "ARGUMENT": stereotype(
             "Argument", "A reason for or against an option, stated so that others can check it. Where it rests on a "
-            "requirement, it is based on that requirement.", "ARG", "#f3f4f6", "#4b5563", "±", "rect"),
+            "requirement, it is based on that requirement.", "ARG", "#f3f4f6", "#4b5563", "\u00b1", "rect"),
     }
     links = {
         "responds_to": link_type("responds to", "The option is a possible answer to the question.",
@@ -108,8 +123,8 @@ def ibis():
         "ibis-approved-option-is-chosen": rule("An approved option is chosen by a decision", "OPTION", "chooses",
                                                "incoming", "ADR", ["approved"]),
     }
-    cfg = config(["QUESTION", "ADR", "REQ"], ["open", "decided", "proposed", "approved", "rejected"], links, rules,
-                 stereotypes)
+    cfg = config(["QUESTION", "OPTION", "ADR", "REQ"], ["open", "decided", "proposed", "approved", "rejected"], links,
+                 rules, stereotypes)
 
     def el(stereo, topic, st, notes=""):
         return {"stereotype": stereo, "topic": topic, "notes": notes, "status": st, "folder": "ex", "fields": {}}
@@ -195,7 +210,202 @@ def ibis():
     }
 
 
-TEMPLATES = {"ibis": ibis}
+# -- glossary templates, from markdown sources in src/ -------------------------------------------------------
+
+SRC = os.path.join(HERE, "src")
+
+
+def parse_source(name):
+    """A source file: header fields, how-to text, and sections of (part, type, folder path, [(topic, notes)])."""
+    with open(os.path.join(SRC, name + ".md"), encoding="utf-8") as fh:
+        lines = fh.read().split("\n")
+    if lines[0] != "---":
+        raise SystemExit("%s.md must start with a '---' header" % name)
+    end = lines.index("---", 1)
+    head = {}
+    for line in lines[1:end]:
+        key, _, value = line.partition(": ")
+        head[key.strip()] = value.strip()
+    how, sections = [], []
+    for line in lines[end + 1:]:
+        if line.startswith("## "):
+            part_type, _, path = line[3:].partition(": ")
+            part, typ = part_type.split()
+            sections.append({"part": part, "type": typ, "path": path.split("/"), "items": []})
+        elif line.startswith("- **") and sections:
+            topic, _, notes = line[4:].partition("**: ")
+            sections[-1]["items"].append((topic, notes))
+        elif line.strip() and sections:
+            raise SystemExit("%s.md: a line in a section must be an item: %r" % (name, line))
+        elif not sections:
+            how.append(line)
+    return head, "\n".join(how).strip(), sections
+
+
+def slug(text):
+    out = "".join(c if c.isalnum() else "-" for c in text.lower())
+    while "--" in out:
+        out = out.replace("--", "-")
+    return out.strip("-")[:56]
+
+
+def glossary(name, cfg):
+    """A template from src/<name>.md and its configuration; items come in with their type's first status."""
+    head, how, sections = parse_source(name)
+    folders, elements, part_of = {}, {}, {}
+    for s in sections:
+        parent = None
+        for depth in range(len(s["path"])):
+            fid = "f-" + "-".join(slug(p) for p in s["path"][:depth + 1])
+            if fid not in folders:
+                folders[fid] = {"name": s["path"][depth], "parent": parent}
+                if s["part"] != "content":
+                    part_of[fid] = s["part"]
+            parent = fid
+        first = cfg["stereotypes"][s["type"]]["statuses"][0]
+        for topic, notes in s["items"]:
+            eid = ("%s-%s" % (s["type"].lower(), slug(topic)))[:64].rstrip("-")     # a local id has at most 64
+            if eid in elements:
+                raise SystemExit("%s.md: %r is listed twice" % (name, topic))
+            elements[eid] = {"stereotype": s["type"], "topic": topic, "notes": notes, "status": first,
+                             "folder": parent, "fields": {}}
+            if s["part"] != "content":
+                part_of[eid] = s["part"]
+    parts = {k[len("part "):]: v for k, v in head.items() if k.startswith("part ")}
+    return {
+        "format": "specgraph-template",
+        "template": {"id": head["id"], "name": head["name"], "description": head["description"], "kind": head["kind"],
+                     "parts": parts, "howTo": how},
+        "config": cfg,
+        "folders": folders,
+        "elements": elements,
+        "links": {},
+        "diagrams": {},
+        "partOf": part_of,
+    }
+
+
+def sdk():
+    return glossary("sdk", config(["TERM", "QUESTION"], ["proposed", "approved", "deprecated", "open", "decided"]))
+
+
+def business():
+    st = {
+        "GOAL": stereotype("Goal", "An outcome the organisation wants to reach, stated so that progress toward it can "
+                           "be judged.", "GOAL", "#fef9c3", "#a16207", "\u25ce", "ellipse"),
+        "STAKEHOLDER": stereotype("Stakeholder", "A person, group or organisation that affects or is affected by the "
+                                  "work, and whose interests must be considered.", "STK", "#ffedd5", "#c2410c",
+                                  "\u263a", "rounded"),
+        "CAPABILITY": stereotype("Capability", "Something the organisation is able to do, described independently of "
+                                 "who does it or how.", "CAP", "#e0e7ff", "#4338ca", "\u25a3", "rect"),
+        "VALUE-PROP": stereotype("Value proposition", "The benefit a product or service promises to a group of "
+                                 "customers, and why they would choose it.", "VP", "#fce7f3", "#be185d", "\u2605",
+                                 "rounded"),
+        "PROCESS": stereotype("Business process", "A repeatable sequence of activities that turns inputs into a result "
+                              "for a customer, inside or outside the organisation.", "PROC", "#ecfeff", "#0e7490",
+                              "\u21bb", "rect"),
+        "KPI": stereotype("KPI", "Key performance indicator: a measure that shows progress toward a goal, with its "
+                          "unit, baseline and target.", "KPI", "#f0fdf4", "#166534", "\u2197", "rect",
+                          fields={"unit": {"label": "Unit", "type": "string"},
+                                  "baseline": {"label": "Baseline", "type": "number"},
+                                  "target": {"label": "Target", "type": "number"}}),
+        "BUSINESS-RULE": stereotype("Business rule", "A statement that defines or constrains how the business works, "
+                                    "independent of any system that enforces it.", "BR", "#f5f5f4", "#44403c",
+                                    "\u00a7", "rect"),
+    }
+    links = {
+        "serves": link_type("serves", "The source helps to reach the goal.", None, ["GOAL"], "#a16207"),
+        "measures": link_type("measures", "The KPI shows progress toward the goal.", ["KPI"], ["GOAL"], "#166534"),
+        "matters_to": link_type("matters to", "The stakeholder has an interest in the source.", None, ["STAKEHOLDER"],
+                                "#c2410c", "dotted", traceable=False),
+        "enables": link_type("enables", "The source makes the target possible.", None, None, "#4338ca"),
+        "governs": link_type("governs", "The business rule constrains the target.", ["BUSINESS-RULE"], None,
+                             "#44403c", "dashed"),
+    }
+    rules = {
+        "business-requirement-serves-goal": rule("Every business requirement serves a goal", "B-REQ", "serves",
+                                                 "outgoing", "GOAL"),
+        "business-kpi-measures-goal": rule("Every KPI measures a goal", "KPI", "measures", "outgoing", "GOAL"),
+    }
+    return glossary("business", config(["TERM", "B-REQ"], ["proposed", "approved", "deprecated"], links, rules, st))
+
+
+def _amount():
+    return {"amount": {"label": "Amount", "type": "number"},
+            "unit": {"label": "Unit", "type": "string"},
+            "period": {"label": "Period", "type": "enum", "options": ["once", "per month", "per year"]}}
+
+
+def economics():
+    st = {
+        "COST": stereotype("Cost", "Money, time or effort that an option, a decision or a piece of work needs, with its "
+                           "amount, unit and period.", "COST", "#fee2e2", "#b91c1c", "\u2212", "rect",
+                           fields=_amount()),
+        "BENEFIT": stereotype("Benefit", "A gain expected from an option, a decision or a piece of work, with its "
+                              "amount, unit and period where it can be measured.", "BEN", "#dcfce7", "#15803d", "+",
+                              "rect", fields=_amount()),
+        "BUDGET": stereotype("Budget", "An amount of money or another resource set aside for a purpose and a period.",
+                             "BUD", "#fef9c3", "#a16207", "\u03a3", "rounded", fields=_amount()),
+        "RESOURCE": stereotype("Resource", "Anything limited that work needs, such as people, time, equipment or "
+                               "material.", "RES", "#e0e7ff", "#4338ca", "\u25a6", "rect",
+                               fields={"quantity": {"label": "Quantity", "type": "number"},
+                                       "unit": {"label": "Unit", "type": "string"}}),
+    }
+    links = {
+        "cost_of": link_type("cost of", "The cost is incurred by the target.", ["COST"], None, "#b91c1c"),
+        "benefit_of": link_type("benefit of", "The benefit is gained by the target.", ["BENEFIT"], None, "#15803d"),
+        "charged_to": link_type("charged to", "The cost is paid from the budget.", ["COST"], ["BUDGET"], "#a16207"),
+        "needs": link_type("needs", "The source needs the resource.", None, ["RESOURCE"], "#4338ca"),
+    }
+    rules = {
+        "economics-cost-belongs": rule("Every cost belongs to something", "COST", "cost_of", "outgoing", None),
+        "economics-benefit-belongs": rule("Every benefit belongs to something", "BENEFIT", "benefit_of", "outgoing",
+                                          None),
+    }
+    return glossary("economics", config(["TERM", "OPTION", "ASSUMPTION", "ADR"],
+                                        ["proposed", "approved", "validated", "rejected", "deprecated"],
+                                        links, rules, st, ["relies_on"]))
+
+
+def knowledge():
+    st = {
+        "CLAIM": stereotype("Claim", "A statement presented as true, which can be checked. Validated when a check "
+                            "confirmed it, rejected when one showed it wrong.", "CLM", "#eff6ff", "#1e40af", "!",
+                            "rect", ["proposed", "validated", "rejected"]),
+        "SOURCE": stereotype("Source", "Where information comes from: a document, a measurement, a dataset or a "
+                             "person, described so that others can find it.", "SRC", "#f5f5f4", "#57534e",
+                             "\u2398", "rect", fields={"reference": {"label": "Reference", "type": "string"},
+                                                       "date": {"label": "Date", "type": "date"}}),
+        "VERIFICATION": stereotype("Verification", "A check of a claim, hypothesis or assumption: how it was done and "
+                                   "what it found.", "VER", "#ecfdf5", "#047857", "\u2714", "rect",
+                                   fields={"method": {"label": "Method", "type": "string"},
+                                           "result": {"label": "Result", "type": "enum",
+                                                      "options": ["confirms", "refutes", "inconclusive"]}}),
+        "HYPOTHESIS": stereotype("Hypothesis", "A proposed explanation or prediction, stated so that a test can show "
+                                 "it wrong.", "HYP", "#fff7ed", "#c2410c", "?", "rounded",
+                                 ["proposed", "validated", "rejected"]),
+        "LESSON": stereotype("Lesson learned", "What experience taught, written so that it changes later work.", "LL",
+                             "#f0fdfa", "#0f766e", "\u270e", "rect"),
+    }
+    links = {
+        "comes_from": link_type("comes from", "The information is taken from the source.", None, ["SOURCE"],
+                                "#57534e"),
+        "checks": link_type("checks", "The verification examined the target.", ["VERIFICATION"], None, "#047857"),
+        "learned_from": link_type("learned from", "The lesson was drawn from the target.", ["LESSON"], None,
+                                  "#0f766e"),
+    }
+    rules = {
+        "knowledge-claim-has-source": rule("Every claim comes from a source", "CLAIM", "comes_from", "outgoing",
+                                           "SOURCE"),
+        "knowledge-validated-claim-checked": rule("A validated claim has a verification", "CLAIM", "checks",
+                                                  "incoming", "VERIFICATION", ["validated"]),
+    }
+    return glossary("knowledge", config(["TERM", "ASSUMPTION", "ADR"],
+                                        ["proposed", "approved", "validated", "rejected", "deprecated"],
+                                        links, rules, st, ["relies_on"]))
+
+
+TEMPLATES = {"ibis": ibis, "sdk": sdk, "business": business, "economics": economics, "knowledge": knowledge}
 
 
 def text(t):

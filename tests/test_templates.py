@@ -655,3 +655,57 @@ def test_tpl08_ibis_example_argues_each_option_and_resolves_the_question():
         assert sum(1 for t, s, _ in links if s == a and t in ("supports", "objects_to")) == 1
     (d,) = m["diagrams"].values()
     assert set(d["nodes"]) == set(els)                                      # the diagram shows the whole example
+
+
+def test_tpl07_a_term_in_several_glossaries_has_one_definition():
+    # specgraph: REQ-TPL-07
+    seen = {}
+    for tid in T.bundled_ids():
+        for e in T.load(tid)["elements"].values():
+            if e["stereotype"] == "TERM":
+                assert e["notes"].strip(), (tid, e["topic"])
+                first = seen.setdefault(e["topic"].lower(), (tid, e["notes"]))
+                assert first[1] == e["notes"], "%r is defined differently in %s and %s" % (e["topic"], first[0], tid)
+
+
+def test_tpl07_the_sources_hold_only_items_the_generator_reads(tmp_path):
+    # specgraph: REQ-TPL-07
+    for name in os.listdir(os.path.join(ROOT, "templates", "src")):
+        with open(os.path.join(ROOT, "templates", "src", name), encoding="utf-8") as fh:
+            text = fh.read()
+        assert "\t" not in text and "\r" not in text, name
+        assert name[:-3] in T.bundled_ids(), name
+
+
+# -- REQ-TPL-09 to REQ-TPL-12: the glossary templates --------------------------------------------------------
+
+def _of(t, stereotype):
+    return [e for e in t["elements"].values() if e["stereotype"] == stereotype]
+
+
+def test_tpl09_sdk_glossary_and_open_design_questions():
+    # specgraph: REQ-TPL-09
+    t = T.load("sdk")
+    assert len(_of(t, "TERM")) >= 100 and all(e["status"] == "proposed" for e in _of(t, "TERM"))
+    questions = _of(t, "QUESTION")
+    assert len(questions) >= 10 and all(e["status"] == "open" and e["topic"].endswith("?") for e in questions)
+    parts = T.parts(t)
+    assert parts["questions"]["elements"] == len(questions)                 # importable on their own
+    sections = [f["name"] for f in t["folders"].values() if f["parent"] == "f-glossary"]
+    assert len(sections) == 12 and "Hardware and backends" in sections
+
+
+@pytest.mark.parametrize("tid,types,rules", [
+    ("business", ["GOAL", "STAKEHOLDER", "CAPABILITY", "VALUE-PROP", "PROCESS", "KPI", "BUSINESS-RULE", "B-REQ"], 2),
+    ("economics", ["COST", "BENEFIT", "BUDGET", "RESOURCE", "ASSUMPTION", "OPTION", "ADR"], 2),
+    ("knowledge", ["CLAIM", "SOURCE", "VERIFICATION", "ASSUMPTION", "HYPOTHESIS", "LESSON", "ADR"], 2),
+])
+def test_tpl10_to_12_pattern_types_rules_and_glossary(tid, types, rules):
+    # specgraph: REQ-TPL-10, REQ-TPL-11, REQ-TPL-12
+    t = T.load(tid)
+    assert set(types) <= set(t["config"]["stereotypes"]) and "TERM" in t["config"]["stereotypes"]
+    assert len(t["config"]["coverageRules"]) == rules
+    assert len(_of(t, "TERM")) >= 40
+    m = T.preview_model(t)
+    for key, r in m["config"]["coverageRules"].items():                    # each rule is about a type of the template
+        assert r["stereotype"] in types and r["level"] == "report", key

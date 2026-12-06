@@ -1,0 +1,1427 @@
+{
+ "format": "specgraph-template",
+ "template": {
+  "id": "sdk",
+  "name": "SDK terminology: software on heterogeneous embedded and PC systems",
+  "description": "A glossary of generally known terms for building an SDK or runtime that runs on microcontrollers, microprocessors and PCs, often with accelerators, and the design questions such systems raise.",
+  "kind": "knowledge",
+  "parts": {
+   "schema": "The types Term and Question and their statuses.",
+   "content": "The glossary: about 145 terms in twelve sections, from API layering to the design process.",
+   "questions": "Design questions that most SDKs for heterogeneous systems have to answer, left open."
+  },
+  "howTo": "Use the glossary to agree on words before writing requirements, and to learn or check the common vocabulary of SDK and\nruntime design for embedded and PC systems. Every term comes in as Proposed: read it, change the wording to your\nproject's meaning, and set it to Approved, or Deprecated when the project should not use the word.\n\nThe design questions are a checklist, not answers: each is Open. To answer one, import the IBIS template as well,\nadd its options and arguments, and record the decision in an ADR.\n\nThe definitions are short and general. Standards and methods are named only where they are widely known; their names\nbelong to their owners."
+ },
+ "config": {
+  "stereotypes": {
+   "TERM": {
+    "label": "Term",
+    "description": "A word or phrase with the meaning the team agrees to use. The topic is the term, the notes hold its definition.",
+    "fill": "#fafaf9",
+    "border": "#57534e",
+    "icon": "≡",
+    "shape": "rect",
+    "labelPrefix": "TERM",
+    "statuses": [
+     "proposed",
+     "approved",
+     "deprecated"
+    ],
+    "fields": {},
+    "retired": false
+   },
+   "QUESTION": {
+    "label": "Question",
+    "description": "A question that needs a decision, worded so that several answers are possible. Its options respond to it; a decision resolves it.",
+    "fill": "#fef3c7",
+    "border": "#b45309",
+    "icon": "?",
+    "shape": "hexagon",
+    "labelPrefix": "Q",
+    "statuses": [
+     "open",
+     "decided"
+    ],
+    "fields": {},
+    "retired": false
+   }
+  },
+  "statuses": {
+   "proposed": {
+    "description": "Written down, not yet agreed.",
+    "label": "Proposed",
+    "color": "#6b7280",
+    "symbol": "?",
+    "order": 10,
+    "retired": false
+   },
+   "approved": {
+    "description": "Agreed by the people who decide; work may start.",
+    "label": "Approved",
+    "color": "#2563eb",
+    "symbol": "✓",
+    "order": 20,
+    "retired": false
+   },
+   "deprecated": {
+    "description": "Was valid, no longer is; kept for the record.",
+    "label": "Deprecated",
+    "color": "#78716c",
+    "symbol": "⊘",
+    "order": 60,
+    "retired": false
+   },
+   "open": {
+    "label": "Open",
+    "description": "Not yet decided or answered.",
+    "color": "#d97706",
+    "symbol": "○",
+    "order": 5,
+    "retired": false
+   },
+   "decided": {
+    "label": "Decided",
+    "description": "Answered by a decision that is written down.",
+    "color": "#0f766e",
+    "symbol": "●",
+    "order": 25,
+    "retired": false
+   }
+  },
+  "linkTypes": {},
+  "coverageRules": {}
+ },
+ "folders": {
+  "f-glossary": {
+   "name": "Glossary",
+   "parent": null
+  },
+  "f-glossary-api-and-layering": {
+   "name": "API and layering",
+   "parent": "f-glossary"
+  },
+  "f-glossary-data-and-memory": {
+   "name": "Data and memory",
+   "parent": "f-glossary"
+  },
+  "f-glossary-dataflow-graphs": {
+   "name": "Dataflow graphs",
+   "parent": "f-glossary"
+  },
+  "f-glossary-execution-and-concurrency": {
+   "name": "Execution and concurrency",
+   "parent": "f-glossary"
+  },
+  "f-glossary-hardware-and-backends": {
+   "name": "Hardware and backends",
+   "parent": "f-glossary"
+  },
+  "f-glossary-interfaces-schemas-and-versions": {
+   "name": "Interfaces, schemas and versions",
+   "parent": "f-glossary"
+  },
+  "f-glossary-clients-and-integration": {
+   "name": "Clients and integration",
+   "parent": "f-glossary"
+  },
+  "f-glossary-validation-and-contracts": {
+   "name": "Validation and contracts",
+   "parent": "f-glossary"
+  },
+  "f-glossary-errors-and-observability": {
+   "name": "Errors and observability",
+   "parent": "f-glossary"
+  },
+  "f-glossary-performance": {
+   "name": "Performance",
+   "parent": "f-glossary"
+  },
+  "f-glossary-testing": {
+   "name": "Testing",
+   "parent": "f-glossary"
+  },
+  "f-glossary-design-process": {
+   "name": "Design process",
+   "parent": "f-glossary"
+  },
+  "f-design-questions": {
+   "name": "Design questions",
+   "parent": null
+  }
+ },
+ "elements": {
+  "term-api-application-programming-interface": {
+   "stereotype": "TERM",
+   "topic": "API (application programming interface)",
+   "notes": "The set of functions, types and rules through which other software uses a library or system, without depending on how it is built inside.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-abi-application-binary-interface": {
+   "stereotype": "TERM",
+   "topic": "ABI (application binary interface)",
+   "notes": "The binary-level contract between compiled pieces of code: calling convention, data layout, symbol names. Code built against one ABI runs with any library that keeps it.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-public-api": {
+   "stereotype": "TERM",
+   "topic": "Public API",
+   "notes": "The part of an interface that users may rely on and that is kept stable between versions.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-internal-api": {
+   "stereotype": "TERM",
+   "topic": "Internal API",
+   "notes": "An interface used only inside the product. It may change at any time, so users must not depend on it.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-sdk-software-development-kit": {
+   "stereotype": "TERM",
+   "topic": "SDK (software development kit)",
+   "notes": "Libraries, headers, tools, documentation and samples that let developers build software for a platform or product.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-runtime": {
+   "stereotype": "TERM",
+   "topic": "Runtime",
+   "notes": "The software that runs alongside an application and provides services it needs while it executes, such as memory management, scheduling or device access.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-layered-architecture": {
+   "stereotype": "TERM",
+   "topic": "Layered architecture",
+   "notes": "A structure in which each layer uses only the layer below it, so a lower layer can be replaced without changing the ones above.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-facade": {
+   "stereotype": "TERM",
+   "topic": "Facade",
+   "notes": "A simple interface placed in front of a complex subsystem, so that common tasks need only a few calls.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-opaque-handle": {
+   "stereotype": "TERM",
+   "topic": "Opaque handle",
+   "notes": "A reference to an object whose contents the caller cannot see, so the library can change the object's layout without breaking callers.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-language-binding": {
+   "stereotype": "TERM",
+   "topic": "Language binding",
+   "notes": "A layer that makes a library written in one programming language usable from another.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-platform-abstraction-layer": {
+   "stereotype": "TERM",
+   "topic": "Platform abstraction layer",
+   "notes": "Code that hides differences between operating systems or boards behind one interface, so the rest of the product is written once.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-plug-in": {
+   "stereotype": "TERM",
+   "topic": "Plug-in",
+   "notes": "A module loaded into a host program through a defined interface, to add functions without changing the host.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-buffer": {
+   "stereotype": "TERM",
+   "topic": "Buffer",
+   "notes": "A region of memory that holds data while it moves between producers and consumers.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-zero-copy": {
+   "stereotype": "TERM",
+   "topic": "Zero-copy",
+   "notes": "Passing data between components by sharing the memory that holds it instead of copying it.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-static-allocation": {
+   "stereotype": "TERM",
+   "topic": "Static allocation",
+   "notes": "Reserving all memory at build time or at start-up, so its use is known in advance and cannot run out later.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-dynamic-allocation": {
+   "stereotype": "TERM",
+   "topic": "Dynamic allocation",
+   "notes": "Reserving memory while the program runs, as it is needed, and releasing it afterwards.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-memory-pool": {
+   "stereotype": "TERM",
+   "topic": "Memory pool",
+   "notes": "A set of equally sized blocks reserved in advance, from which a program takes and returns blocks quickly and predictably.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-heap-fragmentation": {
+   "stereotype": "TERM",
+   "topic": "Heap fragmentation",
+   "notes": "Free memory split into many small pieces, so that a large request fails although enough memory is free in total.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-memory-leak": {
+   "stereotype": "TERM",
+   "topic": "Memory leak",
+   "notes": "Memory that a program reserves and never releases, so the free memory shrinks over time.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-alignment": {
+   "stereotype": "TERM",
+   "topic": "Alignment",
+   "notes": "The requirement that data starts at an address that is a multiple of a given size; hardware may be slower or fail on misaligned data.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-endianness": {
+   "stereotype": "TERM",
+   "topic": "Endianness",
+   "notes": "The order in which the bytes of a multi-byte value are stored: most significant byte first (big-endian) or last (little-endian).",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-ownership": {
+   "stereotype": "TERM",
+   "topic": "Ownership",
+   "notes": "Which part of the code is responsible for releasing a resource. Clear ownership prevents leaks and double releases.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-lifetime": {
+   "stereotype": "TERM",
+   "topic": "Lifetime",
+   "notes": "The period during which an object or resource exists and may be used.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-dma-direct-memory-access": {
+   "stereotype": "TERM",
+   "topic": "DMA (direct memory access)",
+   "notes": "Hardware that moves data between memory and devices without the processor copying each byte.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-cache-coherence": {
+   "stereotype": "TERM",
+   "topic": "Cache coherence",
+   "notes": "Keeping copies of the same data in several caches consistent, so that every processor sees the latest value.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-memory-mapped-i-o": {
+   "stereotype": "TERM",
+   "topic": "Memory-mapped I/O",
+   "notes": "Controlling a device by reading and writing addresses that are connected to its registers instead of to memory.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-shared-memory": {
+   "stereotype": "TERM",
+   "topic": "Shared memory",
+   "notes": "Memory that several processors or processes can access, used to exchange data without copying.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-dataflow-graph": {
+   "stereotype": "TERM",
+   "topic": "Dataflow graph",
+   "notes": "A description of a computation as nodes that process data and edges that carry data between them.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-node": {
+   "stereotype": "TERM",
+   "topic": "Node",
+   "notes": "One processing step in a dataflow graph, with inputs and outputs.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-edge": {
+   "stereotype": "TERM",
+   "topic": "Edge",
+   "notes": "A connection that carries data from an output of one node to an input of another.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-port": {
+   "stereotype": "TERM",
+   "topic": "Port",
+   "notes": "A named input or output of a node, with the kind of data it accepts or produces.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-pipeline": {
+   "stereotype": "TERM",
+   "topic": "Pipeline",
+   "notes": "A chain of processing steps in which each step's output is the next step's input, so that steps can work on different items at the same time.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-topological-order": {
+   "stereotype": "TERM",
+   "topic": "Topological order",
+   "notes": "An order of the nodes of a graph without cycles in which every node comes after all nodes it depends on.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-back-pressure": {
+   "stereotype": "TERM",
+   "topic": "Back-pressure",
+   "notes": "A signal from a slow consumer that makes producers slow down, instead of letting queues grow without limit.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-stream": {
+   "stereotype": "TERM",
+   "topic": "Stream",
+   "notes": "A sequence of data items processed as they arrive, rather than all at once.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-batch": {
+   "stereotype": "TERM",
+   "topic": "Batch",
+   "notes": "A group of data items processed together, often to use the hardware more efficiently.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-graph-compilation": {
+   "stereotype": "TERM",
+   "topic": "Graph compilation",
+   "notes": "Turning a dataflow graph into an execution plan for given hardware, for example by merging nodes and assigning them to processors.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-thread": {
+   "stereotype": "TERM",
+   "topic": "Thread",
+   "notes": "A sequence of instructions that the system schedules independently, sharing memory with other threads of the same process.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-task": {
+   "stereotype": "TERM",
+   "topic": "Task",
+   "notes": "A unit of work that a scheduler runs; on a real-time operating system, often the equivalent of a thread.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-process": {
+   "stereotype": "TERM",
+   "topic": "Process",
+   "notes": "A running program with its own memory space, separated from other processes by the operating system.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-interrupt": {
+   "stereotype": "TERM",
+   "topic": "Interrupt",
+   "notes": "A hardware or software signal that makes the processor stop its current work to handle an event.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-interrupt-service-routine-isr": {
+   "stereotype": "TERM",
+   "topic": "Interrupt service routine (ISR)",
+   "notes": "The function that runs when an interrupt occurs. It should be short and must not block.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-rtos-real-time-operating-system": {
+   "stereotype": "TERM",
+   "topic": "RTOS (real-time operating system)",
+   "notes": "An operating system that schedules tasks so that their timing can be predicted and deadlines met.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-bare-metal": {
+   "stereotype": "TERM",
+   "topic": "Bare metal",
+   "notes": "Software that runs directly on the hardware without an operating system.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-scheduler": {
+   "stereotype": "TERM",
+   "topic": "Scheduler",
+   "notes": "The part of a system that decides which task or thread runs next and for how long.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-hard-real-time": {
+   "stereotype": "TERM",
+   "topic": "Hard real-time",
+   "notes": "Timing in which a missed deadline counts as a failure of the system.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-soft-real-time": {
+   "stereotype": "TERM",
+   "topic": "Soft real-time",
+   "notes": "Timing in which missed deadlines lower the quality of the result but are tolerated.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-race-condition": {
+   "stereotype": "TERM",
+   "topic": "Race condition",
+   "notes": "A fault in which the result depends on the timing or order of concurrent operations.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-mutex": {
+   "stereotype": "TERM",
+   "topic": "Mutex",
+   "notes": "A lock that only one thread can hold at a time, used to protect shared data.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-semaphore": {
+   "stereotype": "TERM",
+   "topic": "Semaphore",
+   "notes": "A counter that controls access to a limited number of resources and lets threads signal each other.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-deadlock": {
+   "stereotype": "TERM",
+   "topic": "Deadlock",
+   "notes": "A state in which two or more threads wait for each other forever, each holding something the other needs.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-priority-inversion": {
+   "stereotype": "TERM",
+   "topic": "Priority inversion",
+   "notes": "A high-priority task waiting for a low-priority task that holds a resource, while medium-priority tasks keep the low-priority one from running.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-lock-free": {
+   "stereotype": "TERM",
+   "topic": "Lock-free",
+   "notes": "A concurrent algorithm that ensures some thread always makes progress, without using locks.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-event-loop": {
+   "stereotype": "TERM",
+   "topic": "Event loop",
+   "notes": "A loop that waits for events and calls the code registered for each one.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-callback": {
+   "stereotype": "TERM",
+   "topic": "Callback",
+   "notes": "A function passed to other code to be called later, for example when an operation completes.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-asynchronous-call": {
+   "stereotype": "TERM",
+   "topic": "Asynchronous call",
+   "notes": "A call that returns before the work is done; the result arrives later, for example through a callback.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-watchdog": {
+   "stereotype": "TERM",
+   "topic": "Watchdog",
+   "notes": "A timer that resets or alerts the system unless the software restarts it regularly, to recover from hangs.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-heterogeneous-system": {
+   "stereotype": "TERM",
+   "topic": "Heterogeneous system",
+   "notes": "A system that combines different kinds of processors, such as general-purpose cores, DSPs, GPUs or other accelerators.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-mcu-microcontroller-unit": {
+   "stereotype": "TERM",
+   "topic": "MCU (microcontroller unit)",
+   "notes": "A small computer on one chip with processor, memory and peripherals, usually without a memory management unit; often runs bare metal or an RTOS.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-mpu-microprocessor-unit": {
+   "stereotype": "TERM",
+   "topic": "MPU (microprocessor unit)",
+   "notes": "A processor that usually relies on external memory and runs a full operating system. (In other contexts MPU also means memory protection unit.)",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-soc-system-on-a-chip": {
+   "stereotype": "TERM",
+   "topic": "SoC (system on a chip)",
+   "notes": "A chip that combines processors, memory interfaces, accelerators and peripherals.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-accelerator": {
+   "stereotype": "TERM",
+   "topic": "Accelerator",
+   "notes": "Hardware designed to run a particular kind of computation faster or with less energy than a general-purpose processor.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-dsp-digital-signal-processor": {
+   "stereotype": "TERM",
+   "topic": "DSP (digital signal processor)",
+   "notes": "A processor optimised for repeated arithmetic on streams of samples, such as filters.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-gpu-graphics-processing-unit": {
+   "stereotype": "TERM",
+   "topic": "GPU (graphics processing unit)",
+   "notes": "A processor with many parallel cores, used for graphics and for other highly parallel computation.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-npu-neural-processing-unit": {
+   "stereotype": "TERM",
+   "topic": "NPU (neural processing unit)",
+   "notes": "An accelerator designed for the arithmetic of neural networks.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-backend": {
+   "stereotype": "TERM",
+   "topic": "Backend",
+   "notes": "An implementation of an interface for one kind of hardware or platform, chosen at build time or at run time.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-offloading": {
+   "stereotype": "TERM",
+   "topic": "Offloading",
+   "notes": "Moving part of a computation from the main processor to an accelerator or another processor.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-fallback": {
+   "stereotype": "TERM",
+   "topic": "Fallback",
+   "notes": "The path used when the preferred one is not available, for example running on the main processor when no accelerator is present.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-hal-hardware-abstraction-layer": {
+   "stereotype": "TERM",
+   "topic": "HAL (hardware abstraction layer)",
+   "notes": "Code that gives higher layers one interface to different hardware of the same kind.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-device-driver": {
+   "stereotype": "TERM",
+   "topic": "Device driver",
+   "notes": "Software that controls a hardware device and offers its functions to the operating system or the application.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-bsp-board-support-package": {
+   "stereotype": "TERM",
+   "topic": "BSP (board support package)",
+   "notes": "The code needed to run software on one particular board: start-up, clocks, memory layout and drivers.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-cross-compilation": {
+   "stereotype": "TERM",
+   "topic": "Cross-compilation",
+   "notes": "Building software on one kind of machine for a different kind of machine.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-toolchain": {
+   "stereotype": "TERM",
+   "topic": "Toolchain",
+   "notes": "The set of tools that turn source code into a program for a target: compiler, assembler, linker and related tools.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-peripheral": {
+   "stereotype": "TERM",
+   "topic": "Peripheral",
+   "notes": "A hardware unit attached to a processor, such as a timer, a serial port or a sensor interface.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-semantic-versioning": {
+   "stereotype": "TERM",
+   "topic": "Semantic versioning",
+   "notes": "A version scheme MAJOR.MINOR.PATCH in which a major change breaks compatibility, a minor one adds features compatibly, and a patch fixes bugs.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-backward-compatibility": {
+   "stereotype": "TERM",
+   "topic": "Backward compatibility",
+   "notes": "A newer version still works with clients, data or configurations made for an older one.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-forward-compatibility": {
+   "stereotype": "TERM",
+   "topic": "Forward compatibility",
+   "notes": "An older version still accepts data or messages made by a newer one, usually by ignoring what it does not know.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-breaking-change": {
+   "stereotype": "TERM",
+   "topic": "Breaking change",
+   "notes": "A change that makes existing clients fail to build or to behave as before.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-deprecation": {
+   "stereotype": "TERM",
+   "topic": "Deprecation",
+   "notes": "Marking a feature as still available but to be removed, so that users have time to move away from it.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-schema": {
+   "stereotype": "TERM",
+   "topic": "Schema",
+   "notes": "A formal description of the structure of data: fields, types and constraints.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-serialization": {
+   "stereotype": "TERM",
+   "topic": "Serialization",
+   "notes": "Turning data in memory into a sequence of bytes for storage or transfer; deserialization is the reverse.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-idl-interface-definition-language": {
+   "stereotype": "TERM",
+   "topic": "IDL (interface definition language)",
+   "notes": "A language for describing interfaces independently of any programming language, from which code can be generated.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-configuration": {
+   "stereotype": "TERM",
+   "topic": "Configuration",
+   "notes": "Settings chosen when software is built, installed or started, which change its behaviour without changing its code.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-feature-flag": {
+   "stereotype": "TERM",
+   "topic": "Feature flag",
+   "notes": "A setting that turns a feature on or off without changing the code.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-client": {
+   "stereotype": "TERM",
+   "topic": "Client",
+   "notes": "A program or component that uses the services of another, the server or library.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-host-application": {
+   "stereotype": "TERM",
+   "topic": "Host application",
+   "notes": "The application into which a library or SDK is built and from which it is called.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-sample-application": {
+   "stereotype": "TERM",
+   "topic": "Sample application",
+   "notes": "A small program shipped with an SDK to show how to use it.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-integration": {
+   "stereotype": "TERM",
+   "topic": "Integration",
+   "notes": "Making separately built components work together in one product.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-dependency": {
+   "stereotype": "TERM",
+   "topic": "Dependency",
+   "notes": "A component that another component needs in order to build or run.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-static-linking": {
+   "stereotype": "TERM",
+   "topic": "Static linking",
+   "notes": "Copying the code of libraries into the program when it is built.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-dynamic-linking": {
+   "stereotype": "TERM",
+   "topic": "Dynamic linking",
+   "notes": "Loading libraries when the program starts or runs, so that several programs can share them and they can be updated separately.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-input-validation": {
+   "stereotype": "TERM",
+   "topic": "Input validation",
+   "notes": "Checking data received from outside before using it, and rejecting what does not meet the expected form.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-precondition": {
+   "stereotype": "TERM",
+   "topic": "Precondition",
+   "notes": "A condition that must hold before a function is called; the caller is responsible for it.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-postcondition": {
+   "stereotype": "TERM",
+   "topic": "Postcondition",
+   "notes": "A condition that a function guarantees after it returns, when its preconditions held.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-invariant": {
+   "stereotype": "TERM",
+   "topic": "Invariant",
+   "notes": "A condition that stays true throughout the life of an object or system.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-assertion": {
+   "stereotype": "TERM",
+   "topic": "Assertion",
+   "notes": "A check in the code of a condition the programmer believes always holds; a failed assertion reveals a bug.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-design-by-contract": {
+   "stereotype": "TERM",
+   "topic": "Design by contract",
+   "notes": "Specifying software components by their preconditions, postconditions and invariants.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-undefined-behaviour": {
+   "stereotype": "TERM",
+   "topic": "Undefined behaviour",
+   "notes": "An operation whose result a language standard does not define, so that anything may happen.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-coding-standard": {
+   "stereotype": "TERM",
+   "topic": "Coding standard",
+   "notes": "A set of rules for writing code in one language, for safety, security or consistency; MISRA C is a widely used example for C in safety-related systems.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-static-analysis": {
+   "stereotype": "TERM",
+   "topic": "Static analysis",
+   "notes": "Examining source code without running it, to find defects or violations of rules.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-error-code": {
+   "stereotype": "TERM",
+   "topic": "Error code",
+   "notes": "A value returned by a function to report whether it succeeded and, if not, why.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-exception": {
+   "stereotype": "TERM",
+   "topic": "Exception",
+   "notes": "A language mechanism that interrupts normal flow to report an error to a handler further up the call chain.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-fail-safe": {
+   "stereotype": "TERM",
+   "topic": "Fail-safe",
+   "notes": "Designed so that a failure leads to a safe state.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-graceful-degradation": {
+   "stereotype": "TERM",
+   "topic": "Graceful degradation",
+   "notes": "Continuing to work with reduced function or quality when part of the system fails.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-fault-tolerance": {
+   "stereotype": "TERM",
+   "topic": "Fault tolerance",
+   "notes": "The ability to keep working correctly despite faults in some components.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-logging": {
+   "stereotype": "TERM",
+   "topic": "Logging",
+   "notes": "Recording events as the software runs, for later diagnosis.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-log-level": {
+   "stereotype": "TERM",
+   "topic": "Log level",
+   "notes": "The importance of a log message, such as error, warning, information or debug, used to filter what is recorded.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-tracing": {
+   "stereotype": "TERM",
+   "topic": "Tracing",
+   "notes": "Recording the path and timing of operations through a system, often across components.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-metric": {
+   "stereotype": "TERM",
+   "topic": "Metric",
+   "notes": "A number measured over time that describes the state or behaviour of a system, such as queue length or error rate.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-telemetry": {
+   "stereotype": "TERM",
+   "topic": "Telemetry",
+   "notes": "Collecting measurements from running systems and sending them elsewhere to be analysed.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-observability": {
+   "stereotype": "TERM",
+   "topic": "Observability",
+   "notes": "How well the internal state of a system can be understood from what it outputs, such as logs, traces and metrics.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-crash-dump": {
+   "stereotype": "TERM",
+   "topic": "Crash dump",
+   "notes": "A record of a program's memory and state at the moment it failed, for later analysis.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-latency": {
+   "stereotype": "TERM",
+   "topic": "Latency",
+   "notes": "The time from a request or input to its result.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-throughput": {
+   "stereotype": "TERM",
+   "topic": "Throughput",
+   "notes": "The amount of work done per unit of time.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-jitter": {
+   "stereotype": "TERM",
+   "topic": "Jitter",
+   "notes": "Variation in latency or in the timing of periodic events.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-footprint": {
+   "stereotype": "TERM",
+   "topic": "Footprint",
+   "notes": "The amount of memory, storage or other resources that software uses.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-wcet-worst-case-execution-time": {
+   "stereotype": "TERM",
+   "topic": "WCET (worst-case execution time)",
+   "notes": "The longest time a piece of code can take on given hardware, needed to prove that real-time deadlines are met.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-profiling": {
+   "stereotype": "TERM",
+   "topic": "Profiling",
+   "notes": "Measuring where a program spends its time or memory while it runs.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-benchmark": {
+   "stereotype": "TERM",
+   "topic": "Benchmark",
+   "notes": "A standard workload run to measure and compare performance.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-bottleneck": {
+   "stereotype": "TERM",
+   "topic": "Bottleneck",
+   "notes": "The part of a system or process with the least capacity, which limits the performance or output of the whole.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-power-budget": {
+   "stereotype": "TERM",
+   "topic": "Power budget",
+   "notes": "The amount of electrical power or energy a system may use, which limits what it can compute.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-determinism": {
+   "stereotype": "TERM",
+   "topic": "Determinism",
+   "notes": "Producing the same output and timing for the same input, every time.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-unit-test": {
+   "stereotype": "TERM",
+   "topic": "Unit test",
+   "notes": "A test of one small part of the code, such as a function, apart from the rest.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-integration-test": {
+   "stereotype": "TERM",
+   "topic": "Integration test",
+   "notes": "A test of several components working together.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-system-test": {
+   "stereotype": "TERM",
+   "topic": "System test",
+   "notes": "A test of the complete product against its requirements.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-regression-test": {
+   "stereotype": "TERM",
+   "topic": "Regression test",
+   "notes": "A test run again after a change to check that what worked before still works.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-test-double": {
+   "stereotype": "TERM",
+   "topic": "Test double",
+   "notes": "A replacement for a real component in a test; mocks, stubs and fakes are kinds of test doubles.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-hil-hardware-in-the-loop": {
+   "stereotype": "TERM",
+   "topic": "HIL (hardware-in-the-loop)",
+   "notes": "Testing embedded software on its real hardware connected to a simulated environment.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-simulator": {
+   "stereotype": "TERM",
+   "topic": "Simulator",
+   "notes": "Software that models the behaviour of hardware or an environment, so that code can be tested without it.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-emulator": {
+   "stereotype": "TERM",
+   "topic": "Emulator",
+   "notes": "Software or hardware that imitates another system closely enough to run that system's programs unchanged.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-fuzzing": {
+   "stereotype": "TERM",
+   "topic": "Fuzzing",
+   "notes": "Testing with large amounts of generated, often malformed input, to find crashes and security faults.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-code-coverage": {
+   "stereotype": "TERM",
+   "topic": "Code coverage",
+   "notes": "The share of code that tests execute, such as statements or branches.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-continuous-integration": {
+   "stereotype": "TERM",
+   "topic": "Continuous integration",
+   "notes": "Building and testing every change automatically as soon as it is shared.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-test-vector": {
+   "stereotype": "TERM",
+   "topic": "Test vector",
+   "notes": "A defined input together with the output it must produce.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-requirement": {
+   "stereotype": "TERM",
+   "topic": "Requirement",
+   "notes": "A statement of something a product must do or a quality it must have, specific enough to be checked.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-architecture-decision-record-adr": {
+   "stereotype": "TERM",
+   "topic": "Architecture decision record (ADR)",
+   "notes": "A short document that records one design decision: its context, the options considered, the choice and its consequences.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-trade-off": {
+   "stereotype": "TERM",
+   "topic": "Trade-off",
+   "notes": "Gaining more of one thing at the cost of less of another, such as speed against memory or cost against quality.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-prototype": {
+   "stereotype": "TERM",
+   "topic": "Prototype",
+   "notes": "An early, partial version built to learn or to show an idea, not meant for production.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-spike": {
+   "stereotype": "TERM",
+   "topic": "Spike",
+   "notes": "A short, time-limited piece of work to answer a technical question or reduce uncertainty.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-technical-debt": {
+   "stereotype": "TERM",
+   "topic": "Technical debt",
+   "notes": "The future cost of choosing a quick solution now instead of a better one that would take longer.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-design-review": {
+   "stereotype": "TERM",
+   "topic": "Design review",
+   "notes": "A meeting or process in which others examine a design before it is built.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-traceability": {
+   "stereotype": "TERM",
+   "topic": "Traceability",
+   "notes": "Being able to follow the links from a need to its requirements, design, code and tests, and back.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-portability": {
+   "stereotype": "TERM",
+   "topic": "Portability",
+   "notes": "How easily software can be moved to another platform.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-maintainability": {
+   "stereotype": "TERM",
+   "topic": "Maintainability",
+   "notes": "How easily software can be changed to fix faults, improve it or adapt it.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-reference-implementation": {
+   "stereotype": "TERM",
+   "topic": "Reference implementation",
+   "notes": "An implementation that shows the intended behaviour of a specification, used to check other implementations.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "question-may-the-sdk-allocate-memory-dynamically-after-start-up": {
+   "stereotype": "QUESTION",
+   "topic": "May the SDK allocate memory dynamically after start-up?",
+   "notes": "Static allocation makes memory use predictable; dynamic allocation is flexible but can fragment the heap and fail late.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-does-the-api-report-errors-return-codes-exceptions": {
+   "stereotype": "QUESTION",
+   "topic": "How does the API report errors: return codes, exceptions or both?",
+   "notes": "The choice affects bindings to other languages, code size and how errors cross layers.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-which-calls-block-and-which-complete-asynchronously": {
+   "stereotype": "QUESTION",
+   "topic": "Which calls block, and which complete asynchronously?",
+   "notes": "Blocking calls are simpler to use; asynchronous calls keep the caller free but need callbacks, events or polling.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-which-part-of-the-interface-is-public-and-kept-stable-a": {
+   "stereotype": "QUESTION",
+   "topic": "Which part of the interface is public and kept stable, and which is internal?",
+   "notes": "A smaller public API is easier to keep compatible.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-is-compatibility-kept-between-versions": {
+   "stereotype": "QUESTION",
+   "topic": "How is compatibility kept between versions?",
+   "notes": "For example semantic versioning, a stable ABI, deprecation periods and versioned data formats.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-where-does-data-stay-when-it-moves-between-processors-c": {
+   "stereotype": "QUESTION",
+   "topic": "Where does data stay when it moves between processors: copied or shared?",
+   "notes": "Zero-copy saves time and memory but needs agreements on ownership, alignment and cache coherence.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-which-work-runs-on-accelerators-and-what-happens-when-n": {
+   "stereotype": "QUESTION",
+   "topic": "Which work runs on accelerators, and what happens when none is present?",
+   "notes": "A fallback on the main processor keeps the product working on more hardware.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-which-threading-model-does-the-sdk-assume-or-provide": {
+   "stereotype": "QUESTION",
+   "topic": "Which threading model does the SDK assume or provide?",
+   "notes": "Who creates threads or tasks, which calls are thread-safe, and which may run in an interrupt.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-is-the-sdk-tested-without-the-target-hardware": {
+   "stereotype": "QUESTION",
+   "topic": "How is the SDK tested without the target hardware?",
+   "notes": "Simulators, emulators, test doubles and host builds, compared with hardware-in-the-loop tests.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-much-logging-and-tracing-remains-in-release-builds": {
+   "stereotype": "QUESTION",
+   "topic": "How much logging and tracing remains in release builds?",
+   "notes": "Diagnosis in the field against code size, speed and the data that leaves the device.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-in-which-language-is-the-stable-interface-written": {
+   "stereotype": "QUESTION",
+   "topic": "In which language is the stable interface written?",
+   "notes": "A C interface is easy to bind from many languages; other languages offer richer types.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-are-resources-released-when-the-host-application-sh": {
+   "stereotype": "QUESTION",
+   "topic": "How are resources released when the host application shuts down or fails?",
+   "notes": "Ownership and lifetime rules, and what happens after an error.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  }
+ },
+ "links": {},
+ "diagrams": {},
+ "partOf": {
+  "f-design-questions": "questions",
+  "question-may-the-sdk-allocate-memory-dynamically-after-start-up": "questions",
+  "question-how-does-the-api-report-errors-return-codes-exceptions": "questions",
+  "question-which-calls-block-and-which-complete-asynchronously": "questions",
+  "question-which-part-of-the-interface-is-public-and-kept-stable-a": "questions",
+  "question-how-is-compatibility-kept-between-versions": "questions",
+  "question-where-does-data-stay-when-it-moves-between-processors-c": "questions",
+  "question-which-work-runs-on-accelerators-and-what-happens-when-n": "questions",
+  "question-which-threading-model-does-the-sdk-assume-or-provide": "questions",
+  "question-how-is-the-sdk-tested-without-the-target-hardware": "questions",
+  "question-how-much-logging-and-tracing-remains-in-release-builds": "questions",
+  "question-in-which-language-is-the-stable-interface-written": "questions",
+  "question-how-are-resources-released-when-the-host-application-sh": "questions"
+ }
+}

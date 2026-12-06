@@ -29,6 +29,22 @@
     "fields": {},
     "retired": false
    },
+   "OPTION": {
+    "label": "Option",
+    "description": "One possible answer to a question (a position, in IBIS). Arguments support it or object to it; a decision chooses one option and the others are rejected.",
+    "fill": "#e0f2fe",
+    "border": "#0369a1",
+    "icon": "◇",
+    "shape": "rounded",
+    "labelPrefix": "OPT",
+    "statuses": [
+     "proposed",
+     "approved",
+     "rejected"
+    ],
+    "fields": {},
+    "retired": false
+   },
    "ADR": {
     "label": "ADR",
     "description": "Architecture decision: a choice made, the options considered and why. Usually implements requirements.",
@@ -81,22 +97,6 @@
       ]
      }
     }
-   },
-   "OPTION": {
-    "label": "Option",
-    "description": "One possible answer to a question (a position, in IBIS). Arguments support it or object to it; a decision chooses one option and the others are rejected.",
-    "fill": "#e0f2fe",
-    "border": "#0369a1",
-    "icon": "◇",
-    "shape": "rounded",
-    "labelPrefix": "OPT",
-    "statuses": [
-     "proposed",
-     "approved",
-     "rejected"
-    ],
-    "fields": {},
-    "retired": false
    },
    "ARGUMENT": {
     "label": "Argument",

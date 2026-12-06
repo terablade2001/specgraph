@@ -5901,6 +5901,21 @@
    "stereotype": "FEAT",
    "topic": "Commands through which agents read and change the model"
   },
+  "17897ad5-1303-4da5-8543-edadb13044e0": {
+   "fields": {
+    "path": "templates/business.template.json"
+   },
+   "folder": "f84830ed-5153-4352-a465-5078bab19352",
+   "label": "ASSET-TPL-BUSINESS",
+   "modified": {
+    "at": "2026-12-06T17:18:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "ASSET",
+   "topic": "Stored Business template, built from templates/src/business.md"
+  },
   "17cb50a8-1652-4ecb-acfe-693267851079": {
    "fields": {
     "path": "specgraph/validate.py"
@@ -5930,6 +5945,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "A model's line in .gitattributes cannot be removed while the model is in git"
+  },
+  "189fb57c-fe10-45cd-8e18-e19e0cb2bd98": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-12",
+   "modified": {
+    "at": "2026-12-06T17:18:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "Links comes from, checks, learned from, relies on; rules: every claim comes from a source, a validated claim has a verification. A glossary of evidence, reasoning, checking and learning terms.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The Knowledge template: claims, sources, verifications, assumptions, hypotheses and lessons learned, and the decisions relying on them, with a glossary"
   },
   "19741501-440a-4a9b-877f-e73bbff16294": {
    "fields": {
@@ -8065,6 +8095,21 @@
    "stereotype": "REQ",
    "topic": "The index carries labels; nothing decides by them"
   },
+  "88bca827-3267-4c24-9136-62d949af4726": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-09",
+   "modified": {
+    "at": "2026-12-06T17:18:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "About 145 terms in twelve sections, from API layering to the design process, and twelve design questions in a part of their own (type Question, as in IBIS), all open. No rules.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The SDK terminology template: a glossary of generally known terms for SDKs and runtimes on microcontrollers, microprocessors and PCs, and open design questions"
+  },
   "89ae3773-3080-43c9-9cf1-1f9e05a2d3e0": {
    "fields": {},
    "folder": "50ea27bf-2ea7-4046-ad98-2b5f5b9e6148",
@@ -8107,6 +8152,21 @@
    "status": "implemented",
    "stereotype": "NAMESPACE",
    "topic": "Element history in words, from git"
+  },
+  "8b64354a-8709-4602-9175-b44de0d51398": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-10",
+   "modified": {
+    "at": "2026-12-06T17:18:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "Links serves, measures, matters to, enables, governs; rules: every business requirement serves a goal, every KPI measures a goal. A glossary of strategy, customer, operations and measurement terms.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The Business template: goals, stakeholders, capabilities, value propositions, processes, KPIs and business rules, traced to business requirements, with a glossary"
   },
   "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6": {
    "fields": {
@@ -8498,6 +8558,21 @@
    "stereotype": "REQ",
    "topic": "The tool's own output leads an agent to the labels"
   },
+  "9be0a6ad-cf06-4ec4-8187-dba04acf0c3f": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-11",
+   "modified": {
+    "at": "2026-12-06T17:18:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "Cost, Benefit and Budget have amount, unit and period. Links cost of, benefit of, charged to, needs, relies on; rules: every cost and every benefit belongs to something. Option is the same as in IBIS, Assumption as in Knowledge.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "The Economics template: costs, benefits, budgets, resources and assumptions on options and decisions, with a glossary"
+  },
   "9c298c51-8d6a-4d0d-9808-2e36721abcea": {
    "fields": {
     "path": "docs/REQUIREMENTS-COVERAGE.md"
@@ -8585,6 +8660,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Elements are sized automatically to show their whole text"
+  },
+  "9fcac1a7-8875-4e04-b248-36ee72a7f8d3": {
+   "fields": {
+    "path": "templates/knowledge.template.json"
+   },
+   "folder": "f84830ed-5153-4352-a465-5078bab19352",
+   "label": "ASSET-TPL-KNOWLEDGE",
+   "modified": {
+    "at": "2026-12-06T17:18:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "ASSET",
+   "topic": "Stored Knowledge template, built from templates/src/knowledge.md"
   },
   "a041fddb-a74b-4419-bbb4-c1aa869b4d4d": {
    "fields": {
@@ -9544,6 +9634,21 @@
    "stereotype": "ADR",
    "topic": "Licence"
   },
+  "ce22815f-b887-48e7-ae3c-79c8b6684452": {
+   "fields": {
+    "path": "templates/sdk.template.json"
+   },
+   "folder": "f84830ed-5153-4352-a465-5078bab19352",
+   "label": "ASSET-TPL-SDK",
+   "modified": {
+    "at": "2026-12-06T17:18:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "ASSET",
+   "topic": "Stored SDK terminology template, built from templates/src/sdk.md"
+  },
   "cff0f4bd-65a4-4465-adc1-b047b62f9aae": {
    "fields": {
     "verification": "Test"
@@ -9857,6 +9962,21 @@
    "status": "implemented",
    "stereotype": "ADR",
    "topic": "A derived SQLite index and a read-only sql command for agents"
+  },
+  "e17618a5-91cf-42a5-b0b6-041ad0cf7abe": {
+   "fields": {
+    "path": "templates/economics.template.json"
+   },
+   "folder": "f84830ed-5153-4352-a465-5078bab19352",
+   "label": "ASSET-TPL-ECONOMICS",
+   "modified": {
+    "at": "2026-12-06T17:18:00Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "ASSET",
+   "topic": "Stored Economics template, built from templates/src/economics.md"
   },
   "e192e848-838c-41e3-b0fb-63d189db0ec1": {
    "fields": {
@@ -10778,6 +10898,12 @@
    "target": "a94c3679-c3cc-4bbc-9b57-09449f08e5c5",
    "type": "documents"
   },
+  "084dfb07-a1d3-4cce-8f1d-84c05578243c": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "189fb57c-fe10-45cd-8e18-e19e0cb2bd98",
+   "type": "implements"
+  },
   "0871a9dd-7e31-43a5-b678-e9a581a18eb2": {
    "label": "",
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
@@ -11210,6 +11336,12 @@
    "target": "afb18560-eb6a-487b-9de3-1ff100d3bcd1",
    "type": "verifies"
   },
+  "1c5b91b2-4fc6-4c58-99cc-0bc6a00a8b3b": {
+   "label": "test_tpl10_to_12_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "8b64354a-8709-4602-9175-b44de0d51398",
+   "type": "verifies"
+  },
   "1c794333-b719-4cc6-8c02-fbe207d2c8f7": {
    "label": "",
    "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
@@ -11408,6 +11540,12 @@
    "target": "27170568-1ebb-47b3-b065-d84d7023ac25",
    "type": "uses"
   },
+  "29b6b498-525e-4ef8-84c6-01739ca1ba7a": {
+   "label": "",
+   "source": "47b4affe-08e4-444d-8098-233dcf837688",
+   "target": "88bca827-3267-4c24-9136-62d949af4726",
+   "type": "implements"
+  },
   "29bd037e-65fd-4713-b733-51e2b0586761": {
    "label": "",
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
@@ -11581,6 +11719,12 @@
    "source": "15e6f936-446a-40ed-a11a-3fe927a50c8a",
    "target": "0be24d8e-e765-4232-80dc-6ab7bfbf7a26",
    "type": "part_of"
+  },
+  "30f55fc7-7228-4c13-b827-852d80b4f9f3": {
+   "label": "",
+   "source": "8b64354a-8709-4602-9175-b44de0d51398",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "refines"
   },
   "3182fdc2-5135-4d95-80c1-0e05cb801953": {
    "label": "",
@@ -12218,6 +12362,12 @@
    "target": "54df5d1b-bc68-4686-977b-d5200337e620",
    "type": "implements"
   },
+  "4d917114-582d-49e8-8057-ac2bf29a7958": {
+   "label": "test_tpl10_to_12_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "189fb57c-fe10-45cd-8e18-e19e0cb2bd98",
+   "type": "verifies"
+  },
   "4e3ec9ba-087f-43c2-9472-271a3c0093ce": {
    "label": "test_cfg04_*",
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
@@ -12336,6 +12486,12 @@
    "label": "",
    "source": "5da74f19-7af3-49bd-ab2b-4246f31d9e69",
    "target": "069c4e68-89fa-4051-be3a-3755ab6b46e2",
+   "type": "implements"
+  },
+  "526d5bd7-523c-4d3d-9a87-b91368936689": {
+   "label": "",
+   "source": "47b4affe-08e4-444d-8098-233dcf837688",
+   "target": "9be0a6ad-cf06-4ec4-8187-dba04acf0c3f",
    "type": "implements"
   },
   "528385f8-8b8a-40dd-9c94-a8a07094ce5d": {
@@ -12517,6 +12673,12 @@
    "source": "9b88bdfa-7812-48c9-adba-82600abf3ddf",
    "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
    "type": "refines"
+  },
+  "59867894-79e6-4707-8383-43cdab673c1e": {
+   "label": "",
+   "source": "47b4affe-08e4-444d-8098-233dcf837688",
+   "target": "8b64354a-8709-4602-9175-b44de0d51398",
+   "type": "implements"
   },
   "599aa8ae-de4d-427b-8267-8c7a6369029e": {
    "label": "",
@@ -12806,6 +12968,12 @@
    "target": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
    "type": "uses"
   },
+  "66d5af96-b676-485c-9323-793291e00edd": {
+   "label": "",
+   "source": "47b4affe-08e4-444d-8098-233dcf837688",
+   "target": "e17618a5-91cf-42a5-b0b6-041ad0cf7abe",
+   "type": "uses"
+  },
   "66dec63a-08a9-4941-b4dc-7ff9cea82e7a": {
    "label": "test_ail05_*",
    "source": "3107afd1-13f6-4ea5-a779-a99bc1ac681b",
@@ -12841,6 +13009,12 @@
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
    "target": "9cbb8951-be91-4355-90c7-c98dd0ced405",
    "type": "implements"
+  },
+  "68e2f451-80a2-4536-bced-235f9a263bad": {
+   "label": "",
+   "source": "88bca827-3267-4c24-9136-62d949af4726",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "refines"
   },
   "69d070d5-5c59-4864-8fbe-18d896fa82f3": {
    "label": "",
@@ -12968,6 +13142,12 @@
    "target": "1cfbeaa0-39d9-4e90-a354-3226797f39ad",
    "type": "verifies"
   },
+  "710e826f-6192-41bc-803a-599f3e4b3eec": {
+   "label": "",
+   "source": "47b4affe-08e4-444d-8098-233dcf837688",
+   "target": "17897ad5-1303-4da5-8543-edadb13044e0",
+   "type": "uses"
+  },
   "711be7c7-50f3-4e34-a4db-ec69ca0cce14": {
    "label": "",
    "source": "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b",
@@ -13003,6 +13183,12 @@
    "source": "17cb50a8-1652-4ecb-acfe-693267851079",
    "target": "59d384fb-b909-49a6-9216-5acd659a11ed",
    "type": "implements"
+  },
+  "7207d0a8-b86b-4b51-a1c7-4c7cc22481fa": {
+   "label": "test_tpl09_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "88bca827-3267-4c24-9136-62d949af4726",
+   "type": "verifies"
   },
   "724270df-e18f-4cbc-ba24-37e7831c31de": {
    "label": "",
@@ -13730,6 +13916,12 @@
    "target": "96e74f7f-4c01-4260-b4b2-3448503e6fcd",
    "type": "verifies"
   },
+  "9558f759-3798-4bf0-acc6-3d48e855654d": {
+   "label": "",
+   "source": "189fb57c-fe10-45cd-8e18-e19e0cb2bd98",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "refines"
+  },
   "9588f431-147b-4dd9-98c3-f28eeef7c1b9": {
    "label": "test_use02_*",
    "source": "7d27b0a8-14d6-4886-b0c1-c94533731c8e",
@@ -13789,6 +13981,12 @@
    "source": "032c45ed-3a96-4f4b-b2cf-c010b9c005d9",
    "target": "7a1ddd2d-84b6-4c72-9aaa-5175208e7f1f",
    "type": "refines"
+  },
+  "97827ef3-a8c3-44f0-adc2-0866c739743d": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "8b64354a-8709-4602-9175-b44de0d51398",
+   "type": "implements"
   },
   "97fcd19f-9391-4c59-9326-78a932070563": {
    "label": "",
@@ -13916,6 +14114,12 @@
    "target": "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b",
    "type": "amends"
   },
+  "9d0a8f34-33c5-4ee4-8e12-e4346ee33800": {
+   "label": "test_tpl10_to_12_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "9be0a6ad-cf06-4ec4-8187-dba04acf0c3f",
+   "type": "verifies"
+  },
   "9d67a6f5-cbad-40ec-948b-1e4c1e3ab5df": {
    "label": "",
    "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
@@ -13981,6 +14185,12 @@
    "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
    "target": "afe48320-609e-41d0-806a-cfc8735adadc",
    "type": "implements"
+  },
+  "9ecb374b-9965-4a17-a9e1-a82ff1d63ad1": {
+   "label": "",
+   "source": "9be0a6ad-cf06-4ec4-8187-dba04acf0c3f",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "refines"
   },
   "9efd9c1b-63bc-4f05-a271-9d5933b88619": {
    "label": "",
@@ -14227,6 +14437,12 @@
    "source": "dfda68db-4b0e-45ec-a45f-837f4c549644",
    "target": "499c6236-2b7b-4999-847d-114b12bcf75b",
    "type": "relates_to"
+  },
+  "a946175b-811b-4f57-89e8-41530fbe0f3a": {
+   "label": "",
+   "source": "47b4affe-08e4-444d-8098-233dcf837688",
+   "target": "ce22815f-b887-48e7-ae3c-79c8b6684452",
+   "type": "uses"
   },
   "a946c223-e085-4454-9955-57f5cd0be78f": {
    "label": "",
@@ -14690,6 +14906,12 @@
    "target": "8a11273f-50da-478b-9a97-cd97258fd6e2",
    "type": "uses"
   },
+  "badd6e88-b67e-40f8-8bc4-3793ba2377b6": {
+   "label": "",
+   "source": "47b4affe-08e4-444d-8098-233dcf837688",
+   "target": "9fcac1a7-8875-4e04-b248-36ee72a7f8d3",
+   "type": "uses"
+  },
   "bb235a7a-88e5-4e0c-ba9b-ba58ecd759f4": {
    "label": "test_fld01_02_*",
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
@@ -14737,6 +14959,12 @@
    "source": "c21ee06d-cbee-4d3f-a539-fbe7b77839b4",
    "target": "859bbaca-90b4-4e77-8413-e8523e3551aa",
    "type": "documents"
+  },
+  "bd522173-57d1-42a6-9780-72b5810a4d79": {
+   "label": "",
+   "source": "47b4affe-08e4-444d-8098-233dcf837688",
+   "target": "189fb57c-fe10-45cd-8e18-e19e0cb2bd98",
+   "type": "implements"
   },
   "bd6c9f50-b9a3-4ba1-9059-e5dc2b1d4653": {
    "label": "",
@@ -14820,6 +15048,12 @@
    "label": "",
    "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
    "target": "59d384fb-b909-49a6-9216-5acd659a11ed",
+   "type": "implements"
+  },
+  "c174372a-050c-45d6-aedf-4111c3265f21": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "9be0a6ad-cf06-4ec4-8187-dba04acf0c3f",
    "type": "implements"
   },
   "c17f0d65-b37f-4cfa-a4c3-b3f85b105f16": {
@@ -15474,6 +15708,12 @@
    "label": "",
    "source": "5ae261d1-6019-4dc5-b998-6ab31d2c35ad",
    "target": "7c5edc7f-12d9-44ec-9db9-97404eaf8efa",
+   "type": "implements"
+  },
+  "db6dd21c-15dc-44f5-bfb9-bee11539c3bd": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "88bca827-3267-4c24-9136-62d949af4726",
    "type": "implements"
   },
   "db9f687c-62cf-451e-966e-de72bf10bda3": {
@@ -16349,14 +16589,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-12-06T16:47:24Z",
-  "contentHash": "sha256:3ed2bbefc6c3df2ce3620a98763cae8365eff37e7bdbd0c313aa6d3388c76d54",
-  "id": "805f65af-a9ff-413f-af6b-406637e3af33",
-  "op": "batch:element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create",
+  "at": "2026-12-06T17:18:00Z",
+  "contentHash": "sha256:fd793cd4751a79a839594706bbe0900980ecab48b5fc73596e3c1e6e69375780",
+  "id": "32b98f7d-c40c-4486-b97f-384676819d7b",
+  "op": "batch:element.create,element.create,link.create,link.create,link.create,link.create,link.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,element.create,eleme",
   "prev": [
-   "9dd5a2d6-bfae-4be8-8679-b64f59b68d4b"
+   "805f65af-a9ff-413f-af6b-406637e3af33"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQA3iC/ZaNDvaNYNgQjKjUNgLsJbtD4t/UkiREvxNxJvXuLCMZbMzu1X/oC\nefimPvFEaPGM8E84iyrNd5txGDMwE=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQJMvS1a6t81IyIneseXs9uKepHz9UA/kq2B7XsEkrCzms+OSjuI15DCKPF\nLniROncr+7r7VuW86QZrHhEtdeHQU=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.9.0",
   "user": "terablade2001"
