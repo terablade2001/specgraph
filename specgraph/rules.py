@@ -4,6 +4,9 @@ commit, and when auditing history (REQ-LCK-05, REQ-CHK-03) - so bypassing the
 UI does not bypass the rules.
 """
 from .model import COLLECTIONS
+from . import validate as V
+
+GATE_NAMES = 10        # violators named in one refusal (ADR-047 §2)
 
 
 def lock_owner(model, folder_id):
@@ -137,7 +140,85 @@ def check_change(olds, new, actor):
                     out.append("%s is in a folder locked by %s (change by %s)" % (
                         _name(state, coll, id_), owner, actor))
                     break
+    out += gate_rule_changes(olds, new, actor) + gate_violations(olds, new)
     return sorted(set(out))
+
+
+def _rules(model):
+    """The coverage rules of a model; {} when the configuration is not what the tool writes (`adopt` signs any content,
+    and the audit must still report the other findings)."""
+    cfg = model.get("config") if isinstance(model, dict) else None
+    rules = cfg.get("coverageRules") if isinstance(cfg, dict) else None
+    return rules if isinstance(rules, dict) else {}
+
+
+def _rule(r):
+    """A coverage rule as format 4 reads it (an older file has no cover or level: link and report)."""
+    return dict({"cover": "link", "level": "report"}, **r) if isinstance(r, dict) else r
+
+
+def _level(r):
+    return r.get("level") if isinstance(r, dict) else None
+
+
+def _gates(model):
+    return {k for k, r in _rules(model).items()
+            if isinstance(r, dict) and r.get("level") == "gate" and r.get("cover", "link") == "link"}
+
+
+def gate_rule_changes(olds, new, actor):
+    """ADR-047 §5: only an administrator creates, changes or deletes a rule that is a gate before or after."""
+    def rules_of(m):
+        return {k: _rule(r) for k, r in _rules(m).items()}
+    after = rules_of(new)
+    out = []
+    for old in olds:
+        user = (old.get("users") if isinstance(old.get("users"), dict) else {}).get(actor)
+        if isinstance(user, dict) and user.get("role") == "admin":
+            return []
+    befores = [rules_of(o) for o in olds]
+    for key in sorted(set(after).union(*befores)):
+        a = after.get(key)
+        if any(b.get(key) == a for b in befores):
+            continue                                       # unchanged, or taken over from a parent of a merge
+        if _level(a) == "gate" or any(_level(b.get(key)) == "gate" for b in befores):
+            name = next((r.get("description") for r in [a] + [b.get(key) for b in befores]
+                         if isinstance(r, dict) and r.get("description")), key)
+            out.append("only an administrator may create, change or delete the gate rule '%s' (changed by %s)"
+                       % (name, actor))
+    return out
+
+
+def gate_violations(olds, new):
+    """ADR-047 §2: a change may not add a violation of a gate rule (a link rule at level gate) that no state before
+    it has. The rule's own change is no excuse: turning a gate on, or making one stricter, while elements break it is
+    refused with their names."""
+    gates = _gates(new)
+    if not gates:
+        return []
+    before = set()
+    for old in olds:
+        g = _gates(old)
+        before |= {(rk, eid) for rk, eid, _m in V.coverage_violations(old) if rk in g}
+    added = {}
+    for rk, eid, _m in V.coverage_violations(new):
+        if rk in gates and (rk, eid) not in before:
+            added.setdefault(rk, []).append(eid)
+    out = []
+    for rk, eids in sorted(added.items()):
+        rule = _rules(new)[rk]
+        name = rule.get("description") or rk
+        els = new.get("elements", {})
+        names = sorted((els.get(e) or {}).get("label") or e[:8] for e in eids)
+        shown = ", ".join(names[:GATE_NAMES]) + (" (+%d more)" % (len(names) - GATE_NAMES) if len(names) > GATE_NAMES else "")
+        changed = any(_rule(_rules(o).get(rk)) != _rule(rule) for o in olds)
+        if changed:
+            out.append("the gate rule '%s' cannot be created, turned on or made stricter while elements break it: %s. "
+                       "Fix them first, or keep it at level report" % (name, shown))
+        else:
+            out.append("%s would break the gate rule '%s': add the covering link first, then remove the old one or "
+                       "change the status, type or field" % (shown, name))
+    return out
 
 
 def _with_old_locks(old, new):

@@ -11,6 +11,10 @@ USERNAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@-]{0,63}$")
 ROLES = ("admin", "user")
 DESCRIBED = ("stereotypes", "statuses", "linkTypes")   # kinds with a description (ADR-033)
 DESCRIPTION_MAX = 2000
+COVERS = ("link", "test", "code", "marker")   # what covers an element (ADR-047)
+LEVELS = ("report", "gate")
+LINK_RULE_KEYS = ("linkType", "direction", "other")                       # only for cover "link"
+RETIRED_STATUSES = ("rejected", "deprecated")   # never need a marker: a marker naming one is a finding (ADR-046)
 
 
 def traceable(link_type):
@@ -35,7 +39,7 @@ def _key_list(v, pool):
     return v is None or (isinstance(v, list) and all(k in pool for k in v))
 
 
-def check_config_value(kind, value, config, need_description=True):
+def check_config_value(kind, value, config, need_description=True, need_rule_fields=True):
     """Return a list of problems with one configuration entry. `need_description`: format 3 and later
     (ADR-033); an older file may lack it until its first change upgrades it."""
     errs = []
@@ -91,10 +95,18 @@ def check_config_value(kind, value, config, need_description=True):
         need(_is_str(value.get("description", ""), 500), "description must be text")
         need(value.get("stereotype") in config["stereotypes"], "stereotype must exist")
         need(_key_list(value.get("statuses"), config["statuses"]), "statuses must be existing status keys")
-        need(value.get("linkType") in config["linkTypes"], "linkType must exist")
-        need(value.get("direction") in ("incoming", "outgoing"), "direction must be incoming or outgoing")
-        need(value.get("other") is None or value.get("other") in config["stereotypes"],
-             "other must be a stereotype key or null")
+        old = {} if need_rule_fields else {"cover": "link", "level": "report"}   # format 3 and older (ADR-047)
+        cover, level = value.get("cover", old.get("cover")), value.get("level", old.get("level"))
+        need(cover in COVERS, "cover must be one of %s" % ", ".join(COVERS))
+        need(level in LEVELS, "level must be one of %s" % ", ".join(LEVELS))
+        if cover == "link":
+            need(value.get("linkType") in config["linkTypes"], "linkType must exist")
+            need(value.get("direction") in ("incoming", "outgoing"), "direction must be incoming or outgoing")
+            need(value.get("other") is None or value.get("other") in config["stereotypes"],
+                 "other must be a stereotype key or null")
+        else:
+            for k in LINK_RULE_KEYS:
+                need(k not in value, "%s is only for cover 'link'" % k)
         errs += rule_filter_errors(value, config)
     return errs
 
@@ -200,6 +212,8 @@ def coverage_violations(model):
     els = model["elements"]
     ends = {}   # (link type, end of the covered element) -> {element id: [ids at the other end]}
     for rkey, rule in sorted(cfg.get("coverageRules", {}).items()):
+        if rule.get("cover", "link") != "link":
+            continue                                   # a code rule: checked by a full `refs` (ADR-047)
         mine, other = ("target", "source") if rule.get("direction") == "incoming" else ("source", "target")
         key = (rule.get("linkType"), mine)
         if key not in ends:
@@ -217,8 +231,21 @@ def coverage_violations(model):
                     ok = True
                     break
             if not ok:
-                out.append((rkey, eid, "%s violates coverage rule: %s" % (
-                    el.get("label") or eid[:8], rule.get("description") or rkey)))
+                out.append((rkey, eid, "%s violates %s rule: %s" % (
+                    el.get("label") or eid[:8], "gate" if rule.get("level") == "gate" else "coverage",
+                    rule.get("description") or rkey)))
+    return out
+
+
+def code_rule_elements(model):
+    """ADR-047: [(rule key, element id)] of the elements each code rule (cover test, code or marker) applies to.
+    Elements in a retired status are left out: a marker naming one is itself a finding (ADR-046)."""
+    out = []
+    for rkey, rule in sorted(model["config"].get("coverageRules", {}).items()):
+        if rule.get("cover", "link") == "link":
+            continue
+        out += [(rkey, eid) for eid, el in sorted(model["elements"].items())
+                if el.get("status") not in RETIRED_STATUSES and rule_applies(rule, el)]
     return out
 
 
@@ -249,7 +276,8 @@ def validate(model):
         for key, value in cfg[kind].items():
             if not KEY.match(key):
                 err("config", "%s key %r is invalid" % (kind, key), key)
-            for msg in check_config_value(kind, value, cfg, model.get("formatVersion", 1) >= 3):
+            for msg in check_config_value(kind, value, cfg, model.get("formatVersion", 1) >= 3,
+                                          model.get("formatVersion", 1) >= 4):
                 err("config", "%s %s: %s" % (kind, key, msg), key)
     if any(p["code"] == "config" for p in out):
         return out
@@ -366,8 +394,12 @@ def validate(model):
         err("conflict", "unresolved merge conflict at %s" % "/".join(map(str, c.get("path", []))), i)
 
     if not any(p["level"] == "error" for p in out):
+        rules = model["config"].get("coverageRules", {})
         for rkey, eid, msg in coverage_violations(model):
-            out.append({"level": "warning", "code": "coverage", "message": msg, "ref": eid})
+            p = {"level": "warning", "code": "coverage", "message": msg, "ref": eid}
+            if (rules.get(rkey) or {}).get("level") == "gate":
+                p["gate"] = True             # ADR-047: a later change may not add more; this one came by a merge or by hand
+            out.append(p)
     return out
 
 

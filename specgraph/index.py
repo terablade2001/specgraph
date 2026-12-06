@@ -14,8 +14,9 @@ from datetime import datetime, timezone
 from . import VERSION
 from . import ai as AI, model as M, query as Q, rules, stamp as S, validate as V
 
-SCHEMA_VERSION = 7       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10); 5: diagram_diagrams;
-                         # 6: config_coverage_rules.fields (ADR-045); 7: code_refs (ADR-046)
+SCHEMA_VERSION = 8       # 2: AI labels (ADR-034); 3: findings (ADR-036); 4: v_concepts (REQ-AIL-10); 5: diagram_diagrams;
+                         # 6: config_coverage_rules.fields (ADR-045); 7: code_refs (ADR-046); 8: cover, level and
+                         # coverage_scope (ADR-047)
 LENGTH_LIMIT = 10_000_000   # largest text or blob a query may build (bytes); Python 3.11+ only
 SWAP_WAIT = 2.0        # seconds to retry the swap while another process holds the old index (Windows)
 
@@ -124,15 +125,26 @@ DOC = [
     ("config_coverage_rules", "description", "the rule in words"),
     ("config_coverage_rules", "stereotype", "elements of this type must be covered"),
     ("config_coverage_rules", "statuses", "JSON list of the statuses the rule applies to; NULL = all"),
-    ("config_coverage_rules", "link_type", "the link type that covers"),
-    ("config_coverage_rules", "direction", "'incoming' or 'outgoing', seen from the covered element"),
+    ("config_coverage_rules", "link_type", "the link type that covers; NULL for a code rule"),
+    ("config_coverage_rules", "direction", "'incoming' or 'outgoing', seen from the covered element; NULL for a code rule"),
     ("config_coverage_rules", "other", "type of the element at the other end; NULL = any"),
+    ("config_coverage_rules", "cover", "what covers an element: 'link', or a marker in code read by `sg.py refs`: 'test', "
+     "'code' (not a test) or 'marker' (either) (ADR-047)"),
+    ("config_coverage_rules", "level", "'report' (listed as a warning) or 'gate' (ADR-047)"),
     ("config_coverage_rules", "fields", "JSON object: the rule applies only where each named field has one of the listed "
      "values (null = not set); NULL = no filter"),
-    ("coverage_violations", "", "elements that break a coverage rule (as sg.py validate reports them)"),
+    ("coverage_violations", "", "elements that break a link rule (as sg.py validate reports them); code rules are in "
+     "coverage_scope"),
     ("coverage_violations", "rule", "rule key, see config_coverage_rules.key"),
     ("coverage_violations", "element", "element id"),
     ("coverage_violations", "message", "the warning in words"),
+    ("coverage_violations", "level", "level of the rule: 'report' or 'gate'"),
+    ("coverage_scope", "", "the elements each code rule (cover 'test', 'code' or 'marker') applies to, retired statuses "
+     "left out; an element with no row in code_refs of the right kind is a gap, e.g. SELECT s.rule, s.element FROM "
+     "coverage_scope s JOIN config_coverage_rules r ON r.key = s.rule WHERE r.cover = 'test' AND NOT EXISTS (SELECT 1 FROM "
+     "code_refs c WHERE c.element = s.element AND c.kind = 'test'); code_refs is filled by `sg.py refs`"),
+    ("coverage_scope", "rule", "rule key, see config_coverage_rules.key"),
+    ("coverage_scope", "element", "element id"),
     ("code_refs", "", "references to elements written in code and tests after the specgraph marker (ADR-046); "
                       "filled by `sg.py refs`, empty until it runs and after the index is rebuilt; see code_refs_source"),
     ("code_refs", "element", "element id; NULL when the word names no element"),
@@ -226,8 +238,9 @@ CREATE TABLE config_link_type_ends (link_type TEXT, "end" TEXT, stereotype TEXT)
 CREATE TABLE config_fields (stereotype TEXT, key TEXT, label TEXT, type TEXT, options TEXT,
   PRIMARY KEY (stereotype, key));
 CREATE TABLE config_coverage_rules (key TEXT PRIMARY KEY, description TEXT, stereotype TEXT, statuses TEXT,
-  link_type TEXT, direction TEXT, other TEXT, fields TEXT);
-CREATE TABLE coverage_violations (rule TEXT, element TEXT, message TEXT);
+  link_type TEXT, direction TEXT, other TEXT, fields TEXT, cover TEXT, level TEXT);
+CREATE TABLE coverage_violations (rule TEXT, element TEXT, message TEXT, level TEXT);
+CREATE TABLE coverage_scope (rule TEXT, element TEXT, PRIMARY KEY (rule, element));
 CREATE TABLE ai_vocabulary (key TEXT PRIMARY KEY, label TEXT, definition TEXT, parent TEXT, retired INTEGER,
   replaced_by TEXT);
 CREATE TABLE ai_labels (element TEXT, label TEXT, stale INTEGER, PRIMARY KEY (element, label));
@@ -425,10 +438,14 @@ def _fill(con, model, info):
     ins("INSERT INTO config_fields VALUES (?,?,?,?,?)", [
         (sk, fk, f.get("label"), f.get("type"), _list(f.get("options")))
         for sk, s in sorted(stereo.items()) for fk, f in sorted((s.get("fields") or {}).items())])
-    ins("INSERT INTO config_coverage_rules VALUES (?,?,?,?,?,?,?,?)", [
+    crules = cfg.get("coverageRules", {})
+    ins("INSERT INTO config_coverage_rules VALUES (?,?,?,?,?,?,?,?,?,?)", [
         (k, r.get("description", ""), r.get("stereotype"), _list(r.get("statuses")), r.get("linkType"),
-         r.get("direction"), r.get("other"), _list(r.get("fields") or None)) for k, r in sorted(cfg.get("coverageRules", {}).items())])
-    ins("INSERT INTO coverage_violations VALUES (?,?,?)", V.coverage_violations(model))
+         r.get("direction"), r.get("other"), _list(r.get("fields") or None), r.get("cover", "link"),
+         r.get("level", "report")) for k, r in sorted(crules.items())])
+    ins("INSERT INTO coverage_violations VALUES (?,?,?,?)", [
+        (rk, eid, msg, crules[rk].get("level", "report")) for rk, eid, msg in V.coverage_violations(model)])
+    ins("INSERT INTO coverage_scope VALUES (?,?)", V.code_rule_elements(model))
     doc = list(DOC)
     if info["fts"] != "none":
         doc += FTS_DOC

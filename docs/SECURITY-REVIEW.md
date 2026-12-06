@@ -1,11 +1,11 @@
-# Security review of specgraph 0.8.0
+# Security review of specgraph 0.9.0
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
-- **Date:** 2026-12-05 (0.7.0 and 0.8.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
-- **Version:** 0.8.0, on `master` after commit `8a37c9b` (Release 0.7.0), with the fixes of points 33 and 34, committed together
-  with this document. The files and hashes are listed at the end.
-- **Builds on:** the reviews of 0.3.1 to 0.7.0 (Claude, model Opus 5.5). Everything changed since 0.7.0 was read and tried; the
-  unchanged files were checked against their 0.7.0 hashes and not read again line by line.
+- **Date:** 2026-12-06 (0.9.0); 2026-12-05 (0.7.0 and 0.8.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
+- **Version:** 0.9.0, on the branch `13-Coverage_rules__gates_and_code_coverage` after commit `29447ee`, with the fixes of points 36
+  and 37, committed together with this document. The files and hashes are listed at the end.
+- **Builds on:** the reviews of 0.3.1 to 0.8.0 (Claude, model Opus 5.5). Everything changed since 0.8.0 was read and tried; the
+  unchanged files were checked against their 0.8.0 hashes and not read again line by line.
 - **Question asked:** does the software do harm on purpose (steal data, communicate in secret, run hidden
   code), and does it have security weaknesses?
 
@@ -15,26 +15,38 @@
 - It is **not a cryptographic signature**. An AI model holds no signing key. The statement is tied to the
   code by the file hashes at the end. If a file's hash differs, this review does not cover that file.
 - It is **not a certification, a guarantee or an independent audit**. Claude models wrote this code, the same
-  model version wrote most of the changes of 0.4.0 to 0.8.0 and this review. No human security specialist has reviewed it.
+  model version wrote most of the changes of 0.4.0 to 0.9.0 and this review. No human security specialist has reviewed it.
 - A review can show that problems were not found. It cannot prove that none exist.
 
 ## Result
 
-**No harmful behaviour was found.** The changes of 0.8.0 contain no network code and read no key. The new command `refs` reads text
-files of a code folder, starts only `git` for local reading, and writes only into the model's derived index; `install-hooks --code`
-writes one hook. No text from the code or the model is run. No library was added.
+**No harmful behaviour was found.** The changes of 0.9.0 contain no network code, start no new program and read no key. Gates
+are one more check on the difference between two states, in the same place as the lock rules; code rules are read from the index
+by `refs`, which reads the code as before. No text from the code or the model is run. No library was added.
 
-**No high- or medium-severity weakness was found. Two low-severity points were found in 0.8.0 and are fixed**, each with a test:
-`refs` followed a Windows junction out of the code folder (point 33), and text of a hostile model or file name could reach the
-terminal with its control characters (point 34). Neither was in a release. One new limit is recorded (point 35). The weaknesses of the
-earlier reviews (points 1 to 5, 16 to 19, 22 to 25 and 27 to 32) remain fixed. No known weakness is left open; what the tool does not
-protect against by design is in points 6 to 15, 20, 21, 26 and 35.
+**No high- or medium-severity weakness was found. Two low-severity points were found in 0.9.0 and are fixed**, each with a test:
+a rule or configuration that the tool would never write, in a signed file, stopped the commit check and the audit with an error
+(point 36), and the refusals of `apply`, `check` and `audit` printed model text with its control characters (point 37). Neither was
+in a release. One new limit is recorded (point 38). The weaknesses of the earlier reviews (points 1 to 5, 16 to 19, 22 to 25, 27 to 34)
+remain fixed. No known weakness is left open; what the tool does not protect against by design is in points 6 to 15, 20, 21, 26, 35
+and 38.
 
 **Who this is safe for:** people who trust each other, working on a repository only they can push to, best with a protected
 branch. There the checks mainly catch accidents. **Not safe for:** letting people you do not trust push. They can change the
 tool, its hooks or the history, and whoever opens a repository to them must protect the branch and review every change.
 
-## What changed since 0.7.0
+## What changed since 0.8.0
+
+- `rules.py`: `check_change` also refuses a change that adds a violation of a link rule at level `gate`, and a change of a gate rule
+  by someone who is not an administrator (ADR-047). It runs where the lock rules run: the tool, the hooks and `audit`.
+- `validate.py`, `ops.py`, `__init__.py`: coverage rules have `cover` and `level`; format version 4 and its upgrade.
+- `refs.py`, `cli.py`: a full `refs` lists the elements of code rules that no marker names, read from the index; `tests` in
+  `specgraph-refs.json` may be patterns, matched with `fnmatch` like `exclude`. `cli.py` cleans the text of refusals (point 37).
+- `index.py`: two columns, one table, schema version 8. Values are inserted with parameters.
+- `web/app.js`, `style.css`: two choices in the rule dialog, a mark on gate violations, resizable dialogs. Built with `h()`, no
+  `innerHTML`; a tooltip is a `title` attribute.
+
+## What changed in 0.8.0 (since 0.7.0)
 
 - `refs.py` (new, ADR-046), `cli.py`: the command `refs` reads the files of a code folder named by `--code` or by
   `specgraph-refs.json` there, or the staged files through `git diff --cached` and `git show :path`. It reads the model only through
@@ -102,6 +114,18 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 | Secrets | Unchanged: no private key or passphrase is read; signing goes through `ssh-agent`. |
 | Dynamic code | None in the new code. Text from the model and from agents is stored, compared or shown, never run. A finding's `ops` is a suggestion stored as data; the tool never runs it. |
 | Dependencies | Python standard library only (`sqlite3` is part of it). |
+
+## How 0.9.0 was checked
+
+1. **Reading the code.** All changes since 0.8.0 in `specgraph/` were read (about 280 added lines of Python and 25 of JavaScript)
+   and searched for network, process, file, environment and dynamic-code calls. None was added.
+2. **Trials:** the gate and administrator checks with rules and configurations of every wrong shape (text, list, number, `null`, wrong
+   field types), in the new state, the old state and both parents of a merge; a gate rule description and a label with terminal
+   control characters through `apply`, `check --staged` and `audit`; a non-administrator changing, deleting or creating a gate, also
+   in a merge; `tests` patterns that lead outside the code folder, and patterns built to backtrack (`*a*a…*b` against 4 000
+   characters, 40 times `**/`) on Python 3.13. The wrong shapes and the control characters found points 36 and 37.
+3. **Tests.** All 416 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). 51 were added for
+   0.9.0, most in `test_gates.py`, two of them by this review (`test_sec_*`); both were seen failing before their fixes.
 
 ## How 0.8.0 was checked
 
@@ -277,6 +301,18 @@ The next five were found and fixed in the review of 0.6.0:
     Windows then contacts. **Fix:** the editor reads only an ordinary file there
     (`test_sec_a_link_in_place_of_the_ai_file_is_not_followed`). The model file you name yourself may still be a link.
 
+Found and fixed in the review of 0.9.0:
+
+36. **Low: a damaged coverage rule stopped the commit check and the audit.** The gate checks read every coverage rule of the
+    states they compare. A rule or a configuration that is not an object (text, a list, a number) raised an error there instead of
+    a finding. The tool never writes one, but `adopt` signs any content, so a signed commit could hold it, and the audit stopped at
+    that commit without reporting the later ones. **Fix:** such a rule is never a gate and is compared as it is; the checks go on
+    (`test_sec_a_signed_model_with_a_malformed_rule_does_not_stop_the_checks`).
+37. **Low: refusals sent control characters to the terminal.** `apply`, `check` and `audit` printed labels, topics, folder names and,
+    from 0.9.0, the description of a gate rule as they were, so a model or a commit made by someone else could send escape codes to
+    the terminal of whoever runs the hooks. **Fix:** control characters in those messages are replaced by `?`, line breaks and tabs
+    excepted, as `refs` does since point 34 (`test_sec_refusals_never_send_control_characters_to_the_terminal`).
+
 Found and fixed in the review of 0.8.0:
 
 33. **Low: `refs` followed a Windows junction out of the code folder.** Links were skipped, but a junction is not a link for
@@ -296,6 +332,15 @@ Found and fixed in the review of 0.7.0:
     that are not a list. Found before any release. **Fix:** a damaged filter makes the rule apply to nothing and is reported as an
     error; the other rules work; the dialog drops what it cannot show
     (`test_sec_a_damaged_filter_is_reported_and_stops_nothing`, `test_sec_a_damaged_filter_does_not_break_the_rule_dialog`).
+
+### New limit in 0.9.0
+
+38. **A gate is as strong as the checks that run.** A gate refuses a change in the tool and in the hooks, and `audit` reports one
+    made around them, as for locks. Whoever skips the hooks (`--no-verify`) and pushes where no audit runs can add a violation; an
+    administrator can relax a gate at any time, recorded like any other change. Gates on code rules are checked only where a full
+    `refs --check` runs (by hand or in CI). On Python 3.8, a `tests` or `exclude` pattern built with many `*` can make `refs` slow,
+    since `fnmatch` before Python 3.9 backtracks. The settings file belongs to the code repository: in one you do not trust, read it
+    first, or use Python 3.9 or later, which is not affected.
 
 ### New limit in 0.8.0
 
@@ -367,7 +412,7 @@ Found and fixed in the review of 0.7.0:
 
 ## Reviewed files
 
-48 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
+49 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
 them against `git ls-files -s`.
 
 | File | Git object id |
@@ -379,44 +424,45 @@ them against `git ls-files -s`.
 | `sample/build_synthetic.py` | `3028996e4fd00b42fdf2713e07fb632cb07ced65` |
 | `sg.py` | `368f799da2624a4ef9d5d68039b61bce277ad6fd` |
 | `specgraph-refs.json` | `bc428f75e10c5f07daefd19be229f7441daa9195` |
-| `specgraph/__init__.py` | `b5cb3b83863c1fc79739d94076d3c8cb8271313b` |
+| `specgraph/__init__.py` | `8e390a5197176b9a4286ee47094fcad75eb524ca` |
 | `specgraph/__main__.py` | `8dc43872898801f27d1945e099aac3bdc255c005` |
 | `specgraph/ai.py` | `f7875e318008afa6ab23f872828495a63aec5622` |
 | `specgraph/audit.py` | `7101d68b3020abd56bbc41ed4cd674beaded7cf5` |
-| `specgraph/cli.py` | `442f6753c7570f8479ea1e97114393c00359ec2b` |
+| `specgraph/cli.py` | `dd6c04f3e7fb4a3bed3d946204c71e3fb612d209` |
 | `specgraph/defaults.py` | `52f266458f75dc7f9dd0aea6dde1a78103760851` |
 | `specgraph/gitio.py` | `9e93d2ef08b304a4f842c1397b6999c38e669ce3` |
 | `specgraph/history.py` | `a798ea78ead91c371a86fe7ce8ba799761704784` |
 | `specgraph/hooks.py` | `cf3cfeab6f28a6f03afeaf225b8143663ae1b459` |
-| `specgraph/index.py` | `133b05d1c27216517b7976a18fa4c6d718f75577` |
+| `specgraph/index.py` | `6b3606c213f5115a0cda962b2472bfef6a2d8703` |
 | `specgraph/merge.py` | `2c0589dcd40b6d18b4cc22755ff5550f52494854` |
 | `specgraph/model.py` | `bc3fffebb9386d06138861ea99c84e576ce485d2` |
-| `specgraph/ops.py` | `d021bab4786a9d42d3705975eb549efb6113ff70` |
+| `specgraph/ops.py` | `5b29bea46d2d647fc38fa8cf8770403e216b6b82` |
 | `specgraph/query.py` | `c2196bc6de20c7e72d337f62ac8d4b184899de98` |
-| `specgraph/refs.py` | `6a2f66de2addf0fee84dc5392338f46753e8b762` |
-| `specgraph/rules.py` | `e2fedf80844b10b5b019c8fe13768b435d550c53` |
+| `specgraph/refs.py` | `abcc648824957c74436c4f17669ac1d94af4c1cf` |
+| `specgraph/rules.py` | `eb644d861b7aacb274f30d188ce2073980544654` |
 | `specgraph/server.py` | `9f5e6592ba6c270c89414887bddea7ca2f9578db` |
 | `specgraph/stamp.py` | `42c0a2897f9632c245efabe7d0479c5ddd685407` |
 | `specgraph/store.py` | `689f15220e23b959be2b84c4176befa5477249f8` |
-| `specgraph/validate.py` | `fcbe3ec832ba1f6af37d9e032b063863b95ed87d` |
-| `specgraph/web/app.js` | `15a8036fa692709c7fe71e45326addad4f93f446` |
+| `specgraph/validate.py` | `5f760852711feb4c0cf1923c30a62eef2af8903d` |
+| `specgraph/web/app.js` | `552f860dc6c240c1f2a8ca554ff01437afffc1c6` |
 | `specgraph/web/favicon.svg` | `8b45d7c799fdde7aa783ce28d9f6c37596926cad` |
 | `specgraph/web/index.html` | `476c8da013a01f9df740ebdfa42dfae584a90969` |
-| `specgraph/web/style.css` | `19b6660ba490fc4358e73b78ba68a1c697707bfa` |
+| `specgraph/web/style.css` | `76fcb0f49c983c1591bbd24e9bef10085c0f6770` |
 | `tests/conftest.py` | `1555d157ab8f95c6db45a844b8ebc2f2fc7b80d7` |
 | `tests/test_ai.py` | `f3ab22613059d7aeee5df218dd30d36a2107eddb` |
 | `tests/test_ai_view.py` | `a9b89f2205521396eee3fb5eaea7ac5f43ec335d` |
 | `tests/test_changes.py` | `4b6482833e22b40d0d9b094a85c6f6f6f82d19e6` |
 | `tests/test_core.py` | `473785ac704d5354b85a12f606bed5eb2fde4603` |
-| `tests/test_descriptions.py` | `1cfa89308a75b71494cd96de2d304d4a8f9f21b3` |
+| `tests/test_descriptions.py` | `b2612799f9e35ceefee868f6289621bd962c7dc3` |
 | `tests/test_example.py` | `efb55f84a07dffd8f091a08c65fe9e984e36c87d` |
+| `tests/test_gates.py` | `28601f8c524fb0fd8b4b52187a8c6cf1000d4269` |
 | `tests/test_index.py` | `1881320d90b789e2e56e92a057ea92de8d06c4ce` |
-| `tests/test_inner.py` | `1c8eed16ff835876c90abce993f7dcfe9b13ddce` |
+| `tests/test_inner.py` | `dfa6593934320fd63253c7fd218164443be5a94c` |
 | `tests/test_integrity.py` | `763c6046b4193f9b3de920ada619927d5ea0593d` |
 | `tests/test_models.py` | `d28ec3341cb0adae9f8dd33241bd4deb30e36c58` |
-| `tests/test_refs.py` | `662ee10c474bb804a3bd79ee7ff559fbe7f7d8e0` |
+| `tests/test_refs.py` | `56d7d7d1c5e613ccb18fad12a5dda32b279bd065` |
 | `tests/test_sql.py` | `7a9587b6d4c7caa66474d82fbb22b8dc52ae1855` |
 | `tests/test_synthetic.py` | `8ba6b7917c8d61b022d377998c5cc3a169622457` |
 | `tests/test_ui.py` | `ad895b4da756a3a548044ce2a8bd074ad85e9d4b` |
-| `tests/test_ui_views.py` | `0142cdf622a5b61ba5a7b60b002d9b28ca05c466` |
-| `tests/test_verification.py` | `400b52ea0d0fb1eda0b143185f41c755217287d2` |
+| `tests/test_ui_views.py` | `dccbf5b20ab668f2c6d23c7d989f78e89c2499a4` |
+| `tests/test_verification.py` | `6df8f52b6698151bd7d9e76470ea404fdfcbcd2e` |

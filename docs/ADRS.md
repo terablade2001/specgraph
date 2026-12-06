@@ -1051,3 +1051,72 @@ hidden, linked, binary and large files skipped; caps with the "+N more" line and
 source row equal the scan; `refs` reads the model only through the store and the index, never with its own JSON parse; a broken
 stamp gives exit 2; no network or Git network command is run (no remote configured); `install-hooks --code` alone and beside the
 model hook; a time budget for a full scan of this repository.
+## ADR-047 — Coverage rules: covered by code or tests, and gates  · stakes: high · **approved by the owner 2026-12-05**
+**Context.** Owner's request (2026-12-05), phases C and F of the plan. Since 0.8.0 a marker in code must name a live element
+(ADR-046), but nothing says that an element must be named in code: a requirement can be `implemented` with a `verifies` link
+and no test anywhere. Coverage rules (REQ-TRC-05, -06) look only at links in the model, and they only warn: nothing stops a
+change that breaks them, so a team cannot make one binding.
+**Options.** Which elements need code: (a) a fixed rule, "the target of a `verifies` link"; (b) a kind of coverage rule. Statuses
+and types are the project's own words (a minimal model has no `implemented`), so (a) would have to guess which status means
+"built"; (b) reuses the type, status and field filters a rule already has. Where code rules are checked: (c) `validate` and
+`check`; (d) a full `refs`. The model side never sees the code (ADR-046), so (d). Where a rule's force is set: (e) a command
+option; (f) on each element; (g) on the rule. With (e) each person chooses for themselves, so nothing is binding; (f) has to be set
+on every element; (g). What a gate refuses: (h) every change while the model breaks it; (i) a change that adds a violation. (h)
+blocks unrelated work after a merge and blocks the fix itself when it takes two steps; (i) allows both, and refusing a gate that is
+turned on while elements break it follows from (i) without a rule of its own. Who may change a gate: (j) anyone; (k) an
+administrator. With (j) the person a gate stops can turn it off. Format version: (l) version 4 on the first change, as in 0.4.0;
+(m) version 4 only once a gate or a code rule exists. (m) makes the version depend on the content: it changes later, without a
+release, and the tool must write two versions. Owner's choice: (l).
+**Decision.** (b), (d), (g), (i), (k), (l).
+1. **Two fields on every coverage rule.** `cover`: `link` (today's rules), `test` (a marker in a test), `code` (a marker in code
+   that is not a test) or `marker` (either). `level`: `report` (today's behaviour) or `gate`. `linkType`, `direction` and `other`
+   belong to `cover: link` only and must be absent otherwise. `stereotype`, `statuses` and `fields` filter every kind.
+2. **Link rules, `report`:** as today, a warning of `validate`. **Link rules, `gate`:** `rules.check_change` refuses a change whose
+   result has a violation (rule, element) of a gate rule that the state before it does not have; for a merge, that none of its
+   parents has. So the same check runs in the editor, `apply`, the pre-commit hook, the pre-push hook and `audit`. A batch is
+   checked at its end. The message names the element and the rule; for a change that creates a gate or makes one stricter, it lists
+   the elements that break it (at most 10, then "+N more"). A change that removes violations is always allowed, also while others
+   remain.
+3. **Fixes in the editor, one change at a time.** A link rule is satisfied by more links, never broken by one, so a fix can always be
+   made in an order that works: add the new link first, then remove the old one or change the status or type. A refusal by a gate
+   says so. Tests show that order for each refused change: a status change, a link delete, a field change, a type change and an
+   element delete.
+4. **Code rules** are checked only by a full `refs` (not `--staged`, which sees only staged files, and not `validate`, which never sees
+   code). An element the rule applies to with no marker of the required kind is a gap; elements in a retired status
+   (`rejected`, `deprecated`) are never gaps, since a marker naming one is itself a finding (ADR-046). `report`: the gaps are listed by `refs` and
+   `refs --check`, and the exit code is not changed. `gate`: each gap is a finding and `refs --check` exits 1. The message names the
+   element and the rule and says the code may be older than the model.
+5. **Administrators only:** creating, changing or deleting a coverage rule that is a gate before or after the change (rules.py, so the
+   hooks and the audit check it too).
+6. **Format version 4.** The upgrade gives every rule without them `cover: "link"` and `level: "report"`, so nothing changes in
+   behaviour. 0.9.0 reads versions 1 to 4 and writes version 4 on the first change. A tool before 0.9.0 refuses version 4
+   ("unsupported formatVersion"), so it can neither bypass a gate nor drop the new fields. A merge of a version-3 and a version-4 side
+   is valid: the upgrade is not a conflict, only real changes made on both sides are. Upgrade everyone on a model together, CI and
+   code repositories that run `refs` included.
+7. **Index schema 8:** `config_coverage_rules` gains `cover` and `level`; `coverage_violations` gains `level` and holds link rules only.
+   The new table `coverage_scope(rule, element)` holds the elements each code rule applies to, so `sql` answers the gaps together
+   with `code_refs`; `refs` prints them.
+8. **Editor:** the rule form gains *Covered by* and *Level*; the link fields show only for `cover: link`. Check marks gate violations.
+   Default configurations are unchanged (they hold no rules).
+9. **Order of work.** Phase 1: format 4, both fields, code rules at both levels. Phase 2: gates on link rules, the administrator rule,
+   the editor. Released together as 0.9.0.
+10. **Tests by pattern** (owner's request 2026-12-06; changes ADR-046 §4). Code rules make the split between tests and code
+    matter, and a folder prefix cannot describe a monorepo with a test folder per module, or tests beside the code (Go
+    `*_test.go`, `*.test.ts`). An entry of `tests` in `specgraph-refs.json` that holds `*`, `?` or `[` is a pattern, matched like
+    `exclude` (`**/tests/**`, `**/*_test.go`); any other entry is a folder, as before. Patterns must stay inside the code folder.
+**Consequences.** A team can require that what is built is named in tests or code, and can make any rule binding. A gate can stop
+urgent work; an administrator can relax it, and that change is recorded like any other (RISK-15). An old tool stops working on a
+model as soon as anyone changes it with 0.9.0. Code rules are only as current as the last full `refs`. Not part of it: models from
+a Git ref (phase D), rules that count markers per test function, a gate in `refs --check --staged`.
+**This project's model.** A new code rule *"An implemented requirement is named in tests"* (REQ, `implemented`, `cover: test`, the same
+field filter as the `verifies` rule). Proposed levels, for the owner to decide: the two rules on implemented requirements (`verifies`
+and the new code rule) become gates, the four `refines` and `implements` rules stay reports.
+**Requirements.** REQ-TRC-07 (a rule is covered by a link, a marker in tests, in code or either), REQ-TRC-08 (a rule's level; a gate refuses
+a change that adds a violation and is changed only by an administrator), REQ-REF-08 (a full `refs` reports the gaps of code rules; a gate
+fails `--check`), REQ-CHK-09 (the hooks and the audit refuse a commit that adds a gate violation), REQ-STO-09 (format version 4: upgrade,
+refusal by older tools, merge of versions 3 and 4); RISK-15 *a gate stops urgent work*; TEST-GATES verifies them; this ADR implements them.
+**Tests first:** each refused change and the order that fixes it; a change unrelated to an existing violation is allowed; turning a gate on
+with violators is refused and lists them; relaxing is allowed; a non-administrator cannot create, change or delete a gate; a batch is
+checked at its end; the hooks and `audit` refuse a commit that adds a gate violation, also one made with `--no-verify`; a merge creating a
+violation fails `check --staged`; code rules at both levels on a fixture with the model and the code in separate repositories; `--staged`
+ignores code rules; the upgrade from version 3 and the merge of versions 3 and 4; a version-4 file refused by a reader that knows only 1–3.

@@ -12,7 +12,7 @@ and the history is Git.
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
-> **Version 0.8.0**, an early version: it works for its author, on Windows with
+> **Version 0.9.0**, an early version: it works for its author, on Windows with
 > Python 3.13. Linux and macOS should work but are not checked. Nobody independent has reviewed the signing and the
 > security: see [Good to know](#good-to-know).
 
@@ -108,6 +108,11 @@ of your specifications branch. A small `specgraph-refs.json` in the code folder 
 checks the staged files on every commit. specgraph never fetches: a label that is missing may just mean that your copy of the model
 is older than the code, and the message says which model it used. Details: [user guide](docs/GUIDE.md#references-from-code).
 
+The other way round, a coverage rule can require that elements are named in code: *"an implemented requirement is named in
+tests"*. A full `refs` lists the elements that no marker names. A rule at level `gate` makes `refs --check` fail on them, and a gate
+on links refuses any change to the model that breaks it; only an administrator sets one. See
+[coverage rules](docs/GUIDE.md#coverage-rules).
+
 ## Working with AI agents
 
 Agents ask the model through `sg.py` and never open the file: that is exact, cheap on tokens, and works at 10 000 elements. They
@@ -175,7 +180,7 @@ Everything in detail, for you and your agent: [docs/AGENTS.md](docs/AGENTS.md).
   can also change the tool or the history: protect the branch if you need more. What the signatures prove and do not
   prove: ADR-003 in [docs/ADRS.md](docs/ADRS.md).
 - **Security.** The editor listens only on your machine, needs a one-time token and never runs content of a model. The tool never
-  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.8.0.
+  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.9.0.
 - **Repositories you do not trust.** `serve --read-only` starts no program that such a repository names. Other commands start
   none of the known ones, but Git itself obeys the settings in its `.git` folder: do not work in an unpacked or shared one
   you do not trust. A clone made by you is fine.

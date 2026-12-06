@@ -10,13 +10,13 @@ KINDS = ("stereotypes", "statuses", "linkTypes")
 
 def test_cfg09_format_version_3_reads_older_files():
     # specgraph: REQ-CFG-09
-    assert FORMAT_VERSION == 3 and READABLE_VERSIONS == (1, 2, 3)
+    assert FORMAT_VERSION >= 3 and {1, 2, 3} <= set(READABLE_VERSIONS)
 
 
 def test_cfg09_defaults_ship_a_description_for_every_type(ada):
     # specgraph: REQ-CFG-09
     m = ada.load()
-    assert m["formatVersion"] == 3
+    assert m["formatVersion"] == FORMAT_VERSION
     for kind in KINDS:
         for key, entry in m["config"][kind].items():
             assert isinstance(entry["description"], str) and entry["description"].strip(), (kind, key)
@@ -63,7 +63,7 @@ def test_cfg09_version2_file_is_read_and_upgraded_on_first_change(ada, keys):
     assert old["formatVersion"] == 2 and not V.errors(old)                # still readable and valid
     fid = do(ada, "folder.create", name="After the upgrade")
     m = ada.load()
-    assert m["formatVersion"] == 3 and fid in m["folders"] and not V.errors(m)
+    assert m["formatVersion"] == FORMAT_VERSION and fid in m["folders"] and not V.errors(m)
     assert m["config"]["statuses"]["approved"]["description"] == "kept as it is"
     assert m["config"]["statuses"]["proposed"]["description"] == ""       # nobody wrote one
     assert all("description" in e for kind in KINDS for e in m["config"][kind].values())

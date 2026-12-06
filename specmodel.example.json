@@ -2,6 +2,7 @@
  "config": {
   "coverageRules": {
    "An_approved_requirement_is_ver": {
+    "cover": "link",
     "description": "An approved requirement is verified by a test",
     "direction": "incoming",
     "fields": {
@@ -10,6 +11,7 @@
       null
      ]
     },
+    "level": "report",
     "linkType": "verifies",
     "other": null,
     "statuses": [
@@ -469,418 +471,253 @@
   }
  },
  "diagrams": {
-  "43eb4411-757b-4e91-91bb-743ce3cd6362": {
-   "folder": "6d529720-ef42-4df2-aae4-80e81ed36c29",
+  "4275a063-2b7d-4560-bfaa-9c183f83fe31": {
+   "folder": "62acd49f-562d-412a-8263-022f496cef0e",
    "links": {},
    "name": "Decisions, what they implement and the risks",
    "nodes": {
-    "27fe02d4-d4d1-4b35-a320-ab68779a6114": {
-     "h": 96,
-     "w": 190,
-     "x": 720,
-     "y": 20
-    },
-    "2b947cdc-3988-4324-b96b-fc057e45b97a": {
-     "h": 96,
-     "w": 190,
-     "x": 380,
-     "y": 530
-    },
-    "321796d4-e65a-4239-b91a-f9882eb7b006": {
-     "h": 96,
-     "w": 190,
-     "x": 720,
-     "y": 330
-    },
-    "53e7c37e-49c1-4d77-a5a5-2934bd77a386": {
-     "h": 96,
-     "w": 190,
-     "x": 720,
-     "y": 150
-    },
-    "5ee74967-b181-4f02-9600-6943e1ece460": {
-     "h": 96,
-     "w": 190,
-     "x": 40,
-     "y": 20
-    },
-    "66f2161d-4b24-4004-be56-7c6a5391ec59": {
-     "h": 96,
-     "w": 190,
-     "x": 380,
-     "y": 20
-    },
-    "772ea9b4-5621-496b-b107-087c35762af1": {
-     "h": 96,
-     "w": 190,
-     "x": 720,
-     "y": 600
-    },
-    "77f3f119-ba39-4ca2-822f-b6c31f1b77f1": {
+    "01fcaf30-aac6-4d83-818b-4d882ebabef8": {
      "h": 96,
      "w": 190,
      "x": 380,
      "y": 360
     },
-    "b3cff139-6cef-4c07-b787-59ba82bebd19": {
-     "h": 96,
-     "w": 190,
-     "x": 40,
-     "y": 360
-    },
-    "cbd8aeca-f2e7-4a24-a4eb-88c58d6f6003": {
+    "0c28086d-550c-4564-b96e-364f285455d3": {
      "h": 96,
      "w": 190,
      "x": 380,
      "y": 190
     },
-    "d7a95deb-8c42-43f7-aaa4-3666ca35a594": {
+    "2415cead-4ffb-4fb1-96a4-bdc13a959a89": {
+     "h": 96,
+     "w": 190,
+     "x": 720,
+     "y": 600
+    },
+    "4435a0e6-15d3-4ab6-8409-09e077533d3f": {
+     "h": 96,
+     "w": 190,
+     "x": 40,
+     "y": 20
+    },
+    "46313632-68cf-4069-934a-1d395dc4267e": {
      "h": 96,
      "w": 190,
      "x": 720,
      "y": 460
+    },
+    "468a8068-39e4-4c00-9358-f10a4bec9c5e": {
+     "h": 96,
+     "w": 190,
+     "x": 380,
+     "y": 20
+    },
+    "48091367-b523-4da0-b425-a9195fac56f2": {
+     "h": 96,
+     "w": 190,
+     "x": 720,
+     "y": 150
+    },
+    "c0e9d8de-0358-4b37-a7a1-bddfb4f6e188": {
+     "h": 96,
+     "w": 190,
+     "x": 720,
+     "y": 20
+    },
+    "d6037f4c-2ca2-4562-ae19-b1c18045d139": {
+     "h": 96,
+     "w": 190,
+     "x": 40,
+     "y": 360
+    },
+    "ef68b080-d15e-4fef-89ee-db37043a96b1": {
+     "h": 96,
+     "w": 190,
+     "x": 720,
+     "y": 330
+    },
+    "f231d6d1-9ac1-4891-a111-0d12ec8059e6": {
+     "h": 96,
+     "w": 190,
+     "x": 380,
+     "y": 530
     }
    }
   },
-  "7201a92e-cf57-461e-a709-8fed735de892": {
-   "folder": "7da5bb35-0244-4d1a-a606-689cde6b8083",
+  "bf230663-22d2-419c-8f41-115d8bfc3861": {
+   "folder": "526871ef-9019-4c04-a698-c4157fd063a8",
    "links": {},
-   "name": "Reminders and overdue loans",
+   "name": "Checkout: from business goal to tests",
    "nodes": {
-    "210c9766-b976-4f7c-bc99-17fee9ff2ae4": {
+    "01fcaf30-aac6-4d83-818b-4d882ebabef8": {
      "h": 96,
      "w": 190,
-     "x": 600,
-     "y": 20
+     "x": 540,
+     "y": 650
     },
-    "27fe02d4-d4d1-4b35-a320-ab68779a6114": {
+    "054d33a1-559e-41f4-8453-a7f3becef7aa": {
+     "h": 96,
+     "w": 190,
+     "x": 290,
+     "y": 170
+    },
+    "46313632-68cf-4069-934a-1d395dc4267e": {
      "h": 96,
      "w": 190,
      "x": 290,
      "y": 480
     },
-    "53e7c37e-49c1-4d77-a5a5-2934bd77a386": {
+    "629f9e59-d3ab-4459-b710-a9c79dabe8bb": {
+     "h": 96,
+     "w": 190,
+     "x": 290,
+     "y": 20
+    },
+    "6b4b4a50-fe6d-4596-96cf-4e1697a6d0dc": {
+     "h": 96,
+     "w": 190,
+     "x": 40,
+     "y": 320
+    },
+    "7bd6d2e4-99ac-4d42-bd57-42b10439f1b5": {
+     "h": 96,
+     "w": 190,
+     "x": 40,
+     "y": 650
+    },
+    "c1a6f196-6ea5-4694-9e89-fd0170845af6": {
+     "h": 96,
+     "w": 190,
+     "x": 40,
+     "y": 480
+    },
+    "d6037f4c-2ca2-4562-ae19-b1c18045d139": {
+     "h": 96,
+     "w": 190,
+     "x": 790,
+     "y": 650
+    },
+    "e3a96119-0ba8-4d24-8cec-3fcf08c23e96": {
+     "h": 96,
+     "w": 190,
+     "x": 290,
+     "y": 320
+    },
+    "ef68b080-d15e-4fef-89ee-db37043a96b1": {
      "h": 96,
      "w": 190,
      "x": 540,
      "y": 480
     },
-    "5ee74967-b181-4f02-9600-6943e1ece460": {
-     "h": 96,
-     "w": 190,
-     "x": 40,
-     "y": 650
-    },
-    "66f2161d-4b24-4004-be56-7c6a5391ec59": {
+    "f231d6d1-9ac1-4891-a111-0d12ec8059e6": {
      "h": 96,
      "w": 190,
      "x": 290,
      "y": 650
     },
-    "7c74be00-16a3-4bac-884e-f1d39371d757": {
-     "h": 96,
-     "w": 190,
-     "x": 415,
-     "y": 320
-    },
-    "82e42a04-e4f3-49e9-a550-eb254ba7a585": {
-     "h": 96,
-     "w": 190,
-     "x": 40,
-     "y": 480
-    },
-    "98c61c69-c659-4073-8329-94283732735b": {
+    "f60b8e17-be90-4299-abfd-2a4e5b1b5ca7": {
      "h": 96,
      "w": 190,
      "x": 790,
-     "y": 480
+     "y": 320
+    }
+   }
+  },
+  "d17a70c8-755b-41a4-b3c8-6e1e0c431733": {
+   "folder": "353f82c6-8404-400d-a0d0-9b8a98dc7665",
+   "links": {},
+   "name": "Reminders and overdue loans",
+   "nodes": {
+    "0c28086d-550c-4564-b96e-364f285455d3": {
+     "h": 96,
+     "w": 190,
+     "x": 540,
+     "y": 650
     },
-    "bce9a947-d86a-4c5c-9cf5-9d18323269ab": {
+    "1c0f8df1-15cd-47d5-8c3a-16ffe6b9163f": {
      "h": 96,
      "w": 190,
      "x": 1040,
      "y": 480
     },
-    "c1872484-e525-4b37-aae6-99661b68ec5c": {
+    "3d8c23a7-6b4e-4b69-be63-919bc67eed87": {
+     "h": 96,
+     "w": 190,
+     "x": 790,
+     "y": 320
+    },
+    "43ddbe79-a950-464a-aa0a-b41e284eef3c": {
+     "h": 96,
+     "w": 190,
+     "x": 40,
+     "y": 480
+    },
+    "4435a0e6-15d3-4ab6-8409-09e077533d3f": {
+     "h": 96,
+     "w": 190,
+     "x": 40,
+     "y": 650
+    },
+    "468a8068-39e4-4c00-9358-f10a4bec9c5e": {
+     "h": 96,
+     "w": 190,
+     "x": 290,
+     "y": 650
+    },
+    "48091367-b523-4da0-b425-a9195fac56f2": {
+     "h": 96,
+     "w": 190,
+     "x": 540,
+     "y": 480
+    },
+    "57bba1e2-3618-4009-b56e-cb301ba5bbf0": {
+     "h": 96,
+     "w": 190,
+     "x": 600,
+     "y": 20
+    },
+    "8865a57c-93c8-44b0-b48e-768b28fac70c": {
+     "h": 96,
+     "w": 190,
+     "x": 790,
+     "y": 170
+    },
+    "947c6128-37c1-4c35-a2db-7251344458e3": {
      "h": 96,
      "w": 190,
      "x": 415,
      "y": 170
     },
-    "cbd8aeca-f2e7-4a24-a4eb-88c58d6f6003": {
-     "h": 96,
-     "w": 190,
-     "x": 540,
-     "y": 650
-    },
-    "d31d43d7-c1b3-4b8b-996b-2a41eb12c3ea": {
+    "a22bab7a-6631-412b-ae1f-04751aa3b8c1": {
      "h": 96,
      "w": 190,
      "x": 790,
-     "y": 320
-    },
-    "f47673b7-935e-40a6-8c61-2b594027d6ae": {
-     "h": 96,
-     "w": 190,
-     "x": 790,
-     "y": 170
-    }
-   }
-  },
-  "9361ca2d-ae38-4fac-b3fa-f195b8e47242": {
-   "folder": "33e51218-f758-477e-aa0a-dda944fbeb9c",
-   "links": {},
-   "name": "Checkout: from business goal to tests",
-   "nodes": {
-    "2b947cdc-3988-4324-b96b-fc057e45b97a": {
-     "h": 96,
-     "w": 190,
-     "x": 290,
-     "y": 650
-    },
-    "321796d4-e65a-4239-b91a-f9882eb7b006": {
-     "h": 96,
-     "w": 190,
-     "x": 540,
      "y": 480
     },
-    "578f92d8-e070-49a7-a020-f1d9c92a21dd": {
-     "h": 96,
-     "w": 190,
-     "x": 40,
-     "y": 650
-    },
-    "5a2b9fd6-f54b-4547-a2a3-44018f8fd0ed": {
-     "h": 96,
-     "w": 190,
-     "x": 40,
-     "y": 320
-    },
-    "66d73bff-7cfa-42db-8ba5-60af3c6a0de1": {
-     "h": 96,
-     "w": 190,
-     "x": 40,
-     "y": 480
-    },
-    "77f3f119-ba39-4ca2-822f-b6c31f1b77f1": {
-     "h": 96,
-     "w": 190,
-     "x": 540,
-     "y": 650
-    },
-    "8c0ffa8c-5d3d-4162-a193-02ecb126bb57": {
-     "h": 96,
-     "w": 190,
-     "x": 290,
-     "y": 20
-    },
-    "aa150539-c61b-4571-bf49-ce5cb3a60326": {
-     "h": 96,
-     "w": 190,
-     "x": 290,
-     "y": 170
-    },
-    "b3cff139-6cef-4c07-b787-59ba82bebd19": {
-     "h": 96,
-     "w": 190,
-     "x": 790,
-     "y": 650
-    },
-    "d7a95deb-8c42-43f7-aaa4-3666ca35a594": {
+    "c0e9d8de-0358-4b37-a7a1-bddfb4f6e188": {
      "h": 96,
      "w": 190,
      "x": 290,
      "y": 480
     },
-    "dc358436-63d3-48a0-a497-ba36fcd7b679": {
+    "c141f0c5-4e1b-4b34-adb3-503347b9432f": {
      "h": 96,
      "w": 190,
-     "x": 290,
-     "y": 320
-    },
-    "de4c2f43-22d3-4be6-a858-5ed925bd9f27": {
-     "h": 96,
-     "w": 190,
-     "x": 790,
+     "x": 415,
      "y": 320
     }
    }
   }
  },
  "elements": {
-  "210c9766-b976-4f7c-bc99-17fee9ff2ae4": {
-   "fields": {
-    "priority": "Should",
-    "successCriterion": "Late returns under 5% for three months in a row"
-   },
-   "folder": "3d0532b2-d5cf-46ff-9549-df2da09d0a40",
-   "label": "B-REQ-002",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "approved",
-   "stereotype": "B-REQ",
-   "topic": "Fewer than 5% of loans are returned late"
-  },
-  "27fe02d4-d4d1-4b35-a320-ab68779a6114": {
-   "fields": {
-    "priority": "Must",
-    "verification": "Test"
-   },
-   "folder": "7da5bb35-0244-4d1a-a606-689cde6b8083",
-   "label": "REQ-004",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "approved",
-   "stereotype": "REQ",
-   "topic": "Send a reminder 3 days before the due date"
-  },
-  "2b947cdc-3988-4324-b96b-fc057e45b97a": {
-   "fields": {},
-   "folder": "6d529720-ef42-4df2-aae4-80e81ed36c29",
-   "label": "ADR-003",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "implemented",
-   "stereotype": "ADR",
-   "topic": "Store loans in PostgreSQL hosted in Frankfurt"
-  },
-  "321796d4-e65a-4239-b91a-f9882eb7b006": {
-   "fields": {
-    "priority": "Should",
-    "verification": "Test"
-   },
-   "folder": "33e51218-f758-477e-aa0a-dda944fbeb9c",
-   "label": "REQ-003",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "The basement shelves have no reception.",
-   "status": "approved",
-   "stereotype": "REQ",
-   "topic": "Checkout works without network and syncs later"
-  },
-  "53e7c37e-49c1-4d77-a5a5-2934bd77a386": {
-   "fields": {
-    "priority": "Could",
-    "verification": "Demonstration"
-   },
-   "folder": "7da5bb35-0244-4d1a-a606-689cde6b8083",
-   "label": "REQ-005",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "E-mail, SMS or push.",
-   "status": "proposed",
-   "stereotype": "REQ",
-   "topic": "The member chooses the reminder channel"
-  },
-  "578f92d8-e070-49a7-a020-f1d9c92a21dd": {
+  "01fcaf30-aac6-4d83-818b-4d882ebabef8": {
    "fields": {
     "owner": "Mobile team"
    },
-   "folder": "33e51218-f758-477e-aa0a-dda944fbeb9c",
-   "label": "ISS-001",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "proposed",
-   "stereotype": "ISSUE",
-   "topic": "Camera fails on barcodes under glossy covers"
-  },
-  "5a2b9fd6-f54b-4547-a2a3-44018f8fd0ed": {
-   "fields": {},
-   "folder": "9593e050-15b1-4d2b-a9fb-fdb46f390872",
-   "label": "INT-001",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "implemented",
-   "stereotype": "TEST-INT",
-   "topic": "Loan API answers within 2 seconds under load"
-  },
-  "5ee74967-b181-4f02-9600-6943e1ece460": {
-   "fields": {
-    "likelihood": "Medium",
-    "severity": "Medium"
-   },
-   "folder": "6d529720-ef42-4df2-aae4-80e81ed36c29",
-   "label": "RISK-002",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "proposed",
-   "stereotype": "RISK",
-   "topic": "Reminders land in the spam folder"
-  },
-  "66d73bff-7cfa-42db-8ba5-60af3c6a0de1": {
-   "fields": {
-    "priority": "Must",
-    "verification": "Test"
-   },
-   "folder": "33e51218-f758-477e-aa0a-dda944fbeb9c",
-   "label": "REQ-001",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "implemented",
-   "stereotype": "REQ",
-   "topic": "Scan the book barcode with the phone camera"
-  },
-  "66f2161d-4b24-4004-be56-7c6a5391ec59": {
-   "fields": {},
-   "folder": "6d529720-ef42-4df2-aae4-80e81ed36c29",
-   "label": "ADR-002",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "approved",
-   "stereotype": "ADR",
-   "topic": "Send all reminders through one notification service"
-  },
-  "772ea9b4-5621-496b-b107-087c35762af1": {
-   "fields": {
-    "owner": "Data protection officer"
-   },
-   "folder": "354e7dc1-358f-402c-956f-6ad305270b22",
-   "label": "CON-002",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "approved",
-   "stereotype": "CONSTRAINT",
-   "topic": "Personal data stays in the EU"
-  },
-  "77f3f119-ba39-4ca2-822f-b6c31f1b77f1": {
-   "fields": {
-    "owner": "Mobile team"
-   },
-   "folder": "6d529720-ef42-4df2-aae4-80e81ed36c29",
+   "folder": "62acd49f-562d-412a-8263-022f496cef0e",
    "label": "ADR-001",
    "modified": {
-    "at": "2026-12-05T08:06:04Z",
+    "at": "2026-12-06T08:08:46Z",
     "by": "demo"
    },
    "notes": "Loans made offline are queued and sent when the phone is online again. The server decides which loan wins.",
@@ -888,74 +725,14 @@
    "stereotype": "ADR",
    "topic": "Keep an offline queue of loans on the phone"
   },
-  "7c74be00-16a3-4bac-884e-f1d39371d757": {
-   "fields": {
-    "owner": "Backend team"
-   },
-   "folder": "7da5bb35-0244-4d1a-a606-689cde6b8083",
-   "label": "FEAT-002",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "approved",
-   "stereotype": "FEAT",
-   "topic": "Due-date reminders"
-  },
-  "82e42a04-e4f3-49e9-a550-eb254ba7a585": {
-   "fields": {},
-   "folder": "9593e050-15b1-4d2b-a9fb-fdb46f390872",
-   "label": "E2E-002",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "approved",
-   "stereotype": "TEST-E2E",
-   "topic": "Reminder arrives 3 days before the due date"
-  },
-  "8c0ffa8c-5d3d-4162-a193-02ecb126bb57": {
-   "fields": {
-    "owner": "Library board",
-    "priority": "Must",
-    "successCriterion": "Loans take under 20% of a desk shift within a year"
-   },
-   "folder": "3d0532b2-d5cf-46ff-9549-df2da09d0a40",
-   "label": "B-REQ-001",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "Today a librarian spends about 40% of a shift scanning books in and out.",
-   "status": "approved",
-   "stereotype": "B-REQ",
-   "topic": "Halve the desk time spent on loans"
-  },
-  "98c61c69-c659-4073-8329-94283732735b": {
-   "fields": {
-    "priority": "Should"
-   },
-   "folder": "4c54b749-c7cc-4a34-8ac4-7a3e7d534523",
-   "label": "REQ-006",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "proposed",
-   "stereotype": "REQ",
-   "topic": "List overdue loans sorted by days late"
-  },
-  "aa150539-c61b-4571-bf49-ce5cb3a60326": {
+  "054d33a1-559e-41f4-8453-a7f3becef7aa": {
    "fields": {
     "priority": "Must"
    },
-   "folder": "8f9bd818-41bb-4928-a33a-65b0172ebf9b",
+   "folder": "5b09f296-7a70-4624-ad4b-1c8ff514376d",
    "label": "U-REQ-001",
    "modified": {
-    "at": "2026-12-05T08:06:04Z",
+    "at": "2026-12-06T08:08:46Z",
     "by": "demo"
    },
    "notes": "No queue at the desk, also when the desk is closed.",
@@ -963,58 +740,12 @@
    "stereotype": "U-REQ",
    "topic": "As a member I borrow a book with my phone"
   },
-  "b3cff139-6cef-4c07-b787-59ba82bebd19": {
-   "fields": {
-    "likelihood": "Medium",
-    "severity": "High"
-   },
-   "folder": "6d529720-ef42-4df2-aae4-80e81ed36c29",
-   "label": "RISK-001",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "approved",
-   "stereotype": "RISK",
-   "topic": "Two phones borrow the same copy while offline"
-  },
-  "bce9a947-d86a-4c5c-9cf5-9d18323269ab": {
-   "fields": {
-    "owner": "Data protection officer"
-   },
-   "folder": "354e7dc1-358f-402c-956f-6ad305270b22",
-   "label": "CON-001",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "Privacy rule. Do not change without the data protection officer.",
-   "status": "approved",
-   "stereotype": "CONSTRAINT",
-   "topic": "Loan history is deleted 30 days after return"
-  },
-  "c1872484-e525-4b37-aae6-99661b68ec5c": {
-   "fields": {
-    "priority": "Should"
-   },
-   "folder": "8f9bd818-41bb-4928-a33a-65b0172ebf9b",
-   "label": "U-REQ-002",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "validated",
-   "stereotype": "U-REQ",
-   "topic": "As a member I am reminded before a loan is due"
-  },
-  "cbd8aeca-f2e7-4a24-a4eb-88c58d6f6003": {
+  "0c28086d-550c-4564-b96e-364f285455d3": {
    "fields": {},
-   "folder": "6d529720-ef42-4df2-aae4-80e81ed36c29",
+   "folder": "62acd49f-562d-412a-8263-022f496cef0e",
    "label": "T-ADR-001",
    "modified": {
-    "at": "2026-12-05T08:06:04Z",
+    "at": "2026-12-06T08:08:46Z",
     "by": "demo"
    },
    "notes": "Temporary. Review when procurement closes the SMS contract.",
@@ -1022,12 +753,42 @@
    "stereotype": "TEMPORAL-ADR",
    "topic": "E-mail only until the SMS contract is signed"
   },
-  "d31d43d7-c1b3-4b8b-996b-2a41eb12c3ea": {
+  "1c0f8df1-15cd-47d5-8c3a-16ffe6b9163f": {
+   "fields": {
+    "owner": "Data protection officer"
+   },
+   "folder": "5df24934-f8c7-4368-8344-d77966f593df",
+   "label": "CON-001",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "Privacy rule. Do not change without the data protection officer.",
+   "status": "approved",
+   "stereotype": "CONSTRAINT",
+   "topic": "Loan history is deleted 30 days after return"
+  },
+  "2415cead-4ffb-4fb1-96a4-bdc13a959a89": {
+   "fields": {
+    "owner": "Data protection officer"
+   },
+   "folder": "5df24934-f8c7-4368-8344-d77966f593df",
+   "label": "CON-002",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "approved",
+   "stereotype": "CONSTRAINT",
+   "topic": "Personal data stays in the EU"
+  },
+  "3d8c23a7-6b4e-4b69-be63-919bc67eed87": {
    "fields": {},
-   "folder": "4c54b749-c7cc-4a34-8ac4-7a3e7d534523",
+   "folder": "d60f3679-0471-48e1-903b-d5dfe1c8eb95",
    "label": "FEAT-003",
    "modified": {
-    "at": "2026-12-05T08:06:04Z",
+    "at": "2026-12-06T08:08:46Z",
     "by": "demo"
    },
    "notes": "",
@@ -1035,15 +796,44 @@
    "stereotype": "FEAT",
    "topic": "Overdue dashboard"
   },
-  "d7a95deb-8c42-43f7-aaa4-3666ca35a594": {
+  "43ddbe79-a950-464a-aa0a-b41e284eef3c": {
+   "fields": {},
+   "folder": "9a029761-e3d7-4dea-bb55-1b347541e03d",
+   "label": "E2E-002",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "approved",
+   "stereotype": "TEST-E2E",
+   "topic": "Reminder arrives 3 days before the due date"
+  },
+  "4435a0e6-15d3-4ab6-8409-09e077533d3f": {
+   "fields": {
+    "likelihood": "Medium",
+    "severity": "Medium"
+   },
+   "folder": "62acd49f-562d-412a-8263-022f496cef0e",
+   "label": "RISK-002",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "proposed",
+   "stereotype": "RISK",
+   "topic": "Reminders land in the spam folder"
+  },
+  "46313632-68cf-4069-934a-1d395dc4267e": {
    "fields": {
     "priority": "Must",
     "verification": "Test"
    },
-   "folder": "33e51218-f758-477e-aa0a-dda944fbeb9c",
+   "folder": "526871ef-9019-4c04-a698-c4157fd063a8",
    "label": "REQ-002",
    "modified": {
-    "at": "2026-12-05T08:06:04Z",
+    "at": "2026-12-06T08:08:46Z",
     "by": "demo"
    },
    "notes": "Measured from the scan to the confirmation on the screen.",
@@ -1051,14 +841,212 @@
    "stereotype": "REQ",
    "topic": "A loan is recorded within 2 seconds"
   },
-  "dc358436-63d3-48a0-a497-ba36fcd7b679": {
+  "468a8068-39e4-4c00-9358-f10a4bec9c5e": {
+   "fields": {},
+   "folder": "62acd49f-562d-412a-8263-022f496cef0e",
+   "label": "ADR-002",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "approved",
+   "stereotype": "ADR",
+   "topic": "Send all reminders through one notification service"
+  },
+  "48091367-b523-4da0-b425-a9195fac56f2": {
+   "fields": {
+    "priority": "Could",
+    "verification": "Demonstration"
+   },
+   "folder": "353f82c6-8404-400d-a0d0-9b8a98dc7665",
+   "label": "REQ-005",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "E-mail, SMS or push.",
+   "status": "proposed",
+   "stereotype": "REQ",
+   "topic": "The member chooses the reminder channel"
+  },
+  "57bba1e2-3618-4009-b56e-cb301ba5bbf0": {
+   "fields": {
+    "priority": "Should",
+    "successCriterion": "Late returns under 5% for three months in a row"
+   },
+   "folder": "8a1cb3ed-1bfa-416a-a983-7bc79efffebb",
+   "label": "B-REQ-002",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "approved",
+   "stereotype": "B-REQ",
+   "topic": "Fewer than 5% of loans are returned late"
+  },
+  "629f9e59-d3ab-4459-b710-a9c79dabe8bb": {
+   "fields": {
+    "owner": "Library board",
+    "priority": "Must",
+    "successCriterion": "Loans take under 20% of a desk shift within a year"
+   },
+   "folder": "8a1cb3ed-1bfa-416a-a983-7bc79efffebb",
+   "label": "B-REQ-001",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "Today a librarian spends about 40% of a shift scanning books in and out.",
+   "status": "approved",
+   "stereotype": "B-REQ",
+   "topic": "Halve the desk time spent on loans"
+  },
+  "6b4b4a50-fe6d-4596-96cf-4e1697a6d0dc": {
+   "fields": {},
+   "folder": "9a029761-e3d7-4dea-bb55-1b347541e03d",
+   "label": "INT-001",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "TEST-INT",
+   "topic": "Loan API answers within 2 seconds under load"
+  },
+  "7bd6d2e4-99ac-4d42-bd57-42b10439f1b5": {
    "fields": {
     "owner": "Mobile team"
    },
-   "folder": "33e51218-f758-477e-aa0a-dda944fbeb9c",
+   "folder": "526871ef-9019-4c04-a698-c4157fd063a8",
+   "label": "ISS-001",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "proposed",
+   "stereotype": "ISSUE",
+   "topic": "Camera fails on barcodes under glossy covers"
+  },
+  "8865a57c-93c8-44b0-b48e-768b28fac70c": {
+   "fields": {
+    "priority": "Could"
+   },
+   "folder": "5b09f296-7a70-4624-ad4b-1c8ff514376d",
+   "label": "U-REQ-003",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "proposed",
+   "stereotype": "U-REQ",
+   "topic": "As a librarian I see overdue loans at a glance"
+  },
+  "947c6128-37c1-4c35-a2db-7251344458e3": {
+   "fields": {
+    "priority": "Should"
+   },
+   "folder": "5b09f296-7a70-4624-ad4b-1c8ff514376d",
+   "label": "U-REQ-002",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "validated",
+   "stereotype": "U-REQ",
+   "topic": "As a member I am reminded before a loan is due"
+  },
+  "a22bab7a-6631-412b-ae1f-04751aa3b8c1": {
+   "fields": {
+    "priority": "Should"
+   },
+   "folder": "d60f3679-0471-48e1-903b-d5dfe1c8eb95",
+   "label": "REQ-006",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "proposed",
+   "stereotype": "REQ",
+   "topic": "List overdue loans sorted by days late"
+  },
+  "c0e9d8de-0358-4b37-a7a1-bddfb4f6e188": {
+   "fields": {
+    "priority": "Must",
+    "verification": "Test"
+   },
+   "folder": "353f82c6-8404-400d-a0d0-9b8a98dc7665",
+   "label": "REQ-004",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "approved",
+   "stereotype": "REQ",
+   "topic": "Send a reminder 3 days before the due date"
+  },
+  "c141f0c5-4e1b-4b34-adb3-503347b9432f": {
+   "fields": {
+    "owner": "Backend team"
+   },
+   "folder": "353f82c6-8404-400d-a0d0-9b8a98dc7665",
+   "label": "FEAT-002",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "approved",
+   "stereotype": "FEAT",
+   "topic": "Due-date reminders"
+  },
+  "c1a6f196-6ea5-4694-9e89-fd0170845af6": {
+   "fields": {
+    "priority": "Must",
+    "verification": "Test"
+   },
+   "folder": "526871ef-9019-4c04-a698-c4157fd063a8",
+   "label": "REQ-001",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "Scan the book barcode with the phone camera"
+  },
+  "d6037f4c-2ca2-4562-ae19-b1c18045d139": {
+   "fields": {
+    "likelihood": "Medium",
+    "severity": "High"
+   },
+   "folder": "62acd49f-562d-412a-8263-022f496cef0e",
+   "label": "RISK-001",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "approved",
+   "stereotype": "RISK",
+   "topic": "Two phones borrow the same copy while offline"
+  },
+  "e3a96119-0ba8-4d24-8cec-3fcf08c23e96": {
+   "fields": {
+    "owner": "Mobile team"
+   },
+   "folder": "526871ef-9019-4c04-a698-c4157fd063a8",
    "label": "FEAT-001",
    "modified": {
-    "at": "2026-12-05T08:06:04Z",
+    "at": "2026-12-06T08:08:46Z",
     "by": "demo"
    },
    "notes": "",
@@ -1066,264 +1054,278 @@
    "stereotype": "FEAT",
    "topic": "Self-service checkout"
   },
-  "de4c2f43-22d3-4be6-a858-5ed925bd9f27": {
+  "ef68b080-d15e-4fef-89ee-db37043a96b1": {
+   "fields": {
+    "priority": "Should",
+    "verification": "Test"
+   },
+   "folder": "526871ef-9019-4c04-a698-c4157fd063a8",
+   "label": "REQ-003",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "The basement shelves have no reception.",
+   "status": "approved",
+   "stereotype": "REQ",
+   "topic": "Checkout works without network and syncs later"
+  },
+  "f231d6d1-9ac1-4891-a111-0d12ec8059e6": {
    "fields": {},
-   "folder": "9593e050-15b1-4d2b-a9fb-fdb46f390872",
+   "folder": "62acd49f-562d-412a-8263-022f496cef0e",
+   "label": "ADR-003",
+   "modified": {
+    "at": "2026-12-06T08:08:46Z",
+    "by": "demo"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "ADR",
+   "topic": "Store loans in PostgreSQL hosted in Frankfurt"
+  },
+  "f60b8e17-be90-4299-abfd-2a4e5b1b5ca7": {
+   "fields": {},
+   "folder": "9a029761-e3d7-4dea-bb55-1b347541e03d",
    "label": "E2E-001",
    "modified": {
-    "at": "2026-12-05T08:06:04Z",
+    "at": "2026-12-06T08:08:46Z",
     "by": "demo"
    },
    "notes": "",
    "status": "implemented",
    "stereotype": "TEST-E2E",
    "topic": "Borrow offline, reconnect, the loan appears"
-  },
-  "f47673b7-935e-40a6-8c61-2b594027d6ae": {
-   "fields": {
-    "priority": "Could"
-   },
-   "folder": "8f9bd818-41bb-4928-a33a-65b0172ebf9b",
-   "label": "U-REQ-003",
-   "modified": {
-    "at": "2026-12-05T08:06:04Z",
-    "by": "demo"
-   },
-   "notes": "",
-   "status": "proposed",
-   "stereotype": "U-REQ",
-   "topic": "As a librarian I see overdue loans at a glance"
   }
  },
  "folders": {
-  "33e51218-f758-477e-aa0a-dda944fbeb9c": {
+  "353f82c6-8404-400d-a0d0-9b8a98dc7665": {
+   "lock": null,
+   "name": "Reminders",
+   "parent": "e126567d-8d03-4809-9f00-a580bad8b337"
+  },
+  "526871ef-9019-4c04-a698-c4157fd063a8": {
    "lock": null,
    "name": "Checkout",
-   "parent": "34c37f6e-6b4c-4e97-9fa4-3d1a11a41fcd"
+   "parent": "e126567d-8d03-4809-9f00-a580bad8b337"
   },
-  "34c37f6e-6b4c-4e97-9fa4-3d1a11a41fcd": {
+  "5b09f296-7a70-4624-ad4b-1c8ff514376d": {
    "lock": null,
-   "name": "Product",
+   "name": "Users",
    "parent": null
   },
-  "354e7dc1-358f-402c-956f-6ad305270b22": {
+  "5df24934-f8c7-4368-8344-d77966f593df": {
    "lock": {
-    "at": "2026-12-05T08:06:04Z",
+    "at": "2026-12-06T08:08:46Z",
     "owner": "demo",
     "reason": "Agreed with the data protection officer; ask before changing"
    },
    "name": "Compliance (locked)",
    "parent": null
   },
-  "3d0532b2-d5cf-46ff-9549-df2da09d0a40": {
-   "lock": null,
-   "name": "Business",
-   "parent": null
-  },
-  "4c54b749-c7cc-4a34-8ac4-7a3e7d534523": {
-   "lock": null,
-   "name": "Overdue",
-   "parent": "34c37f6e-6b4c-4e97-9fa4-3d1a11a41fcd"
-  },
-  "6d529720-ef42-4df2-aae4-80e81ed36c29": {
+  "62acd49f-562d-412a-8263-022f496cef0e": {
    "lock": null,
    "name": "Architecture",
    "parent": null
   },
-  "7da5bb35-0244-4d1a-a606-689cde6b8083": {
+  "8a1cb3ed-1bfa-416a-a983-7bc79efffebb": {
    "lock": null,
-   "name": "Reminders",
-   "parent": "34c37f6e-6b4c-4e97-9fa4-3d1a11a41fcd"
-  },
-  "8f9bd818-41bb-4928-a33a-65b0172ebf9b": {
-   "lock": null,
-   "name": "Users",
+   "name": "Business",
    "parent": null
   },
-  "9593e050-15b1-4d2b-a9fb-fdb46f390872": {
+  "9a029761-e3d7-4dea-bb55-1b347541e03d": {
    "lock": null,
    "name": "Verification",
+   "parent": null
+  },
+  "d60f3679-0471-48e1-903b-d5dfe1c8eb95": {
+   "lock": null,
+   "name": "Overdue",
+   "parent": "e126567d-8d03-4809-9f00-a580bad8b337"
+  },
+  "e126567d-8d03-4809-9f00-a580bad8b337": {
+   "lock": null,
+   "name": "Product",
    "parent": null
   }
  },
  "format": "specgraph-model",
- "formatVersion": 3,
+ "formatVersion": 4,
  "links": {
-  "065acbca-d047-4c7b-94b3-009ef7cfc470": {
+  "0d404ae9-4e74-46ea-bda8-e57ea17a7d33": {
    "label": "",
-   "source": "de4c2f43-22d3-4be6-a858-5ed925bd9f27",
-   "target": "321796d4-e65a-4239-b91a-f9882eb7b006",
+   "source": "468a8068-39e4-4c00-9358-f10a4bec9c5e",
+   "target": "c0e9d8de-0358-4b37-a7a1-bddfb4f6e188",
+   "type": "implements"
+  },
+  "20d799ba-5e04-44ec-83cb-33e68b27414d": {
+   "label": "",
+   "source": "c141f0c5-4e1b-4b34-adb3-503347b9432f",
+   "target": "947c6128-37c1-4c35-a2db-7251344458e3",
+   "type": "refines"
+  },
+  "22cdb786-b6f0-4e48-97ae-42dbfccdff3b": {
+   "label": "",
+   "source": "e3a96119-0ba8-4d24-8cec-3fcf08c23e96",
+   "target": "054d33a1-559e-41f4-8453-a7f3becef7aa",
+   "type": "refines"
+  },
+  "2883ce2c-b9e1-4001-9dfd-8078f3665735": {
+   "label": "",
+   "source": "43ddbe79-a950-464a-aa0a-b41e284eef3c",
+   "target": "c0e9d8de-0358-4b37-a7a1-bddfb4f6e188",
    "type": "verifies"
   },
-  "0d3390e0-6cfa-45f2-86c8-db581288f997": {
+  "408ccb66-128f-42d6-8ab5-7b79e2f821de": {
    "label": "",
-   "source": "d31d43d7-c1b3-4b8b-996b-2a41eb12c3ea",
-   "target": "f47673b7-935e-40a6-8c61-2b594027d6ae",
-   "type": "refines"
-  },
-  "1e41d6a1-5e7e-44d4-b848-9ee5f84cfb2d": {
-   "label": "",
-   "source": "7c74be00-16a3-4bac-884e-f1d39371d757",
-   "target": "c1872484-e525-4b37-aae6-99661b68ec5c",
-   "type": "refines"
-  },
-  "2cf132ab-2872-4fa0-b54c-42d788a9c4f6": {
-   "label": "",
-   "source": "53e7c37e-49c1-4d77-a5a5-2934bd77a386",
-   "target": "7c74be00-16a3-4bac-884e-f1d39371d757",
-   "type": "refines"
-  },
-  "2d04a8a4-b82b-4883-b938-7fd3a31ddcc6": {
-   "label": "",
-   "source": "66f2161d-4b24-4004-be56-7c6a5391ec59",
-   "target": "27fe02d4-d4d1-4b35-a320-ab68779a6114",
+   "source": "0c28086d-550c-4564-b96e-364f285455d3",
+   "target": "48091367-b523-4da0-b425-a9195fac56f2",
    "type": "implements"
   },
-  "38ecc043-f5b8-4aa9-99a9-b9661ecec61a": {
+  "41770174-ed9e-4327-ba1f-f3b2b8f56444": {
    "label": "",
-   "source": "27fe02d4-d4d1-4b35-a320-ab68779a6114",
-   "target": "7c74be00-16a3-4bac-884e-f1d39371d757",
-   "type": "refines"
-  },
-  "3972e889-2daa-42b9-8e16-186385d3317f": {
-   "label": "",
-   "source": "321796d4-e65a-4239-b91a-f9882eb7b006",
-   "target": "d7a95deb-8c42-43f7-aaa4-3666ca35a594",
-   "type": "depends_on"
-  },
-  "5ad26e06-f9bd-46b9-b6ba-2d54947027a0": {
-   "label": "",
-   "source": "66f2161d-4b24-4004-be56-7c6a5391ec59",
-   "target": "53e7c37e-49c1-4d77-a5a5-2934bd77a386",
-   "type": "implements"
-  },
-  "5ddd7e87-e453-4c72-bbb7-2042dc13d06f": {
-   "label": "",
-   "source": "98c61c69-c659-4073-8329-94283732735b",
-   "target": "d31d43d7-c1b3-4b8b-996b-2a41eb12c3ea",
-   "type": "refines"
-  },
-  "5feae994-4a52-4f16-89e6-5af9ece3464d": {
-   "label": "",
-   "source": "dc358436-63d3-48a0-a497-ba36fcd7b679",
-   "target": "aa150539-c61b-4571-bf49-ce5cb3a60326",
-   "type": "refines"
-  },
-  "69f594f4-b6c1-4137-9c31-5331d426c435": {
-   "label": "",
-   "source": "cbd8aeca-f2e7-4a24-a4eb-88c58d6f6003",
-   "target": "53e7c37e-49c1-4d77-a5a5-2934bd77a386",
-   "type": "implements"
-  },
-  "736a765d-73ac-4e98-90a5-e9e2cbda9adf": {
-   "label": "",
-   "source": "f47673b7-935e-40a6-8c61-2b594027d6ae",
-   "target": "210c9766-b976-4f7c-bc99-17fee9ff2ae4",
-   "type": "refines"
-  },
-  "7f5f6a73-5707-4624-b8a0-723c57c62117": {
-   "label": "",
-   "source": "77f3f119-ba39-4ca2-822f-b6c31f1b77f1",
-   "target": "b3cff139-6cef-4c07-b787-59ba82bebd19",
+   "source": "468a8068-39e4-4c00-9358-f10a4bec9c5e",
+   "target": "4435a0e6-15d3-4ab6-8409-09e077533d3f",
    "type": "mitigates"
   },
-  "8260bd45-c937-4012-a0e2-7d96c8c30e9e": {
+  "4628f111-c5e0-4189-b626-4e1cd6bc2fc6": {
    "label": "",
-   "source": "66f2161d-4b24-4004-be56-7c6a5391ec59",
-   "target": "5ee74967-b181-4f02-9600-6943e1ece460",
-   "type": "mitigates"
-  },
-  "82904693-9020-4be5-9673-208a120c3a22": {
-   "label": "",
-   "source": "77f3f119-ba39-4ca2-822f-b6c31f1b77f1",
-   "target": "321796d4-e65a-4239-b91a-f9882eb7b006",
-   "type": "implements"
-  },
-  "84437bb7-fd88-4140-8d42-24bacb191a92": {
-   "label": "",
-   "source": "98c61c69-c659-4073-8329-94283732735b",
-   "target": "bce9a947-d86a-4c5c-9cf5-9d18323269ab",
-   "type": "depends_on"
-  },
-  "8bfb6ec9-7069-47f0-9e7a-ed6f01f71d51": {
-   "label": "",
-   "source": "aa150539-c61b-4571-bf49-ce5cb3a60326",
-   "target": "8c0ffa8c-5d3d-4162-a193-02ecb126bb57",
-   "type": "refines"
-  },
-  "8ce4e59d-88ae-4a6a-9be7-83d695c9657b": {
-   "label": "",
-   "source": "5a2b9fd6-f54b-4547-a2a3-44018f8fd0ed",
-   "target": "d7a95deb-8c42-43f7-aaa4-3666ca35a594",
+   "source": "f60b8e17-be90-4299-abfd-2a4e5b1b5ca7",
+   "target": "ef68b080-d15e-4fef-89ee-db37043a96b1",
    "type": "verifies"
   },
-  "8d1985d1-9275-43a4-a68c-7abb9bcf1a6b": {
+  "58a920aa-82db-493f-a876-690dcf3130aa": {
    "label": "",
-   "source": "c1872484-e525-4b37-aae6-99661b68ec5c",
-   "target": "210c9766-b976-4f7c-bc99-17fee9ff2ae4",
+   "source": "3d8c23a7-6b4e-4b69-be63-919bc67eed87",
+   "target": "8865a57c-93c8-44b0-b48e-768b28fac70c",
    "type": "refines"
   },
-  "a8c486e7-aca9-4900-a8d3-d39402fc5495": {
+  "5d111b37-0a5d-47c5-853c-565ea4cf5dee": {
    "label": "",
-   "source": "2b947cdc-3988-4324-b96b-fc057e45b97a",
-   "target": "772ea9b4-5621-496b-b107-087c35762af1",
+   "source": "f231d6d1-9ac1-4891-a111-0d12ec8059e6",
+   "target": "46313632-68cf-4069-934a-1d395dc4267e",
    "type": "implements"
   },
-  "ab0b7539-ce19-4230-88ef-3ab2d546737b": {
+  "66c0f20e-dcd7-4339-8ede-5628fc45a31e": {
    "label": "",
-   "source": "d7a95deb-8c42-43f7-aaa4-3666ca35a594",
-   "target": "dc358436-63d3-48a0-a497-ba36fcd7b679",
+   "source": "48091367-b523-4da0-b425-a9195fac56f2",
+   "target": "c141f0c5-4e1b-4b34-adb3-503347b9432f",
    "type": "refines"
   },
-  "b15ecd23-90f7-4357-b2fe-bf8093fbe2a7": {
+  "6e69fc02-81a6-4d39-bce2-715cc541d2f3": {
    "label": "",
-   "source": "2b947cdc-3988-4324-b96b-fc057e45b97a",
-   "target": "d7a95deb-8c42-43f7-aaa4-3666ca35a594",
+   "source": "6b4b4a50-fe6d-4596-96cf-4e1697a6d0dc",
+   "target": "46313632-68cf-4069-934a-1d395dc4267e",
+   "type": "verifies"
+  },
+  "740cce23-adff-4984-8028-32bf9ee293a7": {
+   "label": "",
+   "source": "ef68b080-d15e-4fef-89ee-db37043a96b1",
+   "target": "46313632-68cf-4069-934a-1d395dc4267e",
+   "type": "depends_on"
+  },
+  "a4b84484-5650-4913-af33-d27a386054f8": {
+   "label": "",
+   "source": "947c6128-37c1-4c35-a2db-7251344458e3",
+   "target": "57bba1e2-3618-4009-b56e-cb301ba5bbf0",
+   "type": "refines"
+  },
+  "a5edd1a6-61a8-48db-8d85-0dc6a278fb11": {
+   "label": "",
+   "source": "46313632-68cf-4069-934a-1d395dc4267e",
+   "target": "e3a96119-0ba8-4d24-8cec-3fcf08c23e96",
+   "type": "refines"
+  },
+  "ab79554e-62b6-412e-b3a3-a17a3d4a423c": {
+   "label": "",
+   "source": "054d33a1-559e-41f4-8453-a7f3becef7aa",
+   "target": "629f9e59-d3ab-4459-b710-a9c79dabe8bb",
+   "type": "refines"
+  },
+  "ad862c45-66b4-44d8-b9f3-83a7780b6f5d": {
+   "label": "",
+   "source": "a22bab7a-6631-412b-ae1f-04751aa3b8c1",
+   "target": "3d8c23a7-6b4e-4b69-be63-919bc67eed87",
+   "type": "refines"
+  },
+  "b815cb96-50da-4d91-bafb-936cca7e3cfa": {
+   "label": "",
+   "source": "a22bab7a-6631-412b-ae1f-04751aa3b8c1",
+   "target": "1c0f8df1-15cd-47d5-8c3a-16ffe6b9163f",
+   "type": "depends_on"
+  },
+  "ba7d79ac-bf69-4689-a659-2cd8a4cc3c39": {
+   "label": "",
+   "source": "c0e9d8de-0358-4b37-a7a1-bddfb4f6e188",
+   "target": "c141f0c5-4e1b-4b34-adb3-503347b9432f",
+   "type": "refines"
+  },
+  "cd9612f9-dea8-4326-8bf4-6fdc6b8d93e6": {
+   "label": "",
+   "source": "468a8068-39e4-4c00-9358-f10a4bec9c5e",
+   "target": "48091367-b523-4da0-b425-a9195fac56f2",
    "type": "implements"
   },
-  "cd317fdb-8d0d-424e-a6b4-816ebb28d642": {
+  "d27288c0-8b2d-4f31-95f4-a6163aee9851": {
    "label": "",
-   "source": "578f92d8-e070-49a7-a020-f1d9c92a21dd",
-   "target": "66d73bff-7cfa-42db-8ba5-60af3c6a0de1",
+   "source": "c1a6f196-6ea5-4694-9e89-fd0170845af6",
+   "target": "e3a96119-0ba8-4d24-8cec-3fcf08c23e96",
+   "type": "refines"
+  },
+  "d9ffd5bd-76e1-42d8-802c-921d5bd722db": {
+   "label": "",
+   "source": "01fcaf30-aac6-4d83-818b-4d882ebabef8",
+   "target": "ef68b080-d15e-4fef-89ee-db37043a96b1",
+   "type": "implements"
+  },
+  "dec18596-22c8-4832-a827-62cceb0c5f54": {
+   "label": "",
+   "source": "01fcaf30-aac6-4d83-818b-4d882ebabef8",
+   "target": "d6037f4c-2ca2-4562-ae19-b1c18045d139",
+   "type": "mitigates"
+  },
+  "e4c9af95-a9fc-431f-8839-558cc526ade1": {
+   "label": "",
+   "source": "8865a57c-93c8-44b0-b48e-768b28fac70c",
+   "target": "57bba1e2-3618-4009-b56e-cb301ba5bbf0",
+   "type": "refines"
+  },
+  "e877b8e5-b9ef-42b7-bb0a-d65d1765352f": {
+   "label": "",
+   "source": "ef68b080-d15e-4fef-89ee-db37043a96b1",
+   "target": "e3a96119-0ba8-4d24-8cec-3fcf08c23e96",
+   "type": "refines"
+  },
+  "f0bf1f8f-1b93-4902-93e5-de35e2b1c553": {
+   "label": "",
+   "source": "f231d6d1-9ac1-4891-a111-0d12ec8059e6",
+   "target": "2415cead-4ffb-4fb1-96a4-bdc13a959a89",
+   "type": "implements"
+  },
+  "fbee698e-81fc-4890-a50b-26153b0c6ede": {
+   "label": "",
+   "source": "7bd6d2e4-99ac-4d42-bd57-42b10439f1b5",
+   "target": "c1a6f196-6ea5-4694-9e89-fd0170845af6",
    "type": "relates_to"
-  },
-  "dd21f9f5-a7ef-4bf0-87bc-4685f21557f0": {
-   "label": "",
-   "source": "321796d4-e65a-4239-b91a-f9882eb7b006",
-   "target": "dc358436-63d3-48a0-a497-ba36fcd7b679",
-   "type": "refines"
-  },
-  "e5bc1a1b-30b6-4cba-a7cb-3f77c2ca725b": {
-   "label": "",
-   "source": "66d73bff-7cfa-42db-8ba5-60af3c6a0de1",
-   "target": "dc358436-63d3-48a0-a497-ba36fcd7b679",
-   "type": "refines"
-  },
-  "fdf7cd52-a7d6-4669-b2eb-ed963cc43353": {
-   "label": "",
-   "source": "82e42a04-e4f3-49e9-a550-eb254ba7a585",
-   "target": "27fe02d4-d4d1-4b35-a320-ab68779a6114",
-   "type": "verifies"
   }
  },
  "settings": {},
  "stamp": {
-  "at": "2026-12-05T08:06:04Z",
-  "contentHash": "sha256:a594e908487b4dcb9b0372a21951fdf86118b5551eb2c24edfe06068a2ccc426",
-  "id": "bc30cc23-7fd3-4adf-b703-8f09961d93a0",
+  "at": "2026-12-06T08:08:46Z",
+  "contentHash": "sha256:7a8d2e841e88cc0f292463a2d1f6dd81f52d4a476eca44c18966247202f78996",
+  "id": "a34b8ee5-6188-4417-bb06-11c636c61bc6",
   "op": "batch:folder.create,folder.create,folder.create,folder.create,folder.create,folder.create,folder.create,folder.create,folder.create,element.create,element.create,element.create,element.create,element.create",
   "prev": [
-   "fbdf9ebc-9eba-42af-a46d-689184c82d8f"
+   "1e885d0f-c107-4043-8b3f-0f825858e2ee"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgqZF0OdL7EIrrA3vdajo8AjkUnD\n7FUyINT0F3Yz8pHJkAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQMUOGCP+lZBEct/KZM/ctDslUC8IMI/VNYYpDW/XixncQ/3sd00f2N5X+F\nJfqbPHhKjcTp5b2tTmjJZhrp3D8Q0=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrhN44nlcQr/5lJpfzt4fTmXP0U\nDpCi5mWDSxZxbwElAAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQPrPo+Jyrv/ub1x2glgndEzr5kUgQnmU4QhFjuuUbTAq8wx4poVyWovBtW\nuk5lxIvJlyZn7sAZNGs9IP8PgKHgs=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
-  "toolVersion": "0.6.0",
+  "toolVersion": "0.8.0",
   "user": "demo"
  },
  "users": {
   "demo": {
    "keys": [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKmRdDnS+xCK6wN73Wo6PAI5FJw+xVMiDU9Bd2M/KRyZ"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK4TeOJ5XEK/+ZSaX87eH05lz9FA6QouZlg0sWcW8BJQ"
    ],
    "role": "admin"
   }

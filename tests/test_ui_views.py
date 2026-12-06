@@ -638,6 +638,50 @@ def test_trc06_the_editor_sets_and_clears_the_filter_of_a_rule(sample, page_for)
     assert "fields" not in sample.load()["config"]["coverageRules"][key] and errors == []
 
 
+def test_trc07_the_editor_sets_cover_and_level_of_a_rule(sample, page_for):  # noqa: F811
+    # specgraph: REQ-TRC-07
+    """REQ-TRC-07 (ADR-047): a rule is covered by a link or by a marker; the link fields show only for a link."""
+    pg, errors = page_for(sample)
+    pg.evaluate("configDialog('coverageRules', '+')")
+    link_field = ".modal .f:has(label:text-is('must have a link of type'))"
+    cover = pg.locator(".modal .f:has(label:text-is('is covered by')) select")
+    assert pg.is_visible(link_field) and cover.input_value() == "link"
+    pg.locator(".modal .f:has(label:text-is('Rule in words')) input").fill("Named in tests")
+    pg.locator(".modal .f:has(label:text-is('Every element of type')) select").select_option("REQ")
+    cover.select_option("test")
+    assert not pg.is_visible(link_field)
+    pg.locator(".modal .f:has(label:text-is('Level')) select").select_option("gate")
+    pg.click("#cfgSave")
+    settle(pg, 300)
+    rules = sample.load()["config"]["coverageRules"]
+    (key, rule), = [(k, r) for k, r in rules.items() if r["description"] == "Named in tests"]
+    assert rule["cover"] == "test" and rule["level"] == "gate" and "linkType" not in rule
+    pg.evaluate("(k) => configDialog('coverageRules', k)", key)
+    assert not pg.is_visible(link_field)
+    pg.locator(".modal .f:has(label:text-is('is covered by')) select").select_option("link")
+    assert pg.is_visible(link_field)
+    pg.locator(".modal .f:has(label:text-is('Level')) select").select_option("report")   # as a gate, elements break it
+    pg.click("#cfgSave")
+    settle(pg, 300)
+    rule = sample.load()["config"]["coverageRules"][key]
+    assert rule["cover"] == "link" and rule["linkType"] and rule["direction"] == "incoming" and errors == []
+
+
+def test_cfg01_the_configuration_dialog_can_be_resized_and_keeps_its_size(sample, page_for):  # noqa: F811
+    # specgraph: REQ-CFG-01
+    """Owner's request (0.9.0): a dialog can be made larger, and the configuration dialog keeps that size between rules."""
+    pg, errors = page_for(sample)
+    pg.evaluate("configDialog('coverageRules', '+')")
+    assert pg.evaluate("getComputedStyle(document.querySelector('.modal')).resize") == "both"
+    pg.evaluate("() => { const m = document.querySelector('.modal'); m.style.width = '1100px'; m.style.height = '600px'; }")
+    pg.click(".modal .list .row >> nth=0")                                # the dialog is drawn again for that rule
+    box = pg.locator(".modal").bounding_box()
+    assert abs(box["width"] - 1100) < 2 and abs(box["height"] - 600) < 2 and errors == []
+    pg.click(".modal .foot button:text-is('Close')")
+    pg.evaluate("configDialog('coverageRules', '+')")                     # a new dialog starts at its own size
+    assert pg.evaluate("document.querySelector('.modal').style.width") == ""
+
+
 def test_sec_a_damaged_filter_does_not_break_the_rule_dialog(sample, page_for):  # noqa: F811
     """Security review 0.7.0: a model made outside the tool may hold any value in a rule's `fields` or in options."""
     pg, errors = page_for(sample)
@@ -648,4 +692,25 @@ def test_sec_a_damaged_filter_does_not_break_the_rule_dialog(sample, page_for): 
         pg.evaluate("(src) => { S.model.config.coverageRules.bad.fields = JSON.parse(src); configDialog('coverageRules', 'bad'); }", bad)
         assert "Verification" in pg.inner_text("#cfgFilter"), bad
         pg.evaluate("closeModal()")
+    assert errors == []
+
+
+def test_trc08_the_editor_marks_gate_violations_and_shows_a_refusal(sample, page_for, monkeypatch):  # noqa: F811
+    # specgraph: REQ-TRC-08
+    """REQ-TRC-08 (ADR-047): Check marks a violation of a gate rule; a change that adds one is refused, with the rule."""
+    from specgraph import store as ST
+    key = do(sample, "config.put", kind="coverageRules", value={
+        "description": "Every requirement is verified", "stereotype": "REQ", "statuses": None, "linkType": "verifies",
+        "direction": "incoming", "other": None})
+    monkeypatch.setattr(ST.rules, "check_change", lambda *a, **k: [])        # as if it came by a merge
+    do(sample, "config.put", kind="coverageRules", key=key, value={"level": "gate"})
+    monkeypatch.undo()
+    pg, errors = page_for(sample)
+    pg.click("#btnCheck")
+    settle(pg, 200)
+    assert "GATE" in pg.inner_text("#panel") and "violates gate rule: Every requirement is verified" in pg.inner_text("#panel")
+    folder = next(iter(sample.load()["folders"]))
+    refused = pg.evaluate("op('element.create', {stereotype: 'REQ', topic: 'Not verified', folder: '%s'}).then(r => r === null)"
+                          % folder)
+    assert refused is True and "would break the gate rule 'Every requirement is verified'" in pg.inner_text("#toast")
     assert errors == []

@@ -159,7 +159,8 @@ sg.py index             # rebuild that index now (sql rebuilds it by itself when
 sg.py ai status | ops   # AI labels (ADR-034); changed only with sg.py ai apply; ai resolve after a merge
 sg.py ai todo [--vocab] --out packet.json   # work packet for a labelling agent (docs/AGENTS.md)
 sg.py ai review --out review.json           # review packet: findings about the specs (ADR-036)
-sg.py refs [--code DIR] [<label>] [--check [--staged]]   # references from code and tests (ADR-046); specgraph-refs.json
+sg.py refs [--code DIR] [<label>] [--check [--staged]]   # references from code and tests (ADR-046); specgraph-refs.json;
+                        # a full refs also lists elements that coverage rules require to be named in code (ADR-047)
 ```
 
 ## Changing the model
@@ -202,6 +203,9 @@ After changes: `sg.py validate`, then commit normally. The pre-commit hook runs
 | "deleted element(s) are not recorded in the staged …deleted.jsonl" | `git add specmodel.deleted.jsonl` |
 | "git has an earlier version of …" / "added again: it continues the version in commit X" | The model was removed and is created again (ADR-040): `git checkout X -- <model>` brings it back; a new model needs a new file name |
 | "its line is missing in .gitattributes" | The model is in git but no hook would check it: `install-hooks` adds the line |
+| "would break the gate rule …" / "cannot be created, turned on or made stricter while elements break it" | A coverage rule at level gate (ADR-047): add the new link first, then remove the old one or change the status, type or field. Only an administrator relaxes a gate: ask the user |
+| "is named in no test, as coverage rule … requires" | A full `refs --check` found an element a gate code rule needs in tests or code: write the test, or the code is older than the model |
+| "unsupported formatVersion" | The model was written by a newer tool (0.9.0 writes version 4): upgrade the tool |
 | "has no author and date" | An element lost its `modified` entry (hand edit or old tool): restore the file from git, or make any change through the tool, which fills it in |
 
 ## Code map
@@ -214,7 +218,7 @@ specgraph/
   defaults.py         initial stereotypes, statuses, link types
   ops.py              every change operation (pure, no disk access)
   validate.py         model validation, field and config checks
-  rules.py            who may change what (locks, admin-only), checked on a diff
+  rules.py            who may change what (locks, admin-only, gate rules of ADR-047), checked on a diff
   query.py            search, usage, trace, impact, matrix
   stamp.py            SSH identity, signing, integrity check
   store.py            the single write path: load → check → ops → rules → stamp → save;
@@ -231,7 +235,7 @@ specgraph/
   cli.py, server.py   command line; local HTTP API
   web/                index.html, style.css, app.js (plain JS, SVG diagrams)
 tests/                test_core, test_integrity, test_changes, test_example, test_descriptions,
-                      test_index, test_sql, test_ai, test_ai_view, test_models, test_inner, test_synthetic, test_verification, test_refs, test_ui and test_ui_views
+                      test_index, test_sql, test_ai, test_ai_view, test_models, test_inner, test_synthetic, test_verification, test_refs, test_gates, test_ui and test_ui_views
                       (browser, optional)
 docs/                 GUIDE.md, FORMAT.md, AGENTS.md, ADRS.md, REQUIREMENTS.md, REQUIREMENTS-COVERAGE.md,
                       SECURITY-REVIEW.md (lists a hash per reviewed file: it goes stale when code changes)

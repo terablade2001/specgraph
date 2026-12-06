@@ -11,6 +11,12 @@ from . import ops as O, query as Q, stamp as S, validate as V
 from .store import Store, StoreError
 
 
+def _plain(text):
+    """Model text (labels, topics, rule descriptions, names) in a message: control characters become `?`, so a model or
+    commit made by someone else cannot send escape codes to the terminal (line breaks and tabs stay)."""
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "?", str(text))
+
+
 def _piped():
     """Text piped in: UTF-8, whatever the code page of the system."""
     try:
@@ -282,12 +288,14 @@ def cmd_refs(store, a):
         print("(%d reference(s) in %s)" % (len(lines), res["model"]))
         return 0
     if a.check:
-        capped(res["findings"], 'sg.py sql "SELECT * FROM code_refs WHERE element IS NULL"' if not a.staged
-               else "run with --limit 0")
+        capped(res["findings"] + res["reports"], 'sg.py sql "SELECT * FROM code_refs WHERE element IS NULL"'
+               if not a.staged else "run with --limit 0")
         if res["findings"]:
             print("%d finding(s) in the code, against %s" % (len(res["findings"]), res["model"]))
             return 1
-        if not a.staged:
+        if res["reports"]:
+            print("ok; %d gap(s) of coverage rules at level report" % len(res["reports"]))
+        elif not a.staged:
             print("ok")
         return 0
     tests = sum(r[4] == "test" for r in res["refs"])
@@ -297,6 +305,8 @@ def cmd_refs(store, a):
     print("%d reference(s): %d in tests, %d in code; %d element(s) mentioned; %d finding(s)%s" % (
         len(res["refs"]), tests, len(res["refs"]) - tests, len({r[0] for r in res["refs"] if r[0]}),
         len(res["findings"]), " (refs --check lists them)" if res["findings"] else ""))
+    if res["code_rules"]:
+        print("%d gap(s) of coverage rules on code (refs --check lists them)" % res["gaps"])
     return 0
 
 
@@ -421,9 +431,9 @@ def cmd_check(store, a):
         head = gitio.show(store.root, "HEAD:" + gitio.rel_path(store.root, store.path)) if store.root else None
         findings, notes = A.check_version(text, [head])
     for n in notes:
-        print("note: " + n)
+        print("note: " + _plain(n))
     for f in findings:
-        print("%s: %s" % (TOOL_NAME, f), file=sys.stderr)
+        print("%s: %s" % (TOOL_NAME, _plain(f)), file=sys.stderr)
     if findings:
         print("%s: %d problem(s); nothing was committed" % (TOOL_NAME, len(findings)), file=sys.stderr)
         return 1
@@ -455,12 +465,12 @@ def cmd_audit(store, a):
             bad += 1
         if a.quiet and not e["findings"]:
             continue
-        print("%s %s %s  %s%s" % ("FAIL" if e["findings"] else "ok  ", e["commit"][:10], e["date"][:10], e["author"],
-                                  "  " + e["model"] if "model" in e else ""))
+        print(_plain("%s %s %s  %s%s" % ("FAIL" if e["findings"] else "ok  ", e["commit"][:10], e["date"][:10], e["author"],
+                                         "  " + e["model"] if "model" in e else "")))
         for f in e["findings"]:
-            print("      " + f)
+            print("      " + _plain(f))
         for n in e["notes"]:
-            print("      note: " + n)
+            print("      note: " + _plain(n))
     if not a.quiet or bad:
         print("%d commit(s) checked, %d with findings" % (
             len({e["commit"] for e in report}), len({e["commit"] for e in report if e["findings"]})))
@@ -659,5 +669,5 @@ def main(argv=None):
         return a.fn(store, a) or 0
     except (StoreError, M.ModelError, gitio.GitError, S.IdentityError) as exc:
         hint = _other_models(store.path) if store and str(exc).startswith("cannot read") else ""
-        print("%s: %s%s" % (TOOL_NAME, exc, hint), file=sys.stderr)
+        print("%s: %s%s" % (TOOL_NAME, _plain(exc), hint), file=sys.stderr)
         return 2

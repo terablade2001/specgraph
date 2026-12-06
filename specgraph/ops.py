@@ -508,6 +508,9 @@ def config_put(m, a, ctx):
         if kind != "coverageRules":
             entry.setdefault("retired", False)
             entry.setdefault("description", "")
+        else:
+            entry.setdefault("cover", "link")
+            entry.setdefault("level", "report")
         if kind == "stereotypes":
             entry.setdefault("fields", {})
             entry.setdefault("statuses", None)
@@ -527,6 +530,9 @@ def config_put(m, a, ctx):
         entry.update(value)
     if kind == "coverageRules" and "fields" in entry and entry["fields"] in ({}, None):
         del entry["fields"]                                   # an empty filter is no filter (ADR-045)
+    if kind == "coverageRules" and entry.get("cover") != "link":
+        for k in V.LINK_RULE_KEYS:                            # a code rule has no link fields (ADR-047)
+            entry.pop(k, None)
     errs = V.check_config_value(kind, entry, m["config"])
     if errs:
         raise OpError("; ".join(errs))
@@ -678,13 +684,25 @@ def add_descriptions(m):
                 entry.setdefault("description", "")
 
 
+def add_rule_fields(m):
+    """Format 3 -> 4 (ADR-047): every coverage rule without them is covered by a link and reports."""
+    cfg = m.get("config")
+    rules = cfg.get("coverageRules") if isinstance(cfg, dict) else None
+    for r in (rules or {}).values() if isinstance(rules, dict) else ():
+        if isinstance(r, dict):
+            r.setdefault("cover", "link")
+            r.setdefault("level", "report")
+
+
 def upgrade(m, by, at):
     """Bring a model to the current format. 1 -> 2 (ADR-016): elements without an author get `by` and
-    `at`. 2 -> 3 (ADR-033): types without a description get "". """
+    `at`. 2 -> 3 (ADR-033): types without a description get "". 3 -> 4 (ADR-047): coverage rules get
+    cover "link" and level "report"."""
     for el in m.get("elements", {}).values():
         if isinstance(el, dict) and not el.get("modified"):
             el["modified"] = {"at": at, "by": by}
     add_descriptions(m)
+    add_rule_fields(m)
     m["formatVersion"] = FORMAT_VERSION
 
 

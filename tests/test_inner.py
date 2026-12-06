@@ -4,7 +4,7 @@ import sqlite3
 import pytest
 
 from conftest import do
-from specgraph import index as I, merge as G, ops as O, query as Q, stamp as S, validate as V
+from specgraph import FORMAT_VERSION, index as I, merge as G, ops as O, query as Q, stamp as S, validate as V
 from specgraph.store import StoreError
 
 
@@ -29,7 +29,7 @@ def test_dgm16_place_move_resize_remove(ada, two):
     do(ada, "diagram.place", diagram=two["d1"], inner=two["d2"], x=10, y=20)
     box = inner(ada, two["d1"])[two["d2"]]
     assert (box["x"], box["y"]) == (10, 20) and box["w"] >= 60 and box["h"] >= 40
-    assert ada.load()["formatVersion"] == 3  # 0.4.0 can still read the file
+    assert ada.load()["formatVersion"] == FORMAT_VERSION  # no format change of its own
     do(ada, "diagram.layout", diagram=two["d1"], inner=two["d2"], x=30, w=300)
     assert inner(ada, two["d1"])[two["d2"]] == dict(box, x=30, w=300)
     assert inner(ada, two["d2"]) is None and not V.validate(ada.load())
@@ -145,7 +145,7 @@ def test_dgm17_colour(ada, two):
     """REQ-DGM-17 (ADR-043): an optional colour per diagram; absent = the default; format 3 stays."""
     do(ada, "diagram.update", id=two["d1"], color="#AABBCC")
     d = ada.load()["diagrams"][two["d1"]]
-    assert d["color"] == "#aabbcc" and d["name"] == "d1" and ada.load()["formatVersion"] == 3
+    assert d["color"] == "#aabbcc" and d["name"] == "d1" and ada.load()["formatVersion"] == FORMAT_VERSION
     do(ada, "diagram.update", id=two["d1"], name="first")
     assert ada.load()["diagrams"][two["d1"]]["color"] == "#aabbcc"
     do(ada, "diagram.update", id=two["d1"], color=None)

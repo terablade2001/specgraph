@@ -249,6 +249,38 @@ Your browser opens the editor (it only listens on your own machine).
 Then commit and push as usual. Git history is the history of the model; *History* on an
 element shows it in words ("status Proposed → Validated, by bob, 2026-11-13").
 
+### Coverage rules
+
+A coverage rule says what every element of a kind must have, for example *"every implemented REQ is verified by a test"*
+(Configure → Coverage rules, ADR-047). Each rule has:
+
+| Setting | Values |
+|---|---|
+| Type, statuses, *only where* | which elements the rule applies to |
+| *Is covered by* | `link`: a link in the model (then link type, direction and the type at the other end); `test`: a marker in a test; `code`: a marker in code that is not a test; `marker`: either |
+| *Level* | `report`: a warning, nothing is refused; `gate`: binding |
+
+What checks what:
+
+- **Link rules** are checked on the model. At level `report` they are warnings under *Check* and in `validate`. At level `gate` the
+  tool refuses a change that **adds** a violation: in the editor, in `apply`, in the commit and push hooks and in `audit`. Existing
+  violations do not block unrelated work, and a fix is always possible in the right order: **add the new link first**, then remove
+  the old one or change the status, type or field. Turning a gate on while elements break it is refused and lists them; set it to
+  `report`, fix them, then turn it on.
+- **Rules covered by markers** (`test`, `code`, `marker`) need the code, which the model never sees. Only a full `sg.py refs` checks
+  them (see [References from code](#references-from-code)): at level `report` it lists the gaps; at level `gate` `refs --check`
+  fails on them. `validate`, the model's hooks and `refs --check --staged` ignore them.
+- **Only an administrator** creates, changes or deletes a rule that is a gate before or after the change. A gate can stop urgent
+  work: an administrator can set it back to `report`, and that change is recorded like any other.
+- Elements in a retired status (`rejected`, `deprecated`) are never gaps.
+
+Several rules on the same elements all apply: *covered by a `verifies` link* and *named in tests* are two rules.
+
+**Upgrading to 0.9.0.** Rules gained *covered by* and *level*, so the file format is now version 4. 0.9.0 reads older models and
+writes version 4 on the first change (existing rules become `link`, `report`: nothing changes in behaviour). A tool before
+0.9.0 refuses a version-4 file, so upgrade everyone working on a model together, CI and code repositories that run `refs`
+included.
+
 ## Branch workflow
 
 - The tool works on whatever branch is checked out (ADR-024). Which branch the model is edited on is your
@@ -268,7 +300,7 @@ element shows it in words ("status Proposed → Validated, by bob, 2026-11-13").
 | When | What runs |
 |---|---|
 | every change in the tool | validation of the change, lock rules, identity, signed stamp |
-| `git commit` (hook) | `sg.py check --staged`: valid model, intact stamp, known signer, locks respected |
+| `git commit` (hook) | `sg.py check --staged`: valid model, intact stamp, known signer, locks respected, no new violation of a gate rule |
 | `git commit` in a code repository (hook of `install-hooks --code`) | `sg.py refs --check --staged`: the labels written in the staged files name elements that are not rejected or deprecated |
 | `git push` (hook) | `sg.py audit --push`: only the commits being pushed that the remote does not have yet |
 | any time | `sg.py audit` reports every commit of the history that broke a rule, even if hooks were skipped |
@@ -328,20 +360,31 @@ uncommitted changes. Output is capped like `sql` (`--limit`, `--width`, `SPECGRA
 cap); the exit code counts every finding. Exit 2: a usage or settings error, or a model whose stamp is broken (code is not
 checked against an untrusted model).
 
+**Gaps of coverage rules** (from 0.9.0, ADR-047). When the model has rules covered by markers ([Coverage rules](#coverage-rules)),
+a full `refs` also checks the other way round: each element such a rule applies to must be named in a test, in code or in either.
+The summary counts the gaps; `--check` lists them. A gap of a rule at level `report` is printed and does not change the exit code
+(`ok; N gap(s) of coverage rules at level report`); a gap of a rule at level `gate` is a finding and exits 1. `--staged` sees only
+some files, so it never reports gaps. After a full `refs`, `sql` answers them too, through the tables `coverage_scope` and
+`code_refs`.
+
 **Model and code apart.** The model is a path; it does not need to be in the code's repository. When your specifications live on
 their own branch, keep a checkout or worktree of that branch and name its model file. specgraph never fetches, pulls or pushes.
 A label that is missing in the model means: write the specification first, or your copy of the model is older than the code.
 Updating that copy is your step (or your CI's), not the tool's.
 
-**Settings.** `specgraph-refs.json` in the code folder; every key is optional and the flags win:
+**Settings.** `specgraph-refs.json` at the root of the code repository. The people who own the code write it by hand and
+commit it with the code; specgraph only reads it (`refs` and the hook of `install-hooks --code`), never writes it. Every key is
+optional and the flags win:
 
 ```json
 {"model": "../specs/specmodel.json", "paths": ["src", "tests"], "tests": ["tests"], "exclude": ["**/generated/**"]}
 ```
 
-`model` is relative to the settings file. `paths` (default `["."]`) are the files and folders scanned; a file under a `tests`
-path (default `["tests"]`) counts as a test, any other as code; `exclude` takes patterns like `**/generated/**`. Paths must stay
-inside the code folder. With the file present, `refs` needs neither `--file` nor `--code` when run in that folder. Without it and
+`model` is relative to the settings file. `paths` (default `["."]`) are the files and folders scanned. A scanned file that
+matches `tests` (default `["tests"]`) counts as a test, any other as code. An entry of `tests` is a folder (`tests`,
+`services/billing/tests`), or, when it holds `*`, `?` or `[`, a pattern (`**/tests/**`, `**/*_test.go`, `**/*.test.ts`;
+ADR-047). `exclude` takes patterns like `**/generated/**`; `**/` also matches at the top. Paths and patterns must stay
+inside the code folder. An unknown key or a wrong value stops `refs` with exit 2 before anything is read. With the file present, `refs` needs neither `--file` nor `--code` when run in that folder. Without it and
 without `--code`, `refs` stops with a usage message. Always skipped: hidden folders (`.git`, `.venv`), `__pycache__`,
 `node_modules`, links (never followed), and files that are binary or over 1 MB (counted as skipped).
 
@@ -359,6 +402,184 @@ sg.py sql "SELECT label, topic FROM elements WHERE stereotype = 'REQ' AND status
 ```
 
 The table is empty again after the index is rebuilt for a changed model, until `refs` runs again.
+
+### Example: a monorepo, from scratch
+
+A team keeps its code in a monorepo developed on `dev`, and its specifications on the branch `Docs/Specgraph`, in the model file
+`code.json`. They want each commit to name real specifications, and every implemented requirement to be named in a test. The
+commands are for Git Bash; `SG` is wherever the tool is.
+
+```
+shop/                                   code repository, branch dev
+  services/billing/src/invoice.py
+  services/billing/tests/test_invoice.py
+  libs/money/money.go
+  libs/money/money_test.go              a Go test beside the code
+  web/src/cart.ts
+  web/src/cart.test.ts                  a TypeScript test beside the code
+  web/dist/bundle.js                    generated: not to be scanned
+```
+
+1. **The tool, once per machine.** specgraph 0.9.0 or later (a format-4 model is refused by older ones), Python 3.8+ and git.
+   Nothing is installed into Python, and no SSH key or agent is needed: `refs` only reads.
+
+   ```bash
+   git clone https://github.com/terablade2001/specgraph.git ~/tools/specgraph
+   SG=~/tools/specgraph/sg.py
+   python "$SG" --version
+   ```
+
+2. **The model beside the code, once per clone.** The developer stays on `dev`; the model branch gets a worktree of its own.
+   Every developer (and the CI) uses the same relative place, because the settings file names it.
+
+   ```bash
+   cd ~/work/shop
+   git fetch origin
+   git worktree add --detach ../shop-specs origin/Docs/Specgraph
+   python "$SG" --file ../shop-specs/code.json search "invoice" --stereotype REQ
+   ```
+
+3. **Markers** in tests and code, as described above:
+
+   ```python
+   def test_invoice_total_includes_vat():      # services/billing/tests/test_invoice.py
+       # specgraph: REQ-PAY-04
+   ```
+   ```go
+   func TestRoundHalfEven(t *testing.T) {     // libs/money/money_test.go
+       // specgraph: REQ-PAY-05
+   }
+   ```
+
+4. **`specgraph-refs.json` at the root of `shop`**, committed there. Choose one:
+
+   *Fixed folders.* Each module's test folder is listed; a new module must be added. A test beside the code (`money_test.go`,
+   `cart.test.ts`) cannot be described by a folder and counts as code.
+
+   ```json
+   {
+     "model": "../shop-specs/code.json",
+     "paths": ["services", "libs", "web"],
+     "tests": ["services/billing/tests"],
+     "exclude": ["web/dist/**"]
+   }
+   ```
+
+   *Patterns.* A new module needs no change; tests beside the code count as tests.
+
+   ```json
+   {
+     "model": "../shop-specs/code.json",
+     "paths": ["services", "libs", "web"],
+     "tests": ["**/tests/**", "**/*_test.go", "**/*.test.ts"],
+     "exclude": ["**/dist/**"]
+   }
+   ```
+
+5. **Check**, from the root of `shop`, on `dev`:
+
+   ```bash
+   python "$SG" refs                  # summary
+   python "$SG" refs REQ-PAY-04       # where one requirement is mentioned, in tests and in code
+   python "$SG" refs --check          # exit 1 on findings; the last line names the model's commit
+   ```
+
+6. **On every commit** (optional): `python "$SG" install-hooks --code`. The hook runs `refs --check --staged`: a marker must
+   name a live element. It does not see the rest of the code, so it never checks code rules (step 8).
+
+7. **Rules, in the model.** Whoever keeps the model adds, in their checkout of `Docs/Specgraph` and with their key, a coverage
+   rule: *every REQ in status implemented is covered by a marker in tests* (Configure → Coverage rules; *is covered by*:
+   a marker in tests). Level `report` lists the gaps; level `gate` (an administrator sets it) makes `refs --check` fail on them.
+
+8. **Every day and in CI**, the full check, the only one that sees code rules. Save it once as a script, for example
+   `scripts/check-specs.sh`, and run that: by hand, in CI, or by an agent you already work with, which then spends about 1,000
+   tokens on it instead of working out the steps. Commit it for the team, or keep it local with
+   `echo scripts/check-specs.sh >> .git/info/exclude`.
+
+   ```bash
+   #!/bin/sh
+   # Are the specification references of this code still valid? Exit 0: yes; 1: findings; 2: a usage or settings problem.
+   SG="${SG:-$HOME/tools/specgraph/sg.py}"            # the tool
+   BRANCH="${SPECS_BRANCH:-Docs/Specgraph}"           # the model's branch on origin
+   SPECS="${SPECS_DIR:-../shop-specs}"                # its worktree (step 2)
+   cd "$(git rev-parse --show-toplevel)" || exit 2
+   git fetch -q origin "$BRANCH" 2>/dev/null || echo "check-specs: fetch failed; using the last fetched model" >&2
+   git -C "$SPECS" checkout -q --detach "origin/$BRANCH" || exit 2
+   exec "${PYTHON:-python}" "$SG" refs --check "$@"
+   ```
+
+   Run it with `sh scripts/check-specs.sh`. Extra arguments go to `refs --check`, such as `--limit 0`. To let an agent you
+   work with run it without a prompt, allow that one command in the agent's permission settings; a check then costs it about
+   1,000 tokens. An agent that may not run it says why and gives you the command to run yourself (`docs/AGENTS.md`).
+
+| Where | What it checks |
+|---|---|
+| hook in the code repository (`--staged`) | markers in the staged files name live elements |
+| full `refs --check` (step 8, CI) | the same for all files, and the gaps of code rules |
+| the model's branch (editor, `apply`, its hooks) | link rules, and their gates |
+
+#### Try it on your machine
+
+The same steps on a small invented monorepo and the stored example model of this repository, which can be read without a key.
+Run from Git Bash, from any folder; `SG` points at the tool.
+
+```bash
+SG=~/tools/specgraph/sg.py                                  # where sg.py is
+mkdir -p ~/try-refs/library-specs && cd ~/try-refs
+cp "$(dirname "$SG")/specmodel.example.json" library-specs/specmodel.json
+mkdir -p shop && cd shop && git init -q
+mkdir -p services/loans/src services/loans/tests libs/barcode web/src web/dist
+echo '# specgraph: REQ-002'         > services/loans/src/loans.py
+echo '# specgraph: REQ-002 REQ-003' > services/loans/tests/test_loans.py
+echo '// specgraph: REQ-001'        > libs/barcode/scan.go
+echo '// specgraph: REQ-001'        > libs/barcode/scan_test.go
+echo '// specgraph: REQ-003'        > web/src/checkout.ts
+echo '// specgraph: REQ-003'        > web/src/checkout.test.ts
+echo '// specgraph: REQ-999'        > web/dist/bundle.js
+```
+
+Fixed folders: the Go and TypeScript tests count as code.
+
+```bash
+echo '{"model": "../library-specs/specmodel.json", "paths": ["services", "libs", "web"],
+       "tests": ["services/loans/tests"], "exclude": ["web/dist/**"]}' > specgraph-refs.json
+python "$SG" refs                   # 7 reference(s): 2 in tests, 5 in code
+python "$SG" refs REQ-001           # libs/barcode/scan.go:1  code, libs/barcode/scan_test.go:1  code
+python "$SG" refs --check           # ok: bundle.js is excluded, so REQ-999 is not read
+```
+
+Patterns: the same files, now 4 references in tests.
+
+```bash
+echo '{"model": "../library-specs/specmodel.json", "paths": ["services", "libs", "web"],
+       "tests": ["**/tests/**", "**/*_test.go", "**/*.test.ts"], "exclude": ["**/dist/**"]}' > specgraph-refs.json
+python "$SG" refs REQ-001           # libs/barcode/scan_test.go:1  test
+echo '// specgraph: REQ-077' >> libs/barcode/scan.go
+python "$SG" refs --check; echo "exit $?"   # 'REQ-077' names no element in the model ... exit 1
+```
+
+To try a code rule you need a model you can change: build your own copy of the example with your key loaded in `ssh-agent`
+(you become its administrator), point the settings at it and add a rule at level `gate`:
+
+```bash
+python "$(dirname "$SG")/sample/build_example.py" ~/try-refs/library-git
+sed -i 's#../library-specs/specmodel.json#../library-git/specmodel.json#' specgraph-refs.json
+sed -i '/REQ-077/d' libs/barcode/scan.go
+python "$SG" --file ../library-git/specmodel.json apply '[{"op": "config.put", "args": {"kind": "coverageRules",
+  "value": {"description": "An implemented requirement is named in tests", "stereotype": "REQ",
+            "statuses": ["implemented"], "cover": "test", "level": "gate"}}}]'
+python "$SG" refs --check; echo "exit $?"   # ok, exit 0: REQ-001 is named in scan_test.go, a test by pattern
+```
+
+With the fixed-folder settings instead, `scan_test.go` is code, and the same check fails:
+
+```bash
+echo '{"model": "../library-git/specmodel.json", "paths": ["services", "libs", "web"],
+       "tests": ["services/loans/tests"], "exclude": ["web/dist/**"]}' > specgraph-refs.json
+python "$SG" refs --check; echo "exit $?"   # REQ-001 is named in no test, as coverage rule '...' requires ... exit 1
+```
+
+Delete `~/try-refs` when done.
 
 ## Example model
 
