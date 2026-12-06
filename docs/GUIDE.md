@@ -452,13 +452,26 @@ shop/                                   code repository, branch dev
    rule: *every REQ in status implemented is covered by a marker in tests* (Configure → Coverage rules; *is covered by*:
    a marker in tests). Level `report` lists the gaps; level `gate` (an administrator sets it) makes `refs --check` fail on them.
 
-8. **Every day and in CI**, the full check, the only one that sees code rules:
+8. **Every day and in CI**, the full check, the only one that sees code rules. Save it once as a script, for example
+   `scripts/check-specs.sh`, and run that: by hand, in CI, or by an agent you already work with, which then spends a few hundred
+   tokens on it instead of working out the steps. Commit it for the team, or keep it local with
+   `echo scripts/check-specs.sh >> .git/info/exclude`.
 
    ```bash
-   git fetch origin
-   git -C ../shop-specs checkout --detach origin/Docs/Specgraph
-   python "$SG" refs --check
+   #!/bin/sh
+   # Are the specification references of this code still valid? Exit 0: yes; 1: findings; 2: a usage or settings problem.
+   SG="${SG:-$HOME/tools/specgraph/sg.py}"            # the tool
+   BRANCH="${SPECS_BRANCH:-Docs/Specgraph}"           # the model's branch on origin
+   SPECS="${SPECS_DIR:-../shop-specs}"                # its worktree (step 2)
+   cd "$(git rev-parse --show-toplevel)" || exit 2
+   git fetch -q origin "$BRANCH" 2>/dev/null || echo "check-specs: fetch failed; using the last fetched model" >&2
+   git -C "$SPECS" checkout -q --detach "origin/$BRANCH" || exit 2
+   exec "${PYTHON:-python}" "$SG" refs --check "$@"
    ```
+
+   Run it with `sh scripts/check-specs.sh`. Extra arguments go to `refs --check`, such as `--limit 0`. To let an agent you
+   work with run it without a prompt, allow that one command in the agent's permission settings; a check then costs it about
+   2,000 tokens.
 
 | Where | What it checks |
 |---|---|

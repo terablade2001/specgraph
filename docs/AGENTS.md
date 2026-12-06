@@ -126,8 +126,9 @@ python sg.py --file <model> refs --code <dir>                # a summary of a fe
 - With a `specgraph-refs.json` in the current folder, `--file` and `--code` can be left out.
 - For details use `sql` on `code_refs` (filled by the last full `refs`) with `count(*)`, `GROUP BY` and `LIMIT`; check
   `code_refs_source` to see which code folder and commit it came from. Do not raise the caps to read everything.
-- The model is a path given apart from the code. Never fetch, pull or read a model file from another branch yourself. When a
-  label is missing, the closing line names the model copy that was used: say so, and do not "fix" the code by deleting the label.
+- The model is a path given apart from the code. Never pull or merge the model's branch into the user's branch, never read a model
+  file with `git show` or by opening it, and never change the model from a code repository. When a label is missing, the closing
+  line names the model copy that was used: say so, and do not "fix" the code by deleting the label.
 
 ```sql
 -- implemented requirements that no test mentions
@@ -136,6 +137,48 @@ SELECT label, topic FROM elements WHERE stereotype = 'REQ' AND status = 'impleme
 -- files that mention a decision
 SELECT file, line FROM code_refs WHERE label = 'ADR-012';
 ```
+
+### Checking a code repository against a model on another branch
+
+When the user asks to check their code or tests against a model on a branch (say `origin/Docs/Specgraph`, model `code.json`),
+follow these steps; they cost a few hundred tokens of output. `SG` stands for the path of the tool's `sg.py`. Run everything from
+the root of the code repository, on the user's branch; never switch it.
+
+**Setup, once.** Each step changes something, so say what and why, and ask first:
+
+1. **Python.** `python --version` (3.8 or later) and `python "$SG" --version` (0.9.0 or later, or a format-4 model is refused).
+   The tool needs no packages and no `.venv`. Only when no suitable Python works, tell the user to make one in the repository
+   root (`pip install uv`, `python -m uv python install 3.13`, `python -m uv venv --python 3.13 .venv`, then
+   `source .venv/Scripts/activate` in Git Bash or `.venv\Scripts\activate` in cmd, in each new terminal) and to keep it out
+   of git locally, without changing `.gitignore`: `echo ".venv/" >> .git/info/exclude`.
+2. **The model beside the code**, outside the repository: `git fetch origin Docs/Specgraph`, then
+   `git worktree add --detach ../<repository>-specs origin/Docs/Specgraph`. If the model's file name is not known:
+   `git ls-tree --name-only origin/Docs/Specgraph`.
+3. **`specgraph-refs.json`** at the repository root, so later runs need no flags. Propose it, do not decide it: `model` is the
+   worktree's model file; `tests` the test folders or patterns. Look at the layout cheaply
+   (`git ls-files | grep -E '(^|/)tests?/|_test\.|\.test\.|\.spec\.' | head -20`) and propose patterns such as
+   `["**/tests/**", "**/*_test.go", "**/*.test.ts"]`; add `exclude` for build output. The user chooses whether to commit it for
+   the team or keep it local (`echo specgraph-refs.json >> .git/info/exclude`).
+4. **The script** `scripts/check-specs.sh`, so every later check is one command: the one in `docs/GUIDE.md`, *Example: a
+   monorepo, from scratch*, step 8, with `SG`, the branch and the worktree filled in. Committed or kept local, as in step 3.
+   Then offer the user one line for their repository's agent instructions (`CLAUDE.md`, `AGENTS.md`): *"To check specification
+   references, run `sh scripts/check-specs.sh` and report its output; read nothing else for it."* An agent's permission
+   settings may stop a script it has not seen: tell the user they can allow that one command there (and only that one), so
+   it runs without a prompt.
+
+**The check, every time.** When `scripts/check-specs.sh` exists, run it, ask nothing and read nothing else: no docs, no listing,
+no git status. Without the script, the same three steps by hand:
+
+```
+git fetch -q origin Docs/Specgraph
+git -C ../<repository>-specs checkout -q --detach origin/Docs/Specgraph
+python "$SG" refs --check
+```
+
+Exit 0: no findings; say so in one line. Exit 1: report the finding lines as printed and the closing line (the model's commit).
+Exit 2: a usage or settings problem; report it. Never edit the code, the model or the settings to make the check pass, and do not
+raise the caps; for more, use `refs <label>` or `sql` on `code_refs`. `refs --check --staged` is for commit hooks only: it sees
+no code rules.
 
 ## AI labels (optional, ADR-034)
 
