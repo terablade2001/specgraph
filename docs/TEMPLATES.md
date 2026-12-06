@@ -22,6 +22,44 @@ those properties). Without a model only the template is shown. Neither command c
 
 A template that is refused gives exit code 2 and its problems (at most 30 are listed).
 
+`template show` also gives, for each coverage rule of the template, the number of violations it would report after an
+import of the default parts with every rule of the template (`violationsAfterImport`).
+
+## Import
+
+```
+sg.py template import <id | path> [--parts schema,content] [--rules KEY,...] [--into FOLDER] [--map KEY=OTHER]... [--dry-run]
+```
+
+The chosen parts are turned into one batch of the ordinary operations (`config.put`, `folder.create`, `element.create`,
+`link.create`, `diagram.create`, `diagram.update`, `diagram.place`, `diagram.link`) and applied as **one signed change**,
+with the same checks as any other change: validation, folder locks, identity, gate rules. If anything is refused, nothing
+is written. The stamp's operation is `template.import <id>`, so `history` and the git log show where the change came from;
+to take an import back, revert its commit.
+
+- `--parts`: the parts to import, separated by commas. Default `schema,content`.
+- `--rules`: the coverage rules to import, by key. Default none, whatever parts are chosen. A rule comes in at level
+  `report`.
+- `--into`: the folder to import into, by id or by its path of names (`Learning/Methods`). Default a new top-level folder
+  named after the template. Importing the same template twice gives a second, separate tree.
+- `--map KEY=OTHER`: import the template's entry `KEY` under the key `OTHER`; when the model already has `OTHER`, that
+  entry is used instead. Write `kind.KEY=OTHER` (`statuses.open=todo`) when the template has `KEY` in more than one kind.
+  Every reference to `KEY` in the template follows the map.
+- `--dry-run`: print the operations and the report, change nothing. Needs no key. The labels in its list of violations
+  are those of a trial run; the real import gives other ids.
+
+**Configuration.** A key the model lacks is created under that key (`config.put` with `new: true`). A key the model has
+is reused as it is and **never overwritten**; the report says `reused`, or `reused, differs: …` with the properties that
+differ. Read those and use `--map` when the model's entry means something else.
+
+**Items.** Every folder, element, link and diagram gets a new id, and every element a new label; local ids never reach
+the model. An element whose type or status is not in the model after the configuration step (its part was not chosen)
+is left out, and so is a link whose type or end is left out; the report lists them under `leftOut`.
+
+**Report.** `config` (what happened to each entry), `created` (counts), `leftOut`, `into`, `violations` (what the
+imported rules report after the import) and, after a real import, `folder` (the id of the new top-level folder). A dry
+run adds `rulesOffered`: the violations each rule of the template would report after the import.
+
 ## Format
 
 The outline of a template (shortened: the configuration it needs is left out, so this one would be refused; the

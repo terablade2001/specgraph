@@ -6006,6 +6006,21 @@
    "stereotype": "REQ",
    "topic": "A link type can restrict the element types of its source and target"
   },
+  "1cfbeaa0-39d9-4e90-a354-3226797f39ad": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-04",
+   "modified": {
+    "at": "2026-12-06T16:16:30Z",
+    "by": "terablade2001"
+   },
+   "notes": "Each configuration entry is reported as new, reused or 'reused, differs: ...'. --map KEY=OTHER (or kind.KEY=OTHER) imports the entry under OTHER, or uses the existing OTHER; every reference in the template follows the map. A map that is ambiguous, names an unknown key or makes two entries one is refused.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "An import reuses a configuration key the model has, never overwrites it, reports how it differs, and --map imports a key under another one"
+  },
   "1dddf775-9f4b-434e-9b32-d5d25a565353": {
    "fields": {},
    "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
@@ -6878,6 +6893,21 @@
    "stereotype": "ADR",
    "topic": "Link routing"
   },
+  "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-03",
+   "modified": {
+    "at": "2026-12-06T16:16:30Z",
+    "by": "terablade2001"
+   },
+   "notes": "One batch of existing operations through the single write path: validation, locks, identity and gate rules as for any change, all or nothing, stamp operation 'template.import <id>'. --parts (default schema,content), --into (default a new top-level folder named after the template), --dry-run prints the batch and changes nothing. Every item gets a new id; items whose type or ends are not imported are left out and reported. config.put creates an entry under a given key (new: true).",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "sg.py template import adds the chosen parts of a template to a model as one signed change"
+  },
   "4b6fb72a-69e1-403a-847d-857a61db186b": {
    "fields": {
     "path": "docs/TEMPLATES.md"
@@ -7072,6 +7102,19 @@
    "status": "implemented",
    "stereotype": "ADR",
    "topic": "Traceability semantics"
+  },
+  "59d075d3-6f5b-416c-a3b0-116ab78d61de": {
+   "fields": {},
+   "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
+   "label": "RISK-16",
+   "modified": {
+    "at": "2026-12-06T16:16:30Z",
+    "by": "terablade2001"
+   },
+   "notes": "An import reuses a configuration key the model already has. When the model's entry has the same key but another meaning, imported elements get that meaning. The import reports every difference, and --map imports the entry under another key.",
+   "status": "open",
+   "stereotype": "RISK",
+   "topic": "A reused key means something else in the target model"
   },
   "59d384fb-b909-49a6-9216-5acd659a11ed": {
    "fields": {
@@ -9027,6 +9070,21 @@
    "stereotype": "REQ",
    "topic": "Organizing the model (folders, diagrams) changes content only; no file per element, folder or diagram"
   },
+  "bf84475b-b96c-4416-b23c-422a5354fd5d": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-05",
+   "modified": {
+    "at": "2026-12-06T16:16:30Z",
+    "by": "terablade2001"
+   },
+   "notes": "No rule is imported because of the chosen parts. template show and --dry-run count, for each rule of the template, the violations it would report after the import; the import lists the violations of the rules it brought.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A template's coverage rules are imported only when named with --rules, at level report, and show and --dry-run give the violations each would report"
+  },
   "bfc891b1-3c40-484f-bb55-94a82a1a113c": {
    "fields": {
     "verification": "Test"
@@ -10543,6 +10601,12 @@
    "target": "e6d111c0-291d-4704-9620-8d44ebc12f09",
    "type": "implements"
   },
+  "03067c80-7f76-400a-806e-735003d3dd71": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6",
+   "type": "implements"
+  },
   "03afb425-88ec-4424-b113-0950d746e7f5": {
    "label": "test_chk01_02_*",
    "source": "7d27b0a8-14d6-4886-b0c1-c94533731c8e",
@@ -10601,6 +10665,12 @@
    "label": "",
    "source": "8161481b-bbb3-43a0-9be6-bd92dafc8e24",
    "target": "f63b3b00-860d-447a-8b32-2ab975ec55b5",
+   "type": "refines"
+  },
+  "0731c768-9e18-4c39-9062-b54b076ca910": {
+   "label": "",
+   "source": "1cfbeaa0-39d9-4e90-a354-3226797f39ad",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
    "type": "refines"
   },
   "07344b03-cd89-4303-a3b2-b9c12ba13a95": {
@@ -10681,6 +10751,12 @@
    "target": "8161481b-bbb3-43a0-9be6-bd92dafc8e24",
    "type": "refines"
   },
+  "0c0731f6-ef82-41a3-ad04-76e4557099cd": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6",
+   "type": "implements"
+  },
   "0c3e6570-7938-499e-b929-75a4b0cf68ae": {
    "label": "",
    "source": "d76c32cb-570a-4971-8658-7b0c0179eb8c",
@@ -10709,6 +10785,12 @@
    "label": "",
    "source": "c887ddbf-3e06-46af-ab19-0b5e63271276",
    "target": "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b",
+   "type": "relates_to"
+  },
+  "0d396180-7489-4e32-895b-33ad7a54f5d3": {
+   "label": "",
+   "source": "59d075d3-6f5b-416c-a3b0-116ab78d61de",
+   "target": "1cfbeaa0-39d9-4e90-a354-3226797f39ad",
    "type": "relates_to"
   },
   "0d7039d1-0219-4417-9df5-a5ae189051dd": {
@@ -11425,6 +11507,12 @@
    "target": "0cf974dd-9d9d-437b-8b01-010deb756aed",
    "type": "relates_to"
   },
+  "31d20c12-208a-4e4e-9480-694066cbedc8": {
+   "label": "",
+   "source": "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "refines"
+  },
   "31f721d0-d4dc-400d-b0f0-3d4f97870f6c": {
    "label": "",
    "source": "e01d3556-3e56-49ac-8b1e-6a80c62362f8",
@@ -11731,6 +11819,12 @@
    "target": "3912d388-850c-4f61-a70a-766f357f3120",
    "type": "implements"
   },
+  "41aa99cf-c8ad-4b03-91f6-aa77983467a0": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "bf84475b-b96c-4416-b23c-422a5354fd5d",
+   "type": "implements"
+  },
   "41b6f997-d414-4884-aa5f-0e84a7311d7f": {
    "label": "test_tool_has_a_version",
    "source": "68d85672-f197-4906-9d75-6ef97e2bef3a",
@@ -11808,6 +11902,12 @@
    "source": "6d141549-1d60-4797-98e3-16b642e620cb",
    "target": "b1dcac00-b42d-41cb-9b2d-0151548ee323",
    "type": "refines"
+  },
+  "44cea5f5-c55f-4e47-9004-0cdbb1e88c79": {
+   "label": "",
+   "source": "28c0b992-854d-463b-b348-a01b2f374377",
+   "target": "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6",
+   "type": "implements"
   },
   "4561cd48-b320-47a8-b62d-447f2115a744": {
    "label": "",
@@ -11909,6 +12009,12 @@
    "label": "",
    "source": "930e69d4-148c-4325-9f1f-174828da38cb",
    "target": "bfc891b1-3c40-484f-bb55-94a82a1a113c",
+   "type": "implements"
+  },
+  "4915d6ce-2da6-4184-9fad-9d050030870f": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "1cfbeaa0-39d9-4e90-a354-3226797f39ad",
    "type": "implements"
   },
   "492b4200-8d26-4f36-8f48-9cf93876f22e": {
@@ -12739,6 +12845,12 @@
    "target": "7a1ddd2d-84b6-4c72-9aaa-5175208e7f1f",
    "type": "refines"
   },
+  "7106a17a-d438-4d35-90c2-4d34b1ce2477": {
+   "label": "test_tpl04_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "1cfbeaa0-39d9-4e90-a354-3226797f39ad",
+   "type": "verifies"
+  },
   "711be7c7-50f3-4e34-a4db-ec69ca0cce14": {
    "label": "",
    "source": "d4cf3a2d-b228-4dcc-bf5f-0a5978ccd91b",
@@ -13225,6 +13337,12 @@
    "target": "5e20faa4-d056-4e2a-afe4-643de86f5b67",
    "type": "implements"
   },
+  "89045580-8c8b-4130-91e3-d6564fc27f64": {
+   "label": "",
+   "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
+   "target": "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6",
+   "type": "implements"
+  },
   "894df201-0f3b-420b-9358-d515c4b6691f": {
    "label": "",
    "source": "91169059-6d4c-4ff6-be6f-b6c65c44263a",
@@ -13242,6 +13360,12 @@
    "source": "6eeda8c5-489d-4d2c-a72e-29eae0899cf0",
    "target": "4405e362-5118-4743-bc70-3013e2a937df",
    "type": "refines"
+  },
+  "8ae62096-1809-416d-a1c8-5bc4506528b7": {
+   "label": "test_tpl03_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6",
+   "type": "verifies"
   },
   "8b159c86-600d-49f4-9621-759ed286617e": {
    "label": "",
@@ -13957,6 +14081,12 @@
    "target": "e7ac6195-752b-4dab-96f9-efc122a4e246",
    "type": "implements"
   },
+  "a96728c4-5931-4a44-8d0e-7f2e321e7927": {
+   "label": "",
+   "source": "bf84475b-b96c-4416-b23c-422a5354fd5d",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "refines"
+  },
   "a9b5de78-f282-45be-a129-0cb620eb69fb": {
    "label": "test_cfg09_*",
    "source": "15b87e51-3f10-45e5-ab28-de0bf9e45e55",
@@ -14040,6 +14170,12 @@
    "source": "a9e4c3db-1584-4ff6-86b9-ac5147f3a181",
    "target": "bfc891b1-3c40-484f-bb55-94a82a1a113c",
    "type": "relates_to"
+  },
+  "ad627320-1efc-45ae-9050-75ce05059c84": {
+   "label": "test_tpl05_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "bf84475b-b96c-4416-b23c-422a5354fd5d",
+   "type": "verifies"
   },
   "ad660516-3eff-4e4d-946d-35ee8ce8d580": {
    "label": "",
@@ -14142,6 +14278,12 @@
    "source": "0dbe14a5-1c5b-4cef-8466-7988c89dee2d",
    "target": "da03369e-196c-490d-a11d-86c4a2d567bd",
    "type": "uses"
+  },
+  "b15d818c-d649-4240-98ee-3cb832ee5b25": {
+   "label": "",
+   "source": "28c0b992-854d-463b-b348-a01b2f374377",
+   "target": "1cfbeaa0-39d9-4e90-a354-3226797f39ad",
+   "type": "implements"
   },
   "b1604dac-59b8-479a-83f9-5c93115e98de": {
    "label": "",
@@ -14269,6 +14411,12 @@
    "target": "e1dca5aa-5f88-4a5f-b119-9be8cf21dc1b",
    "type": "refines"
   },
+  "b6cf72fe-8ce3-4d7c-b1b8-f839ac98b164": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "59d075d3-6f5b-416c-a3b0-116ab78d61de",
+   "type": "mitigates"
+  },
   "b6e2ee12-364b-47ac-bdf1-5652b7bf9fd1": {
    "label": "",
    "source": "c8435289-59b4-49ed-b2b4-b39d9bb99528",
@@ -14393,6 +14541,12 @@
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
    "target": "e6d111c0-291d-4704-9620-8d44ebc12f09",
+   "type": "implements"
+  },
+  "bc8a9d8f-76d8-410e-9180-86b9dd4d6d54": {
+   "label": "",
+   "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
+   "target": "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6",
    "type": "implements"
   },
   "bcb4f370-c2b6-4a6b-9669-be2d79c9a5c0": {
@@ -15589,6 +15743,12 @@
    "target": "7f254ac1-2442-40c6-92b2-6617a9b5feb6",
    "type": "refines"
   },
+  "ee6e833a-78a3-4037-a89a-0a6c69183353": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "1cfbeaa0-39d9-4e90-a354-3226797f39ad",
+   "type": "implements"
+  },
   "eebd8812-10f3-48c3-976b-47da87abbfd8": {
    "label": "",
    "source": "93f76f92-6dd8-442d-a754-4947813cdbb1",
@@ -15649,6 +15809,12 @@
    "target": "540caf8e-39f2-4b5c-917d-924068bc5e70",
    "type": "implements"
   },
+  "f0bca7a4-efdb-404c-9caf-3027f9911c51": {
+   "label": "",
+   "source": "28c0b992-854d-463b-b348-a01b2f374377",
+   "target": "bf84475b-b96c-4416-b23c-422a5354fd5d",
+   "type": "implements"
+  },
   "f0cd1503-0c29-4025-9990-8122bac2bffd": {
    "label": "",
    "source": "a871bdb5-2f67-43d0-b957-5494d36a5016",
@@ -15696,6 +15862,12 @@
    "source": "f2464e95-5da9-4cd8-989c-21ec198d4ea2",
    "target": "fdfe75ae-479d-498b-8b53-484f78e19037",
    "type": "relates_to"
+  },
+  "f327d18b-e519-4d45-8367-5393d75c2740": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "bf84475b-b96c-4416-b23c-422a5354fd5d",
+   "type": "implements"
   },
   "f32b98cd-4ccd-4a67-a1ab-4b1bdf876bbc": {
    "label": "",
@@ -15994,14 +16166,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-12-06T15:51:01Z",
-  "contentHash": "sha256:93ef62c38bfb8823eebf3b8db816c141c85c7d45e36dae2eae0fe5d01484e79f",
-  "id": "9b9d8417-7041-455a-9884-3029a1e07fa8",
-  "op": "batch:folder.create,element.create,element.create,element.create,element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.crea",
+  "at": "2026-12-06T16:16:30Z",
+  "contentHash": "sha256:a1ee445d193ff3ce56b314f4de4923d3471df68b5c92d10ec4bcfd9e6ece0e1e",
+  "id": "c457b257-f54a-4f1d-b6ba-d041186913d8",
+  "op": "batch:element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.cre",
   "prev": [
-   "e7e0cd45-0e76-4348-9376-a327c8c553cb"
+   "9b9d8417-7041-455a-9884-3029a1e07fa8"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQIkyGJT0vPgrTHXibmvtCmt1pSFyUkGZ5H1YtoE5Uunk7F7jBMc6N4eMdN\nTvaXwoU05Jv7+weldeAmS+ezH2mg8=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQLEabgWcFwJPo/QrdGoxsxu1sAlYR70VUXtJBO2ixFbCbLkjwIwFDK1twd\nNwILHuO9nit+DLunqwHYurPmDseQo=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.9.0",
   "user": "terablade2001"

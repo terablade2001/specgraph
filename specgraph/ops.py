@@ -487,23 +487,32 @@ def _slug(label):
     return s[:30]
 
 
-@op("config.put", "{kind, key?, value} kind: stereotypes|statuses|linkTypes|coverageRules. Without key a "
+@op("config.put", "{kind, key?, value, new?} kind: stereotypes|statuses|linkTypes|coverageRules. Without key a "
                   "new entry is created (key derived from the label) -> key. With key, value is merged "
-                  "into the entry. Set retired:true to retire an entry.")
+                  "into the entry. With key and new:true a new entry is created under that key (ADR-048). "
+                  "Set retired:true to retire an entry.")
 def config_put(m, a, ctx):
-    kind, key, value = a.get("kind"), a.get("key"), a.get("value")
+    kind, key, value, new = a.get("kind"), a.get("key"), a.get("value"), a.get("new", False)
     if kind not in CONFIG_KINDS:
         raise OpError("kind must be one of %s" % ", ".join(CONFIG_KINDS))
     if not isinstance(value, dict):
         raise OpError("'value' must be an object")
+    if not isinstance(new, bool):
+        raise OpError("'new' must be true or false")
     coll = m["config"][kind]
-    if key is None:
-        base = _slug(str(value.get("label") or value.get("description") or kind))
-        if kind == "stereotypes":
-            base = base.upper()
-        key, n = base, 2
-        while key in coll:
-            key, n = "%s_%d" % (base, n), n + 1
+    if new:
+        if not isinstance(key, str) or not V.KEY.match(key):
+            raise OpError("a new key must be letters, digits, '_' and '-', starting with a letter (at most 40)")
+        if key in coll:
+            raise OpError("%s entry %r exists already" % (kind, key))
+    if key is None or new:
+        if key is None:
+            base = _slug(str(value.get("label") or value.get("description") or kind))
+            if kind == "stereotypes":
+                base = base.upper()
+            key, n = base, 2
+            while key in coll:
+                key, n = "%s_%d" % (base, n), n + 1
         entry = dict(value)
         if kind != "coverageRules":
             entry.setdefault("retired", False)

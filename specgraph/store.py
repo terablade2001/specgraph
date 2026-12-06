@@ -124,9 +124,10 @@ class Store:
                              "start a new model, use a new file name." % (rel, commit[:10], why, commit[:10], rel),
                              "identity")
 
-    def apply(self, ops, base=None):
+    def apply(self, ops, base=None, name=None):
         """Apply operations as the local user. `base` is the stamp id the caller
-        last saw; a mismatch means the file changed underneath (REQ-STO-07)."""
+        last saw; a mismatch means the file changed underneath (REQ-STO-07). `name` is the
+        stamp's operation when the caller has one for the whole batch (ADR-048: template.import <id>)."""
         with M.FileLock(self.path):
             model, head = self._load_checked(base)
             try:
@@ -137,7 +138,8 @@ class Store:
                 if violations:
                     raise StoreError("; ".join(violations), "locked")
                 names = [o["op"] for o in ops]
-                S.make_stamp(new, actor, key, names[0] if len(names) == 1 else "batch:" + ",".join(names)[:200], [head])
+                S.make_stamp(new, actor, key, name or (names[0] if len(names) == 1
+                                                       else "batch:" + ",".join(names)[:200]), [head])
             except O.OpError as exc:
                 raise StoreError(str(exc))
             except S.IdentityError as exc:

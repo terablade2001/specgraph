@@ -316,5 +316,222 @@ def show(t, model=None):
         if r.get("fields"):
             entry["fields"] = r["fields"]
         rules.append(entry)
+    if model is not None:                     # what each rule would report after the default import (ADR-048 §5)
+        counts = rule_counts(t, model)
+        for entry in rules:
+            entry["violationsAfterImport"] = counts[entry["key"]]
     return {"template": {k: h[k] for k in ("id", "name", "description", "kind", "howTo")},
             "parts": parts(t), "rules": rules, "config": clashes(t, model) if model is not None else None}
+
+
+# -- the import (ADR-048 §3-5): one batch of existing operations -------------------------------------------
+
+CONFIG_ORDER = ("statuses", "stereotypes", "linkTypes", "coverageRules")   # an entry refers only to kinds before it
+DEFAULT_PARTS = ("schema", "content")
+
+
+def parse_maps(t, maps):
+    """{(kind, key): other} from KEY=OTHER or kind.KEY=OTHER."""
+    cfg, out = _config(t), {}
+    for m in maps or ():
+        if not isinstance(m, str) or m.count("=") != 1:
+            raise TemplateError("--map %r: write KEY=OTHER or kind.KEY=OTHER" % m)
+        left, other = (s.strip() for s in m.split("="))
+        if not V.KEY.match(other):
+            raise TemplateError("--map %r: %r is not a valid key" % (m, other))
+        kind, _, key = left.rpartition(".")
+        if kind:
+            if kind not in CONFIG_KINDS or key not in cfg[kind]:
+                raise TemplateError("--map %r: the template has no %s entry %r" % (m, kind, key))
+            kinds = [kind]
+        else:
+            kinds = [k for k in CONFIG_KINDS if key in cfg[k]]
+            if not kinds:
+                raise TemplateError("--map %r: the template has no configuration entry %r" % (m, key))
+            if len(kinds) > 1:
+                raise TemplateError("--map %r: %r is a key of %s; write kind.KEY=OTHER" % (m, key, " and ".join(kinds)))
+        if (kinds[0], key) in out:
+            raise TemplateError("--map %r: %s.%s is mapped twice" % (m, kinds[0], key))
+        out[(kinds[0], key)] = other
+    for kind in CONFIG_KINDS:
+        targets = [o for (k, _), o in out.items() if k == kind]
+        unmapped = [key for key in cfg[kind] if (kind, key) not in out]
+        for o in set(targets):
+            if targets.count(o) > 1 or o in unmapped:
+                raise TemplateError("--map: two %s of the template would become %r" % (kind, o))
+    return out
+
+
+def find_folder(model, ref):
+    """A folder of the model by id or by its path of names ('Decisions/Model')."""
+    folders = model["folders"]
+    if ref in folders:
+        return ref
+    found = []
+    for fid in folders:
+        names, cur = [], fid
+        while cur is not None and cur in folders and len(names) <= len(folders):
+            names.append(folders[cur]["name"])
+            cur = folders[cur].get("parent")
+        if "/".join(reversed(names)) == ref:
+            found.append(fid)
+    if len(found) != 1:
+        raise TemplateError("--into %r: %s" % (ref, "no such folder (give its id or path)" if not found
+                                                else "several folders have this path; give its id"))
+    return found[0]
+
+
+def _remap(kind, value, key_of):
+    """A configuration entry with the keys it refers to replaced by their keys in the model."""
+    v = copy.deepcopy(value)
+    if kind == "stereotypes" and isinstance(v.get("statuses"), list):
+        v["statuses"] = [key_of("statuses", s) for s in v["statuses"]]
+    if kind == "linkTypes":
+        for end in ("sources", "targets"):
+            if isinstance(v.get(end), list):
+                v[end] = [key_of("stereotypes", s) for s in v[end]]
+    if kind == "coverageRules":
+        for k, ref in (("stereotype", "stereotypes"), ("other", "stereotypes"), ("linkType", "linkTypes")):
+            if v.get(k) is not None:
+                v[k] = key_of(ref, v[k])
+        if isinstance(v.get("statuses"), list):
+            v["statuses"] = [key_of("statuses", s) for s in v["statuses"]]
+    return v
+
+
+def build(t, model, parts=None, rules=None, into=None, maps=None):
+    """(operations, report): the import of a checked template into `model` as one batch (ADR-048).
+
+    The batch holds only existing operations; "$N" refers to what operation N created. Nothing is written here."""
+    declared = t["template"]["parts"]
+    parts = list(DEFAULT_PARTS if parts is None else parts)
+    for p in parts:
+        if p not in declared:
+            raise TemplateError("the template has no part %r (it has: %s)" % (p, ", ".join(sorted(declared))))
+    chosen = set(parts)
+    cfg = _config(t)
+    rules = list(rules or ())
+    for r in rules:
+        if r not in cfg["coverageRules"]:
+            raise TemplateError("the template has no coverage rule %r (it has: %s)" % (
+                r, ", ".join(sorted(cfg["coverageRules"])) or "none"))
+    mapping = parse_maps(t, maps)
+    key_of = lambda kind, key: mapping.get((kind, key), key)
+    have = model["config"]
+    ops, report = [], {"template": t["template"]["id"], "parts": sorted(chosen), "rules": sorted(rules),
+                       "config": {k: {} for k in CONFIG_KINDS}, "created": {c: 0 for c in COLLECTIONS},
+                       "leftOut": []}
+    available = {k: set(have.get(k) or {}) for k in CONFIG_KINDS}
+
+    # configuration: reuse an existing key as it is, create a missing one under its key
+    for kind in CONFIG_ORDER:
+        for key in sorted(cfg[kind]):
+            if kind == "coverageRules" and key not in rules:
+                continue
+            if kind != "coverageRules" and part_of(t, kind, key) not in chosen:
+                continue
+            final = key_of(kind, key)
+            value = _remap(kind, cfg[kind][key], key_of)
+            name = final if final == key else "%s (as %s)" % (key, final)
+            if final in have.get(kind, {}):
+                a, b = _without_retired(value), _without_retired(have[kind][final])
+                diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)) if isinstance(b, dict) else ["entry"]
+                report["config"][kind][name] = "reused" + (", differs: " + ", ".join(diff) if diff else "")
+            else:
+                ops.append({"op": "config.put", "args": {"kind": kind, "key": final, "value": value, "new": True}})
+                report["config"][kind][name] = "new"
+                available[kind].add(final)
+    report["config"] = {k: v for k, v in report["config"].items() if v}
+
+    # the folder the template goes into
+    if into is None:
+        ops.append({"op": "folder.create", "args": {"name": t["template"]["name"], "parent": None}})
+        root = "$%d" % (len(ops) - 1)
+        report["into"] = "a new top-level folder %r" % t["template"]["name"]
+    else:
+        root = find_folder(model, into)
+        report["into"] = root
+    new = {}                                                     # local id -> "$N"
+
+    def created(coll, lid, op):
+        ops.append(op)
+        new[lid] = "$%d" % (len(ops) - 1)
+        report["created"][coll] += 1
+
+    def left_out(coll, lid, why):
+        report["leftOut"].append("%s %s: %s" % (coll[:-1], lid, why))
+
+    take = lambda coll: [lid for lid in sorted(t.get(coll) or {}) if part_of(t, coll, lid) in chosen]
+    folders = t.get("folders") or {}
+    pending = take("folders")
+    while pending:                                               # parents first; a parent is in the same part
+        ready = [lid for lid in pending if folders[lid].get("parent") is None or folders[lid]["parent"] in new]
+        for lid in ready:
+            f = folders[lid]
+            created("folders", lid, {"op": "folder.create", "args": {
+                "name": f["name"], "parent": root if f.get("parent") is None else new[f["parent"]]}})
+        pending = [lid for lid in pending if lid not in ready]
+        if not ready:
+            raise TemplateError("the folders %s have no way to the top" % ", ".join(pending))
+    for lid in take("elements"):
+        e = t["elements"][lid]
+        st, status = key_of("stereotypes", e["stereotype"]), key_of("statuses", e["status"])
+        if st not in available["stereotypes"]:
+            left_out("elements", lid, "its type %s is not imported" % e["stereotype"])
+            continue
+        if status not in available["statuses"]:
+            left_out("elements", lid, "its status %s is not imported" % e["status"])
+            continue
+        created("elements", lid, {"op": "element.create", "args": {
+            "stereotype": st, "status": status, "topic": e["topic"], "notes": e.get("notes", ""),
+            "folder": new[e["folder"]], "fields": copy.deepcopy(e.get("fields") or {})}})
+    for lid in take("links"):
+        l = t["links"][lid]
+        lt = key_of("linkTypes", l["type"])
+        if lt not in available["linkTypes"]:
+            left_out("links", lid, "its type %s is not imported" % l["type"])
+        elif l["source"] not in new or l["target"] not in new:
+            left_out("links", lid, "an end is not imported")
+        else:
+            created("links", lid, {"op": "link.create", "args": {
+                "type": lt, "source": new[l["source"]], "target": new[l["target"]], "label": l.get("label", "")}})
+    diagrams = take("diagrams")
+    for lid in diagrams:
+        d = t["diagrams"][lid]
+        created("diagrams", lid, {"op": "diagram.create", "args": {"name": d["name"], "folder": new[d["folder"]]}})
+        if d.get("color") is not None:
+            ops.append({"op": "diagram.update", "args": {"id": new[lid], "color": d["color"]}})
+    for lid in diagrams:
+        d = t["diagrams"][lid]
+        for eid, box in sorted((d.get("nodes") or {}).items()):
+            if eid in new:
+                ops.append({"op": "diagram.place", "args": dict(box, diagram=new[lid], element=new[eid])})
+        for did, box in sorted((d.get("inner") or {}).items()):
+            ops.append({"op": "diagram.place", "args": dict(box, diagram=new[lid], inner=new[did])})
+        for k, look in sorted((d.get("links") or {}).items()):
+            if k in new:
+                ops.append({"op": "diagram.link", "args": dict(look, diagram=new[lid], link=new[k])})
+    return ops, report
+
+
+def simulate(model, ops):
+    """The model after the batch, in memory (no key, no stamp, no file); TemplateError when an operation refuses."""
+    from . import ops as O
+    try:
+        return O.apply_ops(model, ops, "template")[0]
+    except O.OpError as exc:
+        raise TemplateError("the import would be refused: %s" % exc)
+
+
+def rule_counts(t, model, parts=None, into=None, maps=None):
+    """{rule key: violations after the import with every rule of the template, or why it cannot be imported}."""
+    keys = sorted(_config(t)["coverageRules"])
+    if not keys:
+        return {}
+    mapping = parse_maps(t, maps)
+    try:
+        after = simulate(model, build(t, model, parts, keys, into, maps)[0])
+    except TemplateError as exc:
+        return {k: str(exc) for k in keys}
+    found = V.coverage_violations(after)
+    return {k: sum(1 for r, _, _ in found if r == mapping.get(("coverageRules", k), k)) for k in keys}

@@ -6,6 +6,7 @@ import os
 import pytest
 
 from conftest import do
+from specgraph import validate as V
 from specgraph import defaults as D, templates as T
 from specgraph.cli import main
 
@@ -219,7 +220,7 @@ def test_tpl02_show_gives_header_parts_rules_and_clashes(ada, tmp_path, capsys):
     assert out["parts"]["example"]["elements"] == 2 and out["parts"]["example"]["description"] == "A worked example."
     assert out["rules"] == [{"key": "demo-option-has-question", "description": "Every option belongs to a question",
                              "stereotype": "OPTION", "statuses": None, "linkType": "option_for",
-                             "direction": "outgoing", "other": "QUESTION"}]
+                             "direction": "outgoing", "other": "QUESTION", "violationsAfterImport": 0}]
     cfg = out["config"]
     assert cfg["stereotypes"]["QUESTION"] == "new" and cfg["linkTypes"]["option_for"] == "new"
     assert cfg["statuses"]["proposed"] == "same"                       # copied from the defaults
@@ -294,3 +295,208 @@ def test_sec_a_template_with_wrong_types_is_refused_not_crashed():
             if not T.check(t):                                   # still a valid template: it can be shown
                 T.parts(t)
                 T.show(t, None)
+
+
+# -- REQ-TPL-03: the import, one batch of existing operations and one signed change ---------------------------
+
+def run(store, tmp_path, capsys, *args, t=None):
+    """template import through the command line: (exit code, parsed output or the error text)."""
+    capsys.readouterr()
+    code = main(["--file", store.path, "template", "import", put(tmp_path / "demo.template.json", t or demo())]
+                + list(args))
+    out, err = capsys.readouterr()
+    return code, (json.loads(out) if code in (0, None) else err)
+
+
+def raw(store):
+    with open(store.path, "rb") as fh:
+        return fh.read()
+
+
+def by_name(model, name, parent=None):
+    return [fid for fid, f in model["folders"].items() if f["name"] == name and f["parent"] == parent]
+
+
+@pytest.fixture
+def ada_signs(ada, keys, only_key):
+    only_key(keys["ada"])                                    # the command line signs with the one key in ssh-agent
+    return ada
+
+
+def test_tpl03_dry_run_prints_the_batch_and_changes_nothing(ada, tmp_path, capsys):
+    # specgraph: REQ-TPL-03
+    before = raw(ada)
+    code, out = run(ada, tmp_path, capsys, "--dry-run")                  # needs no key
+    assert code in (0, None) and out["dryRun"] is True
+    ops = out["operations"]
+    assert {"op": "config.put", "args": {"kind": "stereotypes", "key": "TERM", "new": True,
+                                         "value": demo()["config"]["stereotypes"]["TERM"]}} in ops
+    assert [o["op"] for o in ops].count("element.create") == 2           # default parts: schema and content
+    assert out["report"]["created"] == {"folders": 2, "elements": 2, "links": 0, "diagrams": 0}
+    assert raw(ada) == before
+
+
+def test_tpl03_an_import_is_one_signed_change_with_new_ids(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-03
+    ada = ada_signs
+    head = ada.load()["stamp"]["id"]
+    code, out = run(ada, tmp_path, capsys, "--parts", "schema,example,content")
+    assert code in (0, None), out
+    m = ada.load()
+    assert m["stamp"]["op"] == "template.import demo" and m["stamp"]["prev"] == [head]
+    root = out["report"]["folder"]
+    assert by_name(m, "Demo") == [root]
+    assert len(by_name(m, "Demo example", root)) == 1 and len(by_name(m, "Demo terms", root)) == 1
+    ours = {eid: e for eid, e in m["elements"].items() if e["stereotype"] in ("QUESTION", "OPTION", "TERM")}
+    assert sorted(e["topic"] for e in ours.values()) == ["Spike", "This way", "Trade-off", "Which way?"]
+    assert all(e["label"] and e["modified"]["by"] == "ada" for e in ours.values())
+    local = set(demo()["elements"]) | set(demo()["folders"]) | set(demo()["links"]) | set(demo()["diagrams"])
+    refs = [e["folder"] for e in ours.values()] + [f["parent"] for f in m["folders"].values()]
+    refs += [x for l in m["links"].values() for x in (l["source"], l["target"])]
+    refs += [x for d in m["diagrams"].values() for x in [d["folder"]] + list(d["nodes"]) + list(d.get("links", {}))]
+    assert not local & (set(refs) | set(m["elements"]) | set(m["folders"]) | set(m["links"]) | set(m["diagrams"]))
+    (d,) = [d for d in m["diagrams"].values() if d["name"] == "Demo"]
+    assert sorted(m["elements"][e]["topic"] for e in d["nodes"]) == ["This way", "Which way?"]
+    assert [l["type"] for l in m["links"].values() if l["source"] in ours] == ["option_for"]
+    assert [p for p in V.validate(m) if p["level"] == "error"] == []
+
+
+def test_tpl03_a_second_import_gives_a_second_tree(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-03
+    assert run(ada_signs, tmp_path, capsys)[0] in (0, None)
+    code, out = run(ada_signs, tmp_path, capsys)
+    assert code in (0, None)
+    m = ada_signs.load()
+    assert len(by_name(m, "Demo")) == 2
+    assert out["report"]["config"]["stereotypes"]["TERM"] == "reused"          # the second time it exists
+    assert sum(1 for e in m["elements"].values() if e["stereotype"] == "TERM") == 4
+
+
+def test_tpl03_into_a_folder_by_path(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-03
+    top = do(ada_signs, "folder.create", name="Learning")
+    sub = do(ada_signs, "folder.create", name="Methods", parent=top)
+    code, out = run(ada_signs, tmp_path, capsys, "--into", "Learning/Methods")
+    assert code in (0, None), out
+    m = ada_signs.load()
+    assert len(by_name(m, "Demo terms", sub)) == 1 and by_name(m, "Demo") == []
+    assert run(ada_signs, tmp_path, capsys, "--into", "Nowhere")[0] == 2
+
+
+def test_tpl03_a_refused_import_writes_nothing(ada, bob, keys, only_key, tmp_path, capsys):
+    # specgraph: REQ-TPL-03
+    fid = do(ada, "folder.create", name="Shared")
+    do(bob, "folder.lock", id=fid)                         # bob works there: ada may not add to it
+    only_key(keys["ada"])
+    ada_signs = ada
+    before = raw(ada_signs)
+    code, err = run(ada_signs, tmp_path, capsys, "--into", fid)
+    assert code == 2 and "lock" in err
+    assert raw(ada_signs) == before
+    code, err = run(ada_signs, tmp_path, capsys, "--parts", "schema,extras")
+    assert code == 2 and "no part 'extras'" in err
+    assert raw(ada_signs) == before
+
+
+def test_tpl03_items_whose_type_is_not_imported_are_left_out_and_reported(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-03
+    code, out = run(ada_signs, tmp_path, capsys, "--parts", "content")
+    assert code in (0, None), out
+    assert sorted(out["report"]["leftOut"]) == ["element t1: its type TERM is not imported",
+                                                "element t2: its type TERM is not imported"]
+    assert out["report"]["created"]["elements"] == 0 and "config" not in out["report"] or not out["report"]["config"]
+
+
+def test_tpl03_config_put_creates_a_new_entry_under_a_given_key(ada):
+    # specgraph: REQ-TPL-03
+    assert do(ada, "config.put", kind="statuses", key="todo", value=_status("To do"), new=True) == "todo"
+    assert ada.load()["config"]["statuses"]["todo"]["label"] == "To do"
+    for key, words in (("todo", "exists already"), ("1bad", "a new key"), (None, "a new key")):
+        with pytest.raises(Exception) as exc:
+            do(ada, "config.put", kind="statuses", key=key, value=_status("Other"), new=True)
+        assert words in str(exc.value)
+
+
+# -- REQ-TPL-04: an existing key is reused, never overwritten; --map ------------------------------------------
+
+def test_tpl04_an_existing_key_is_reused_and_its_differences_reported(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-04
+    do(ada_signs, "config.put", kind="statuses", value=_status("open", "#ff0000"))
+    code, out = run(ada_signs, tmp_path, capsys, "--parts", "schema,example,content")
+    assert code in (0, None), out
+    cfg = out["report"]["config"]
+    assert cfg["statuses"] == {"open": "reused, differs: color, label", "proposed": "reused"}
+    m = ada_signs.load()
+    assert m["config"]["statuses"]["open"]["color"] == "#ff0000"                # never overwritten
+    assert [e["status"] for e in m["elements"].values() if e["stereotype"] == "QUESTION"] == ["open"]
+
+
+def test_tpl04_map_imports_a_key_under_another_name(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-04
+    code, out = run(ada_signs, tmp_path, capsys, "--parts", "schema,example,content", "--map", "open=todo",
+                    "--map", "stereotypes.QUESTION=DILEMMA")
+    assert code in (0, None), out
+    m = ada_signs.load()
+    assert "open" not in m["config"]["statuses"] and m["config"]["statuses"]["todo"]["label"] == "Open"
+    assert "QUESTION" not in m["config"]["stereotypes"] and m["config"]["stereotypes"]["DILEMMA"]["statuses"] == [
+        "todo", "proposed"]
+    assert m["config"]["linkTypes"]["option_for"]["targets"] == ["DILEMMA"]
+    assert [e["status"] for e in m["elements"].values() if e["stereotype"] == "DILEMMA"] == ["todo"]
+
+
+def test_tpl04_map_onto_an_existing_key(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-04
+    code, out = run(ada_signs, tmp_path, capsys, "--parts", "schema,example,content", "--map", "open=approved")
+    assert code in (0, None), out
+    assert out["report"]["config"]["statuses"]["open (as approved)"].startswith("reused, differs")
+    m = ada_signs.load()
+    assert "open" not in m["config"]["statuses"] and m["config"]["stereotypes"]["QUESTION"]["statuses"] == [
+        "approved", "proposed"]
+
+
+@pytest.mark.parametrize("arg,words", [
+    ("open", "write KEY=OTHER"), ("open=1bad", "not a valid key"), ("ghost=X", "no configuration entry 'ghost'"),
+    ("links.open=X", "no links entry"), ("open=proposed", "would become 'proposed'"),
+])
+def test_tpl04_a_wrong_map_is_refused(ada, tmp_path, capsys, arg, words):
+    # specgraph: REQ-TPL-04
+    before = raw(ada)
+    code, err = run(ada, tmp_path, capsys, "--dry-run", "--map", arg)
+    assert code == 2 and words in err
+    assert raw(ada) == before
+
+
+# -- REQ-TPL-05: rules offered one by one, at level report ---------------------------------------------------
+
+def _orphan_option():
+    t = demo()
+    del t["links"]["l1"], t["partOf"]["l1"]                           # the option belongs to no question
+    return t
+
+
+def test_tpl05_no_rule_is_imported_unless_chosen(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-05
+    code, out = run(ada_signs, tmp_path, capsys, "--parts", "schema,rules,example,content")
+    assert code in (0, None), out
+    assert ada_signs.load()["config"]["coverageRules"] == {} and out["report"]["violations"] == []
+
+
+def test_tpl05_a_chosen_rule_is_a_report_and_its_violations_are_shown(ada_signs, tmp_path, capsys):
+    # specgraph: REQ-TPL-05
+    args = ("--parts", "schema,example,content", "--rules", "demo-option-has-question")
+    code, dry = run(ada_signs, tmp_path, capsys, "--dry-run", *args, t=_orphan_option())
+    assert code in (0, None), dry
+    assert dry["report"]["rulesOffered"] == {"demo-option-has-question": 1}
+    assert len(dry["report"]["violations"]) == 1
+    code, out = run(ada_signs, tmp_path, capsys, *args, t=_orphan_option())
+    assert code in (0, None), out
+    m = ada_signs.load()
+    assert m["config"]["coverageRules"]["demo-option-has-question"]["level"] == "report"
+    found = [v for v in V.coverage_violations(m) if v[0] == "demo-option-has-question"]
+    assert len(found) == 1 and out["report"]["violations"] == [found[0][2]]
+
+
+def test_tpl05_an_unknown_rule_is_refused(ada, tmp_path, capsys):
+    # specgraph: REQ-TPL-05
+    code, err = run(ada, tmp_path, capsys, "--dry-run", "--rules", "ghost")
+    assert code == 2 and "no coverage rule 'ghost'" in err

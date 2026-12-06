@@ -254,6 +254,29 @@ def cmd_template_show(store, a):
     _out(out)
 
 
+def _csv(v):
+    return None if v is None else [s.strip() for s in v.split(",") if s.strip()]
+
+
+def cmd_template_import(store, a):
+    """One batch of existing operations, applied as one signed change (ADR-048); --dry-run only prints it."""
+    t = T.load(a.ref)
+    model = store.load()
+    ops, report = T.build(t, model, _csv(a.parts), _csv(a.rules), a.into, a.map)
+    after = T.simulate(model, ops)
+    new_rules = {o["args"]["key"] for o in ops if o["op"] == "config.put" and o["args"]["kind"] == "coverageRules"}
+    report["violations"] = sorted(msg for r, _, msg in V.coverage_violations(after) if r in new_rules)
+    if a.dry_run:
+        report["rulesOffered"] = T.rule_counts(t, model, _csv(a.parts), a.into, a.map)
+        _out({"dryRun": True, "report": report, "operations": ops})
+        return
+    new, results = store.apply(ops, name="template.import " + t["template"]["id"])
+    report["violations"] = sorted(msg for r, _, msg in V.coverage_violations(new) if r in new_rules)   # real labels
+    if a.into is None:
+        report["folder"] = results[next(i for i, o in enumerate(ops) if o["op"] == "folder.create")]
+    _out({"ok": True, "report": report, "stamp": new["stamp"]["id"]})
+
+
 def cmd_refs(store, a):
     from . import index as I, refs as R
     limit = _cap(a.limit, "SPECGRAPH_SQL_LIMIT", 50)
@@ -608,6 +631,16 @@ def build_parser():
     tp = tsub.add_parser("show", help="a template's header, parts and rules, and how its configuration meets the model")
     tp.set_defaults(fn=cmd_template_show)
     tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
+    tp = tsub.add_parser("import", help="import parts of a template into the model as one signed change")
+    tp.set_defaults(fn=cmd_template_import)
+    tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
+    tp.add_argument("--parts", help="parts to import, separated by commas (default: schema,content)")
+    tp.add_argument("--rules", help="coverage rules to import, separated by commas (default: none)")
+    tp.add_argument("--into", help="folder id or path to import into (default: a new top-level folder)")
+    tp.add_argument("--map", action="append", metavar="KEY=OTHER",
+                    help="import the template's KEY as OTHER (or onto OTHER when it exists); kind.KEY=OTHER when "
+                         "KEY is in several kinds; repeat for more")
+    tp.add_argument("--dry-run", action="store_true", help="print the operations and the report; change nothing")
     sp = sub.add_parser("ai", help="AI labels (ADR-034): apply operations, status, list operations")
     aisub = sp.add_subparsers(dest="aicmd", required=True)
     ap = aisub.add_parser("apply", help="apply AI operations (JSON list) - the write path of the AI file")
