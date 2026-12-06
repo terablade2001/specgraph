@@ -1,0 +1,3182 @@
+{
+ "format": "specgraph-template",
+ "template": {
+  "id": "sdk",
+  "name": "SDK terminology: software on heterogeneous embedded and PC systems",
+  "description": "A glossary of generally known terms for building an SDK or runtime that runs on microcontrollers, microprocessors and PCs, often with accelerators, and the design questions such systems raise.",
+  "kind": "knowledge",
+  "parts": {
+   "schema": "The types Term and Question and their statuses.",
+   "content": "The glossary: about 145 terms in twelve sections, from API layering to the design process.",
+   "questions": "Design questions that most SDKs for heterogeneous systems have to answer, left open."
+  },
+  "howTo": "Use the glossary to agree on words before writing requirements, and to learn or check the common vocabulary of SDK and\nruntime design for embedded and PC systems. Every term comes in as Proposed: read it, change the wording to your\nproject's meaning, and set it to Approved, or Deprecated when the project should not use the word.\n\nThe folder Diagrams holds a concept map of each glossary section: how its terms relate. In a concept map, read each\nlink from the upper term to the lower one: \"Mutex prevents Race condition\". The links are of the type relates to, with\nthe relation as their label.\n\nThe design questions are a checklist, not answers: each is Open. To answer one, import the IBIS template as well,\nadd its options and arguments, and record the decision in an ADR.\n\nThe definitions are short and general. Standards and methods are named only where they are widely known; their names\nbelong to their owners."
+ },
+ "config": {
+  "stereotypes": {
+   "TERM": {
+    "label": "Term",
+    "description": "A word or phrase with the meaning the team agrees to use. The topic is the term, the notes hold its definition.",
+    "fill": "#fafaf9",
+    "border": "#57534e",
+    "icon": "≡",
+    "shape": "rect",
+    "labelPrefix": "TERM",
+    "statuses": [
+     "proposed",
+     "approved",
+     "deprecated"
+    ],
+    "fields": {},
+    "retired": false
+   },
+   "QUESTION": {
+    "label": "Question",
+    "description": "A question that needs a decision, worded so that several answers are possible. Its options respond to it; a decision resolves it.",
+    "fill": "#fef3c7",
+    "border": "#b45309",
+    "icon": "?",
+    "shape": "hexagon",
+    "labelPrefix": "Q",
+    "statuses": [
+     "open",
+     "decided"
+    ],
+    "fields": {},
+    "retired": false
+   }
+  },
+  "statuses": {
+   "proposed": {
+    "description": "Written down, not yet agreed.",
+    "label": "Proposed",
+    "color": "#6b7280",
+    "symbol": "?",
+    "order": 10,
+    "retired": false
+   },
+   "approved": {
+    "description": "Agreed by the people who decide; work may start.",
+    "label": "Approved",
+    "color": "#2563eb",
+    "symbol": "✓",
+    "order": 20,
+    "retired": false
+   },
+   "deprecated": {
+    "description": "Was valid, no longer is; kept for the record.",
+    "label": "Deprecated",
+    "color": "#78716c",
+    "symbol": "⊘",
+    "order": 60,
+    "retired": false
+   },
+   "open": {
+    "label": "Open",
+    "description": "Not yet decided or answered.",
+    "color": "#d97706",
+    "symbol": "○",
+    "order": 5,
+    "retired": false
+   },
+   "decided": {
+    "label": "Decided",
+    "description": "Answered by a decision that is written down.",
+    "color": "#0f766e",
+    "symbol": "●",
+    "order": 25,
+    "retired": false
+   }
+  },
+  "linkTypes": {
+   "relates_to": {
+    "description": "A loose association for orientation only; not followed for traceability.",
+    "label": "relates to",
+    "lineStyle": "dotted",
+    "color": "#9ca3af",
+    "sourceArrow": "none",
+    "targetArrow": "none",
+    "showLabel": false,
+    "routing": "straight",
+    "traceable": false,
+    "sources": null,
+    "targets": null,
+    "retired": false
+   }
+  },
+  "coverageRules": {}
+ },
+ "folders": {
+  "f-glossary": {
+   "name": "Glossary",
+   "parent": null
+  },
+  "f-glossary-api-and-layering": {
+   "name": "API and layering",
+   "parent": "f-glossary"
+  },
+  "f-diagrams": {
+   "name": "Diagrams",
+   "parent": null
+  },
+  "f-glossary-data-and-memory": {
+   "name": "Data and memory",
+   "parent": "f-glossary"
+  },
+  "f-glossary-dataflow-graphs": {
+   "name": "Dataflow graphs",
+   "parent": "f-glossary"
+  },
+  "f-glossary-execution-and-concurrency": {
+   "name": "Execution and concurrency",
+   "parent": "f-glossary"
+  },
+  "f-glossary-hardware-and-backends": {
+   "name": "Hardware and backends",
+   "parent": "f-glossary"
+  },
+  "f-glossary-interfaces-schemas-and-versions": {
+   "name": "Interfaces, schemas and versions",
+   "parent": "f-glossary"
+  },
+  "f-glossary-clients-and-integration": {
+   "name": "Clients and integration",
+   "parent": "f-glossary"
+  },
+  "f-glossary-validation-and-contracts": {
+   "name": "Validation and contracts",
+   "parent": "f-glossary"
+  },
+  "f-glossary-errors-and-observability": {
+   "name": "Errors and observability",
+   "parent": "f-glossary"
+  },
+  "f-glossary-performance": {
+   "name": "Performance",
+   "parent": "f-glossary"
+  },
+  "f-glossary-testing": {
+   "name": "Testing",
+   "parent": "f-glossary"
+  },
+  "f-glossary-design-process": {
+   "name": "Design process",
+   "parent": "f-glossary"
+  },
+  "f-design-questions": {
+   "name": "Design questions",
+   "parent": null
+  }
+ },
+ "elements": {
+  "term-api-application-programming-interface": {
+   "stereotype": "TERM",
+   "topic": "API (application programming interface)",
+   "notes": "The set of functions, types and rules through which other software uses a library or system, without depending on how it is built inside.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-abi-application-binary-interface": {
+   "stereotype": "TERM",
+   "topic": "ABI (application binary interface)",
+   "notes": "The binary-level contract between compiled pieces of code: calling convention, data layout, symbol names. Code built against one ABI runs with any library that keeps it.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-public-api": {
+   "stereotype": "TERM",
+   "topic": "Public API",
+   "notes": "The part of an interface that users may rely on and that is kept stable between versions.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-internal-api": {
+   "stereotype": "TERM",
+   "topic": "Internal API",
+   "notes": "An interface used only inside the product. It may change at any time, so users must not depend on it.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-sdk-software-development-kit": {
+   "stereotype": "TERM",
+   "topic": "SDK (software development kit)",
+   "notes": "Libraries, headers, tools, documentation and samples that let developers build software for a platform or product.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-runtime": {
+   "stereotype": "TERM",
+   "topic": "Runtime",
+   "notes": "The software that runs alongside an application and provides services it needs while it executes, such as memory management, scheduling or device access.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-layered-architecture": {
+   "stereotype": "TERM",
+   "topic": "Layered architecture",
+   "notes": "A structure in which each layer uses only the layer below it, so a lower layer can be replaced without changing the ones above.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-facade": {
+   "stereotype": "TERM",
+   "topic": "Facade",
+   "notes": "A simple interface placed in front of a complex subsystem, so that common tasks need only a few calls.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-opaque-handle": {
+   "stereotype": "TERM",
+   "topic": "Opaque handle",
+   "notes": "A reference to an object whose contents the caller cannot see, so the library can change the object's layout without breaking callers.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-language-binding": {
+   "stereotype": "TERM",
+   "topic": "Language binding",
+   "notes": "A layer that makes a library written in one programming language usable from another.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-platform-abstraction-layer": {
+   "stereotype": "TERM",
+   "topic": "Platform abstraction layer",
+   "notes": "Code that hides differences between operating systems or boards behind one interface, so the rest of the product is written once.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-plug-in": {
+   "stereotype": "TERM",
+   "topic": "Plug-in",
+   "notes": "A module loaded into a host program through a defined interface, to add functions without changing the host.",
+   "status": "proposed",
+   "folder": "f-glossary-api-and-layering",
+   "fields": {}
+  },
+  "term-buffer": {
+   "stereotype": "TERM",
+   "topic": "Buffer",
+   "notes": "A region of memory that holds data while it moves between producers and consumers.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-zero-copy": {
+   "stereotype": "TERM",
+   "topic": "Zero-copy",
+   "notes": "Passing data between components by sharing the memory that holds it instead of copying it.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-static-allocation": {
+   "stereotype": "TERM",
+   "topic": "Static allocation",
+   "notes": "Reserving all memory at build time or at start-up, so its use is known in advance and cannot run out later.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-dynamic-allocation": {
+   "stereotype": "TERM",
+   "topic": "Dynamic allocation",
+   "notes": "Reserving memory while the program runs, as it is needed, and releasing it afterwards.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-memory-pool": {
+   "stereotype": "TERM",
+   "topic": "Memory pool",
+   "notes": "A set of equally sized blocks reserved in advance, from which a program takes and returns blocks quickly and predictably.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-heap-fragmentation": {
+   "stereotype": "TERM",
+   "topic": "Heap fragmentation",
+   "notes": "Free memory split into many small pieces, so that a large request fails although enough memory is free in total.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-memory-leak": {
+   "stereotype": "TERM",
+   "topic": "Memory leak",
+   "notes": "Memory that a program reserves and never releases, so the free memory shrinks over time.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-alignment": {
+   "stereotype": "TERM",
+   "topic": "Alignment",
+   "notes": "The requirement that data starts at an address that is a multiple of a given size; hardware may be slower or fail on misaligned data.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-endianness": {
+   "stereotype": "TERM",
+   "topic": "Endianness",
+   "notes": "The order in which the bytes of a multi-byte value are stored: most significant byte first (big-endian) or last (little-endian).",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-ownership": {
+   "stereotype": "TERM",
+   "topic": "Ownership",
+   "notes": "Which part of the code is responsible for releasing a resource. Clear ownership prevents leaks and double releases.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-lifetime": {
+   "stereotype": "TERM",
+   "topic": "Lifetime",
+   "notes": "The period during which an object or resource exists and may be used.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-dma-direct-memory-access": {
+   "stereotype": "TERM",
+   "topic": "DMA (direct memory access)",
+   "notes": "Hardware that moves data between memory and devices without the processor copying each byte.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-cache-coherence": {
+   "stereotype": "TERM",
+   "topic": "Cache coherence",
+   "notes": "Keeping copies of the same data in several caches consistent, so that every processor sees the latest value.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-memory-mapped-i-o": {
+   "stereotype": "TERM",
+   "topic": "Memory-mapped I/O",
+   "notes": "Controlling a device by reading and writing addresses that are connected to its registers instead of to memory.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-shared-memory": {
+   "stereotype": "TERM",
+   "topic": "Shared memory",
+   "notes": "Memory that several processors or processes can access, used to exchange data without copying.",
+   "status": "proposed",
+   "folder": "f-glossary-data-and-memory",
+   "fields": {}
+  },
+  "term-dataflow-graph": {
+   "stereotype": "TERM",
+   "topic": "Dataflow graph",
+   "notes": "A description of a computation as nodes that process data and edges that carry data between them.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-node": {
+   "stereotype": "TERM",
+   "topic": "Node",
+   "notes": "One processing step in a dataflow graph, with inputs and outputs.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-edge": {
+   "stereotype": "TERM",
+   "topic": "Edge",
+   "notes": "A connection that carries data from an output of one node to an input of another.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-port": {
+   "stereotype": "TERM",
+   "topic": "Port",
+   "notes": "A named input or output of a node, with the kind of data it accepts or produces.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-pipeline": {
+   "stereotype": "TERM",
+   "topic": "Pipeline",
+   "notes": "A chain of processing steps in which each step's output is the next step's input, so that steps can work on different items at the same time.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-topological-order": {
+   "stereotype": "TERM",
+   "topic": "Topological order",
+   "notes": "An order of the nodes of a graph without cycles in which every node comes after all nodes it depends on.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-back-pressure": {
+   "stereotype": "TERM",
+   "topic": "Back-pressure",
+   "notes": "A signal from a slow consumer that makes producers slow down, instead of letting queues grow without limit.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-stream": {
+   "stereotype": "TERM",
+   "topic": "Stream",
+   "notes": "A sequence of data items processed as they arrive, rather than all at once.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-batch": {
+   "stereotype": "TERM",
+   "topic": "Batch",
+   "notes": "A group of data items processed together, often to use the hardware more efficiently.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-graph-compilation": {
+   "stereotype": "TERM",
+   "topic": "Graph compilation",
+   "notes": "Turning a dataflow graph into an execution plan for given hardware, for example by merging nodes and assigning them to processors.",
+   "status": "proposed",
+   "folder": "f-glossary-dataflow-graphs",
+   "fields": {}
+  },
+  "term-thread": {
+   "stereotype": "TERM",
+   "topic": "Thread",
+   "notes": "A sequence of instructions that the system schedules independently, sharing memory with other threads of the same process.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-task": {
+   "stereotype": "TERM",
+   "topic": "Task",
+   "notes": "A unit of work that a scheduler runs; on a real-time operating system, often the equivalent of a thread.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-process": {
+   "stereotype": "TERM",
+   "topic": "Process",
+   "notes": "A running program with its own memory space, separated from other processes by the operating system.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-interrupt": {
+   "stereotype": "TERM",
+   "topic": "Interrupt",
+   "notes": "A hardware or software signal that makes the processor stop its current work to handle an event.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-interrupt-service-routine-isr": {
+   "stereotype": "TERM",
+   "topic": "Interrupt service routine (ISR)",
+   "notes": "The function that runs when an interrupt occurs. It should be short and must not block.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-rtos-real-time-operating-system": {
+   "stereotype": "TERM",
+   "topic": "RTOS (real-time operating system)",
+   "notes": "An operating system that schedules tasks so that their timing can be predicted and deadlines met.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-bare-metal": {
+   "stereotype": "TERM",
+   "topic": "Bare metal",
+   "notes": "Software that runs directly on the hardware without an operating system.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-scheduler": {
+   "stereotype": "TERM",
+   "topic": "Scheduler",
+   "notes": "The part of a system that decides which task or thread runs next and for how long.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-hard-real-time": {
+   "stereotype": "TERM",
+   "topic": "Hard real-time",
+   "notes": "Timing in which a missed deadline counts as a failure of the system.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-soft-real-time": {
+   "stereotype": "TERM",
+   "topic": "Soft real-time",
+   "notes": "Timing in which missed deadlines lower the quality of the result but are tolerated.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-race-condition": {
+   "stereotype": "TERM",
+   "topic": "Race condition",
+   "notes": "A fault in which the result depends on the timing or order of concurrent operations.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-mutex": {
+   "stereotype": "TERM",
+   "topic": "Mutex",
+   "notes": "A lock that only one thread can hold at a time, used to protect shared data.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-semaphore": {
+   "stereotype": "TERM",
+   "topic": "Semaphore",
+   "notes": "A counter that controls access to a limited number of resources and lets threads signal each other.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-deadlock": {
+   "stereotype": "TERM",
+   "topic": "Deadlock",
+   "notes": "A state in which two or more threads wait for each other forever, each holding something the other needs.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-priority-inversion": {
+   "stereotype": "TERM",
+   "topic": "Priority inversion",
+   "notes": "A high-priority task waiting for a low-priority task that holds a resource, while medium-priority tasks keep the low-priority one from running.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-lock-free": {
+   "stereotype": "TERM",
+   "topic": "Lock-free",
+   "notes": "A concurrent algorithm that ensures some thread always makes progress, without using locks.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-event-loop": {
+   "stereotype": "TERM",
+   "topic": "Event loop",
+   "notes": "A loop that waits for events and calls the code registered for each one.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-callback": {
+   "stereotype": "TERM",
+   "topic": "Callback",
+   "notes": "A function passed to other code to be called later, for example when an operation completes.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-asynchronous-call": {
+   "stereotype": "TERM",
+   "topic": "Asynchronous call",
+   "notes": "A call that returns before the work is done; the result arrives later, for example through a callback.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-watchdog": {
+   "stereotype": "TERM",
+   "topic": "Watchdog",
+   "notes": "A timer that resets or alerts the system unless the software restarts it regularly, to recover from hangs.",
+   "status": "proposed",
+   "folder": "f-glossary-execution-and-concurrency",
+   "fields": {}
+  },
+  "term-heterogeneous-system": {
+   "stereotype": "TERM",
+   "topic": "Heterogeneous system",
+   "notes": "A system that combines different kinds of processors, such as general-purpose cores, DSPs, GPUs or other accelerators.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-mcu-microcontroller-unit": {
+   "stereotype": "TERM",
+   "topic": "MCU (microcontroller unit)",
+   "notes": "A small computer on one chip with processor, memory and peripherals, usually without a memory management unit; often runs bare metal or an RTOS.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-mpu-microprocessor-unit": {
+   "stereotype": "TERM",
+   "topic": "MPU (microprocessor unit)",
+   "notes": "A processor that usually relies on external memory and runs a full operating system. (In other contexts MPU also means memory protection unit.)",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-soc-system-on-a-chip": {
+   "stereotype": "TERM",
+   "topic": "SoC (system on a chip)",
+   "notes": "A chip that combines processors, memory interfaces, accelerators and peripherals.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-accelerator": {
+   "stereotype": "TERM",
+   "topic": "Accelerator",
+   "notes": "Hardware designed to run a particular kind of computation faster or with less energy than a general-purpose processor.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-dsp-digital-signal-processor": {
+   "stereotype": "TERM",
+   "topic": "DSP (digital signal processor)",
+   "notes": "A processor optimised for repeated arithmetic on streams of samples, such as filters.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-gpu-graphics-processing-unit": {
+   "stereotype": "TERM",
+   "topic": "GPU (graphics processing unit)",
+   "notes": "A processor with many parallel cores, used for graphics and for other highly parallel computation.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-npu-neural-processing-unit": {
+   "stereotype": "TERM",
+   "topic": "NPU (neural processing unit)",
+   "notes": "An accelerator designed for the arithmetic of neural networks.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-backend": {
+   "stereotype": "TERM",
+   "topic": "Backend",
+   "notes": "An implementation of an interface for one kind of hardware or platform, chosen at build time or at run time.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-offloading": {
+   "stereotype": "TERM",
+   "topic": "Offloading",
+   "notes": "Moving part of a computation from the main processor to an accelerator or another processor.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-fallback": {
+   "stereotype": "TERM",
+   "topic": "Fallback",
+   "notes": "The path used when the preferred one is not available, for example running on the main processor when no accelerator is present.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-hal-hardware-abstraction-layer": {
+   "stereotype": "TERM",
+   "topic": "HAL (hardware abstraction layer)",
+   "notes": "Code that gives higher layers one interface to different hardware of the same kind.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-device-driver": {
+   "stereotype": "TERM",
+   "topic": "Device driver",
+   "notes": "Software that controls a hardware device and offers its functions to the operating system or the application.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-bsp-board-support-package": {
+   "stereotype": "TERM",
+   "topic": "BSP (board support package)",
+   "notes": "The code needed to run software on one particular board: start-up, clocks, memory layout and drivers.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-cross-compilation": {
+   "stereotype": "TERM",
+   "topic": "Cross-compilation",
+   "notes": "Building software on one kind of machine for a different kind of machine.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-toolchain": {
+   "stereotype": "TERM",
+   "topic": "Toolchain",
+   "notes": "The set of tools that turn source code into a program for a target: compiler, assembler, linker and related tools.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-peripheral": {
+   "stereotype": "TERM",
+   "topic": "Peripheral",
+   "notes": "A hardware unit attached to a processor, such as a timer, a serial port or a sensor interface.",
+   "status": "proposed",
+   "folder": "f-glossary-hardware-and-backends",
+   "fields": {}
+  },
+  "term-semantic-versioning": {
+   "stereotype": "TERM",
+   "topic": "Semantic versioning",
+   "notes": "A version scheme MAJOR.MINOR.PATCH in which a major change breaks compatibility, a minor one adds features compatibly, and a patch fixes bugs.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-backward-compatibility": {
+   "stereotype": "TERM",
+   "topic": "Backward compatibility",
+   "notes": "A newer version still works with clients, data or configurations made for an older one.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-forward-compatibility": {
+   "stereotype": "TERM",
+   "topic": "Forward compatibility",
+   "notes": "An older version still accepts data or messages made by a newer one, usually by ignoring what it does not know.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-breaking-change": {
+   "stereotype": "TERM",
+   "topic": "Breaking change",
+   "notes": "A change that makes existing clients fail to build or to behave as before.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-deprecation": {
+   "stereotype": "TERM",
+   "topic": "Deprecation",
+   "notes": "Marking a feature as still available but to be removed, so that users have time to move away from it.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-schema": {
+   "stereotype": "TERM",
+   "topic": "Schema",
+   "notes": "A formal description of the structure of data: fields, types and constraints.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-serialization": {
+   "stereotype": "TERM",
+   "topic": "Serialization",
+   "notes": "Turning data in memory into a sequence of bytes for storage or transfer; deserialization is the reverse.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-idl-interface-definition-language": {
+   "stereotype": "TERM",
+   "topic": "IDL (interface definition language)",
+   "notes": "A language for describing interfaces independently of any programming language, from which code can be generated.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-configuration": {
+   "stereotype": "TERM",
+   "topic": "Configuration",
+   "notes": "Settings chosen when software is built, installed or started, which change its behaviour without changing its code.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-feature-flag": {
+   "stereotype": "TERM",
+   "topic": "Feature flag",
+   "notes": "A setting that turns a feature on or off without changing the code.",
+   "status": "proposed",
+   "folder": "f-glossary-interfaces-schemas-and-versions",
+   "fields": {}
+  },
+  "term-client": {
+   "stereotype": "TERM",
+   "topic": "Client",
+   "notes": "A program or component that uses the services of another, the server or library.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-host-application": {
+   "stereotype": "TERM",
+   "topic": "Host application",
+   "notes": "The application into which a library or SDK is built and from which it is called.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-sample-application": {
+   "stereotype": "TERM",
+   "topic": "Sample application",
+   "notes": "A small program shipped with an SDK to show how to use it.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-integration": {
+   "stereotype": "TERM",
+   "topic": "Integration",
+   "notes": "Making separately built components work together in one product.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-dependency": {
+   "stereotype": "TERM",
+   "topic": "Dependency",
+   "notes": "A component that another component needs in order to build or run.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-static-linking": {
+   "stereotype": "TERM",
+   "topic": "Static linking",
+   "notes": "Copying the code of libraries into the program when it is built.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-dynamic-linking": {
+   "stereotype": "TERM",
+   "topic": "Dynamic linking",
+   "notes": "Loading libraries when the program starts or runs, so that several programs can share them and they can be updated separately.",
+   "status": "proposed",
+   "folder": "f-glossary-clients-and-integration",
+   "fields": {}
+  },
+  "term-input-validation": {
+   "stereotype": "TERM",
+   "topic": "Input validation",
+   "notes": "Checking data received from outside before using it, and rejecting what does not meet the expected form.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-precondition": {
+   "stereotype": "TERM",
+   "topic": "Precondition",
+   "notes": "A condition that must hold before a function is called; the caller is responsible for it.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-postcondition": {
+   "stereotype": "TERM",
+   "topic": "Postcondition",
+   "notes": "A condition that a function guarantees after it returns, when its preconditions held.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-invariant": {
+   "stereotype": "TERM",
+   "topic": "Invariant",
+   "notes": "A condition that stays true throughout the life of an object or system.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-assertion": {
+   "stereotype": "TERM",
+   "topic": "Assertion",
+   "notes": "A check in the code of a condition the programmer believes always holds; a failed assertion reveals a bug.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-design-by-contract": {
+   "stereotype": "TERM",
+   "topic": "Design by contract",
+   "notes": "Specifying software components by their preconditions, postconditions and invariants.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-undefined-behaviour": {
+   "stereotype": "TERM",
+   "topic": "Undefined behaviour",
+   "notes": "An operation whose result a language standard does not define, so that anything may happen.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-coding-standard": {
+   "stereotype": "TERM",
+   "topic": "Coding standard",
+   "notes": "A set of rules for writing code in one language, for safety, security or consistency; MISRA C is a widely used example for C in safety-related systems.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-static-analysis": {
+   "stereotype": "TERM",
+   "topic": "Static analysis",
+   "notes": "Examining source code without running it, to find defects or violations of rules.",
+   "status": "proposed",
+   "folder": "f-glossary-validation-and-contracts",
+   "fields": {}
+  },
+  "term-error-code": {
+   "stereotype": "TERM",
+   "topic": "Error code",
+   "notes": "A value returned by a function to report whether it succeeded and, if not, why.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-exception": {
+   "stereotype": "TERM",
+   "topic": "Exception",
+   "notes": "A language mechanism that interrupts normal flow to report an error to a handler further up the call chain.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-fail-safe": {
+   "stereotype": "TERM",
+   "topic": "Fail-safe",
+   "notes": "Designed so that a failure leads to a safe state.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-graceful-degradation": {
+   "stereotype": "TERM",
+   "topic": "Graceful degradation",
+   "notes": "Continuing to work with reduced function or quality when part of the system fails.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-fault-tolerance": {
+   "stereotype": "TERM",
+   "topic": "Fault tolerance",
+   "notes": "The ability to keep working correctly despite faults in some components.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-logging": {
+   "stereotype": "TERM",
+   "topic": "Logging",
+   "notes": "Recording events as the software runs, for later diagnosis.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-log-level": {
+   "stereotype": "TERM",
+   "topic": "Log level",
+   "notes": "The importance of a log message, such as error, warning, information or debug, used to filter what is recorded.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-tracing": {
+   "stereotype": "TERM",
+   "topic": "Tracing",
+   "notes": "Recording the path and timing of operations through a system, often across components.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-metric": {
+   "stereotype": "TERM",
+   "topic": "Metric",
+   "notes": "A number measured over time that describes the state or behaviour of a system, such as queue length or error rate.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-telemetry": {
+   "stereotype": "TERM",
+   "topic": "Telemetry",
+   "notes": "Collecting measurements from running systems and sending them elsewhere to be analysed.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-observability": {
+   "stereotype": "TERM",
+   "topic": "Observability",
+   "notes": "How well the internal state of a system can be understood from what it outputs, such as logs, traces and metrics.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-crash-dump": {
+   "stereotype": "TERM",
+   "topic": "Crash dump",
+   "notes": "A record of a program's memory and state at the moment it failed, for later analysis.",
+   "status": "proposed",
+   "folder": "f-glossary-errors-and-observability",
+   "fields": {}
+  },
+  "term-latency": {
+   "stereotype": "TERM",
+   "topic": "Latency",
+   "notes": "The time from a request or input to its result.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-throughput": {
+   "stereotype": "TERM",
+   "topic": "Throughput",
+   "notes": "The amount of work done per unit of time.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-jitter": {
+   "stereotype": "TERM",
+   "topic": "Jitter",
+   "notes": "Variation in latency or in the timing of periodic events.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-footprint": {
+   "stereotype": "TERM",
+   "topic": "Footprint",
+   "notes": "The amount of memory, storage or other resources that software uses.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-wcet-worst-case-execution-time": {
+   "stereotype": "TERM",
+   "topic": "WCET (worst-case execution time)",
+   "notes": "The longest time a piece of code can take on given hardware, needed to prove that real-time deadlines are met.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-profiling": {
+   "stereotype": "TERM",
+   "topic": "Profiling",
+   "notes": "Measuring where a program spends its time or memory while it runs.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-benchmark": {
+   "stereotype": "TERM",
+   "topic": "Benchmark",
+   "notes": "A standard workload run to measure and compare performance.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-bottleneck": {
+   "stereotype": "TERM",
+   "topic": "Bottleneck",
+   "notes": "The part of a system or process with the least capacity, which limits the performance or output of the whole.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-power-budget": {
+   "stereotype": "TERM",
+   "topic": "Power budget",
+   "notes": "The amount of electrical power or energy a system may use, which limits what it can compute.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-determinism": {
+   "stereotype": "TERM",
+   "topic": "Determinism",
+   "notes": "Producing the same output and timing for the same input, every time.",
+   "status": "proposed",
+   "folder": "f-glossary-performance",
+   "fields": {}
+  },
+  "term-unit-test": {
+   "stereotype": "TERM",
+   "topic": "Unit test",
+   "notes": "A test of one small part of the code, such as a function, apart from the rest.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-integration-test": {
+   "stereotype": "TERM",
+   "topic": "Integration test",
+   "notes": "A test of several components working together.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-system-test": {
+   "stereotype": "TERM",
+   "topic": "System test",
+   "notes": "A test of the complete product against its requirements.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-regression-test": {
+   "stereotype": "TERM",
+   "topic": "Regression test",
+   "notes": "A test run again after a change to check that what worked before still works.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-test-double": {
+   "stereotype": "TERM",
+   "topic": "Test double",
+   "notes": "A replacement for a real component in a test; mocks, stubs and fakes are kinds of test doubles.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-hil-hardware-in-the-loop": {
+   "stereotype": "TERM",
+   "topic": "HIL (hardware-in-the-loop)",
+   "notes": "Testing embedded software on its real hardware connected to a simulated environment.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-simulator": {
+   "stereotype": "TERM",
+   "topic": "Simulator",
+   "notes": "Software that models the behaviour of hardware or an environment, so that code can be tested without it.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-emulator": {
+   "stereotype": "TERM",
+   "topic": "Emulator",
+   "notes": "Software or hardware that imitates another system closely enough to run that system's programs unchanged.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-fuzzing": {
+   "stereotype": "TERM",
+   "topic": "Fuzzing",
+   "notes": "Testing with large amounts of generated, often malformed input, to find crashes and security faults.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-code-coverage": {
+   "stereotype": "TERM",
+   "topic": "Code coverage",
+   "notes": "The share of code that tests execute, such as statements or branches.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-continuous-integration": {
+   "stereotype": "TERM",
+   "topic": "Continuous integration",
+   "notes": "Building and testing every change automatically as soon as it is shared.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-test-vector": {
+   "stereotype": "TERM",
+   "topic": "Test vector",
+   "notes": "A defined input together with the output it must produce.",
+   "status": "proposed",
+   "folder": "f-glossary-testing",
+   "fields": {}
+  },
+  "term-requirement": {
+   "stereotype": "TERM",
+   "topic": "Requirement",
+   "notes": "A statement of something a product must do or a quality it must have, specific enough to be checked.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-architecture-decision-record-adr": {
+   "stereotype": "TERM",
+   "topic": "Architecture decision record (ADR)",
+   "notes": "A short document that records one design decision: its context, the options considered, the choice and its consequences.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-trade-off": {
+   "stereotype": "TERM",
+   "topic": "Trade-off",
+   "notes": "Gaining more of one thing at the cost of less of another, such as speed against memory or cost against quality.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-prototype": {
+   "stereotype": "TERM",
+   "topic": "Prototype",
+   "notes": "An early, partial version built to learn or to show an idea, not meant for production.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-spike": {
+   "stereotype": "TERM",
+   "topic": "Spike",
+   "notes": "A short, time-limited piece of work to answer a technical question or reduce uncertainty.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-technical-debt": {
+   "stereotype": "TERM",
+   "topic": "Technical debt",
+   "notes": "The future cost of choosing a quick solution now instead of a better one that would take longer.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-design-review": {
+   "stereotype": "TERM",
+   "topic": "Design review",
+   "notes": "A meeting or process in which others examine a design before it is built.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-traceability": {
+   "stereotype": "TERM",
+   "topic": "Traceability",
+   "notes": "Being able to follow the links from a need to its requirements, design, code and tests, and back.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-portability": {
+   "stereotype": "TERM",
+   "topic": "Portability",
+   "notes": "How easily software can be moved to another platform.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-maintainability": {
+   "stereotype": "TERM",
+   "topic": "Maintainability",
+   "notes": "How easily software can be changed to fix faults, improve it or adapt it.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "term-reference-implementation": {
+   "stereotype": "TERM",
+   "topic": "Reference implementation",
+   "notes": "An implementation that shows the intended behaviour of a specification, used to check other implementations.",
+   "status": "proposed",
+   "folder": "f-glossary-design-process",
+   "fields": {}
+  },
+  "question-may-the-sdk-allocate-memory-dynamically-after-start-up": {
+   "stereotype": "QUESTION",
+   "topic": "May the SDK allocate memory dynamically after start-up?",
+   "notes": "Static allocation makes memory use predictable; dynamic allocation is flexible but can fragment the heap and fail late.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-does-the-api-report-errors-return-codes-exceptions": {
+   "stereotype": "QUESTION",
+   "topic": "How does the API report errors: return codes, exceptions or both?",
+   "notes": "The choice affects bindings to other languages, code size and how errors cross layers.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-which-calls-block-and-which-complete-asynchronously": {
+   "stereotype": "QUESTION",
+   "topic": "Which calls block, and which complete asynchronously?",
+   "notes": "Blocking calls are simpler to use; asynchronous calls keep the caller free but need callbacks, events or polling.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-which-part-of-the-interface-is-public-and-kept-stable-a": {
+   "stereotype": "QUESTION",
+   "topic": "Which part of the interface is public and kept stable, and which is internal?",
+   "notes": "A smaller public API is easier to keep compatible.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-is-compatibility-kept-between-versions": {
+   "stereotype": "QUESTION",
+   "topic": "How is compatibility kept between versions?",
+   "notes": "For example semantic versioning, a stable ABI, deprecation periods and versioned data formats.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-where-does-data-stay-when-it-moves-between-processors-c": {
+   "stereotype": "QUESTION",
+   "topic": "Where does data stay when it moves between processors: copied or shared?",
+   "notes": "Zero-copy saves time and memory but needs agreements on ownership, alignment and cache coherence.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-which-work-runs-on-accelerators-and-what-happens-when-n": {
+   "stereotype": "QUESTION",
+   "topic": "Which work runs on accelerators, and what happens when none is present?",
+   "notes": "A fallback on the main processor keeps the product working on more hardware.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-which-threading-model-does-the-sdk-assume-or-provide": {
+   "stereotype": "QUESTION",
+   "topic": "Which threading model does the SDK assume or provide?",
+   "notes": "Who creates threads or tasks, which calls are thread-safe, and which may run in an interrupt.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-is-the-sdk-tested-without-the-target-hardware": {
+   "stereotype": "QUESTION",
+   "topic": "How is the SDK tested without the target hardware?",
+   "notes": "Simulators, emulators, test doubles and host builds, compared with hardware-in-the-loop tests.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-much-logging-and-tracing-remains-in-release-builds": {
+   "stereotype": "QUESTION",
+   "topic": "How much logging and tracing remains in release builds?",
+   "notes": "Diagnosis in the field against code size, speed and the data that leaves the device.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-in-which-language-is-the-stable-interface-written": {
+   "stereotype": "QUESTION",
+   "topic": "In which language is the stable interface written?",
+   "notes": "A C interface is easy to bind from many languages; other languages offer richer types.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  },
+  "question-how-are-resources-released-when-the-host-application-sh": {
+   "stereotype": "QUESTION",
+   "topic": "How are resources released when the host application shuts down or fails?",
+   "notes": "Ownership and lifetime rules, and what happens after an error.",
+   "status": "open",
+   "folder": "f-design-questions",
+   "fields": {}
+  }
+ },
+ "links": {
+  "m-api-and-layering-01": {
+   "type": "relates_to",
+   "source": "term-sdk-software-development-kit",
+   "target": "term-api-application-programming-interface",
+   "label": "ships"
+  },
+  "m-api-and-layering-02": {
+   "type": "relates_to",
+   "source": "term-sdk-software-development-kit",
+   "target": "term-runtime",
+   "label": "can include"
+  },
+  "m-api-and-layering-03": {
+   "type": "relates_to",
+   "source": "term-public-api",
+   "target": "term-api-application-programming-interface",
+   "label": "is part of"
+  },
+  "m-api-and-layering-04": {
+   "type": "relates_to",
+   "source": "term-internal-api",
+   "target": "term-api-application-programming-interface",
+   "label": "is part of"
+  },
+  "m-api-and-layering-05": {
+   "type": "relates_to",
+   "source": "term-abi-application-binary-interface",
+   "target": "term-api-application-programming-interface",
+   "label": "is the binary-level counterpart of"
+  },
+  "m-api-and-layering-06": {
+   "type": "relates_to",
+   "source": "term-opaque-handle",
+   "target": "term-abi-application-binary-interface",
+   "label": "keeps stable"
+  },
+  "m-api-and-layering-07": {
+   "type": "relates_to",
+   "source": "term-facade",
+   "target": "term-public-api",
+   "label": "can form"
+  },
+  "m-api-and-layering-08": {
+   "type": "relates_to",
+   "source": "term-language-binding",
+   "target": "term-public-api",
+   "label": "makes usable from another language"
+  },
+  "m-api-and-layering-09": {
+   "type": "relates_to",
+   "source": "term-platform-abstraction-layer",
+   "target": "term-layered-architecture",
+   "label": "is a layer of"
+  },
+  "m-api-and-layering-10": {
+   "type": "relates_to",
+   "source": "term-plug-in",
+   "target": "term-api-application-programming-interface",
+   "label": "is loaded through a defined"
+  },
+  "m-api-and-layering-11": {
+   "type": "relates_to",
+   "source": "term-runtime",
+   "target": "term-layered-architecture",
+   "label": "can follow"
+  },
+  "m-data-and-memory-01": {
+   "type": "relates_to",
+   "source": "term-zero-copy",
+   "target": "term-buffer",
+   "label": "shares instead of copying"
+  },
+  "m-data-and-memory-02": {
+   "type": "relates_to",
+   "source": "term-shared-memory",
+   "target": "term-zero-copy",
+   "label": "enables"
+  },
+  "m-data-and-memory-03": {
+   "type": "relates_to",
+   "source": "term-static-allocation",
+   "target": "term-dynamic-allocation",
+   "label": "contrasts with"
+  },
+  "m-data-and-memory-04": {
+   "type": "relates_to",
+   "source": "term-dynamic-allocation",
+   "target": "term-heap-fragmentation",
+   "label": "can cause"
+  },
+  "m-data-and-memory-05": {
+   "type": "relates_to",
+   "source": "term-dynamic-allocation",
+   "target": "term-memory-leak",
+   "label": "can cause"
+  },
+  "m-data-and-memory-06": {
+   "type": "relates_to",
+   "source": "term-memory-pool",
+   "target": "term-heap-fragmentation",
+   "label": "avoids"
+  },
+  "m-data-and-memory-07": {
+   "type": "relates_to",
+   "source": "term-ownership",
+   "target": "term-memory-leak",
+   "label": "prevents"
+  },
+  "m-data-and-memory-08": {
+   "type": "relates_to",
+   "source": "term-ownership",
+   "target": "term-lifetime",
+   "label": "decides the end of"
+  },
+  "m-data-and-memory-09": {
+   "type": "relates_to",
+   "source": "term-alignment",
+   "target": "term-buffer",
+   "label": "applies to"
+  },
+  "m-data-and-memory-10": {
+   "type": "relates_to",
+   "source": "term-endianness",
+   "target": "term-buffer",
+   "label": "orders the bytes in"
+  },
+  "m-data-and-memory-11": {
+   "type": "relates_to",
+   "source": "term-dma-direct-memory-access",
+   "target": "term-buffer",
+   "label": "fills or empties"
+  },
+  "m-data-and-memory-12": {
+   "type": "relates_to",
+   "source": "term-dma-direct-memory-access",
+   "target": "term-cache-coherence",
+   "label": "needs care for"
+  },
+  "m-data-and-memory-13": {
+   "type": "relates_to",
+   "source": "term-cache-coherence",
+   "target": "term-shared-memory",
+   "label": "matters for"
+  },
+  "m-data-and-memory-14": {
+   "type": "relates_to",
+   "source": "term-memory-mapped-i-o",
+   "target": "term-dma-direct-memory-access",
+   "label": "is often used to set up"
+  },
+  "m-dataflow-graphs-01": {
+   "type": "relates_to",
+   "source": "term-dataflow-graph",
+   "target": "term-node",
+   "label": "is made of"
+  },
+  "m-dataflow-graphs-02": {
+   "type": "relates_to",
+   "source": "term-dataflow-graph",
+   "target": "term-edge",
+   "label": "is made of"
+  },
+  "m-dataflow-graphs-03": {
+   "type": "relates_to",
+   "source": "term-node",
+   "target": "term-port",
+   "label": "has"
+  },
+  "m-dataflow-graphs-04": {
+   "type": "relates_to",
+   "source": "term-edge",
+   "target": "term-port",
+   "label": "connects"
+  },
+  "m-dataflow-graphs-05": {
+   "type": "relates_to",
+   "source": "term-pipeline",
+   "target": "term-dataflow-graph",
+   "label": "is a chain-shaped"
+  },
+  "m-dataflow-graphs-06": {
+   "type": "relates_to",
+   "source": "term-topological-order",
+   "target": "term-node",
+   "label": "orders"
+  },
+  "m-dataflow-graphs-07": {
+   "type": "relates_to",
+   "source": "term-back-pressure",
+   "target": "term-edge",
+   "label": "flows back along"
+  },
+  "m-dataflow-graphs-08": {
+   "type": "relates_to",
+   "source": "term-stream",
+   "target": "term-pipeline",
+   "label": "flows through"
+  },
+  "m-dataflow-graphs-09": {
+   "type": "relates_to",
+   "source": "term-batch",
+   "target": "term-stream",
+   "label": "groups items of"
+  },
+  "m-dataflow-graphs-10": {
+   "type": "relates_to",
+   "source": "term-graph-compilation",
+   "target": "term-dataflow-graph",
+   "label": "plans the execution of"
+  },
+  "m-execution-and-concurrency-01": {
+   "type": "relates_to",
+   "source": "term-thread",
+   "target": "term-process",
+   "label": "runs inside"
+  },
+  "m-execution-and-concurrency-02": {
+   "type": "relates_to",
+   "source": "term-task",
+   "target": "term-thread",
+   "label": "is often the equivalent of"
+  },
+  "m-execution-and-concurrency-03": {
+   "type": "relates_to",
+   "source": "term-scheduler",
+   "target": "term-thread",
+   "label": "decides which runs"
+  },
+  "m-execution-and-concurrency-04": {
+   "type": "relates_to",
+   "source": "term-scheduler",
+   "target": "term-task",
+   "label": "runs"
+  },
+  "m-execution-and-concurrency-05": {
+   "type": "relates_to",
+   "source": "term-rtos-real-time-operating-system",
+   "target": "term-scheduler",
+   "label": "provides"
+  },
+  "m-execution-and-concurrency-06": {
+   "type": "relates_to",
+   "source": "term-bare-metal",
+   "target": "term-rtos-real-time-operating-system",
+   "label": "runs without"
+  },
+  "m-execution-and-concurrency-07": {
+   "type": "relates_to",
+   "source": "term-rtos-real-time-operating-system",
+   "target": "term-hard-real-time",
+   "label": "supports"
+  },
+  "m-execution-and-concurrency-08": {
+   "type": "relates_to",
+   "source": "term-soft-real-time",
+   "target": "term-hard-real-time",
+   "label": "is less strict than"
+  },
+  "m-execution-and-concurrency-09": {
+   "type": "relates_to",
+   "source": "term-interrupt-service-routine-isr",
+   "target": "term-interrupt",
+   "label": "handles"
+  },
+  "m-execution-and-concurrency-10": {
+   "type": "relates_to",
+   "source": "term-mutex",
+   "target": "term-race-condition",
+   "label": "prevents"
+  },
+  "m-execution-and-concurrency-11": {
+   "type": "relates_to",
+   "source": "term-semaphore",
+   "target": "term-mutex",
+   "label": "is a counting relative of"
+  },
+  "m-execution-and-concurrency-12": {
+   "type": "relates_to",
+   "source": "term-mutex",
+   "target": "term-deadlock",
+   "label": "can lead to"
+  },
+  "m-execution-and-concurrency-13": {
+   "type": "relates_to",
+   "source": "term-mutex",
+   "target": "term-priority-inversion",
+   "label": "can cause"
+  },
+  "m-execution-and-concurrency-14": {
+   "type": "relates_to",
+   "source": "term-lock-free",
+   "target": "term-mutex",
+   "label": "avoids"
+  },
+  "m-execution-and-concurrency-15": {
+   "type": "relates_to",
+   "source": "term-event-loop",
+   "target": "term-callback",
+   "label": "calls"
+  },
+  "m-execution-and-concurrency-16": {
+   "type": "relates_to",
+   "source": "term-asynchronous-call",
+   "target": "term-callback",
+   "label": "reports through"
+  },
+  "m-execution-and-concurrency-17": {
+   "type": "relates_to",
+   "source": "term-watchdog",
+   "target": "term-task",
+   "label": "detects a hung"
+  },
+  "m-hardware-and-backends-01": {
+   "type": "relates_to",
+   "source": "term-heterogeneous-system",
+   "target": "term-accelerator",
+   "label": "combines"
+  },
+  "m-hardware-and-backends-02": {
+   "type": "relates_to",
+   "source": "term-heterogeneous-system",
+   "target": "term-soc-system-on-a-chip",
+   "label": "can be built on"
+  },
+  "m-hardware-and-backends-03": {
+   "type": "relates_to",
+   "source": "term-soc-system-on-a-chip",
+   "target": "term-accelerator",
+   "label": "contains"
+  },
+  "m-hardware-and-backends-04": {
+   "type": "relates_to",
+   "source": "term-soc-system-on-a-chip",
+   "target": "term-peripheral",
+   "label": "contains"
+  },
+  "m-hardware-and-backends-05": {
+   "type": "relates_to",
+   "source": "term-dsp-digital-signal-processor",
+   "target": "term-accelerator",
+   "label": "is a kind of"
+  },
+  "m-hardware-and-backends-06": {
+   "type": "relates_to",
+   "source": "term-gpu-graphics-processing-unit",
+   "target": "term-accelerator",
+   "label": "is a kind of"
+  },
+  "m-hardware-and-backends-07": {
+   "type": "relates_to",
+   "source": "term-npu-neural-processing-unit",
+   "target": "term-accelerator",
+   "label": "is a kind of"
+  },
+  "m-hardware-and-backends-08": {
+   "type": "relates_to",
+   "source": "term-mcu-microcontroller-unit",
+   "target": "term-peripheral",
+   "label": "contains"
+  },
+  "m-hardware-and-backends-09": {
+   "type": "relates_to",
+   "source": "term-mpu-microprocessor-unit",
+   "target": "term-mcu-microcontroller-unit",
+   "label": "differs from"
+  },
+  "m-hardware-and-backends-10": {
+   "type": "relates_to",
+   "source": "term-backend",
+   "target": "term-accelerator",
+   "label": "implements the interface for"
+  },
+  "m-hardware-and-backends-11": {
+   "type": "relates_to",
+   "source": "term-offloading",
+   "target": "term-accelerator",
+   "label": "moves work to"
+  },
+  "m-hardware-and-backends-12": {
+   "type": "relates_to",
+   "source": "term-fallback",
+   "target": "term-accelerator",
+   "label": "is used when there is no"
+  },
+  "m-hardware-and-backends-13": {
+   "type": "relates_to",
+   "source": "term-hal-hardware-abstraction-layer",
+   "target": "term-peripheral",
+   "label": "gives one interface to"
+  },
+  "m-hardware-and-backends-14": {
+   "type": "relates_to",
+   "source": "term-device-driver",
+   "target": "term-peripheral",
+   "label": "controls"
+  },
+  "m-hardware-and-backends-15": {
+   "type": "relates_to",
+   "source": "term-bsp-board-support-package",
+   "target": "term-device-driver",
+   "label": "contains"
+  },
+  "m-hardware-and-backends-16": {
+   "type": "relates_to",
+   "source": "term-cross-compilation",
+   "target": "term-toolchain",
+   "label": "uses"
+  },
+  "m-hardware-and-backends-17": {
+   "type": "relates_to",
+   "source": "term-toolchain",
+   "target": "term-mcu-microcontroller-unit",
+   "label": "builds programs for"
+  },
+  "m-interfaces-schemas-and-versions-01": {
+   "type": "relates_to",
+   "source": "term-semantic-versioning",
+   "target": "term-breaking-change",
+   "label": "marks with a major version"
+  },
+  "m-interfaces-schemas-and-versions-02": {
+   "type": "relates_to",
+   "source": "term-breaking-change",
+   "target": "term-backward-compatibility",
+   "label": "breaks"
+  },
+  "m-interfaces-schemas-and-versions-03": {
+   "type": "relates_to",
+   "source": "term-forward-compatibility",
+   "target": "term-backward-compatibility",
+   "label": "is the reverse of"
+  },
+  "m-interfaces-schemas-and-versions-04": {
+   "type": "relates_to",
+   "source": "term-deprecation",
+   "target": "term-breaking-change",
+   "label": "comes before"
+  },
+  "m-interfaces-schemas-and-versions-05": {
+   "type": "relates_to",
+   "source": "term-serialization",
+   "target": "term-schema",
+   "label": "follows"
+  },
+  "m-interfaces-schemas-and-versions-06": {
+   "type": "relates_to",
+   "source": "term-idl-interface-definition-language",
+   "target": "term-schema",
+   "label": "can define"
+  },
+  "m-interfaces-schemas-and-versions-07": {
+   "type": "relates_to",
+   "source": "term-feature-flag",
+   "target": "term-configuration",
+   "label": "is a kind of"
+  },
+  "m-interfaces-schemas-and-versions-08": {
+   "type": "relates_to",
+   "source": "term-configuration",
+   "target": "term-schema",
+   "label": "is checked against"
+  },
+  "m-clients-and-integration-01": {
+   "type": "relates_to",
+   "source": "term-host-application",
+   "target": "term-client",
+   "label": "is a kind of"
+  },
+  "m-clients-and-integration-02": {
+   "type": "relates_to",
+   "source": "term-sample-application",
+   "target": "term-client",
+   "label": "is a small example of"
+  },
+  "m-clients-and-integration-03": {
+   "type": "relates_to",
+   "source": "term-host-application",
+   "target": "term-dependency",
+   "label": "needs"
+  },
+  "m-clients-and-integration-04": {
+   "type": "relates_to",
+   "source": "term-integration",
+   "target": "term-dependency",
+   "label": "brings together"
+  },
+  "m-clients-and-integration-05": {
+   "type": "relates_to",
+   "source": "term-static-linking",
+   "target": "term-dependency",
+   "label": "includes"
+  },
+  "m-clients-and-integration-06": {
+   "type": "relates_to",
+   "source": "term-dynamic-linking",
+   "target": "term-dependency",
+   "label": "loads"
+  },
+  "m-validation-and-contracts-01": {
+   "type": "relates_to",
+   "source": "term-design-by-contract",
+   "target": "term-precondition",
+   "label": "specifies with"
+  },
+  "m-validation-and-contracts-02": {
+   "type": "relates_to",
+   "source": "term-design-by-contract",
+   "target": "term-postcondition",
+   "label": "specifies with"
+  },
+  "m-validation-and-contracts-03": {
+   "type": "relates_to",
+   "source": "term-design-by-contract",
+   "target": "term-invariant",
+   "label": "specifies with"
+  },
+  "m-validation-and-contracts-04": {
+   "type": "relates_to",
+   "source": "term-assertion",
+   "target": "term-invariant",
+   "label": "checks"
+  },
+  "m-validation-and-contracts-05": {
+   "type": "relates_to",
+   "source": "term-assertion",
+   "target": "term-precondition",
+   "label": "can check"
+  },
+  "m-validation-and-contracts-06": {
+   "type": "relates_to",
+   "source": "term-input-validation",
+   "target": "term-undefined-behaviour",
+   "label": "prevents"
+  },
+  "m-validation-and-contracts-07": {
+   "type": "relates_to",
+   "source": "term-coding-standard",
+   "target": "term-undefined-behaviour",
+   "label": "forbids constructs with"
+  },
+  "m-validation-and-contracts-08": {
+   "type": "relates_to",
+   "source": "term-static-analysis",
+   "target": "term-coding-standard",
+   "label": "checks code against"
+  },
+  "m-errors-and-observability-01": {
+   "type": "relates_to",
+   "source": "term-error-code",
+   "target": "term-exception",
+   "label": "is an alternative to"
+  },
+  "m-errors-and-observability-02": {
+   "type": "relates_to",
+   "source": "term-graceful-degradation",
+   "target": "term-fault-tolerance",
+   "label": "is a partial form of"
+  },
+  "m-errors-and-observability-03": {
+   "type": "relates_to",
+   "source": "term-fail-safe",
+   "target": "term-graceful-degradation",
+   "label": "stops in a safe state, unlike"
+  },
+  "m-errors-and-observability-04": {
+   "type": "relates_to",
+   "source": "term-log-level",
+   "target": "term-logging",
+   "label": "filters"
+  },
+  "m-errors-and-observability-05": {
+   "type": "relates_to",
+   "source": "term-observability",
+   "target": "term-logging",
+   "label": "builds on"
+  },
+  "m-errors-and-observability-06": {
+   "type": "relates_to",
+   "source": "term-observability",
+   "target": "term-tracing",
+   "label": "builds on"
+  },
+  "m-errors-and-observability-07": {
+   "type": "relates_to",
+   "source": "term-observability",
+   "target": "term-metric",
+   "label": "builds on"
+  },
+  "m-errors-and-observability-08": {
+   "type": "relates_to",
+   "source": "term-telemetry",
+   "target": "term-metric",
+   "label": "sends"
+  },
+  "m-errors-and-observability-09": {
+   "type": "relates_to",
+   "source": "term-crash-dump",
+   "target": "term-logging",
+   "label": "adds to"
+  },
+  "m-errors-and-observability-10": {
+   "type": "relates_to",
+   "source": "term-exception",
+   "target": "term-logging",
+   "label": "can be recorded by"
+  },
+  "m-performance-01": {
+   "type": "relates_to",
+   "source": "term-jitter",
+   "target": "term-latency",
+   "label": "is variation in"
+  },
+  "m-performance-02": {
+   "type": "relates_to",
+   "source": "term-throughput",
+   "target": "term-latency",
+   "label": "is often traded against"
+  },
+  "m-performance-03": {
+   "type": "relates_to",
+   "source": "term-wcet-worst-case-execution-time",
+   "target": "term-latency",
+   "label": "bounds"
+  },
+  "m-performance-04": {
+   "type": "relates_to",
+   "source": "term-determinism",
+   "target": "term-jitter",
+   "label": "keeps small"
+  },
+  "m-performance-05": {
+   "type": "relates_to",
+   "source": "term-profiling",
+   "target": "term-bottleneck",
+   "label": "finds"
+  },
+  "m-performance-06": {
+   "type": "relates_to",
+   "source": "term-profiling",
+   "target": "term-footprint",
+   "label": "measures"
+  },
+  "m-performance-07": {
+   "type": "relates_to",
+   "source": "term-bottleneck",
+   "target": "term-throughput",
+   "label": "limits"
+  },
+  "m-performance-08": {
+   "type": "relates_to",
+   "source": "term-benchmark",
+   "target": "term-throughput",
+   "label": "measures"
+  },
+  "m-performance-09": {
+   "type": "relates_to",
+   "source": "term-power-budget",
+   "target": "term-throughput",
+   "label": "limits"
+  },
+  "m-testing-01": {
+   "type": "relates_to",
+   "source": "term-integration-test",
+   "target": "term-unit-test",
+   "label": "builds on"
+  },
+  "m-testing-02": {
+   "type": "relates_to",
+   "source": "term-system-test",
+   "target": "term-integration-test",
+   "label": "builds on"
+  },
+  "m-testing-03": {
+   "type": "relates_to",
+   "source": "term-regression-test",
+   "target": "term-unit-test",
+   "label": "reruns tests such as"
+  },
+  "m-testing-04": {
+   "type": "relates_to",
+   "source": "term-continuous-integration",
+   "target": "term-regression-test",
+   "label": "runs"
+  },
+  "m-testing-05": {
+   "type": "relates_to",
+   "source": "term-continuous-integration",
+   "target": "term-fuzzing",
+   "label": "can run"
+  },
+  "m-testing-06": {
+   "type": "relates_to",
+   "source": "term-test-double",
+   "target": "term-unit-test",
+   "label": "replaces components in"
+  },
+  "m-testing-07": {
+   "type": "relates_to",
+   "source": "term-test-vector",
+   "target": "term-unit-test",
+   "label": "defines input and output for"
+  },
+  "m-testing-08": {
+   "type": "relates_to",
+   "source": "term-code-coverage",
+   "target": "term-unit-test",
+   "label": "measures the reach of"
+  },
+  "m-testing-09": {
+   "type": "relates_to",
+   "source": "term-hil-hardware-in-the-loop",
+   "target": "term-system-test",
+   "label": "is a way to run"
+  },
+  "m-testing-10": {
+   "type": "relates_to",
+   "source": "term-hil-hardware-in-the-loop",
+   "target": "term-simulator",
+   "label": "uses"
+  },
+  "m-testing-11": {
+   "type": "relates_to",
+   "source": "term-emulator",
+   "target": "term-simulator",
+   "label": "imitates more closely than"
+  },
+  "m-design-process-01": {
+   "type": "relates_to",
+   "source": "term-architecture-decision-record-adr",
+   "target": "term-trade-off",
+   "label": "records"
+  },
+  "m-design-process-02": {
+   "type": "relates_to",
+   "source": "term-design-review",
+   "target": "term-architecture-decision-record-adr",
+   "label": "examines"
+  },
+  "m-design-process-03": {
+   "type": "relates_to",
+   "source": "term-spike",
+   "target": "term-architecture-decision-record-adr",
+   "label": "informs"
+  },
+  "m-design-process-04": {
+   "type": "relates_to",
+   "source": "term-prototype",
+   "target": "term-design-review",
+   "label": "is shown in"
+  },
+  "m-design-process-05": {
+   "type": "relates_to",
+   "source": "term-traceability",
+   "target": "term-requirement",
+   "label": "follows links from"
+  },
+  "m-design-process-06": {
+   "type": "relates_to",
+   "source": "term-requirement",
+   "target": "term-portability",
+   "label": "can demand"
+  },
+  "m-design-process-07": {
+   "type": "relates_to",
+   "source": "term-requirement",
+   "target": "term-maintainability",
+   "label": "can demand"
+  },
+  "m-design-process-08": {
+   "type": "relates_to",
+   "source": "term-technical-debt",
+   "target": "term-maintainability",
+   "label": "lowers"
+  },
+  "m-design-process-09": {
+   "type": "relates_to",
+   "source": "term-reference-implementation",
+   "target": "term-requirement",
+   "label": "shows the intended behaviour of"
+  }
+ },
+ "diagrams": {
+  "d-api-and-layering": {
+   "name": "Concept map: API and layering",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-opaque-handle": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-facade": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-language-binding": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-sdk-software-development-kit": {
+     "x": 980,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-abi-application-binary-interface": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-internal-api": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-plug-in": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-public-api": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-platform-abstraction-layer": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-runtime": {
+     "x": 1220,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-api-application-programming-interface": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-layered-architecture": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-data-and-memory": {
+   "name": "Concept map: Data and memory",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-memory-mapped-i-o": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-dma-direct-memory-access": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-cache-coherence": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-shared-memory": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-zero-copy": {
+     "x": 20,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-alignment": {
+     "x": 260,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-endianness": {
+     "x": 500,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-buffer": {
+     "x": 260,
+     "y": 870,
+     "w": 200,
+     "h": 84
+    },
+    "term-static-allocation": {
+     "x": 860,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-ownership": {
+     "x": 1100,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-memory-pool": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-dynamic-allocation": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-lifetime": {
+     "x": 1220,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-heap-fragmentation": {
+     "x": 860,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-memory-leak": {
+     "x": 1100,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-dataflow-graphs": {
+   "name": "Concept map: Dataflow graphs",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-batch": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-stream": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-pipeline": {
+     "x": 140,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-graph-compilation": {
+     "x": 380,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-topological-order": {
+     "x": 20,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-dataflow-graph": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-back-pressure": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-node": {
+     "x": 140,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-edge": {
+     "x": 380,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-port": {
+     "x": 260,
+     "y": 870,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-execution-and-concurrency": {
+   "name": "Concept map: Execution and concurrency",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-bare-metal": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-rtos-real-time-operating-system": {
+     "x": 140,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-soft-real-time": {
+     "x": 380,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-scheduler": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-hard-real-time": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-watchdog": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-task": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-thread": {
+     "x": 260,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    },
+    "term-process": {
+     "x": 260,
+     "y": 870,
+     "w": 200,
+     "h": 84
+    },
+    "term-semaphore": {
+     "x": 860,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-lock-free": {
+     "x": 1100,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-mutex": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-race-condition": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-deadlock": {
+     "x": 980,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-priority-inversion": {
+     "x": 1220,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-event-loop": {
+     "x": 20,
+     "y": 1040,
+     "w": 200,
+     "h": 84
+    },
+    "term-asynchronous-call": {
+     "x": 260,
+     "y": 1040,
+     "w": 200,
+     "h": 84
+    },
+    "term-callback": {
+     "x": 140,
+     "y": 1210,
+     "w": 200,
+     "h": 84
+    },
+    "term-interrupt-service-routine-isr": {
+     "x": 500,
+     "y": 1040,
+     "w": 200,
+     "h": 84
+    },
+    "term-interrupt": {
+     "x": 500,
+     "y": 1210,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-hardware-and-backends": {
+   "name": "Concept map: Hardware and backends",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-bsp-board-support-package": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-cross-compilation": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-heterogeneous-system": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-mpu-microprocessor-unit": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-device-driver": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-toolchain": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-soc-system-on-a-chip": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-dsp-digital-signal-processor": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-gpu-graphics-processing-unit": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-npu-neural-processing-unit": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-backend": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-offloading": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-fallback": {
+     "x": 980,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-mcu-microcontroller-unit": {
+     "x": 260,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-hal-hardware-abstraction-layer": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-accelerator": {
+     "x": 740,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    },
+    "term-peripheral": {
+     "x": 500,
+     "y": 700,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-interfaces-schemas-and-versions": {
+   "name": "Concept map: Interfaces, schemas and versions",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-semantic-versioning": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-deprecation": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-forward-compatibility": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-breaking-change": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-backward-compatibility": {
+     "x": 140,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-feature-flag": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-serialization": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-idl-interface-definition-language": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-configuration": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-schema": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-clients-and-integration": {
+   "name": "Concept map: Clients and integration",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-sample-application": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-host-application": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-integration": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-static-linking": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-dynamic-linking": {
+     "x": 980,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-client": {
+     "x": 380,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-dependency": {
+     "x": 620,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-validation-and-contracts": {
+   "name": "Concept map: Validation and contracts",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-assertion": {
+     "x": 140,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-design-by-contract": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-precondition": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-invariant": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-postcondition": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-static-analysis": {
+     "x": 860,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-input-validation": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-coding-standard": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-undefined-behaviour": {
+     "x": 860,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-errors-and-observability": {
+   "name": "Concept map: Errors and observability",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-error-code": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-observability": {
+     "x": 500,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-telemetry": {
+     "x": 740,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-exception": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-log-level": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-tracing": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-crash-dump": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-metric": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-logging": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-fail-safe": {
+     "x": 1220,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-graceful-degradation": {
+     "x": 1220,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-fault-tolerance": {
+     "x": 1220,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-performance": {
+   "name": "Concept map: Performance",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-determinism": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-profiling": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-benchmark": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-power-budget": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-jitter": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-bottleneck": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-footprint": {
+     "x": 980,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-throughput": {
+     "x": 380,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-wcet-worst-case-execution-time": {
+     "x": 620,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-latency": {
+     "x": 500,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-testing": {
+   "name": "Concept map: Testing",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-hil-hardware-in-the-loop": {
+     "x": 140,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-emulator": {
+     "x": 380,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-continuous-integration": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-system-test": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-simulator": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-regression-test": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-fuzzing": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-integration-test": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-test-double": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-code-coverage": {
+     "x": 500,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-test-vector": {
+     "x": 740,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-unit-test": {
+     "x": 380,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  },
+  "d-design-process": {
+   "name": "Concept map: Design process",
+   "folder": "f-diagrams",
+   "nodes": {
+    "term-traceability": {
+     "x": 20,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-reference-implementation": {
+     "x": 260,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-requirement": {
+     "x": 20,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-technical-debt": {
+     "x": 260,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-portability": {
+     "x": 20,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-maintainability": {
+     "x": 260,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-prototype": {
+     "x": 620,
+     "y": 20,
+     "w": 200,
+     "h": 84
+    },
+    "term-spike": {
+     "x": 500,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-design-review": {
+     "x": 740,
+     "y": 190,
+     "w": 200,
+     "h": 84
+    },
+    "term-architecture-decision-record-adr": {
+     "x": 620,
+     "y": 360,
+     "w": 200,
+     "h": 84
+    },
+    "term-trade-off": {
+     "x": 620,
+     "y": 530,
+     "w": 200,
+     "h": 84
+    }
+   },
+   "links": {}
+  }
+ },
+ "partOf": {
+  "f-design-questions": "questions",
+  "question-may-the-sdk-allocate-memory-dynamically-after-start-up": "questions",
+  "question-how-does-the-api-report-errors-return-codes-exceptions": "questions",
+  "question-which-calls-block-and-which-complete-asynchronously": "questions",
+  "question-which-part-of-the-interface-is-public-and-kept-stable-a": "questions",
+  "question-how-is-compatibility-kept-between-versions": "questions",
+  "question-where-does-data-stay-when-it-moves-between-processors-c": "questions",
+  "question-which-work-runs-on-accelerators-and-what-happens-when-n": "questions",
+  "question-which-threading-model-does-the-sdk-assume-or-provide": "questions",
+  "question-how-is-the-sdk-tested-without-the-target-hardware": "questions",
+  "question-how-much-logging-and-tracing-remains-in-release-builds": "questions",
+  "question-in-which-language-is-the-stable-interface-written": "questions",
+  "question-how-are-resources-released-when-the-host-application-sh": "questions"
+ }
+}

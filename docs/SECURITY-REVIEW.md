@@ -1,11 +1,11 @@
-# Security review of specgraph 0.9.0
+# Security review of specgraph 0.10.0
 
 - **Reviewed by:** Claude (model Opus 5.5), an AI model made by Anthropic, at the request of the project owner.
-- **Date:** 2026-12-06 (0.9.0); 2026-12-05 (0.7.0 and 0.8.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
-- **Version:** 0.9.0, on the branch `13-Coverage_rules__gates_and_code_coverage` after commit `29447ee`, with the fixes of points 36
-  and 37, committed together with this document. The files and hashes are listed at the end.
-- **Builds on:** the reviews of 0.3.1 to 0.8.0 (Claude, model Opus 5.5). Everything changed since 0.8.0 was read and tried; the
-  unchanged files were checked against their 0.8.0 hashes and not read again line by line.
+- **Date:** 2026-12-06 (0.9.0 and 0.10.0); 2026-12-05 (0.7.0 and 0.8.0); 2026-11-30 (0.5.0 and 0.6.0). The review of 0.4.0 was made on 2026-11-23 and updated on 2026-11-29.
+- **Version:** 0.10.0, on the branch `15-Domain_templates_as_examples_IBIS_SDK_Business_Economics_Knowledge_imported_into_a_model_as_one_signed_change`
+  after commit `4105cc9`, with the fixes of points 39 and 40, committed together with this document. The files and hashes are listed at the end.
+- **Builds on:** the reviews of 0.3.1 to 0.9.0 (Claude, model Opus 5.5). Everything changed since 0.9.0 was read and tried; the
+  unchanged files were checked against their 0.9.0 hashes and not read again line by line.
 - **Question asked:** does the software do harm on purpose (steal data, communicate in secret, run hidden
   code), and does it have security weaknesses?
 
@@ -15,27 +15,55 @@
 - It is **not a cryptographic signature**. An AI model holds no signing key. The statement is tied to the
   code by the file hashes at the end. If a file's hash differs, this review does not cover that file.
 - It is **not a certification, a guarantee or an independent audit**. Claude models wrote this code, the same
-  model version wrote most of the changes of 0.4.0 to 0.9.0 and this review. No human security specialist has reviewed it.
+  model version wrote most of the changes of 0.4.0 to 0.10.0 and this review. No human security specialist has reviewed it.
 - A review can show that problems were not found. It cannot prove that none exist.
 
 ## Result
 
-**No harmful behaviour was found.** The changes of 0.9.0 contain no network code, start no new program and read no key. Gates
+**No harmful behaviour was found.** The changes of 0.10.0 contain no network code and start no new program. Templates are JSON
+files read and checked in full before use; an import is one batch of the existing operations, through the same write path and
+checks as any change; a preview writes an unsigned copy to a new temporary folder and opens it with the read-only viewer. No text
+of a template is run. No library was added.
+
+**No high- or medium-severity weakness was found in 0.10.0. Three low-severity points were found and are fixed**, each with a
+test: a file nested very deeply stopped every reader with a Python error (point 39, in every release before), a file in the current
+folder could take the place of a bundled template (point 40, new code, never released), and a wrongly typed value in a model stopped
+validation (point 41, in 0.9.0). One new limit is recorded (point 42). The text below about 0.9.0 is kept as it was.
+
+**0.9.0.** The changes of 0.9.0 contain no network code, start no new program and read no key. Gates
 are one more check on the difference between two states, in the same place as the lock rules; code rules are read from the index
 by `refs`, which reads the code as before. No text from the code or the model is run. No library was added.
 
 **No high- or medium-severity weakness was found. Two low-severity points were found in 0.9.0 and are fixed**, each with a test:
 a rule or configuration that the tool would never write, in a signed file, stopped the commit check and the audit with an error
 (point 36), and the refusals of `apply`, `check` and `audit` printed model text with its control characters (point 37). Neither was
-in a release. One new limit is recorded (point 38). The weaknesses of the earlier reviews (points 1 to 5, 16 to 19, 22 to 25, 27 to 34)
-remain fixed. No known weakness is left open; what the tool does not protect against by design is in points 6 to 15, 20, 21, 26, 35
-and 38.
+in a release. One new limit is recorded (point 38).
+
+**All versions.** The weaknesses of the reviews (points 1 to 5, 16 to 19, 22 to 25, 27 to 34, 36, 37, 39 to 41) remain fixed. No
+known weakness is left open; what the tool does not protect against by design is in points 6 to 15, 20, 21, 26, 35, 38 and 42.
 
 **Who this is safe for:** people who trust each other, working on a repository only they can push to, best with a protected
 branch. There the checks mainly catch accidents. **Not safe for:** letting people you do not trust push. They can change the
 tool, its hooks or the history, and whoever opens a repository to them must protect the branch and review every change.
 
-## What changed since 0.8.0
+## What changed since 0.9.0
+
+- `templates.py` (new): reads a template file (JSON, standard library), checks all of it before use, and builds the import as a
+  batch of existing operations, a simulation of it, and the model of a preview. Paths come only from the command line or the fixed
+  `templates/` folder; a template id is limited to `[a-z][a-z0-9-]`, so the preview file name stays in its folder. A folder of a
+  template comes in when anything chosen lies in it; that set is built from the template's own local ids only.
+- `cli.py`: `template list | show | preview | import`. `preview` writes the copy into a folder made by `tempfile.mkdtemp` and removes
+  it in a `finally` when the viewer stops; it opens the existing server with `read_only` set. `import` calls `Store.apply` with the
+  stamp operation `template.import <id>`. Every JSON reader refuses data nested too deeply (point 39).
+- `store.py`: `apply` takes the name of the stamp operation; the viewer of a preview skips the integrity check of a model that has
+  no stamp by design, only when it is read-only.
+- `ops.py`: `config.put` creates an entry under a given key with `new: true`, checked against the key pattern.
+- `validate.py`: values of the wrong type are reported instead of raising errors (point 41).
+- `web/app.js`: one more state key and the text of the preview banner, built with `h()`.
+- `templates/`: five template files, their sources and the generator, which runs only when called by hand or by a test. The
+  generator also lays out the diagrams; it reads only its sources in `templates/src/`.
+
+## What changed in 0.9.0 (since 0.8.0)
 
 - `rules.py`: `check_change` also refuses a change that adds a violation of a link rule at level `gate`, and a change of a gate rule
   by someone who is not an administrator (ADR-047). It runs where the lock rules run: the tool, the hooks and `audit`.
@@ -114,6 +142,23 @@ tool, its hooks or the history, and whoever opens a repository to them must prot
 | Secrets | Unchanged: no private key or passphrase is read; signing goes through `ssh-agent`. |
 | Dynamic code | None in the new code. Text from the model and from agents is stored, compared or shown, never run. A finding's `ops` is a suggestion stored as data; the tool never runs it. |
 | Dependencies | Python standard library only (`sqlite3` is part of it). |
+
+## How 0.10.0 was checked
+
+1. **Reading the code.** All changes since 0.9.0 in `specgraph/` were read (about 700 added lines of Python and 3 of JavaScript) and
+   searched for network, process, file, environment and dynamic-code calls. The only new file calls are the reading of a template,
+   the temporary folder of a preview and its removal.
+2. **Trials:** every value of a valid template replaced by a value of each other JSON type and by missing keys (1,521 cases, through
+   the check, `show`, `import --dry-run` and the preview model); files nested 200,000 levels deep as a model, an AI file, a refs
+   settings file, operations of `apply`, a request body of the editor and a template; a file named `ibis` in the current folder; a
+   template id and local ids built to leave the folder or to clash with keys; template texts with terminal control characters through
+   `show` and `import`; the preview viewer refusing every change and showing no stamp warning, and its folder removed on Ctrl+C. After the
+   diagrams were added: a template whose folders form a cycle, which the import follows upward to bring in parent folders; the
+   check refuses it before anything is built, so the walk never meets a cycle.
+   The first trials found points 39 to 41; after the fixes every case is refused or reported, never a crash.
+3. **Content.** The texts of the templates were read in full; what was checked is in `templates/CONTENT-REVIEW.md`.
+4. **Tests.** All 522 automated tests pass, browser tests included (Windows 11, Python 3.13, Git 2.45, Chrome). 106 were added for
+   0.10.0, in `test_templates.py`, five of them by this review (`test_sec_*`); each was seen failing before its fix.
 
 ## How 0.9.0 was checked
 
@@ -301,6 +346,23 @@ The next five were found and fixed in the review of 0.6.0:
     Windows then contacts. **Fix:** the editor reads only an ordinary file there
     (`test_sec_a_link_in_place_of_the_ai_file_is_not_followed`). The model file you name yourself may still be a link.
 
+Found and fixed in the review of 0.10.0:
+
+39. **Low: data nested too deeply stopped the tool with a Python error.** Python's JSON reader raises `RecursionError`, not a
+    `ValueError`, on deeply nested lists or objects. A model, an AI file, a `specgraph-refs.json`, the operations of `apply`, a body
+    sent to the editor or a template nested some thousands of levels deep stopped the command, a hook or a request with a traceback
+    instead of a refusal. Nothing was written. In every release before. **Fix:** every JSON reader treats it as unreadable input and
+    refuses it with a message (`test_sec_input_nested_too_deeply_is_refused_not_crashed`).
+40. **Low: a file could take the place of a bundled template.** `template` looked for a file of the given name in the current folder
+    before the bundled templates, so a file named `ibis` in a repository someone else prepared would have been previewed or imported
+    as IBIS. Never released. **Fix:** a bundled id always wins; a local file is named by a path such as `./ibis`
+    (`test_sec_a_bundled_id_is_not_replaced_by_a_file_of_that_name`).
+41. **Low: a value of the wrong type stopped validation.** Where a key or a list of keys belongs (a link type's `sources`, a status
+    list, a stereotype of an element), a list, an object or a number raised an error in validation, so `validate`, `check` and the
+    viewer stopped on such a model. The tool never writes one, but `adopt` signs any content. In 0.9.0. **Fix:** such values are
+    reported as problems (`test_sec_a_model_with_wrong_types_is_validated_not_crashed`,
+    `test_sec_a_template_with_wrong_types_is_refused_not_crashed`).
+
 Found and fixed in the review of 0.9.0:
 
 36. **Low: a damaged coverage rule stopped the commit check and the audit.** The gate checks read every coverage rule of the
@@ -332,6 +394,14 @@ Found and fixed in the review of 0.7.0:
     that are not a list. Found before any release. **Fix:** a damaged filter makes the rule apply to nothing and is reported as an
     error; the other rules work; the dialog drops what it cannot show
     (`test_sec_a_damaged_filter_is_reported_and_stops_nothing`, `test_sec_a_damaged_filter_does_not_break_the_rule_dialog`).
+
+### New limit in 0.10.0
+
+42. **A template is data you choose to bring in.** A template file from someone else is checked in full and can only add through
+    the normal operations, under your signature, so read `template show` or `--dry-run` before importing one: its texts become your
+    model's. A preview's temporary folder is removed when the viewer stops with Ctrl+C or an error; a viewer killed from outside
+    leaves the folder (`specgraph-preview-*` in the temporary folder) until removed. A very large template file is read and checked
+    whole, which may take long; there is no size limit.
 
 ### New limit in 0.9.0
 
@@ -412,8 +482,8 @@ Found and fixed in the review of 0.7.0:
 
 ## Reviewed files
 
-49 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
-them against `git ls-files -s`.
+52 files. Each hash is the git object id of the file. Check one with `git hash-object <file>`, or all of
+them against `git ls-files -s`. The template files and their sources are covered by `templates/CONTENT-REVIEW.md`.
 
 | File | Git object id |
 |---|---|
@@ -424,30 +494,32 @@ them against `git ls-files -s`.
 | `sample/build_synthetic.py` | `3028996e4fd00b42fdf2713e07fb632cb07ced65` |
 | `sg.py` | `368f799da2624a4ef9d5d68039b61bce277ad6fd` |
 | `specgraph-refs.json` | `bc428f75e10c5f07daefd19be229f7441daa9195` |
-| `specgraph/__init__.py` | `8e390a5197176b9a4286ee47094fcad75eb524ca` |
+| `specgraph/__init__.py` | `10ae35d339c212fdf496c148aa500f961e98ad60` |
 | `specgraph/__main__.py` | `8dc43872898801f27d1945e099aac3bdc255c005` |
-| `specgraph/ai.py` | `f7875e318008afa6ab23f872828495a63aec5622` |
-| `specgraph/audit.py` | `7101d68b3020abd56bbc41ed4cd674beaded7cf5` |
-| `specgraph/cli.py` | `dd6c04f3e7fb4a3bed3d946204c71e3fb612d209` |
+| `specgraph/ai.py` | `cc72dea8ac121bccd593d3bb42cf5c852d310e39` |
+| `specgraph/audit.py` | `c8268e12a8357609c1d4fbd872744887fb11b837` |
+| `specgraph/cli.py` | `ca3a27a93520aa703193b7e14fa039d785da54c1` |
 | `specgraph/defaults.py` | `52f266458f75dc7f9dd0aea6dde1a78103760851` |
 | `specgraph/gitio.py` | `9e93d2ef08b304a4f842c1397b6999c38e669ce3` |
 | `specgraph/history.py` | `a798ea78ead91c371a86fe7ce8ba799761704784` |
 | `specgraph/hooks.py` | `cf3cfeab6f28a6f03afeaf225b8143663ae1b459` |
 | `specgraph/index.py` | `6b3606c213f5115a0cda962b2472bfef6a2d8703` |
 | `specgraph/merge.py` | `2c0589dcd40b6d18b4cc22755ff5550f52494854` |
-| `specgraph/model.py` | `bc3fffebb9386d06138861ea99c84e576ce485d2` |
-| `specgraph/ops.py` | `5b29bea46d2d647fc38fa8cf8770403e216b6b82` |
+| `specgraph/model.py` | `a83b4fbf79160a6b71b1298472af574fedc3562f` |
+| `specgraph/ops.py` | `deb286d322bd199e100c3e592694cc1d6204e64c` |
 | `specgraph/query.py` | `c2196bc6de20c7e72d337f62ac8d4b184899de98` |
-| `specgraph/refs.py` | `abcc648824957c74436c4f17669ac1d94af4c1cf` |
+| `specgraph/refs.py` | `d648d523eba866f5196043b38d66da9a67e03ebc` |
 | `specgraph/rules.py` | `eb644d861b7aacb274f30d188ce2073980544654` |
-| `specgraph/server.py` | `9f5e6592ba6c270c89414887bddea7ca2f9578db` |
+| `specgraph/server.py` | `9b8012ca99781e5217876eaf3291d2c4da70f0a2` |
 | `specgraph/stamp.py` | `42c0a2897f9632c245efabe7d0479c5ddd685407` |
-| `specgraph/store.py` | `689f15220e23b959be2b84c4176befa5477249f8` |
-| `specgraph/validate.py` | `5f760852711feb4c0cf1923c30a62eef2af8903d` |
-| `specgraph/web/app.js` | `552f860dc6c240c1f2a8ca554ff01437afffc1c6` |
+| `specgraph/store.py` | `7872bbd87f9a57ed375bd25b5aaf8a38b02ef9df` |
+| `specgraph/templates.py` | `b2dd1cf98ac44085a21bc80d16cb5ee3e48a64ef` |
+| `specgraph/validate.py` | `42e953516d24336676b8bda7d673df2d579e2a4f` |
+| `specgraph/web/app.js` | `5a40343de4757d82a334235420b06526c32e0fe1` |
 | `specgraph/web/favicon.svg` | `8b45d7c799fdde7aa783ce28d9f6c37596926cad` |
 | `specgraph/web/index.html` | `476c8da013a01f9df740ebdfa42dfae584a90969` |
 | `specgraph/web/style.css` | `76fcb0f49c983c1591bbd24e9bef10085c0f6770` |
+| `templates/build_templates.py` | `a42e7e16ceb40881e8db618b1dde6f576763908f` |
 | `tests/conftest.py` | `1555d157ab8f95c6db45a844b8ebc2f2fc7b80d7` |
 | `tests/test_ai.py` | `f3ab22613059d7aeee5df218dd30d36a2107eddb` |
 | `tests/test_ai_view.py` | `a9b89f2205521396eee3fb5eaea7ac5f43ec335d` |
@@ -463,6 +535,7 @@ them against `git ls-files -s`.
 | `tests/test_refs.py` | `56d7d7d1c5e613ccb18fad12a5dda32b279bd065` |
 | `tests/test_sql.py` | `7a9587b6d4c7caa66474d82fbb22b8dc52ae1855` |
 | `tests/test_synthetic.py` | `8ba6b7917c8d61b022d377998c5cc3a169622457` |
+| `tests/test_templates.py` | `400f0b8e821cbd26ec996aac1c447949348d65da` |
 | `tests/test_ui.py` | `ad895b4da756a3a548044ce2a8bd074ad85e9d4b` |
 | `tests/test_ui_views.py` | `dccbf5b20ab668f2c6d23c7d989f78e89c2499a4` |
 | `tests/test_verification.py` | `6df8f52b6698151bd7d9e76470ea404fdfcbcd2e` |

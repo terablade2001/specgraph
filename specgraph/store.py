@@ -20,6 +20,7 @@ class Store:
         self.path = os.path.abspath(path) if path else os.path.join(self.root or cwd, MODEL_FILENAME)
         self._key = key
         self.view_only = False   # set by `serve --read-only` (ADR-042): no key is asked for
+        self.preview = None      # set by `template preview` (ADR-048): what the temporary, unsigned model shows
         self.undo_steps = 0      # set by the editor server (ADR-017); the CLI keeps none
         self._undo = []          # [{before: model, op: text}], newest last
         self._undo_head = None   # stamp id the newest entry leads to
@@ -124,9 +125,10 @@ class Store:
                              "start a new model, use a new file name." % (rel, commit[:10], why, commit[:10], rel),
                              "identity")
 
-    def apply(self, ops, base=None):
+    def apply(self, ops, base=None, name=None):
         """Apply operations as the local user. `base` is the stamp id the caller
-        last saw; a mismatch means the file changed underneath (REQ-STO-07)."""
+        last saw; a mismatch means the file changed underneath (REQ-STO-07). `name` is the
+        stamp's operation when the caller has one for the whole batch (ADR-048: template.import <id>)."""
         with M.FileLock(self.path):
             model, head = self._load_checked(base)
             try:
@@ -137,7 +139,8 @@ class Store:
                 if violations:
                     raise StoreError("; ".join(violations), "locked")
                 names = [o["op"] for o in ops]
-                S.make_stamp(new, actor, key, names[0] if len(names) == 1 else "batch:" + ",".join(names)[:200], [head])
+                S.make_stamp(new, actor, key, name or (names[0] if len(names) == 1
+                                                       else "batch:" + ",".join(names)[:200]), [head])
             except O.OpError as exc:
                 raise StoreError(str(exc))
             except S.IdentityError as exc:
@@ -269,7 +272,8 @@ class Store:
         return {"model": model, "head": (model.get("stamp") or {}).get("id"),
                 "me": {"user": None, "role": None, "error": None} if self.view_only else self.me(model),
                 "viewOnly": self.view_only, "file": os.path.basename(self.path),
-                "integrity": S.check_integrity(model, None),
+                "integrity": [] if self.preview and self.view_only else S.check_integrity(model, None),
+                "preview": self.preview if self.view_only else None,
                 "problems": V.validate(model), "locks": rules.effective_locks(model),
                 "tool": TOOL_NAME, "version": VERSION,
                 "undo": self.undo_state(model)}

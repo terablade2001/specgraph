@@ -581,6 +581,40 @@ python "$SG" refs --check; echo "exit $?"   # REQ-001 is named in no test, as co
 
 Delete `~/try-refs` when done.
 
+## Templates
+
+A template packages a way of working: types, statuses, link types, report rules and folders, with a worked example or a glossary
+(ADR-048). Five come with the tool: `ibis` (a contested decision argued with options and arguments), `sdk` (terminology of SDKs
+and runtimes on embedded and PC systems, and open design questions), `business`, `economics` and `knowledge`. They are learning
+material of general knowledge; see `templates/README.md` for how their content was written and checked.
+
+```
+python sg.py template list                              # the bundled templates
+python sg.py template preview ibis                      # all of it, in the read-only viewer; no key, changes nothing
+python sg.py template show ibis                         # parts, rules, and how its types meet your model
+python sg.py template import ibis --dry-run             # the operations an import would apply; changes nothing
+python sg.py template import ibis --parts schema,example --rules ibis-option-responds-to-question
+```
+
+An import is **one signed change** with the same checks as any other (validation, locks, identity, gates), stamped
+`template.import <id>`, so you can review and revert it like any commit. By default it takes the parts `schema` and `content`
+and no rule, and puts everything into a new top-level folder named after the template (`--into` names another folder).
+
+- A type, status or link type your model already has is **reused, never overwritten**; the report says how the two differ.
+  When your key means something else, import the template's entry under another key: `--map open=todo`
+  (`--map statuses.open=todo` when the key is in more than one kind).
+- Glossary terms come in as *Proposed*: adapt the wording and approve them.
+- Rules come in only when named with `--rules`, always at level report. `show` and `--dry-run` say how many violations each
+  would report after the import.
+- A bundled id wins over a file of the same name in the current folder; to use such a file, give its path (`./ibis`).
+
+Any JSON file in the template format can be previewed and imported by its path; it is checked in full first, and a wrong one is
+refused with all its problems. The format, and how to write a template: [docs/TEMPLATES.md](TEMPLATES.md).
+
+Each bundled template gathers its diagrams in a folder `Diagrams`: the diagram of its worked example (part `example`) and
+a concept map of each glossary section (part `content`). A concept map joins terms with `relates to` links whose label is
+the relation; read each link from the upper term to the lower one. The folder comes with whichever part brings a diagram.
+
 ## Example model
 
 `specmodel.example.json` is a complete model to look at: 26 elements of 11 types (B-REQ, U-REQ,

@@ -35,8 +35,13 @@ def _is_str(v, max_len=200):
     return isinstance(v, str) and len(v) <= max_len
 
 
+def _in(v, pool):
+    """`v in pool` for a value read from a file: a list or an object is never a key (and cannot be looked up)."""
+    return isinstance(v, str) and v in pool
+
+
 def _key_list(v, pool):
-    return v is None or (isinstance(v, list) and all(k in pool for k in v))
+    return v is None or (isinstance(v, list) and all(_in(k, pool) for k in v))
 
 
 def check_config_value(kind, value, config, need_description=True, need_rule_fields=True):
@@ -93,16 +98,16 @@ def check_config_value(kind, value, config, need_description=True, need_rule_fie
         need(_key_list(value.get("targets"), config["stereotypes"]), "targets must be existing stereotype keys")
     elif kind == "coverageRules":
         need(_is_str(value.get("description", ""), 500), "description must be text")
-        need(value.get("stereotype") in config["stereotypes"], "stereotype must exist")
+        need(_in(value.get("stereotype"), config["stereotypes"]), "stereotype must exist")
         need(_key_list(value.get("statuses"), config["statuses"]), "statuses must be existing status keys")
         old = {} if need_rule_fields else {"cover": "link", "level": "report"}   # format 3 and older (ADR-047)
         cover, level = value.get("cover", old.get("cover")), value.get("level", old.get("level"))
         need(cover in COVERS, "cover must be one of %s" % ", ".join(COVERS))
         need(level in LEVELS, "level must be one of %s" % ", ".join(LEVELS))
         if cover == "link":
-            need(value.get("linkType") in config["linkTypes"], "linkType must exist")
+            need(_in(value.get("linkType"), config["linkTypes"]), "linkType must exist")
             need(value.get("direction") in ("incoming", "outgoing"), "direction must be incoming or outgoing")
-            need(value.get("other") is None or value.get("other") in config["stereotypes"],
+            need(value.get("other") is None or _in(value.get("other"), config["stereotypes"]),
                  "other must be a stereotype key or null")
         else:
             for k in LINK_RULE_KEYS:
@@ -198,10 +203,12 @@ def check_fields(config, st_key, fields):
 def link_allowed(config, type_key, src_st, dst_st):
     """REQ-LNK-03."""
     lt = config["linkTypes"].get(type_key) or {}
-    if lt.get("sources") is not None and src_st not in lt["sources"]:
-        return False
-    if lt.get("targets") is not None and dst_st not in lt["targets"]:
-        return False
+    if not isinstance(lt, dict):
+        return True  # a wrong link type is reported where the configuration is checked
+    for end, st in (("sources", src_st), ("targets", dst_st)):
+        pool = lt.get(end)
+        if pool is not None and (not isinstance(pool, list) or not _in(st, pool)):
+            return False
     return True
 
 
@@ -293,10 +300,10 @@ def validate(model):
         if not isinstance(f, dict) or not _is_str(f.get("name")) or not f.get("name"):
             err("folder", "folder %s is malformed" % fid, fid)
             continue
-        if f.get("parent") is not None and f["parent"] not in folders:
+        if f.get("parent") is not None and not _in(f["parent"], folders):
             err("reference", "folder '%s' has a missing parent" % f["name"], fid)
         seen, cur = set(), fid
-        while cur is not None and cur in folders:
+        while cur is not None and _in(cur, folders):
             if cur in seen:
                 err("folder", "folder '%s' is part of a cycle" % f["name"], fid)
                 break
@@ -315,14 +322,14 @@ def validate(model):
             continue
         name = el.get("label") or el["topic"] or eid[:8]
         st = el.get("stereotype")
-        if st not in cfg["stereotypes"]:
+        if not _in(st, cfg["stereotypes"]):
             err("reference", "element '%s' has unknown stereotype %r" % (name, st), eid)
         elif el.get("status") not in allowed_statuses(cfg, st, include_retired=True):
             err("status", "element '%s' has status %r, which %s does not allow" % (name, el.get("status"), st), eid)
         else:
             for msg in check_fields(cfg, st, el.get("fields", {})):
                 err("field", "element '%s': %s" % (name, msg), eid)
-        if el.get("folder") not in folders:
+        if not _in(el.get("folder"), folders):
             err("reference", "element '%s' is in a missing folder" % name, eid)
         _order(el, "element '%s'" % name, eid)
         if el.get("label"):
@@ -342,16 +349,17 @@ def validate(model):
         if not isinstance(l, dict):
             err("link", "link %s is malformed" % lid, lid)
             continue
-        s, t = elements.get(l.get("source")), elements.get(l.get("target"))
-        if l.get("type") not in cfg["linkTypes"]:
+        s = elements.get(l.get("source")) if _in(l.get("source"), elements) else None
+        t = elements.get(l.get("target")) if _in(l.get("target"), elements) else None
+        if not _in(l.get("type"), cfg["linkTypes"]):
             err("reference", "link %s has unknown type %r" % (lid[:8], l.get("type")), lid)
         if not isinstance(s, dict) or not isinstance(t, dict):
             err("reference", "link %s points to a missing element" % lid[:8], lid)
-        elif l.get("type") in cfg["linkTypes"] and not link_allowed(
+        elif _in(l.get("type"), cfg["linkTypes"]) and not link_allowed(
                 cfg, l["type"], s.get("stereotype"), t.get("stereotype")):
             err("link", "link type '%s' may not connect %s to %s" % (
                 cfg["linkTypes"][l["type"]]["label"], s.get("stereotype"), t.get("stereotype")), lid)
-        sig = (l.get("type"), l.get("source"), l.get("target"))
+        sig = tuple(v if isinstance(v, str) else repr(v) for v in (l.get("type"), l.get("source"), l.get("target")))
         if sig in seen_links:
             err("link", "duplicate link %s (same type and ends as %s)" % (lid[:8], seen_links[sig][:8]), lid)
         seen_links[sig] = lid
@@ -362,7 +370,7 @@ def validate(model):
                 or not isinstance(d.get("links"), dict):
             err("diagram", "diagram %s is malformed" % did, did)
             continue
-        if d.get("folder") not in folders:
+        if not _in(d.get("folder"), folders):
             err("reference", "diagram '%s' is in a missing folder" % d["name"], did)
         _order(d, "diagram '%s'" % d["name"], did)
         for eid, n in d["nodes"].items():

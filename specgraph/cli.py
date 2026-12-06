@@ -7,7 +7,7 @@ import sys
 
 from . import TOOL_NAME, VERSION, DEFAULT_UNDO
 from . import audit as A, gitio, history as H, hooks, merge as MG, model as M
-from . import ops as O, query as Q, stamp as S, validate as V
+from . import ops as O, query as Q, stamp as S, templates as T, validate as V
 from .store import Store, StoreError
 
 
@@ -76,7 +76,7 @@ def cmd_apply(store, a):
     text = a.ops if a.ops else _piped()
     try:
         ops = json.loads(text)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise StoreError("operations are not valid JSON: %s" % exc)
     if isinstance(ops, dict):
         ops = [ops]
@@ -237,6 +237,65 @@ def _refs_place(a):
     return model, code_dir, settings
 
 
+def cmd_template_list(store, a):
+    _out(T.bundled())
+
+
+def cmd_template_show(store, a):
+    """Header, parts, rules and how each configuration entry meets the current model (ADR-048); reads only."""
+    t = T.load(a.ref)
+    try:
+        model = store.load()
+    except StoreError:
+        model = None
+    out = T.show(t, model)
+    if model is None:
+        out["note"] = "no model at %s: only the template is shown" % store.path
+    _out(out)
+
+
+def cmd_template_preview(store, a):
+    """The template in a temporary, unsigned model outside the repository, opened read-only (ADR-048 §6)."""
+    import shutil
+    import tempfile
+    from . import server
+    t = T.load(a.ref)
+    folder = tempfile.mkdtemp(prefix="specgraph-preview-")
+    try:
+        path = os.path.join(folder, t["template"]["id"] + ".preview.json")
+        M.save(path, T.preview_model(t))
+        print("preview of template %s (nothing of it reaches your model; removed when the viewer stops)"
+              % t["template"]["id"])
+        viewer = Store(path)
+        viewer.preview = "template %s" % t["template"]["id"]       # its model has no stamp by design
+        server.serve(viewer, a.port, not a.no_browser, 0, True)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def _csv(v):
+    return None if v is None else [s.strip() for s in v.split(",") if s.strip()]
+
+
+def cmd_template_import(store, a):
+    """One batch of existing operations, applied as one signed change (ADR-048); --dry-run only prints it."""
+    t = T.load(a.ref)
+    model = store.load()
+    ops, report = T.build(t, model, _csv(a.parts), _csv(a.rules), a.into, a.map)
+    after = T.simulate(model, ops)
+    new_rules = {o["args"]["key"] for o in ops if o["op"] == "config.put" and o["args"]["kind"] == "coverageRules"}
+    report["violations"] = sorted(msg for r, _, msg in V.coverage_violations(after) if r in new_rules)
+    if a.dry_run:
+        report["rulesOffered"] = T.rule_counts(t, model, _csv(a.parts), a.into, a.map)
+        _out({"dryRun": True, "report": report, "operations": ops})
+        return
+    new, results = store.apply(ops, name="template.import " + t["template"]["id"])
+    report["violations"] = sorted(msg for r, _, msg in V.coverage_violations(new) if r in new_rules)   # real labels
+    if a.into is None:
+        report["folder"] = results[next(i for i, o in enumerate(ops) if o["op"] == "folder.create")]
+    _out({"ok": True, "report": report, "stamp": new["stamp"]["id"]})
+
+
 def cmd_refs(store, a):
     from . import index as I, refs as R
     limit = _cap(a.limit, "SPECGRAPH_SQL_LIMIT", 50)
@@ -319,7 +378,7 @@ def cmd_ai_apply(store, a):
         text = a.ops if a.ops else _piped()
     try:
         ops = json.loads(text)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise StoreError("operations are not valid JSON: %s" % exc)
     if isinstance(ops, dict):
         ops = [ops]
@@ -585,6 +644,27 @@ def build_parser():
                     help="lines shown (default: SPECGRAPH_SQL_LIMIT or 50; 0 = all)")
     sp.add_argument("--width", type=int, metavar="N",
                     help="characters shown of a line (default: SPECGRAPH_SQL_WIDTH or 200; 0 = whole)")
+    sp = sub.add_parser("template", help="domain templates (ADR-048): list them, show one")
+    tsub = sp.add_subparsers(dest="templatecmd", required=True)
+    tsub.add_parser("list", help="the templates that come with the tool").set_defaults(fn=cmd_template_list)
+    tp = tsub.add_parser("show", help="a template's header, parts and rules, and how its configuration meets the model")
+    tp.set_defaults(fn=cmd_template_show)
+    tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
+    tp = tsub.add_parser("preview", help="open a template, all its parts, in a read-only viewer (a temporary model)")
+    tp.set_defaults(fn=cmd_template_preview)
+    tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
+    tp.add_argument("--port", type=int, default=8765)
+    tp.add_argument("--no-browser", action="store_true", help="print the link only")
+    tp = tsub.add_parser("import", help="import parts of a template into the model as one signed change")
+    tp.set_defaults(fn=cmd_template_import)
+    tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
+    tp.add_argument("--parts", help="parts to import, separated by commas (default: schema and content, those the template has)")
+    tp.add_argument("--rules", help="coverage rules to import, separated by commas (default: none)")
+    tp.add_argument("--into", help="folder id or path to import into (default: a new top-level folder)")
+    tp.add_argument("--map", action="append", metavar="KEY=OTHER",
+                    help="import the template's KEY as OTHER (or onto OTHER when it exists); kind.KEY=OTHER when "
+                         "KEY is in several kinds; repeat for more")
+    tp.add_argument("--dry-run", action="store_true", help="print the operations and the report; change nothing")
     sp = sub.add_parser("ai", help="AI labels (ADR-034): apply operations, status, list operations")
     aisub = sp.add_subparsers(dest="aicmd", required=True)
     ap = aisub.add_parser("apply", help="apply AI operations (JSON list) - the write path of the AI file")
@@ -667,7 +747,10 @@ def main(argv=None):
     try:
         store = Store(a.file)
         return a.fn(store, a) or 0
-    except (StoreError, M.ModelError, gitio.GitError, S.IdentityError) as exc:
+    except (StoreError, M.ModelError, gitio.GitError, S.IdentityError, T.TemplateError) as exc:
         hint = _other_models(store.path) if store and str(exc).startswith("cannot read") else ""
         print("%s: %s%s" % (TOOL_NAME, _plain(exc), hint), file=sys.stderr)
+        return 2
+    except RecursionError:                    # data nested deeper than Python can follow (point 39)
+        print("%s: the input is nested too deeply to be read" % TOOL_NAME, file=sys.stderr)
         return 2

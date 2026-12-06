@@ -129,7 +129,7 @@ def make_handler(store, token):
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
                 if not isinstance(body, dict):
                     raise ValueError("expected an object")
-            except ValueError as exc:
+            except (ValueError, RecursionError) as exc:
                 return self._send(400, {"error": "bad JSON: %s" % exc})
             if store.view_only:  # ADR-042: the server refuses, whatever the page allows
                 return self._send(403, {"error": "opened for viewing only; nothing can be changed", "code": "viewing"})

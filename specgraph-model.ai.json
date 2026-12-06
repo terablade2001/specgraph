@@ -372,6 +372,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "0ef4305efd7c9bddc93e9c8b124dfe2abefc53222329d7acfcd7df6fd2979868": {
+   "by": "terablade2001",
+   "elements": [
+    "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055"
+   ],
+   "labels": [
+    "customization",
+    "trust",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "107e4142289f5d76de03cb985adac1c7cd568dcb32d2ba9e0703347de0dd6ead": {
    "by": "terablade2001",
    "elements": [
@@ -442,6 +455,18 @@
     "testing"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "13b10da98d35ad52a89ecdf04eacb24308797d48fb282758c1f96d75f0473bcd": {
+   "by": "terablade2001",
+   "elements": [
+    "88bca827-3267-4c24-9136-62d949af4726"
+   ],
+   "labels": [
+    "customization",
+    "documentation"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "13eeffa5daabe22ffbd2f94f73bc5d2ef82f47844fd32d7caf4b397135a9aedc": {
@@ -766,6 +791,31 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "20fdc8577c60036a0f29e11923477bc5d98e0679f27b552630332c8b617390c7": {
+   "by": "terablade2001",
+   "elements": [
+    "a6b5a595-2a07-4c3e-822e-b602f1751a83"
+   ],
+   "labels": [
+    "attack-surface",
+    "file-format",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "2134c5dce42d58a8ef0976d40ba663913d51438de78c12007af9583e39669a70": {
+   "by": "terablade2001",
+   "elements": [
+    "d6768b7a-ecce-4473-87cb-f491a9eea7d7"
+   ],
+   "labels": [
+    "customization",
+    "finding-content"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "217a44ca78c550cb745a5721162e7a1eb528121bbb3e1e65dd9a7a383424281a": {
    "by": "terablade2001",
    "elements": [
@@ -814,6 +864,20 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "2403735be570fee888fd2fb9fa42fcfa35baf4024d920a00ef7fa1e4621c4916": {
+   "by": "terablade2001",
+   "elements": [
+    "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6"
+   ],
+   "labels": [
+    "customization",
+    "data-loss-protection",
+    "signing",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "2410852470a3dfbc1b2b0e29573d07603521279ee9d077148198b068ce985338": {
    "by": "terablade2001",
    "elements": [
@@ -823,6 +887,19 @@
     "identifiers"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "2410fd67b34417878f79dbfb7c672e5675c8a2b2516a3f4a8d8f66d4f2f42430": {
+   "by": "terablade2001",
+   "elements": [
+    "6e161d07-c219-47f3-95cf-0980d566d19b"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "file-format"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "244964a87e70d8d621bbb58e348e264a558f06ca0ce5d45220bed8c7e51840d2": {
@@ -925,6 +1002,19 @@
     "file-format"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "29155b8db0b527a1b1f536ec3ffc16496560b7ed6d39cca0d44d91a2a5484d83": {
+   "by": "terablade2001",
+   "elements": [
+    "7e296257-d944-4dde-a226-2da8977813f8"
+   ],
+   "labels": [
+    "editor-interaction",
+    "local-operation",
+    "tamper-detection"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "2964024768bf05ec1ddc33727b16950f7ecb2b86729349e0cb6b874388f1a821": {
@@ -1333,6 +1423,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "396e22223a6582108e729962c503f4c7cb2fd73b47bb0ae6d33f53bc91f54dde": {
+   "by": "terablade2001",
+   "elements": [
+    "bea5ea5f-7c86-4ceb-91a5-cf53fe2efba6"
+   ],
+   "labels": [
+    "customization",
+    "diagram-drawing",
+    "documentation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "39bb0921bacdb93847df340e34078dda3903eef91facdb9c277026da50084cae": {
    "by": "terablade2001",
    "elements": [
@@ -1413,6 +1516,19 @@
     "signing"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "3b55ebc12ad49677147c07e2b987f594e8c2aeb295d06604d4812330e4edeeb9": {
+   "by": "terablade2001",
+   "elements": [
+    "b425144d-9d8e-497d-b94e-77311e9c6239"
+   ],
+   "labels": [
+    "attribution",
+    "documentation",
+    "trust"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "3b6c5e1591e1bc74108e9b720e85f01bedc502034d7da7781ab213a0265627b9": {
@@ -1543,6 +1659,19 @@
     "parallel-work"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "40bcaa8ea1b3fe12429818c45eab4673ec7e41ca47b91137dca989a12d619bf1": {
+   "by": "terablade2001",
+   "elements": [
+    "1cfbeaa0-39d9-4e90-a354-3226797f39ad"
+   ],
+   "labels": [
+    "customization",
+    "data-loss-protection",
+    "identifiers"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "41117f88e910963b1fa2a2e3c32873b44ee9ac34d2e894781da2139cdba76ec7": {
@@ -1809,6 +1938,19 @@
    "model": "Claude Opus 5.5",
    "v": 1
   },
+  "4ecd83dacfbf262d209d79ea3350888236df906ad3a7faf5af44c924698ebe8b": {
+   "by": "terablade2001",
+   "elements": [
+    "4b6fb72a-69e1-403a-847d-857a61db186b"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "file-format"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "4ffdfc5438b997227fba5045d2796358cad27c7bb3a072133466b0c554e4d304": {
    "by": "terablade2001",
    "elements": [
@@ -2053,6 +2195,19 @@
    ],
    "labels": [
     "identifiers"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "5926e92660571f40700fd0d0e6c7dbac84c78d465e0c9c264ab66fcba9173dd8": {
+   "by": "terablade2001",
+   "elements": [
+    "9fcac1a7-8875-4e04-b248-36ee72a7f8d3"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "file-format"
    ],
    "model": "claude-opus-5-5",
    "v": 1
@@ -2303,6 +2458,19 @@
    "model": "Claude Opus 5.5",
    "v": 1
   },
+  "652b20d1c08e451206dc47dc91e15481fc77a883895974430beeb2e6e49efe5f": {
+   "by": "terablade2001",
+   "elements": [
+    "730bb4b1-71c4-49a7-a504-33dc1ae63796"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "signing"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "65669f786f25117281f203b459ff6ab298d2e387ff9518c048a0139ac9a737de": {
    "by": "terablade2001",
    "elements": [
@@ -2324,6 +2492,19 @@
     "editor-interaction"
    ],
    "model": "Claude Opus 5.5",
+   "v": 1
+  },
+  "66c223a6733f304001f3e49a91c108dce300397f54d376ae190fe3afb13fa670": {
+   "by": "terablade2001",
+   "elements": [
+    "e17618a5-91cf-42a5-b0b6-041ad0cf7abe"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "file-format"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "6742a7f2336200e5b269be837bcc0783b74a82155dd794c09e8c7d020d4f510b": {
@@ -2404,6 +2585,19 @@
     "merge-conflict"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "6a7a68c9522b59f43c2eadb3592531c8445edf28baf11b374e1380beb495f197": {
+   "by": "terablade2001",
+   "elements": [
+    "8b64354a-8709-4602-9175-b44de0d51398"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "traceability"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "6af3337513dfb2edac56024f8669c7e2bc92d10b82769158d33d400343d74578": {
@@ -2679,6 +2873,19 @@
    "model": "Claude Opus 5.5",
    "v": 1
   },
+  "757930de0d852f9d120954fcfbff5145512f078e50ac4a5a3c246f3b76a86bb2": {
+   "by": "terablade2001",
+   "elements": [
+    "59d075d3-6f5b-416c-a3b0-116ab78d61de"
+   ],
+   "labels": [
+    "customization",
+    "identifiers",
+    "trust"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "757dee748c6c7f69aad2c588f1b76b55a3db1001e628c14dedd37f0f674bffd4": {
    "by": "terablade2001",
    "elements": [
@@ -2689,6 +2896,32 @@
     "locking"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "76727623725c807ab7475258fd775f815d7eb21e26123d1f6e56ee2dd421ea3d": {
+   "by": "terablade2001",
+   "elements": [
+    "ce22815f-b887-48e7-ae3c-79c8b6684452"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "file-format"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "77b85d7a7d5d32c287c58e18426304237bd38d8997894875ca63327b6ba3b7d4": {
+   "by": "terablade2001",
+   "elements": [
+    "9da4f33d-1f49-4614-b4ac-b1bfb0b26850"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "traceability"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "78bb72309f92f0fa98aa94e73a7b7373a48eaaa007a8d9bd1b91219c7d15e5c7": {
@@ -3007,6 +3240,19 @@
     "signing"
    ],
    "model": "Claude Opus 5.5",
+   "v": 1
+  },
+  "8759fe9dc0a10447b7072793a2bb7cfc311c381e882b12e85d8f3f8dd38719f9": {
+   "by": "terablade2001",
+   "elements": [
+    "4a1bf66f-f773-4cb0-8bf0-8ceaacd7e3c6"
+   ],
+   "labels": [
+    "customization",
+    "data-loss-protection",
+    "signing"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "877b4cb6a87921e6872e9e3422084524eb410d08278b51bf2caee3f9da23d6e4": {
@@ -3351,6 +3597,19 @@
    "model": "Claude Opus 5.5",
    "v": 1
   },
+  "9766958fc6389afa9d4fd8a67da0ee8e606cde71b0e729fb12a5b6eaff03e4a2": {
+   "by": "terablade2001",
+   "elements": [
+    "17897ad5-1303-4da5-8543-edadb13044e0"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "file-format"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "97a275e82a96be555d0a6e45d00602aa9f10e9402fc85948487ddccc663df77c": {
    "by": "terablade2001",
    "elements": [
@@ -3457,6 +3716,20 @@
     "tamper-detection"
    ],
    "model": "Claude Opus 5.5",
+   "v": 1
+  },
+  "9d04d2a9ce425c3ac1e8321d3c867fa2fcca6ebca2288d893cd79db699da187f": {
+   "by": "terablade2001",
+   "elements": [
+    "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "trust",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "9d67a4106487c6dd3be6b8619aed08e4c6dc89860bf8920bd3e00316b19d15a0": {
@@ -3636,6 +3909,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "a737622d898687f7b2beb94504a23aa12269db13944a864c1217ab9c50fba507": {
+   "by": "terablade2001",
+   "elements": [
+    "47b4affe-08e4-444d-8098-233dcf837688"
+   ],
+   "labels": [
+    "customization",
+    "documentation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "a80cd480fa94e5ca300e11942b81580b39e9645b2d070e3c680426875928af30": {
    "by": "terablade2001",
    "elements": [
@@ -3798,6 +4083,18 @@
    "labels": [
     "export-and-sharing",
     "installation-and-environment"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "afa4f7eacea7ae0c10e4776c14aa8d820f4b6aee623f5fe069ed95055d372180": {
+   "by": "terablade2001",
+   "elements": [
+    "28c0b992-854d-463b-b348-a01b2f374377"
+   ],
+   "labels": [
+    "file-format",
+    "validation"
    ],
    "model": "claude-opus-5-5",
    "v": 1
@@ -4059,6 +4356,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "bb8b1b2d023dd89e25f716a203c516c24c0c23065df42d3597de51727debfb22": {
+   "by": "terablade2001",
+   "elements": [
+    "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6"
+   ],
+   "labels": [
+    "attack-surface",
+    "testing",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "bc9ade56428268118504795e060b069a93221eb478c47c311c6e182c797eb9de": {
    "by": "terablade2001",
    "elements": [
@@ -4275,6 +4585,19 @@
     "git-integration"
    ],
    "model": "claude-sonnet, corrected by claude-opus-5-5",
+   "v": 1
+  },
+  "c46d2d49638a4d3e693624991182ecfa5c2b96e8a5157b3011d14282ed823413": {
+   "by": "terablade2001",
+   "elements": [
+    "ea9d557d-6fa0-42c8-88c0-ad5156438833"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "licensing"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "c4ca09bff32d42df3c0c35dd92c19d6ce7c475ee601c23717f329c6d3feb6514": {
@@ -4679,6 +5002,32 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "d6507122fb8ab71e8ae214c3a7d16a6fb0fa51778bc67e9006a0d1367cd7fe7a": {
+   "by": "terablade2001",
+   "elements": [
+    "9be0a6ad-cf06-4ec4-8187-dba04acf0c3f"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "traceability"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "d764a5ee9c090cdccabe5a12ed2c9c4eb2fc5dbec34100124bc17483a6348a8e": {
+   "by": "terablade2001",
+   "elements": [
+    "bf84475b-b96c-4416-b23c-422a5354fd5d"
+   ],
+   "labels": [
+    "customization",
+    "traceability",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "d79e30ecca9ee5e6fbaf7aa487e17b6c70c4d695c0bdae30660491a5bf63bb57": {
    "by": "terablade2001",
    "elements": [
@@ -4921,6 +5270,20 @@
     "traceability"
    ],
    "model": "Claude Opus 5.5",
+   "v": 1
+  },
+  "e0f5c6a3a381289896eb42b342c78d3f31bd1fdb2f287dbeff9591821f0c5c41": {
+   "by": "terablade2001",
+   "elements": [
+    "189fb57c-fe10-45cd-8e18-e19e0cb2bd98"
+   ],
+   "labels": [
+    "customization",
+    "documentation",
+    "traceability",
+    "trust"
+   ],
+   "model": "claude-opus-5-5",
    "v": 1
   },
   "e17199f71143b5da8c1a279848c5ad0b2e2eb55895ae72afbc25e91e2c286c0e": {
@@ -5586,6 +5949,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "fda3016e9ea41ee975b168d6fbbbf8527e2eb0da8f08a8ea3e9072d137d8e49c": {
+   "by": "terablade2001",
+   "elements": [
+    "599ffd22-4c99-46c0-ab2d-bc5fc6f2f267"
+   ],
+   "labels": [
+    "customization",
+    "single-source-of-truth",
+    "testing"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "ff5c6522ce6f8b7764e469d9f4a134227d332acea2540b31683a844ce20c70d0": {
    "by": "terablade2001",
    "elements": [
@@ -5626,16 +6002,16 @@
  "promptVersion": 2,
  "rules": {},
  "stamp": {
-  "at": "2026-12-06T11:32:24Z",
-  "contentHash": "sha256:4a565ec162cdc0535fc4737009cf0b3aa30c5818647c6bd2429d4e68ea4162c6",
-  "id": "f9f54191-ec25-4c02-9e13-dc553fccfb6b",
-  "op": "batch:ai.label.set,ai.label.set",
+  "at": "2026-12-06T19:13:15Z",
+  "contentHash": "sha256:3afabc2019e34b267371a682eebee905760bd46a8c5534746515b516b95570f8",
+  "id": "5be8dae5-e52a-4b9a-8c51-b4827656d8d1",
+  "op": "batch:ai.label.set,ai.label.set,ai.label.set",
   "prev": [
-   "90deb0a3-c8e4-46a2-b1a6-15b0e8679653"
+   "999f834b-1829-483d-9537-9dae11e364c5"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQOEvGjyyz6lC/8G4KixA4pa1rms9urXOXcApmfSZ07vey22nUO/Oi/91F/\neWy1awriQvFSQPtFsmIajbrUHg5QU=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQCi4zNjN5bE1KWf3VGzkigumMZUlB+h68yssirWPjNTn9iukapqSBYHzfG\nwqgpwtx2EV2lSLv9q9PhZqRd73DAg=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
-  "toolVersion": "0.9.0",
+  "toolVersion": "0.10.0",
   "user": "terablade2001"
  },
  "vocabVersion": 1,

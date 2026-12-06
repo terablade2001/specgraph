@@ -68,7 +68,7 @@ def _unlogged_deletes(store, head_text, staged_text):
     for line in (gitio.show(store.root, ":" + rel) or "").splitlines():
         try:
             rec = json.loads(line)
-        except ValueError:
+        except (ValueError, RecursionError):
             continue
         if isinstance(rec, dict) and rec.get("event") == "deleted":
             logged.add(rec.get("id"))

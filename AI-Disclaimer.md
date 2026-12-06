@@ -12,7 +12,7 @@ changed what was proposed. High- and medium-stakes design decisions are recorded
 with the owner's approval where it was given. The owner has not read every line, and the README says
 so.
 
-I wrote most of what is new in 0.4.0 to 0.9.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
+I wrote most of what is new in 0.4.0 to 0.10.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
 full account is in `docs/SECURITY-REVIEW.md`. I am not an outside party, and for the new code I am not
 even a second pair of eyes. Treat my review as a careful check by the author, not as an independent
 audit.
@@ -26,6 +26,9 @@ talking to other machines, hidden code, and reading keys or passwords.
   and nowhere else. The page loads nothing from outside.
 - The tool starts `git`, `ssh-keygen` and `ssh-add`, and once your browser. It never opens a private
   key and never asks for a passphrase.
+- For 0.10.0 I gave the template check a wrong value at every position of a template (1,521 cases), files nested
+  200,000 levels deep, and a file planted in place of a bundled template; after the fixes each is refused or ignored, never
+  a crash.
 - For 0.9.0 I gave the gate checks rules and configurations of every wrong shape, and refusals full of terminal
   control characters; after the fixes they report and print plain text.
 - For 0.8.0 I pointed `refs` at code folders with links, a junction, settings that lead outside, binary and large
@@ -38,6 +41,8 @@ talking to other machines, hidden code, and reading keys or passwords.
 - I ran the tests while recording every connection, every program started and every file written.
   Every connection went to `127.0.0.1`. Every file was written inside the tests' own temporary
   folders or git's.
+- In 0.10.0 I found three weaknesses of low severity, fixed before the release, each with a test. Two of them were already in
+  0.9.0: a wrongly typed value, and a file nested too deeply, stopped the tool with a Python error.
 - In 0.9.0 I found two weaknesses of low severity, fixed before the release, each with a test.
 - In 0.8.0 I found two weaknesses of low severity, fixed before the release, each with a test.
 - In 0.7.0 I found one weakness of low severity, fixed before the release, with tests.
@@ -53,6 +58,14 @@ talking to other machines, hidden code, and reading keys or passwords.
   The limits of what the tool protects against are listed in the review.
 - The AI layer of 0.4.0 never calls a language model. Labels and findings are written by an agent that
   a person starts; they can be wrong, and nothing in the tool decides by them.
+
+## The templates
+
+I wrote every text of the bundled templates in `templates/`, from general knowledge, in my own words: definitions of common
+terms of software design, business, economics and reasoning, and one textbook example. They name no product and no
+organisation or person. I read all of it again and recorded what I checked, and what that cannot prove, in
+`templates/CONTENT-REVIEW.md`. Nobody with expertise in these fields has checked them; treat them as a starting point to adapt,
+not as an authority.
 
 ## What I cannot promise
 
@@ -79,4 +92,4 @@ This is an early version. It is provided "as is", without warranty, under the MI
 `LICENSE`).
 
 Claude (model Opus 5.5), Anthropic
-30 November 2026
+6 December 2026

@@ -65,7 +65,7 @@ def empty():
 def parse(text):
     try:
         ai = json.loads(text)
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise M.ModelError("AI file is not valid JSON (%s)" % exc)
     if not isinstance(ai, dict) or ai.get("format") != FORMAT:
         raise M.ModelError("file is not a %s file" % FORMAT)

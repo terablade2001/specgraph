@@ -1120,3 +1120,109 @@ with violators is refused and lists them; relaxing is allowed; a non-administrat
 checked at its end; the hooks and `audit` refuse a commit that adds a gate violation, also one made with `--no-verify`; a merge creating a
 violation fails `check --staged`; code rules at both levels on a fixture with the model and the code in separate repositories; `--staged`
 ignores code rules; the upgrade from version 3 and the merge of versions 3 and 4; a version-4 file refused by a reader that knows only 1–3.
+
+## ADR-048 — Domain templates, imported into a model as one signed change  · stakes: high · **approved by the owner 2026-12-06**
+**Context.** Owner's request (2026-12-06). Every team starts by inventing its own types, statuses and links, and the tool offers
+only two starts: the software default and `init --minimal` (ADR-045). Presets chosen at `init` were rejected (ADR-045, option b):
+they change what everyone gets and fit only a new model. What is missing is a set of worked examples that show how to model a
+method or a field with specgraph, and that people can import to learn the tool and to learn or check general knowledge with it:
+types, statuses, link types and rules for a method (IBIS), glossaries of common fields, and an example of their use. The tool
+must stay free of domain logic, and nothing may enter a model without a person choosing it.
+**Options.**
+Where domain knowledge lives: (a) in the tool's defaults; (b) in template files the tool reads like any other input. (a) is the
+domain logic the tool avoids; (b).
+How an import is written: (c) a new signed operation `template.import`; (d) the template turned into one batch of the existing
+operations (`config.put`, `folder.create`, `element.create`, `link.create`, `diagram.place`, with `"$N"` for new ids), sent through
+`Store.apply`. (c) duplicates validation, locks and remapping that the operations already do; with (d) the import is one stamp,
+all or nothing, checked like any change by the hooks and `audit`, shown by `history`, and `--dry-run` simply prints the batch.
+Where the provenance is kept: (e) a new folder field `origin`; (f) the stamp's operation name and the name of the imported folder.
+(e) is a format change: one release after format 4, every user would have to upgrade again. (f) keeps format 4.
+A configuration key that exists already: (g) a choice per clash, with namespaced copies; (h) reuse the existing entry, never
+overwrite it, and report every difference; `--map KEY=OTHER` imports the template's entry under another key or onto another
+existing one. (g) needs a dialog for every clash; with (h) the default is safe and the person still decides.
+Preview: (i) a viewer of its own; (j) a temporary, unsigned model built from the template, opened with `serve --read-only`
+(ADR-042), which refuses every change. (j).
+Editor: (k) a template menu and an import wizard; (l) none in this task, the command line only. The wizard would be the largest
+and riskiest part, and the command line covers people and agents. (l); a wizard can follow later.
+**Decision.** (b), (d), (f), (h), (j), (l).
+1. **Template files.** `templates/<id>.template.json`, format `specgraph-template`, described in `docs/TEMPLATES.md`. The same
+   collections as a model (`config`, `folders`, `elements`, `links`, `diagrams`) with short local ids instead of UUIDs, a header
+   (`id`, `name`, `description`, `kind`, `parts`, `howTo`) and `partOf`, which puts every entry in a part (`schema`, `rules`,
+   `example`, `content`, or a part of the template's own). A template defines every type, status and link type it uses, so it
+   imports into any model, a minimal one included. No version field: git keeps the history. Not allowed in a template:
+   `users`, `stamp`, `modified`, `label`, `lock`, `conflicts`. Any path can be imported; the bundled ones by id. A template file
+   is untrusted input: it is checked in full before anything is built, and its text is shown like any text of a model.
+2. **Commands.** `template list` (the bundled templates), `template show <id|path>` (header, parts and their counts, rules, and
+   what clashes with the current model), `template preview <id|path>` (§6), `template import <id|path>` with `--parts` (default
+   `schema,content`), `--rules` (none by default, or a list of rule keys), `--into <folder>` (default: a new top-level folder named
+   after the template), `--map KEY=OTHER`, and `--dry-run`. Read commands need no key; an import needs one, like `apply`.
+3. **Import.** The template is read and checked (structure, local ids, keys, parts) before anything is built. The chosen parts are
+   turned into one batch: configuration first (§4), then folders, elements, links, diagrams and their nodes, each with a new id.
+   References between configuration entries (the statuses of a type, the ends of a link type, the types of a rule) follow the
+   same keys and `--map`. Links whose ends were not chosen, and items of a type that was not imported, are left out and
+   reported. The batch goes through
+   `Store.apply`, so validation, locks, identity and the stamp are those of any change, and a failure writes nothing. The stamp's
+   operation names the template (`template.import <id>`; `Store.apply` takes that name from its caller, where today it lists the
+   operations). Importing the same template twice gives a second, separate tree.
+4. **Configuration.** A key that the model lacks is created under that key: `config.put` gains a `key` for a new entry (today it
+   derives the key from the label). A key that exists is reused as it is, never overwritten; differences in its definition are
+   reported, so the person can `--map` it instead. Keys in a template that also exist in the default configuration (`ADR`, `RISK`,
+   `proposed`, `approved` and others) are written exactly as the defaults define them, so in a default model they are reused
+   without a difference. Who may import configuration follows today's rules: any registered user may change configuration; only
+   gate rules are reserved to administrators (ADR-047), and a template holds none.
+5. **Rules.** A template's coverage rules are link rules at level `report`. None is imported unless named in `--rules`, whatever
+   parts are chosen. For each offered rule, `show` and `--dry-run` give the number of violations it would cause after the import.
+   A template never adds a gate.
+6. **Preview.** The template, all parts, is built into a temporary model file outside the repository (no user, no stamp), and
+   opened with `serve --read-only`. The file is removed when the viewer stops. Nothing of it reaches the user's model.
+7. **Bundled templates.** IBIS (a contested decision: a question, its options argued for and against requirements, the ADR that
+   resolves it; one example diagram); SDK terminology (a glossary of generally known terms for developing SDKs and runtimes on
+   heterogeneous systems, embedded MCUs and MPUs and PCs: API layering, data and memory, dataflow graphs, execution and
+   concurrency, hardware backends, schemas and versioning, clients, validation, errors and observability, performance,
+   testing and the design process; and the general decision questions such systems raise); Business (goals, stakeholders,
+   capabilities, value propositions, processes, KPIs, business rules, traced to business requirements); Economics (costs,
+   benefits, budgets, resources and assumptions on options and decisions); Knowledge (claims, sources, verifications,
+   assumptions, hypotheses and lessons learned, and the decisions relying on them). Types shared
+   by several templates (`QUESTION`, `TERM`, `ASSUMPTION`, and the shared statuses) are defined identically in each, so importing
+   any of them in any order reuses them.
+8. **Content.** The templates are learning examples for specgraph, written for it. They hold only generally known and widely
+   accepted concepts, defined in original, plain wording; no text is taken from standards, books or websites, which are named
+   only. A template describes a method or a field, never a product: no product being designed, and no named products (a
+   neutral description is used instead, also for the sources in an example). Standards and methods are public knowledge and may
+   be named to identify them (for example MISRA C, IBIS, OKR, PERT, Net Promoter Score, Business Model Canvas). Examples are
+   general textbook situations that name no real organization, project, customer or person; their numbers are illustrative.
+   `templates/README.md` says that such names are trademarks of their owners, used for reference only. Before the release,
+   Claude reads every shipped template and writes `templates/CONTENT-REVIEW.md` in the form of `docs/SECURITY-REVIEW.md`: what
+   was read, what was found, what it does not prove, and the hash of each file it covers.
+9. **Glossaries are generated.** `templates/build_templates.py` (standard library only) builds the glossary templates from
+   markdown sources in `templates/src/`. The generated files are stored outputs, like `specmodel.example.json`; a test builds them
+   again and fails on any difference, and checks that every shared definition is identical across templates.
+10. **No format change.** Models stay at format version 4 and need no upgrade; 0.9.0 can read a model that 0.10.0 changed by an
+    import. The template format is separate and documented in `docs/TEMPLATES.md`.
+**Consequences.** A team adds a method or a glossary in one reviewed commit, and can revert it the same way. The tool stays free of
+domain logic; the knowledge is in files anyone can read, copy or write. A reused key with a different meaning is reported but not
+prevented: the person reads the report or uses `--map`. An imported template is not tracked afterwards: updating or removing it
+is a change like any other. The repository grows by the bundled templates and their sources. Not part of it: an import wizard in
+the editor, updating or removing an imported template, exporting a folder as a template, remote catalogues.
+**This project's model.** Requirements for the template format and its check, the import as one change, the preview, the reuse of
+existing keys, the rules offered at level report, and the bundled templates; a risk *a reused key means something else in the
+target model*; tests; this ADR implements them.
+**Tests first:** a template with every kind of wrong content is refused with a clear message; reuse of identical and of different
+existing keys, and `--map`; every reference remapped and no local id left in the model; a failure writes nothing; folder locks
+respected; no rule unless chosen, and the violations shown equal those of `validate` after the import; `--dry-run` leaves the
+model byte-identical; a second import gives a second tree; the preview cannot write; a hostile template is refused or shown as
+plain text; each bundled template imports alone into a default model, a minimal model and a model built like the example
+(`sample/build_example.py`), and all of them together, in two orders, give the same configuration; the generated templates match
+their sources.
+
+**Amendment, 2026-12-06 (owner's request and choices): diagrams.** The bundled templates show how their items connect.
+1. Every bundled template gathers its diagrams in one top-level folder `Diagrams`.
+2. Business, Economics and Knowledge get a part `example`, as IBIS has: a worked example that uses every type and link type
+   of the template, and its diagram.
+3. Every glossary section gets a concept map: its terms joined by links of the default type `relates_to`, whose label names
+   the relation. New typed link types (*is a kind of*, *is part of*) were rejected: more schema to import. As `relates_to`
+   draws no arrow, the generator lays a map out in rows so that every link goes from an upper term to a lower one; a map is
+   read from top to bottom. The relations are written in the sources: `> Term | relation | Other term`.
+4. Format: a folder may hold items of several parts. It is imported when its own part is chosen or when anything chosen
+   lies in it, with its parent folders. One folder per part was rejected: two folders where one was asked for. A diagram's
+   boxes stay in the diagram's part. No model format change.

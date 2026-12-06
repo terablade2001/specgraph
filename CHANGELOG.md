@@ -3,6 +3,48 @@
 Changes of the tool that a user or an agent can notice, newest first. The version is `VERSION` in
 `specgraph/__init__.py` (`python sg.py --version`). Design reasons are in `docs/ADRS.md`.
 
+## 0.10.0 — 2026-12-06
+
+Templates: worked examples of how to model a method or a field, to look at in the browser or to import into a model as one
+signed change. Design: ADR-048 (approved by the owner, 2026-12-06). **No format change**: models stay at version 4, and 0.9.0
+reads a model that 0.10.0 changed. The security review (`docs/SECURITY-REVIEW.md`) covers this version.
+
+### New
+
+- **Five bundled templates** in `templates/`, learning material of general knowledge: `ibis` (a question, its options, arguments
+  for and against, and the ADR that decides; worked example *how to store recorded times*), `sdk` (about 145 terms of SDKs and
+  runtimes on microcontrollers, microprocessors and PCs, and twelve open design questions), `business`, `economics` and
+  `knowledge` (types, links, report rules, a worked example and a glossary each). How their content was written and checked:
+  `templates/README.md` and `templates/CONTENT-REVIEW.md`.
+- **Diagrams in every template**, gathered in its folder `Diagrams`: the diagram of each worked example, which uses every type
+  and link of its template, and a concept map of each glossary section (24 in all), whose terms are joined by `relates to`
+  links labelled with the relation and read from the upper term to the lower one.
+- **`sg.py template list | show | preview | import`.** `preview` opens all of a template in the read-only viewer, from a
+  temporary copy outside the repository that is deleted when the viewer stops; it needs no key. `import` adds the chosen parts
+  (`--parts`, default schema and content) into a new folder (or `--into`) as one change stamped `template.import <id>`;
+  `--dry-run` prints the operations and the report and changes nothing.
+- **An import never overwrites** a type, status or link type the model has: it reuses it and reports how it differs;
+  `--map KEY=OTHER` imports the template's entry under another key. Rules come in only when named with `--rules`, at level
+  report; `show` and `--dry-run` say how many violations each would report.
+- **Any template file** can be previewed and imported by its path; it is checked in full first and a wrong one is refused with all
+  its problems. A folder may hold items of several parts and comes in with any of them. The format: `docs/TEMPLATES.md`.
+- `config.put` takes `new: true` with a `key`, to create an entry under that key.
+
+### Fixed (found by the security review)
+
+- A model or template with a list or an object where a key belongs stopped `validate`, `check` and the read-only viewer with a
+  Python error (since before 0.9.0); it is now reported as a problem.
+- A file nested very deeply (`[[[[…`) stopped the tool with a Python error instead of a refusal, for models, AI files, settings,
+  operations and templates (since before 0.9.0).
+- A file in the current folder named like a bundled template (for example `ibis`) would have been used in its place; a bundled
+  id now wins, and a local file is given by its path (`./ibis`). Never released.
+
+### Documentation
+
+- `README.md`: *Learn from templates*, with the five cases and the command to preview each. `docs/GUIDE.md`: *Templates*.
+  `docs/TEMPLATES.md`: commands, import, preview and the template format. `docs/AGENTS.md`: what an agent may do with
+  templates. `templates/README.md`, `templates/CONTENT-REVIEW.md`.
+
 ## 0.9.0 — 2026-12-06
 
 **Upgrade everyone on a model together, CI and code repositories that run `refs` included.** The file format is now version 4:

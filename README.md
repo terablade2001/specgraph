@@ -12,7 +12,7 @@ and the history is Git.
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
-> **Version 0.9.0**, an early version: it works for its author, on Windows with
+> **Version 0.10.0**, an early version: it works for its author, on Windows with
 > Python 3.13. Linux and macOS should work but are not checked. Nobody independent has reviewed the signing and the
 > security: see [Good to know](#good-to-know).
 
@@ -84,6 +84,42 @@ For anything else (notes, documents, a mind map) use `init --minimal`: three pla
 Copy `sg.py` and the folder `specgraph/` into your repository first, or stay in this one to play. Others run `install-hooks` once
 and send you their **public** key; you add them under *Users*. No key yet, or a message you don't understand:
 [setup in the user guide](docs/GUIDE.md#setup-once-per-person-about-two-minutes).
+
+## Learn from templates
+
+specgraph comes with five templates: worked examples of how to model a method or a field, written as learning material
+of general, publicly known knowledge. Look at one in the browser before you decide anything. Nothing reaches your model,
+and no key is needed:
+
+```
+python sg.py template preview ibis
+```
+
+| Template | The case it shows | Preview |
+|---|---|---|
+| `ibis` | **IBIS**: a contested decision argued in the open. A question, the options that respond to it, arguments for and against each, the requirements they rest on, and the ADR that decides. Example: *how to store recorded times* (local time, UTC, or local time with its offset) | `python sg.py template preview ibis` |
+| `sdk` | **SDK terminology**: about 145 general terms of SDKs and runtimes on microcontrollers, microprocessors and PCs with accelerators, in twelve sections (API layering, memory, dataflow graphs, concurrency, hardware, versions, errors, performance, testing …), each with a concept map, and twelve open design questions | `python sg.py template preview sdk` |
+| `business` | **Business**: goals, stakeholders, capabilities, value propositions, processes, KPIs and business rules, traced to business requirements. Example: *answering customer requests*; a glossary of strategy and business terms | `python sg.py template preview business` |
+| `economics` | **Economics**: costs, benefits, budgets, resources and assumptions on options and decisions. Example: *buy or build a tool for a manual task*; a glossary of cost, value-over-time and estimation terms | `python sg.py template preview economics` |
+| `knowledge` | **Knowledge**: claims, the sources they come from, verifications, hypotheses and lessons learned, and the decisions that rely on them. Example: *should a cache be added*; a glossary of evidence and reasoning terms | `python sg.py template preview knowledge` |
+
+Start with the folder **Diagrams** of each template: double-click a diagram to open it. *Example: …* shows a worked
+example that uses every type and link of the template. *Concept map: …* shows how the terms of one glossary section relate;
+read each link from the upper term to the lower one ("Mutex *prevents* Race condition"). Ctrl+C in the terminal stops the
+viewer and deletes its temporary copy.
+
+To read a template as text, or to add it to your model as one signed change that you can revert like any commit:
+
+```
+python sg.py template list                                   # the five templates
+python sg.py template show ibis                              # parts, rules, and what clashes with your model
+python sg.py template import ibis --parts schema,example --dry-run   # what an import would do; changes nothing
+python sg.py template import ibis --parts schema,example     # types, statuses, links and the worked example
+```
+
+An import never overwrites a type or status your model already has; it reports the differences. Rules come in only when
+you name them with `--rules`, always as reports, never as gates. Details: [docs/TEMPLATES.md](docs/TEMPLATES.md). How the
+content was written and checked: [templates/README.md](templates/README.md).
 
 ## From specifications to code
 
@@ -180,7 +216,7 @@ Everything in detail, for you and your agent: [docs/AGENTS.md](docs/AGENTS.md).
   can also change the tool or the history: protect the branch if you need more. What the signatures prove and do not
   prove: ADR-003 in [docs/ADRS.md](docs/ADRS.md).
 - **Security.** The editor listens only on your machine, needs a one-time token and never runs content of a model. The tool never
-  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.9.0.
+  reads a private key. The [security review](docs/SECURITY-REVIEW.md) covers 0.10.0.
 - **Repositories you do not trust.** `serve --read-only` starts no program that such a repository names. Other commands start
   none of the known ones, but Git itself obeys the settings in its `.git` folder: do not work in an unpacked or shared one
   you do not trust. A clone made by you is fine.
@@ -195,6 +231,8 @@ Everything in detail, for you and your agent: [docs/AGENTS.md](docs/AGENTS.md).
 | [docs/GUIDE.md](docs/GUIDE.md) | User guide: setup, editor, branches, checks, several models |
 | [docs/AGENTS.md](docs/AGENTS.md) | For AI agents: reading, changing, labelling, reviewing |
 | [docs/FORMAT.md](docs/FORMAT.md) | The file format |
+| [docs/TEMPLATES.md](docs/TEMPLATES.md) | Templates: preview, import, the template format |
+| [templates/README.md](templates/README.md) | The bundled templates and how their content was checked |
 | [docs/ADRS.md](docs/ADRS.md) | Decisions and their reasons |
 | [CHANGELOG.md](CHANGELOG.md) | What changed |
 | `specgraph-model.json` | specgraph's own specifications, with diagrams and AI labels |
