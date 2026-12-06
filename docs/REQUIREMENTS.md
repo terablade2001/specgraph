@@ -63,6 +63,7 @@ than guessed. If a statement here disagrees with the tool, ask the owner which o
 | DGM-15 | With *Auto size* on (the default), an element on a diagram is sized to show its whole text without changing a font, and is always wider than tall (width / height above 1.2): when it is created, when its topic, label or type changes, and when its width is dragged. *Fit to text* does the same on demand (ADR-030). |
 | DGM-16 | A diagram can show other diagrams as boxes: a click selects that diagram in the explorer, a double-click opens it. A box is layout only and has no links; a diagram is shown at most once on another and never on itself (ADR-041). *From 0.5.0.* |
 | DGM-17 | A diagram has a colour, green when none is set, in which its box is drawn on other diagrams as grid paper (ADR-043). *From 0.5.0.* |
+| DGM-18 | Links are drawn behind the boxes or in front of them; a switch in the diagram tools and Ctrl+E (not while typing) change it. The browser keeps the choice, not the model; an exported image follows the screen. *From 0.11.0.* |
 
 ## LNK — links
 

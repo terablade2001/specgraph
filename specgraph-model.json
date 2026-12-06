@@ -10051,6 +10051,21 @@
    "stereotype": "REQ",
    "topic": "Parallel labelling merges without a person"
   },
+  "e32cf3af-d2ac-4613-b7ac-2908b67cca33": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "381bf29c-135e-4061-a0cb-cadbd1120b2b",
+   "label": "REQ-DGM-18",
+   "modified": {
+    "at": "2026-12-06T20:32:44Z",
+    "by": "terablade2001"
+   },
+   "notes": "Links are drawn behind the boxes (the default) or in front of them, so a link or label hidden under a box can be seen. A switch in the diagram tools (Links in front) and Ctrl+E, while no text field has focus, change it. The choice is view state kept by the browser, never model data; an exported image shows the order on screen. From 0.11.0.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "Links can be drawn in front of the boxes or behind them"
+  },
   "e3d8ceb1-11d2-4642-aac6-f3990acd0366": {
    "fields": {
     "path": "docs/GUIDE.md"
@@ -12437,6 +12452,12 @@
    "target": "189fb57c-fe10-45cd-8e18-e19e0cb2bd98",
    "type": "verifies"
   },
+  "4e1b886b-c30d-4fcd-8cdf-0a3a493a2423": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "e32cf3af-d2ac-4613-b7ac-2908b67cca33",
+   "type": "implements"
+  },
   "4e3ec9ba-087f-43c2-9472-271a3c0093ce": {
    "label": "test_cfg04_*",
    "source": "c2bb530c-3029-4bbf-92e6-7cf5822c9af3",
@@ -13757,6 +13778,12 @@
    "target": "3478d63c-45d0-4226-80a1-6b84c2ec94f7",
    "type": "refines"
   },
+  "8bb33a88-812d-4389-b3a0-23a01785c7a1": {
+   "label": "",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "e32cf3af-d2ac-4613-b7ac-2908b67cca33",
+   "type": "verifies"
+  },
   "8c5aefa5-92cb-41d8-a23e-5f0122369f64": {
    "label": "test_dgm17_src09_*",
    "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
@@ -14410,6 +14437,12 @@
    "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
    "target": "7e296257-d944-4dde-a226-2da8977813f8",
    "type": "implements"
+  },
+  "a5b89c57-9ee5-4710-96f7-726418e6eb3a": {
+   "label": "",
+   "source": "e32cf3af-d2ac-4613-b7ac-2908b67cca33",
+   "target": "4405e362-5118-4743-bc70-3013e2a937df",
+   "type": "refines"
   },
   "a5b9f827-89ee-4bb4-a815-2e00995e5702": {
    "label": "test_ref02_*",
@@ -16676,16 +16709,16 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-12-06T19:10:51Z",
-  "contentHash": "sha256:a1d06e542434d57e28daea35ecedf62893805f4e823ea1cf401210a4a94ed67e",
-  "id": "dede0fd0-4626-40c6-842f-9386888bbe30",
-  "op": "batch:element.update,element.update,element.create,link.create,link.create,link.create,link.create,link.create",
+  "at": "2026-12-06T20:32:44Z",
+  "contentHash": "sha256:8c603c31480d8d3a1f91d5dc82eccdab36bdd2c2148b1ea70c5b960f05b51353",
+  "id": "fd0e8c7b-aac6-43d9-b4b9-85d6889bb68f",
+  "op": "element.update",
   "prev": [
-   "e60bb83f-9975-42da-915d-d0c4466342ff"
+   "687c5aea-5591-4005-999f-03c3554c8e53"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQJzNW6/5D0goM12FTHFyyXk5wrJB1YhB1B4zD7aCLL9eYOWrSNP1LAXfEG\nVsN62GFTJef7EM90aVQZeNPUiprgs=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQD1Ft4G/13jpZXRHndUsJRXVAA2zZhVxR/+Bx1mf+5d80rOdIWq63y1Q5M\nebhmx+SKU+FXcCxLFfZfRQnIadFQU=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
-  "toolVersion": "0.10.0",
+  "toolVersion": "0.11.0",
   "user": "terablade2001"
  },
  "users": {

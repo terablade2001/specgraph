@@ -36,6 +36,7 @@
 | USE-13 | ui `test_use13_*` (Ctrl and Shift on rows, an element not on the diagram, removal, the diagram adding its own, plain click resets; a selection dragged onto the diagram, into a folder, before an element) |
 | DGM-16 | inner `test_dgm16_*` (place, move, resize, remove; itself, twice, missing, both or no argument; delete and undo; locks; a missing diagram warns and can be removed; malformed; merge; index); views `test_dgm16_*` (drop, click, double-click, resize, move and align with an element, overview, image, remove, delete). That 0.4.0 keeps the boxes was tried by hand with its code |
 | DGM-17 | inner `test_dgm17_*` (set, remove, bad values); views `test_dgm17_*` (default, set, default again, overview, a hand-edited colour, all box sizes). Which drawing it is has no test |
+| DGM-18 | views `test_dgm18_*` (behind by default, the switch, kept after a reload, Ctrl+E both ways, not while typing, the SVG image follows the screen, the model is unchanged) |
 | USE-14 | views `test_use14_*` (four changes at once on a slowed server, undo behind a change, a drag and a text in between; an outside change refuses the waiting ones together) |
 | USE-15 | views `test_use15_*` (drag, keys, commands, dialogs, buttons; kept after a reload) |
 | USE-16 | views `test_use16_*` (button, and leaving the browser's full screen) |

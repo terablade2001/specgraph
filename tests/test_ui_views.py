@@ -714,3 +714,42 @@ def test_trc08_the_editor_marks_gate_violations_and_shows_a_refusal(sample, page
                           % folder)
     assert refused is True and "would break the gate rule 'Every requirement is verified'" in pg.inner_text("#toast")
     assert errors == []
+
+
+def test_dgm18_links_in_front_or_behind(sample, page_for):  # noqa: F811
+    # specgraph: REQ-DGM-18
+    """REQ-DGM-18: links are drawn behind the boxes or in front of them; a switch in the diagram tools and Ctrl+E
+    (not while typing) change it, the browser keeps it, the model is not changed, and an image follows the screen."""
+    d1 = diagrams(sample)["Numbering"]
+    m = sample.load()
+    pg, errors = page_for(sample)
+    pg.evaluate("(d) => openDiagram(d)", d1)
+    order = lambda: pg.evaluate("""() => { const k = [...document.querySelectorAll('#vp > [data-kind]')].map((g) => g.dataset.kind);
+        return k.indexOf('link') < k.indexOf('node') ? 'behind' : 'front'; }""")  # noqa: E731
+
+    def image():
+        with pg.expect_download() as dl:
+            pg.click("#btnExport")
+            pg.click("#menu >> text=SVG file")
+        svg = open(dl.value.path(), encoding="utf-8").read()
+        return "behind" if svg.index('data-kind="link"') < svg.index('data-kind="node"') else "front"
+
+    assert order() == "behind" and not pg.is_checked("#linksFront") and image() == "behind"      # as before
+    pg.check("#linksFront")
+    assert order() == "front" and image() == "front"
+    pg.reload()
+    pg.wait_for_selector("#tree .row")
+    pg.evaluate("(d) => openDiagram(d)", d1)
+    assert order() == "front" and pg.is_checked("#linksFront")                                  # kept by the browser
+    pg.evaluate("() => document.activeElement.blur()")
+    pg.keyboard.press("Control+KeyE")
+    assert order() == "behind" and not pg.is_checked("#linksFront")
+    pg.keyboard.press("Control+KeyE")
+    assert order() == "front"
+    pg.focus("#q")                                                                              # not while typing
+    pg.keyboard.press("Control+KeyE")
+    assert order() == "front"
+    pg.evaluate("() => document.activeElement.blur()")
+    pg.keyboard.press("Control+KeyE")
+    assert order() == "behind"
+    assert sample.load()["diagrams"][d1] == m["diagrams"][d1] and errors == []                 # view state only

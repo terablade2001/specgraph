@@ -12,7 +12,7 @@ changed what was proposed. High- and medium-stakes design decisions are recorded
 with the owner's approval where it was given. The owner has not read every line, and the README says
 so.
 
-I wrote most of what is new in 0.4.0 to 0.10.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
+I wrote most of what is new in 0.4.0 to 0.11.0 and then reviewed its security, as I did for 0.3.0 and 0.3.1. The
 full account is in `docs/SECURITY-REVIEW.md`. I am not an outside party, and for the new code I am not
 even a second pair of eyes. Treat my review as a careful check by the author, not as an independent
 audit.
@@ -26,6 +26,8 @@ talking to other machines, hidden code, and reading keys or passwords.
   and nowhere else. The page loads nothing from outside.
 - The tool starts `git`, `ssh-keygen` and `ssh-add`, and once your browser. It never opens a private
   key and never asks for a passphrase.
+- For 0.11.0 I stored hostile values for the new setting of links in front; each was read as off, and nothing
+  was put into the page.
 - For 0.10.0 I gave the template check a wrong value at every position of a template (1,521 cases), files nested
   200,000 levels deep, and a file planted in place of a bundled template; after the fixes each is refused or ignored, never
   a crash.
@@ -66,6 +68,11 @@ terms of software design, business, economics and reasoning, and one textbook ex
 organisation or person. I read all of it again and recorded what I checked, and what that cannot prove, in
 `templates/CONTENT-REVIEW.md`. Nobody with expertise in these fields has checked them; treat them as a starting point to adapt,
 not as an authority.
+
+## The flier
+
+The owner wrote the flier `SpecGraph_flier.pdf`; its design and drafting were done with my help, and its last page says so. It
+is a picture of 0.10.0, not part of the tool: specgraph never reads it.
 
 ## What I cannot promise
 

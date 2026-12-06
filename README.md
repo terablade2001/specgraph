@@ -12,7 +12,10 @@ and the history is Git.
 - Needs only **Python**, `git` and `ssh-keygen`. No packages, no server, no database, no account.
 - Everything stays on your machine. MIT licence.
 
-> **Version 0.10.0**, an early version: it works for its author, on Windows with
+**New here?** The flier [SpecGraph_flier.pdf](SpecGraph_flier.pdf) shows what it is and what it is for in twelve pages of
+pictures, a five-minute read. Its pictures show version 0.10.0.
+
+> **Version 0.11.0**, an early version: it works for its author, on Windows with
 > Python 3.13. Linux and macOS should work but are not checked. Nobody independent has reviewed the signing and the
 > security: see [Good to know](#good-to-know).
 
