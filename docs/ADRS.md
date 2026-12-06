@@ -1100,6 +1100,10 @@ release, and the tool must write two versions. Owner's choice: (l).
    Default configurations are unchanged (they hold no rules).
 9. **Order of work.** Phase 1: format 4, both fields, code rules at both levels. Phase 2: gates on link rules, the administrator rule,
    the editor. Released together as 0.9.0.
+10. **Tests by pattern** (owner's request 2026-12-06; changes ADR-046 §4). Code rules make the split between tests and code
+    matter, and a folder prefix cannot describe a monorepo with a test folder per module, or tests beside the code (Go
+    `*_test.go`, `*.test.ts`). An entry of `tests` in `specgraph-refs.json` that holds `*`, `?` or `[` is a pattern, matched like
+    `exclude` (`**/tests/**`, `**/*_test.go`); any other entry is a folder, as before. Patterns must stay inside the code folder.
 **Consequences.** A team can require that what is built is named in tests or code, and can make any rule binding. A gate can stop
 urgent work; an administrator can relax it, and that change is recorded like any other (RISK-15). An old tool stops working on a
 model as soon as anyone changes it with 0.9.0. Code rules are only as current as the last full `refs`. Not part of it: models from

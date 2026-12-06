@@ -11,9 +11,10 @@ Each phase ends with a review by the owner before the next one starts. Model cha
 | Phase | State |
 |---|---|
 | 0. ADR-047 | done, approved 2026-12-05 |
-| 1. Format 4 and code rules | next |
-| 2. Gates | waiting for phase 1 |
-| 3. Release preparation | waiting for phase 2 |
+| 1. Format 4 and code rules | done (commit 924d2c8; resizable dialogs 4ff4aea) |
+| 2. Gates | done (commit 4064129) |
+| 2b. Test patterns in `specgraph-refs.json` (ADR-047 §10) | done, owner's request 2026-12-06 |
+| 3. Release preparation | next |
 
 ## Phase 1: format 4 and code rules
 
@@ -52,7 +53,8 @@ Tests first, in a new `tests/test_gates.py` (TEST-GATES), each test with its mar
 
 ## Phase 3: release preparation
 
-Security review (0.9.0, test count, file hashes); README, GUIDE, FORMAT (version 4 and "Older versions"), AGENTS, CLAUDE.md,
+Security review (0.9.0, test count, file hashes); GUIDE's *Settings* (test patterns, a monorepo example, who writes the
+file); the model's REQ-REF-04 and ADR-047 notes (test patterns, §10); README, GUIDE, FORMAT (version 4 and "Older versions"), AGENTS, CLAUDE.md,
 REQUIREMENTS, REQUIREMENTS-COVERAGE; CHANGELOG 0.9.0 starting with *upgrade everyone on a model together, CI and code
 repositories that run `refs` included*; `VERSION = "0.9.0"`; PR and release texts.
 

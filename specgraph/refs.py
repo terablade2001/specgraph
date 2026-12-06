@@ -82,11 +82,18 @@ def _under(rel, base):
     return base == "." or rel == base or rel.startswith(base + "/")
 
 
+def _matches(rel, pat):
+    """A pattern like `**/generated/**` or `**/*_test.go`; `**/` also matches at the top."""
+    return fnmatch.fnmatchcase(rel, pat) or (pat.startswith("**/") and fnmatch.fnmatchcase(rel, pat[3:]))
+
+
 def _excluded(rel, patterns):
-    for pat in patterns:
-        if fnmatch.fnmatchcase(rel, pat) or (pat.startswith("**/") and fnmatch.fnmatchcase(rel, pat[3:])):
-            return True
-    return False
+    return any(_matches(rel, pat) for pat in patterns)
+
+
+def is_test(rel, settings):
+    """A file under a `tests` folder, or matching a `tests` pattern (ADR-047 §10), is a test; any other is code."""
+    return any(_matches(rel, t) if any(c in t for c in "*?[") else _under(rel, t) for t in settings["tests"])
 
 
 def _hidden(rel):
@@ -278,7 +285,7 @@ def scan(model_path, code_dir, settings, only_staged=False):
     reader = staged(code_dir, settings, skipped) if only_staged else walk(code_dir, settings, skipped)
     for rel, text in reader:
         files += 1
-        kind = "test" if any(_under(rel, t) for t in settings["tests"]) else "code"
+        kind = "test" if is_test(rel, settings) else "code"
         for line, words in markers(text):
             if not words:
                 findings.append("%s:%d: a %s marker without labels" % (rel, line, MARKER))

@@ -222,8 +222,24 @@ def test_ref04_settings_file_and_flags(run, code, model, monkeypatch):
     assert run("--check", code_dir=None)[0] == 0                     # --file wins over the file
 
 
+def test_ref04_tests_take_folders_or_patterns(run, code, model):
+    # specgraph: REQ-REF-04
+    """ADR-047 §10: a monorepo with test folders per module, and tests beside the code (Go, TypeScript)."""
+    for rel in ("services/a/tests/t.py", "services/b/x_test.go", "web/c.test.ts", "web/c.ts", "top_test.go",
+                "services/a/src/main.py"):
+        write(code, rel, "// %s REQ-A-01\n" % MK)
+    write(code, "specgraph-refs.json", json.dumps({"tests": ["tests", "**/tests/**", "**/*_test.go", "**/*.test.ts"]}))
+    rc, out, err = run()
+    assert rc == 0, out + err
+    kinds = {f: k for _e, _l, f, _n, k in code_refs(model["path"])[0]}
+    assert kinds["services/a/tests/t.py"] == "test" and kinds["services/b/x_test.go"] == "test"
+    assert kinds["web/c.test.ts"] == "test" and kinds["top_test.go"] == "test" and kinds["tests/test_a.py"] == "test"
+    assert kinds["web/c.ts"] == "code" and kinds["services/a/src/main.py"] == "code" and kinds["src/app.js"] == "code"
+
+
 @pytest.mark.parametrize("settings, words", [
     ({"modle": "x.json"}, "modle"),
+    ({"tests": ["../**/tests/**"]}, "outside"),
     ({"paths": "src"}, "paths"),
     ({"tests": [1]}, "tests"),
     ({"paths": ["../elsewhere"]}, "outside"),
