@@ -282,12 +282,14 @@ def cmd_refs(store, a):
         print("(%d reference(s) in %s)" % (len(lines), res["model"]))
         return 0
     if a.check:
-        capped(res["findings"], 'sg.py sql "SELECT * FROM code_refs WHERE element IS NULL"' if not a.staged
-               else "run with --limit 0")
+        capped(res["findings"] + res["reports"], 'sg.py sql "SELECT * FROM code_refs WHERE element IS NULL"'
+               if not a.staged else "run with --limit 0")
         if res["findings"]:
             print("%d finding(s) in the code, against %s" % (len(res["findings"]), res["model"]))
             return 1
-        if not a.staged:
+        if res["reports"]:
+            print("ok; %d gap(s) of coverage rules at level report" % len(res["reports"]))
+        elif not a.staged:
             print("ok")
         return 0
     tests = sum(r[4] == "test" for r in res["refs"])
@@ -297,6 +299,8 @@ def cmd_refs(store, a):
     print("%d reference(s): %d in tests, %d in code; %d element(s) mentioned; %d finding(s)%s" % (
         len(res["refs"]), tests, len(res["refs"]) - tests, len({r[0] for r in res["refs"] if r[0]}),
         len(res["findings"]), " (refs --check lists them)" if res["findings"] else ""))
+    if res["code_rules"]:
+        print("%d gap(s) of coverage rules on code (refs --check lists them)" % res["gaps"])
     return 0
 
 

@@ -219,11 +219,38 @@ def model_source(model_path):
 
 
 def _elements(db):
+    """(elements, code rule scope): rows (id, label, status, topic) and rows (rule, cover, level, description, element)."""
     con = I._open_ro(db)
     try:
-        return con.execute("SELECT id, label, status, topic FROM elements").fetchall()
+        return (con.execute("SELECT id, label, status, topic FROM elements").fetchall(),
+                con.execute("SELECT r.key, r.cover, r.level, r.description, s.element FROM coverage_scope s "
+                            "JOIN config_coverage_rules r ON r.key = s.rule ORDER BY r.key, s.element").fetchall(),
+                con.execute("SELECT count(*) FROM config_coverage_rules WHERE cover != 'link'").fetchone()[0])
     finally:
         con.close()
+
+
+NAMED_IN = {"test": "no test", "code": "no code", "marker": "no test or code"}
+
+
+def gaps(scope, refs, by_id):
+    """ADR-047 §4: (gate lines, report lines) for the elements of code rules that no marker of the kind names."""
+    seen = {"test": set(), "code": set()}
+    for eid, _w, _f, _l, kind in refs:
+        if eid:
+            seen[kind].add(eid)
+    seen["marker"] = seen["test"] | seen["code"]
+    gate, report = [], []
+    for rkey, cover, level, desc, eid in scope:
+        if eid in seen.get(cover, ()):
+            continue
+        name = (by_id.get(eid) or (eid, None))[1] or eid[:8]
+        if level == "gate":
+            gate.append("%s is named in %s, as coverage rule %r requires: write it, or the code is older than the "
+                        "model" % (name, NAMED_IN[cover], desc or rkey))
+        else:
+            report.append("%s is named in %s (report): coverage rule %r" % (name, NAMED_IN[cover], desc or rkey))
+    return gate, report
 
 
 def broken(integrity):
@@ -234,12 +261,13 @@ def broken(integrity):
 # -- the scan --------------------------------------------------------------------------------------------
 
 def scan(model_path, code_dir, settings, only_staged=False):
-    """Scan a code tree against a model. Returns {model, integrity, info, files, skipped, refs, findings}:
-    refs are (element id or None, word, rel, line, kind); findings are text lines. `info` is the index
+    """Scan a code tree against a model. Returns {model, integrity, info, files, skipped, refs, findings, code_rules,
+    gaps, reports}: refs are (element id or None, word, rel, line, kind); findings are text lines, the gaps of gate
+    code rules included; reports are the gaps of report code rules (a full scan only, ADR-047). `info` is the index
     (release it with index.release)."""
     info = I.ensure(model_path)
     try:
-        rows = _elements(info["path"])
+        rows, scope, code_rules = _elements(info["path"])
     except sqlite3.Error as exc:
         I.release(info)
         raise RefsError("cannot read the index of %s: %s" % (model_path, exc))
@@ -262,8 +290,11 @@ def scan(model_path, code_dir, settings, only_staged=False):
                                     "or the model copy is older than the code" % (rel, line, word))
                 elif row[2] in RETIRED:
                     findings.append("%s:%d: %r is %s: %s" % (rel, line, word, row[2], row[3]))
+    gate, report = ([], []) if only_staged else gaps(scope, refs, by_id)   # --staged sees too little (ADR-047)
+    findings += gate
     return {"model": source, "integrity": info.get("integrity"), "info": info, "files": files,
-            "skipped": skipped, "refs": refs, "findings": findings}
+            "skipped": skipped, "refs": refs, "findings": findings, "code_rules": 0 if only_staged else code_rules,
+            "gaps": len(gate) + len(report), "reports": report}
 
 
 def write_index(info, code_dir, refs):

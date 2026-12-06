@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 
 from conftest import do, git
-from specgraph import index as I, merge as MG, model as M, stamp as S, validate as V
+from specgraph import FORMAT_VERSION, index as I, merge as MG, model as M, stamp as S, validate as V
 from specgraph.cli import main
 from specgraph.defaults import default_config
 from specgraph.store import Store, StoreError
@@ -228,7 +228,7 @@ def test_trc06_older_tools_keep_the_filter(ada):
     merged, conflicts = MG.merge3(base, ours, theirs)
     assert conflicts == [] and merged["config"]["coverageRules"][k] == dict(
         RULE, description="Renamed by an old tool", fields={"verification": ["Test"]})
-    assert ada.load()["formatVersion"] == 3
+    assert ada.load()["formatVersion"] == FORMAT_VERSION
 
 
 # -- security review of 0.7.0 ----

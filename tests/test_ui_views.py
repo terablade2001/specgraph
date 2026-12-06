@@ -638,6 +638,34 @@ def test_trc06_the_editor_sets_and_clears_the_filter_of_a_rule(sample, page_for)
     assert "fields" not in sample.load()["config"]["coverageRules"][key] and errors == []
 
 
+def test_trc07_the_editor_sets_cover_and_level_of_a_rule(sample, page_for):  # noqa: F811
+    # specgraph: REQ-TRC-07
+    """REQ-TRC-07 (ADR-047): a rule is covered by a link or by a marker; the link fields show only for a link."""
+    pg, errors = page_for(sample)
+    pg.evaluate("configDialog('coverageRules', '+')")
+    link_field = ".modal .f:has(label:text-is('must have a link of type'))"
+    cover = pg.locator(".modal .f:has(label:text-is('is covered by')) select")
+    assert pg.is_visible(link_field) and cover.input_value() == "link"
+    pg.locator(".modal .f:has(label:text-is('Rule in words')) input").fill("Named in tests")
+    pg.locator(".modal .f:has(label:text-is('Every element of type')) select").select_option("REQ")
+    cover.select_option("test")
+    assert not pg.is_visible(link_field)
+    pg.locator(".modal .f:has(label:text-is('Level')) select").select_option("gate")
+    pg.click("#cfgSave")
+    settle(pg, 300)
+    rules = sample.load()["config"]["coverageRules"]
+    (key, rule), = [(k, r) for k, r in rules.items() if r["description"] == "Named in tests"]
+    assert rule["cover"] == "test" and rule["level"] == "gate" and "linkType" not in rule
+    pg.evaluate("(k) => configDialog('coverageRules', k)", key)
+    assert not pg.is_visible(link_field)
+    pg.locator(".modal .f:has(label:text-is('is covered by')) select").select_option("link")
+    assert pg.is_visible(link_field)
+    pg.click("#cfgSave")
+    settle(pg, 300)
+    rule = sample.load()["config"]["coverageRules"][key]
+    assert rule["cover"] == "link" and rule["linkType"] and rule["direction"] == "incoming" and errors == []
+
+
 def test_sec_a_damaged_filter_does_not_break_the_rule_dialog(sample, page_for):  # noqa: F811
     """Security review 0.7.0: a model made outside the tool may hold any value in a rule's `fields` or in options."""
     pg, errors = page_for(sample)

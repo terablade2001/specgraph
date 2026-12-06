@@ -2,8 +2,10 @@
  "config": {
   "coverageRules": {
    "A_decision_implements_somethin": {
+    "cover": "link",
     "description": "A decision implements something",
     "direction": "outgoing",
+    "level": "report",
     "linkType": "implements",
     "other": null,
     "statuses": [
@@ -14,8 +16,10 @@
     "stereotype": "ADR"
    },
    "A_feature_refines_a_user_requi": {
+    "cover": "link",
     "description": "A feature refines a user requirement",
     "direction": "outgoing",
+    "level": "report",
     "linkType": "refines",
     "other": "U-REQ",
     "statuses": [
@@ -26,8 +30,10 @@
     "stereotype": "FEAT"
    },
    "A_requirement_refines_a_featur": {
+    "cover": "link",
     "description": "A requirement refines a feature",
     "direction": "outgoing",
+    "level": "report",
     "linkType": "refines",
     "other": "FEAT",
     "statuses": [
@@ -38,8 +44,10 @@
     "stereotype": "REQ"
    },
    "A_user_requirement_refines_a_b": {
+    "cover": "link",
     "description": "A user requirement refines a business requirement",
     "direction": "outgoing",
+    "level": "report",
     "linkType": "refines",
     "other": "B-REQ",
     "statuses": [
@@ -50,6 +58,7 @@
     "stereotype": "U-REQ"
    },
    "An_implemented_requirement_has": {
+    "cover": "link",
     "description": "An implemented requirement has its namespace",
     "direction": "incoming",
     "fields": {
@@ -59,6 +68,7 @@
       null
      ]
     },
+    "level": "report",
     "linkType": "implements",
     "other": "NAMESPACE",
     "statuses": [
@@ -67,6 +77,7 @@
     "stereotype": "REQ"
    },
    "An_implemented_requirement_is_": {
+    "cover": "link",
     "description": "An implemented requirement is verified by tests",
     "direction": "incoming",
     "fields": {
@@ -75,8 +86,24 @@
       null
      ]
     },
+    "level": "report",
     "linkType": "verifies",
     "other": null,
+    "statuses": [
+     "implemented"
+    ],
+    "stereotype": "REQ"
+   },
+   "An_implemented_requirement_is__2": {
+    "cover": "test",
+    "description": "An implemented requirement is named in tests",
+    "fields": {
+     "verification": [
+      "Test",
+      null
+     ]
+    },
+    "level": "report",
     "statuses": [
      "implemented"
     ],
@@ -3091,6 +3118,61 @@
     }
    }
   },
+  "a1ecc921-4a91-40d2-aa6d-93bceb52f4e2": {
+   "folder": "90b323dd-7718-40e7-b754-b9d945ebd8cc",
+   "links": {},
+   "name": "Coverage rules on code and gates",
+   "nodes": {
+    "22f66eba-9fba-42c3-b2d8-a7c2dfb51076": {
+     "h": 120,
+     "w": 320,
+     "x": 400,
+     "y": 260
+    },
+    "268e6f59-91a1-4940-9559-0b6aae3856e6": {
+     "h": 80,
+     "w": 260,
+     "x": 820,
+     "y": 150
+    },
+    "3912d388-850c-4f61-a70a-766f357f3120": {
+     "h": 100,
+     "w": 320,
+     "x": 400,
+     "y": 20
+    },
+    "6f0aeee9-4564-478d-8fc9-c0dcfa53072b": {
+     "h": 100,
+     "w": 320,
+     "x": 400,
+     "y": 140
+    },
+    "78ecc195-5b05-4f92-8640-3e63f0782944": {
+     "h": 100,
+     "w": 280,
+     "x": 20,
+     "y": 20
+    },
+    "7a1ddd2d-84b6-4c72-9aaa-5175208e7f1f": {
+     "h": 80,
+     "w": 260,
+     "x": 820,
+     "y": 280
+    },
+    "a041fddb-a74b-4419-bbb4-c1aa869b4d4d": {
+     "h": 80,
+     "w": 280,
+     "x": 20,
+     "y": 180
+    },
+    "b1dcac00-b42d-41cb-9b2d-0151548ee323": {
+     "h": 80,
+     "w": 260,
+     "x": 820,
+     "y": 20
+    }
+   }
+  },
   "a2650979-0e71-467a-956a-010cd4555c81": {
    "folder": "a1d2343e-e7aa-469c-8209-f7bac0d34150",
    "links": {
@@ -5972,6 +6054,21 @@
    "stereotype": "REQ",
    "topic": "A bad or missing AI file does not disturb the editor"
   },
+  "22f66eba-9fba-42c3-b2d8-a7c2dfb51076": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "7e349577-d8ee-41dc-8675-ad5eb4b59920",
+   "label": "REQ-STO-09",
+   "modified": {
+    "at": "2026-12-06T08:41:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "The upgrade gives every coverage rule cover link and level report, so nothing changes in behaviour. Upgrade everyone on a model together, CI and code repositories that run refs included.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "Format version 4: an older model is upgraded on its first change, a tool before 0.9.0 refuses version 4, and a merge of versions 3 and 4 is valid"
+  },
   "23b9f74f-24bc-4d03-8331-e3d3d9f45ba3": {
    "fields": {},
    "folder": "7e9764b9-ae5e-40ae-a3a6-ad91de8f0f94",
@@ -6371,6 +6468,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Link routing is straight, automatic or user-defined, and can be overridden per diagram"
+  },
+  "3912d388-850c-4f61-a70a-766f357f3120": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "90b323dd-7718-40e7-b754-b9d945ebd8cc",
+   "label": "REQ-TRC-07",
+   "modified": {
+    "at": "2026-12-06T08:41:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "The rule's cover: link, test, code or marker. Link fields belong to link rules only. A code rule is never checked by validate, only by a full refs; elements in a retired status never need a marker. The editor's rule form offers it.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A coverage rule is covered by a link, or by a marker in tests, in code or in either"
   },
   "3b86bd14-c193-49fd-b16b-ab8effefcbb2": {
    "fields": {},
@@ -7334,6 +7446,21 @@
    "stereotype": "REQ",
    "topic": "Selected elements can be aligned"
   },
+  "6f0aeee9-4564-478d-8fc9-c0dcfa53072b": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "3cba97ec-10e7-4a94-8040-213ba843b473",
+   "label": "REQ-REF-08",
+   "modified": {
+    "at": "2026-12-06T08:41:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "Level report: listed, the exit code is not changed. Level gate: each gap is a finding. --staged ignores code rules, since it sees only the staged files. The index table coverage_scope lets sql answer the gaps with code_refs.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "A full refs lists the elements a code rule applies to that no marker names; a gate rule makes refs --check fail"
+  },
   "720043de-244e-4ba0-9338-a38f06d364a1": {
    "fields": {
     "approval": "owner, 2026-11-21",
@@ -7453,6 +7580,22 @@
    "status": "implemented",
    "stereotype": "TEST-E2E",
    "topic": "Editor functions of 0.5.0 in a real browser"
+  },
+  "78ecc195-5b05-4f92-8640-3e63f0782944": {
+   "fields": {
+    "approval": "owner, 2026-12-05",
+    "stakes": "High"
+   },
+   "folder": "0c0c82c1-9cc2-4b50-87f5-e9d58e058f31",
+   "label": "ADR-047",
+   "modified": {
+    "at": "2026-12-06T08:41:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "Context. Owner's request (2026-12-05), phases C and F of the plan. Since 0.8.0 a marker in code must name a live element\n(ADR-046), but nothing says that an element must be named in code: a requirement can be `implemented` with a `verifies` link\nand no test anywhere. Coverage rules (REQ-TRC-05, -06) look only at links in the model, and they only warn: nothing stops a\nchange that breaks them, so a team cannot make one binding.\nOptions. Which elements need code: (a) a fixed rule, \"the target of a `verifies` link\"; (b) a kind of coverage rule. Statuses\nand types are the project's own words (a minimal model has no `implemented`), so (a) would have to guess which status means\n\"built\"; (b) reuses the type, status and field filters a rule already has. Where code rules are checked: (c) `validate` and\n`check`; (d) a full `refs`. The model side never sees the code (ADR-046), so (d). Where a rule's force is set: (e) a command\noption; (f) on each element; (g) on the rule. With (e) each person chooses for themselves, so nothing is binding; (f) has to be set\non every element; (g). What a gate refuses: (h) every change while the model breaks it; (i) a change that adds a violation. (h)\nblocks unrelated work after a merge and blocks the fix itself when it takes two steps; (i) allows both, and refusing a gate that is\nturned on while elements break it follows from (i) without a rule of its own. Who may change a gate: (j) anyone; (k) an\nadministrator. With (j) the person a gate stops can turn it off. Format version: (l) version 4 on the first change, as in 0.4.0;\n(m) version 4 only once a gate or a code rule exists. (m) makes the version depend on the content: it changes later, without a\nrelease, and the tool must write two versions. Owner's choice: (l).\nDecision. (b), (d), (g), (i), (k), (l).\n1. Two fields on every coverage rule. `cover`: `link` (today's rules), `test` (a marker in a test), `code` (a marker in code\n   that is not a test) or `marker` (either). `level`: `report` (today's behaviour) or `gate`. `linkType`, `direction` and `other`\n   belong to `cover: link` only and must be absent otherwise. `stereotype`, `statuses` and `fields` filter every kind.\n2. Link rules, `report`: as today, a warning of `validate`. Link rules, `gate`: `rules.check_change` refuses a change whose\n   result has a violation (rule, element) of a gate rule that the state before it does not have; for a merge, that none of its\n   parents has. So the same check runs in the editor, `apply`, the pre-commit hook, the pre-push hook and `audit`. A batch is\n   checked at its end. The message names the element and the rule; for a change that creates a gate or makes one stricter, it lists\n   the elements that break it (at most 10, then \"+N more\"). A change that removes violations is always allowed, also while others\n   remain.\n3. Fixes in the editor, one change at a time. A link rule is satisfied by more links, never broken by one, so a fix can always be\n   made in an order that works: add the new link first, then remove the old one or change the status or type. A refusal by a gate\n   says so. Tests show that order for each refused change: a status change, a link delete, a field change, a type change and an\n   element delete.\n4. Code rules are checked only by a full `refs` (not `--staged`, which sees only staged files, and not `validate`, which never sees\n   code). An element the rule applies to with no marker of the required kind is a gap; elements in a retired status\n   (`rejected`, `deprecated`) are never gaps, since a marker naming one is itself a finding (ADR-046). `report`: the gaps are listed by `refs` and\n   `refs --check`, and the exit code is not changed. `gate`: each gap is a finding and `refs --check` exits 1. The message names the\n   element and the rule and says the code may be older than the model.\n5. Administrators only: creating, changing or deleting a coverage rule that is a gate before or after the change (rules.py, so the\n   hooks and the audit check it too).\n6. Format version 4. The upgrade gives every rule without them `cover: \"link\"` and `level: \"report\"`, so nothing changes in\n   behaviour. 0.9.0 reads versions 1 to 4 and writes version 4 on the first change. A tool before 0.9.0 refuses version 4\n   (\"unsupported formatVersion\"), so it can neither bypass a gate nor drop the new fields. A merge of a version-3 and a version-4 side\n   is valid: the upgrade is not a conflict, only real changes made on both sides are. Upgrade everyone on a model together, CI and\n   code repositories that run `refs` included.\n7. Index schema 8: `config_coverage_rules` gains `cover` and `level`; `coverage_violations` gains `level` and holds link rules only.\n   The new table `coverage_scope(rule, element)` holds the elements each code rule applies to, so `sql` answers the gaps together\n   with `code_refs`; `refs` prints them.\n8. Editor: the rule form gains *Covered by* and *Level*; the link fields show only for `cover: link`. Check marks gate violations.\n   Default configurations are unchanged (they hold no rules).\n9. Order of work. Phase 1: format 4, both fields, code rules at both levels. Phase 2: gates on link rules, the administrator rule,\n   the editor. Released together as 0.9.0.\nConsequences. A team can require that what is built is named in tests or code, and can make any rule binding. A gate can stop\nurgent work; an administrator can relax it, and that change is recorded like any other (RISK-15). An old tool stops working on a\nmodel as soon as anyone changes it with 0.9.0. Code rules are only as current as the last full `refs`. Not part of it: models from\na Git ref (phase D), rules that count markers per test function, a gate in `refs --check --staged`.\nThis project's model. A new code rule *\"An implemented requirement is named in tests\"* (REQ, `implemented`, `cover: test`, the same\nfield filter as the `verifies` rule). Proposed levels, for the owner to decide: the two rules on implemented requirements (`verifies`\nand the new code rule) become gates, the four `refines` and `implements` rules stay reports.\nRequirements. REQ-TRC-07 (a rule is covered by a link, a marker in tests, in code or either), REQ-TRC-08 (a rule's level; a gate refuses\na change that adds a violation and is changed only by an administrator), REQ-REF-08 (a full `refs` reports the gaps of code rules; a gate\nfails `--check`), REQ-CHK-09 (the hooks and the audit refuse a commit that adds a gate violation), REQ-STO-09 (format version 4: upgrade,\nrefusal by older tools, merge of versions 3 and 4); RISK-15 *a gate stops urgent work*; TEST-GATES verifies them; this ADR implements them.\nTests first: each refused change and the order that fixes it; a change unrelated to an existing violation is allowed; turning a gate on\nwith violators is refused and lists them; relaxing is allowed; a non-administrator cannot create, change or delete a gate; a batch is\nchecked at its end; the hooks and `audit` refuse a commit that adds a gate violation, also one made with `--no-verify`; a merge creating a\nviolation fails `check --staged`; code rules at both levels on a fixture with the model and the code in separate repositories; `--staged`\nignores code rules; the upgrade from version 3 and the merge of versions 3 and 4; a version-4 file refused by a reader that knows only 1–3.",
+   "status": "approved",
+   "stereotype": "ADR",
+   "topic": "Coverage rules: covered by code or tests, and gates"
   },
   "78fd826e-1d97-4a2f-a0c0-f6f675ad47b2": {
    "fields": {
@@ -8212,6 +8355,21 @@
    "status": "implemented",
    "stereotype": "REQ",
    "topic": "Elements are sized automatically to show their whole text"
+  },
+  "a041fddb-a74b-4419-bbb4-c1aa869b4d4d": {
+   "fields": {
+    "path": "tests/test_gates.py"
+   },
+   "folder": "d68cf326-3826-45b1-b375-b20906a44d10",
+   "label": "TEST-GATES",
+   "modified": {
+    "at": "2026-12-06T08:41:06Z",
+    "by": "terablade2001"
+   },
+   "notes": "",
+   "status": "implemented",
+   "stereotype": "TEST-INT",
+   "topic": "Coverage rules on code and gates: format 4, cover and level, gaps found by refs"
   },
   "a0eca5a6-3b5c-4413-8b5b-68c83cec8b37": {
    "fields": {},
@@ -10141,7 +10299,7 @@
   }
  },
  "format": "specgraph-model",
- "formatVersion": 3,
+ "formatVersion": 4,
  "links": {
   "000dca23-a823-466d-9752-20ce1e27e8c3": {
    "label": "",
@@ -10215,11 +10373,23 @@
    "target": "0fc46a1b-893e-48c7-935b-bdf42bb2a7a9",
    "type": "verifies"
   },
+  "04ca6a1f-4d04-4b17-b03c-207531c5e17e": {
+   "label": "",
+   "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
+   "target": "22f66eba-9fba-42c3-b2d8-a7c2dfb51076",
+   "type": "implements"
+  },
   "05012411-6227-4d28-87ea-3589432149ab": {
    "label": "",
    "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
    "target": "c045cae9-7007-4289-a5bb-a248431f7bb1",
    "type": "implements"
+  },
+  "054582b4-b44e-4385-9b0e-963c090b41df": {
+   "label": "test_sto09_*",
+   "source": "a041fddb-a74b-4419-bbb4-c1aa869b4d4d",
+   "target": "22f66eba-9fba-42c3-b2d8-a7c2dfb51076",
+   "type": "verifies"
   },
   "05698215-c87b-46a6-9e2f-5a09f03d76fb": {
    "label": "",
@@ -10557,6 +10727,12 @@
    "target": "0b83fc96-fdc6-4066-a10f-8c4e2330acfd",
    "type": "implements"
   },
+  "16f83a86-2bd8-41d5-8dcc-81ea83f9098e": {
+   "label": "",
+   "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
+   "target": "3912d388-850c-4f61-a70a-766f357f3120",
+   "type": "implements"
+  },
   "17986344-4c3d-43eb-8bef-b82dcd8680c5": {
    "label": "",
    "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
@@ -10592,6 +10768,12 @@
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
    "target": "3345d255-dbd6-44d4-812b-10bde0012edf",
    "type": "implements"
+  },
+  "186cba62-ac71-4e79-b459-c488d5476737": {
+   "label": "test_ref08_*",
+   "source": "a041fddb-a74b-4419-bbb4-c1aa869b4d4d",
+   "target": "6f0aeee9-4564-478d-8fc9-c0dcfa53072b",
+   "type": "verifies"
   },
   "18740c9f-345f-4fda-b184-24671d4165b5": {
    "label": "",
@@ -11067,6 +11249,12 @@
    "target": "c583021a-4a52-4bd5-ab97-bbf0742a0a2b",
    "type": "implements"
   },
+  "32050f85-f10f-4ecf-ad87-ff2de6ea2280": {
+   "label": "",
+   "source": "a6eda759-3978-446f-a6a2-bd540ffe9cf2",
+   "target": "6f0aeee9-4564-478d-8fc9-c0dcfa53072b",
+   "type": "implements"
+  },
   "32076a3d-7687-4b99-981b-1bfd797acfb0": {
    "label": "",
    "source": "8a11273f-50da-478b-9a97-cd97258fd6e2",
@@ -11163,6 +11351,12 @@
    "target": "17e5f7a3-d8e4-47d2-a404-e23ed962a459",
    "type": "implements"
   },
+  "37d95a68-9da2-45f2-8361-b45cfb84bbc4": {
+   "label": "",
+   "source": "78ecc195-5b05-4f92-8640-3e63f0782944",
+   "target": "3912d388-850c-4f61-a70a-766f357f3120",
+   "type": "implements"
+  },
   "37ec363b-3b7e-47f2-bdb1-13fe6ec1e50e": {
    "label": "",
    "source": "4353676e-6389-4fd4-b120-a2e959d1eccf",
@@ -11240,6 +11434,12 @@
    "source": "c4587606-ce61-4839-a2dc-79267506a334",
    "target": "aa226b20-f000-49b3-890b-c7e134769c9a",
    "type": "verifies"
+  },
+  "3cb0a388-c129-41fe-9f4c-c04c007d9cd2": {
+   "label": "",
+   "source": "da03369e-196c-490d-a11d-86c4a2d567bd",
+   "target": "3912d388-850c-4f61-a70a-766f357f3120",
+   "type": "implements"
   },
   "3ce9e205-89b0-4ff1-9f1a-bcdc53cc2065": {
    "label": "",
@@ -11330,6 +11530,12 @@
    "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
    "target": "ec5be7cf-506d-4362-bd45-17d6b650c242",
    "type": "uses"
+  },
+  "4148a36a-3728-456d-842d-44ac6f1f3126": {
+   "label": "",
+   "source": "17cb50a8-1652-4ecb-acfe-693267851079",
+   "target": "3912d388-850c-4f61-a70a-766f357f3120",
+   "type": "implements"
   },
   "41b6f997-d414-4884-aa5f-0e84a7311d7f": {
    "label": "test_tool_has_a_version",
@@ -11655,6 +11861,12 @@
    "target": "540128c0-71f0-4a28-ba1b-9921ba29337b",
    "type": "relates_to"
   },
+  "4ff9d3e7-34ac-4434-aa84-4a952f422544": {
+   "label": "",
+   "source": "e58ae086-0b0e-4d3d-9149-91b2f30f61d0",
+   "target": "22f66eba-9fba-42c3-b2d8-a7c2dfb51076",
+   "type": "implements"
+  },
   "5011ebbc-23aa-4ad3-90f5-f6a7f8dbb596": {
    "label": "",
    "source": "17cb50a8-1652-4ecb-acfe-693267851079",
@@ -11816,6 +12028,12 @@
    "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
    "target": "d9accd48-bb84-4109-b33e-11741fa94f9a",
    "type": "uses"
+  },
+  "57bb17e7-54ae-4e9b-9132-ef2fce52d0a5": {
+   "label": "",
+   "source": "78ecc195-5b05-4f92-8640-3e63f0782944",
+   "target": "6f0aeee9-4564-478d-8fc9-c0dcfa53072b",
+   "type": "implements"
   },
   "58842c33-0de7-4073-a8c1-a1c3994980ef": {
    "label": "",
@@ -12063,6 +12281,12 @@
    "target": "3fe52eec-9342-4e33-aff8-7f8df845da9f",
    "type": "implements"
   },
+  "626aad25-0401-4786-b284-93b15116c343": {
+   "label": "",
+   "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
+   "target": "3912d388-850c-4f61-a70a-766f357f3120",
+   "type": "implements"
+  },
   "6284fce3-83eb-4e2b-896a-b25db1f4c75c": {
    "label": "",
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
@@ -12249,6 +12473,12 @@
    "target": "0be24d8e-e765-4232-80dc-6ab7bfbf7a26",
    "type": "part_of"
   },
+  "6f70210a-5f58-409c-923f-eaff274de82e": {
+   "label": "",
+   "source": "6f0aeee9-4564-478d-8fc9-c0dcfa53072b",
+   "target": "268e6f59-91a1-4940-9559-0b6aae3856e6",
+   "type": "refines"
+  },
   "700828b8-d844-4046-8add-4a1ac5807289": {
    "label": "",
    "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
@@ -12272,6 +12502,12 @@
    "source": "a194b2f1-7cae-464b-b187-59c2dcb236fd",
    "target": "0be24d8e-e765-4232-80dc-6ab7bfbf7a26",
    "type": "part_of"
+  },
+  "70eada98-83c8-4751-b93e-8a7efb5b2d56": {
+   "label": "",
+   "source": "22f66eba-9fba-42c3-b2d8-a7c2dfb51076",
+   "target": "7a1ddd2d-84b6-4c72-9aaa-5175208e7f1f",
+   "type": "refines"
   },
   "711be7c7-50f3-4e34-a4db-ec69ca0cce14": {
    "label": "",
@@ -12369,6 +12605,12 @@
    "target": "e6d111c0-291d-4704-9620-8d44ebc12f09",
    "type": "verifies"
   },
+  "747aab9a-0504-4a17-a6b9-9c8c2be3b4c6": {
+   "label": "",
+   "source": "3912d388-850c-4f61-a70a-766f357f3120",
+   "target": "b1dcac00-b42d-41cb-9b2d-0151548ee323",
+   "type": "refines"
+  },
   "748d5713-1567-4545-a379-ff7b3c50da2a": {
    "label": "test_cfg11_*",
    "source": "074aa169-17d6-43bc-b18b-38dc40c13977",
@@ -12410,6 +12652,12 @@
    "source": "17cb50a8-1652-4ecb-acfe-693267851079",
    "target": "c9b4aa38-1ac0-40e3-bee5-9646b3158eb3",
    "type": "uses"
+  },
+  "77149f8c-6eb3-46b9-a02a-c023bdfc02fd": {
+   "label": "test_trc07_the_editor_sets_cover_and_level_of_a_rule",
+   "source": "76bb242f-ed10-476c-9f84-966a5c1b073f",
+   "target": "3912d388-850c-4f61-a70a-766f357f3120",
+   "type": "verifies"
   },
   "773e4f67-c4b8-4016-91f2-24b5820658c0": {
    "label": "test_sto01_02_*",
@@ -13419,6 +13667,12 @@
    "target": "5ea9612b-92da-4ba4-a110-af6b8f3d95d7",
    "type": "refines"
   },
+  "aa43f30d-a5e1-4001-92b5-bc4ebaee59a1": {
+   "label": "test_trc07_*",
+   "source": "a041fddb-a74b-4419-bbb4-c1aa869b4d4d",
+   "target": "3912d388-850c-4f61-a70a-766f357f3120",
+   "type": "verifies"
+  },
   "aaca94f0-97e8-4cb7-a265-f990f4fcaadc": {
    "label": "",
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
@@ -13953,6 +14207,12 @@
    "target": "4405e362-5118-4743-bc70-3013e2a937df",
    "type": "refines"
   },
+  "c3d05696-1f0c-4059-923f-f4aad55b09a1": {
+   "label": "",
+   "source": "d35245ba-d600-4e1d-be15-9cae8d960638",
+   "target": "6f0aeee9-4564-478d-8fc9-c0dcfa53072b",
+   "type": "implements"
+  },
   "c41c351e-2fa2-4bc5-b72d-d365a0d190e1": {
    "label": "",
    "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
@@ -14275,6 +14535,12 @@
    "label": "",
    "source": "489a8e5d-610b-4668-bf9c-38a9c3e73d4f",
    "target": "6e533539-4620-43aa-ae81-e286de227447",
+   "type": "implements"
+  },
+  "d07325c1-dee8-4c3a-9f6f-782b7e9419e4": {
+   "label": "",
+   "source": "78ecc195-5b05-4f92-8640-3e63f0782944",
+   "target": "22f66eba-9fba-42c3-b2d8-a7c2dfb51076",
    "type": "implements"
   },
   "d0e45189-4890-44a8-87c2-0b0fddfb6eb2": {
@@ -15372,14 +15638,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-12-05T12:28:43Z",
-  "contentHash": "sha256:67cb278c553805a8ec98f1e1cbf29ac58b356214b8f806a930ac00ad6f860af2",
-  "id": "dc0396b8-a961-4f6a-af41-e81d113fd33d",
-  "op": "batch:link.delete,link.delete,link.delete,link.create",
+  "at": "2026-12-06T08:41:06Z",
+  "contentHash": "sha256:03085fe7be0ac6707df8f86c6a5b60c138045cb9ae612cff010575f5f509fc8b",
+  "id": "e6e261e6-49ec-40d7-b39d-2a48bf65551b",
+  "op": "batch:diagram.create,element.create,element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,li",
   "prev": [
-   "8c99f0c3-c4a5-4bab-90ab-fa79186f7203"
+   "dc0396b8-a961-4f6a-af41-e81d113fd33d"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQMWCcqu2ON8tUo3nB0NYqtIM3KJOdSvp7/FHWGeSdm5fAB6yplFIJV0AfB\nbAisfl4Eiobs+6gtRrb7RwgWUVeww=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQDvJL1TVgTM4kFTRaT8Lx6S/oV38GnJxaGawXEJLSmeZpmAghn7hC5LYBO\ngLiah6eINvD0iAfMAQVdvjLS7CrQ8=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.8.0",
   "user": "terablade2001"

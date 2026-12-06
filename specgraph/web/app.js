@@ -1562,6 +1562,8 @@ const SCHEMA = {
     ['sources', 'May start at (none ticked = any)', 'keys', 'stereotypes'], ['targets', 'May end at (none ticked = any)', 'keys', 'stereotypes'],
     ['retired', 'Retired: keep existing items, allow no new ones', 'bool']],
   coverageRules: [['description', 'Rule in words', 'text'], ['stereotype', 'Every element of type', 'pick', 'stereotypes'], ['statuses', 'in status (none ticked = any)', 'keys', 'statuses'],
+    ['cover', 'is covered by', 'choice', [['link', 'a link'], ['test', 'a marker in tests (checked by sg.py refs)'], ['code', 'a marker in code (checked by sg.py refs)'], ['marker', 'a marker in tests or code (checked by sg.py refs)']]],
+    ['level', 'Level', 'choice', [['report', 'report: listed as a warning'], ['gate', 'gate: binding']]],
     ['linkType', 'must have a link of type', 'pick', 'linkTypes'], ['direction', 'direction (incoming = the other element points to it)', 'select', ['incoming', 'outgoing']],
     ['other', 'with an element of type', 'pickAny', 'stereotypes'], ['fields', 'only where (none ticked = every element of the type)', 'filter']],
 };
@@ -1571,7 +1573,7 @@ function blank(kind) {
   return { stereotypes: { label: 'New type', description: '', fill: '#e0e7ff', border: '#3730a3', icon: '★', shape: 'rect', labelPrefix: '', statuses: null, fields: {}, retired: false },
     statuses: { label: 'New status', description: '', color: '#0f766e', symbol: '•', retired: false },
     linkTypes: { label: 'new link', description: '', lineStyle: 'solid', color: '#374151', sourceArrow: 'none', targetArrow: 'open', showLabel: true, routing: 'auto', traceable: true, sources: null, targets: null, retired: false },
-    coverageRules: { description: '', stereotype: Object.keys(c.stereotypes)[0], statuses: null, linkType: Object.keys(c.linkTypes)[0], direction: 'incoming', other: null } }[kind];
+    coverageRules: { description: '', stereotype: Object.keys(c.stereotypes)[0], statuses: null, cover: 'link', level: 'report', linkType: Object.keys(c.linkTypes)[0], direction: 'incoming', other: null } }[kind];
 }
 function configDialog(kind, key) {
   const coll = cfg()[kind], isNew = key === '+';
@@ -1584,12 +1586,17 @@ function configDialog(kind, key) {
     h('div', { class: 'row mute' + (isNew ? ' sel' : ''), onclick: () => configDialog(kind, '+') }, '+ new'));
   const form = h('div', { class: 'form' });
   let fieldRows = null, drawFilter = null;
+  /* ADR-047: the link fields of a coverage rule belong to cover "link" only. */
+  const LINK_KEYS = ['linkType', 'direction', 'other'], linkRows = [];
+  const showLink = () => linkRows.forEach((row) => { row.style.display = (val.cover || 'link') === 'link' ? '' : 'none'; });
   if (val) SCHEMA[kind].forEach(([k, label, type, extra]) => {
+    const n0 = form.childNodes.length;
     if (type === 'textarea') put(form, field(label, h('textarea', { rows: 3, value: val[k] == null ? '' : val[k], disabled: dis, oninput: (e) => { val[k] = e.target.value; } })));
     else if (type === 'text' || type === 'number') put(form, field(label, h('input', { type, value: val[k] == null ? '' : val[k], disabled: dis, oninput: (e) => { val[k] = type === 'number' ? Number(e.target.value) : e.target.value; } })));
     else if (type === 'color') put(form, field(label, h('input', { type: 'color', value: val[k] || '#888888', disabled: dis, style: 'width:60px;height:26px;padding:1px', oninput: (e) => { val[k] = e.target.value; } })));
     else if (type === 'bool') put(form, field(label, h('input', { type: 'checkbox', checked: k === 'traceable' ? val[k] !== false : !!val[k], disabled: dis, onchange: (e) => { val[k] = e.target.checked; } }), true));
     else if (type === 'select') put(form, field(label, selectIn(extra.map((x) => [x, x]), val[k], (v) => { val[k] = v; }, dis)));
+    else if (type === 'choice') put(form, field(label, selectIn(extra, val[k] || extra[0][0], (v) => { val[k] = v; if (k === 'cover') showLink(); }, dis)));
     else if (type === 'pick' || type === 'pickAny') put(form, field(label, selectIn((type === 'pickAny' ? [['', 'any']] : []).concat(Object.keys(cfg()[extra]).map((x) => [x, cfg()[extra][x].label])), val[k] || '', (v) => { val[k] = v || null; if (k === 'stereotype' && drawFilter) drawFilter(); }, dis)));
     else if (type === 'keys') put(form, field(label, h('div', { class: 'checks' }, Object.keys(cfg()[extra]).map((x) => h('label', {}, h('input', { type: 'checkbox', disabled: dis, checked: (val[k] || []).includes(x),
       onchange: (e) => { const set = new Set(val[k] || []); e.target.checked ? set.add(x) : set.delete(x); val[k] = set.size ? Array.from(set) : null; } }), cfg()[extra][x].label)))));
@@ -1626,10 +1633,14 @@ function configDialog(kind, key) {
       draw();
       put(form, field(label, box));
     }
+    if (kind === 'coverageRules' && LINK_KEYS.includes(k)) for (let i = n0; i < form.childNodes.length; i++) linkRows.push(form.childNodes[i]);
   });
-  else put(form, h('p', { class: 'mute' }, kind === 'coverageRules' ? 'No coverage rules. Example: "every approved REQ must be implemented by an ADR". Violations show up under Check.' : 'Nothing here yet.'));
+  if (val && kind === 'coverageRules') showLink();
+  else if (!val) put(form, h('p', { class: 'mute' }, kind === 'coverageRules' ? 'No coverage rules. Example: "every approved REQ must be implemented by an ADR". Violations show up under Check.' : 'Nothing here yet.'));
   const save = async () => {
     if (kind === 'coverageRules' && val.fields && !Object.keys(val.fields).length) val.fields = null;
+    if (kind === 'coverageRules' && (val.cover || 'link') === 'link') { val.linkType = val.linkType || Object.keys(cfg().linkTypes)[0]; val.direction = val.direction || 'incoming'; }
+    else if (kind === 'coverageRules') LINK_KEYS.forEach((x) => { delete val[x]; });
     if (fieldRows) { val.fields = {}; fieldRows.forEach((r) => { if (r.key) { val.fields[r.key] = { label: r.label || r.key, type: r.type }; if (r.type === 'enum') val.fields[r.key].options = r.options || []; } }); }
     const r = await op('config.put', isNew ? { kind, value: val } : { kind, key, value: val });
     if (r) { toast('Saved'); configDialog(kind, isNew ? r[0] : key); }

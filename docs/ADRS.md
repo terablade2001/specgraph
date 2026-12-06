@@ -1082,7 +1082,8 @@ release, and the tool must write two versions. Owner's choice: (l).
    says so. Tests show that order for each refused change: a status change, a link delete, a field change, a type change and an
    element delete.
 4. **Code rules** are checked only by a full `refs` (not `--staged`, which sees only staged files, and not `validate`, which never sees
-   code). An element the rule applies to with no marker of the required kind is a gap. `report`: the gaps are listed by `refs` and
+   code). An element the rule applies to with no marker of the required kind is a gap; elements in a retired status
+   (`rejected`, `deprecated`) are never gaps, since a marker naming one is itself a finding (ADR-046). `report`: the gaps are listed by `refs` and
    `refs --check`, and the exit code is not changed. `gate`: each gap is a finding and `refs --check` exits 1. The message names the
    element and the rule and says the code may be older than the model.
 5. **Administrators only:** creating, changing or deleting a coverage rule that is a gate before or after the change (rules.py, so the
@@ -1093,7 +1094,8 @@ release, and the tool must write two versions. Owner's choice: (l).
    is valid: the upgrade is not a conflict, only real changes made on both sides are. Upgrade everyone on a model together, CI and
    code repositories that run `refs` included.
 7. **Index schema 8:** `config_coverage_rules` gains `cover` and `level`; `coverage_violations` gains `level` and holds link rules only.
-   Code rule gaps come from `code_refs` (`sql` answers it; `refs` prints them).
+   The new table `coverage_scope(rule, element)` holds the elements each code rule applies to, so `sql` answers the gaps together
+   with `code_refs`; `refs` prints them.
 8. **Editor:** the rule form gains *Covered by* and *Level*; the link fields show only for `cover: link`. Check marks gate violations.
    Default configurations are unchanged (they hold no rules).
 9. **Order of work.** Phase 1: format 4, both fields, code rules at both levels. Phase 2: gates on link rules, the administrator rule,
