@@ -535,3 +535,14 @@ def rule_counts(t, model, parts=None, into=None, maps=None):
         return {k: str(exc) for k in keys}
     found = V.coverage_violations(after)
     return {k: sum(1 for r, _, _ in found if r == mapping.get(("coverageRules", k), k)) for k in keys}
+
+
+# -- the preview (ADR-048 §6) --------------------------------------------------------------------------------
+
+def preview_model(t):
+    """The whole template, every part and rule, imported into a model that holds nothing else: no user, no stamp."""
+    from .model import empty_model
+    base = empty_model()
+    base["config"] = {k: {} for k in CONFIG_KINDS}            # only what the template defines
+    ops, _ = build(t, base, sorted(t["template"]["parts"]), sorted(_config(t)["coverageRules"]))
+    return simulate(base, ops)

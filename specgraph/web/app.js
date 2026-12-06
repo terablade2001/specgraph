@@ -49,7 +49,7 @@ function get(path, params) {
   return call('GET', path + (q.toString() ? '?' + q : ''));
 }
 function setState(st) {
-  ['model', 'head', 'me', 'locks', 'problems', 'integrity', 'undo', 'version', 'viewOnly', 'file', 'ai'].forEach((k) => { S[k] = st[k]; });
+  ['model', 'head', 'me', 'locks', 'problems', 'integrity', 'undo', 'version', 'viewOnly', 'file', 'ai', 'preview'].forEach((k) => { S[k] = st[k]; });
   const m = S.model;
   S.open = S.open.filter((d) => m.diagrams[d]);
   if (!m.diagrams[S.active]) S.active = S.open[0] || null;
@@ -302,6 +302,7 @@ function renderBar() {
   light();
   const b = clear($('banner'));
   if (S.loadError) put(b, h('div', { class: 'err' }, S.loadError));
+  if (S.preview) put(b, h('div', { class: 'note' }, 'Preview of ' + S.preview + ': a temporary model, removed when the viewer stops. Nothing of it reaches your model.'));
   if (S.me.error) put(b, h('div', { class: 'err' }, 'Read-only: ', h('code', {}, S.me.error)));
   if (S.integrity.length) put(b, h('div', { class: 'err' }, 'Read-only: ' + S.integrity[0] + ' ',
     h('button', { onclick: () => showPanel({ kind: 'check' }) }, 'Details')));

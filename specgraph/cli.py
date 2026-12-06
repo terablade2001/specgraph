@@ -254,6 +254,25 @@ def cmd_template_show(store, a):
     _out(out)
 
 
+def cmd_template_preview(store, a):
+    """The template in a temporary, unsigned model outside the repository, opened read-only (ADR-048 §6)."""
+    import shutil
+    import tempfile
+    from . import server
+    t = T.load(a.ref)
+    folder = tempfile.mkdtemp(prefix="specgraph-preview-")
+    try:
+        path = os.path.join(folder, t["template"]["id"] + ".preview.json")
+        M.save(path, T.preview_model(t))
+        print("preview of template %s (nothing of it reaches your model; removed when the viewer stops)"
+              % t["template"]["id"])
+        viewer = Store(path)
+        viewer.preview = "template %s" % t["template"]["id"]       # its model has no stamp by design
+        server.serve(viewer, a.port, not a.no_browser, 0, True)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def _csv(v):
     return None if v is None else [s.strip() for s in v.split(",") if s.strip()]
 
@@ -631,6 +650,11 @@ def build_parser():
     tp = tsub.add_parser("show", help="a template's header, parts and rules, and how its configuration meets the model")
     tp.set_defaults(fn=cmd_template_show)
     tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
+    tp = tsub.add_parser("preview", help="open a template, all its parts, in a read-only viewer (a temporary model)")
+    tp.set_defaults(fn=cmd_template_preview)
+    tp.add_argument("ref", help="a bundled template's id, or the path of a template file")
+    tp.add_argument("--port", type=int, default=8765)
+    tp.add_argument("--no-browser", action="store_true", help="print the link only")
     tp = tsub.add_parser("import", help="import parts of a template into the model as one signed change")
     tp.set_defaults(fn=cmd_template_import)
     tp.add_argument("ref", help="a bundled template's id, or the path of a template file")

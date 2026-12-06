@@ -7811,6 +7811,21 @@
    "stereotype": "TEST-INT",
    "topic": "Stamps, users, locks, merge, hooks, audit, history, server"
   },
+  "7e296257-d944-4dde-a226-2da8977813f8": {
+   "fields": {
+    "verification": "Test"
+   },
+   "folder": "c9f28716-25af-4467-8f23-5cd8ac72f1e5",
+   "label": "REQ-TPL-06",
+   "modified": {
+    "at": "2026-12-06T16:31:08Z",
+    "by": "terablade2001"
+   },
+   "notes": "Every part and rule is imported into an empty model (no users, no stamp, only the template's configuration) in a temporary folder outside the repository, opened with serve --read-only, which refuses every change. The viewer says it shows a preview instead of reporting the missing stamp. Ctrl+C removes the folder. Needs no key.",
+   "status": "implemented",
+   "stereotype": "REQ",
+   "topic": "sg.py template preview opens a whole template in the read-only viewer, as a temporary model that never reaches the user's model"
+  },
   "7ef5cf8b-a95f-4093-8c7e-9c3c0195b8bb": {
    "fields": {
     "approval": "owner, 2026-11-22",
@@ -11195,6 +11210,12 @@
    "target": "59d384fb-b909-49a6-9216-5acd659a11ed",
    "type": "verifies"
   },
+  "1f246c9c-0a68-4525-9436-82b6e1170271": {
+   "label": "",
+   "source": "28c0b992-854d-463b-b348-a01b2f374377",
+   "target": "7e296257-d944-4dde-a226-2da8977813f8",
+   "type": "implements"
+  },
   "1fafd86e-e2fb-405e-bc80-e1a3cfa4feaa": {
    "label": "",
    "source": "2e16118e-9bf3-4a9d-a541-3540b15d11a5",
@@ -11609,6 +11630,12 @@
    "target": "aabafa58-9f26-4bfb-a2ba-e9a5c6234f5c",
    "type": "verifies"
   },
+  "369dc2a8-1d7e-40ec-9618-e8edc7ab8ec9": {
+   "label": "",
+   "source": "7e296257-d944-4dde-a226-2da8977813f8",
+   "target": "730bb4b1-71c4-49a7-a504-33dc1ae63796",
+   "type": "refines"
+  },
   "36cd0d01-7db4-4808-ba7e-3f3be666962e": {
    "label": "",
    "source": "e7936144-dce6-4f5d-960f-b221820118c5",
@@ -11769,6 +11796,12 @@
    "label": "",
    "source": "e192e848-838c-41e3-b0fb-63d189db0ec1",
    "target": "24f26841-13cc-4d13-a0d7-53210e7020bf",
+   "type": "implements"
+  },
+  "3f6a36eb-d12c-45ff-903a-da938d0483b8": {
+   "label": "",
+   "source": "aa9b4a5d-c8a3-46e1-9748-37dc2ce3e055",
+   "target": "7e296257-d944-4dde-a226-2da8977813f8",
    "type": "implements"
   },
   "3f90d04b-aae4-4fde-a8bf-76328bf79f2c": {
@@ -13283,6 +13316,12 @@
    "target": "16cc30af-4584-4b7e-af6a-5400f13c055f",
    "type": "refines"
   },
+  "85c8df82-a0bb-466a-aac0-d439e289a474": {
+   "label": "test_tpl06_*",
+   "source": "8c5b45ba-0c12-4eb2-aae2-c54155a87ac6",
+   "target": "7e296257-d944-4dde-a226-2da8977813f8",
+   "type": "verifies"
+  },
   "85fc17a0-ccab-41dd-93a6-3037f48e3426": {
    "label": "",
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
@@ -13925,6 +13964,12 @@
    "target": "ea606d6e-d66e-4159-aa8d-e291febbeb2e",
    "type": "refines"
   },
+  "a2cfe6c3-a181-472c-b78a-ce94507a22a2": {
+   "label": "",
+   "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
+   "target": "7e296257-d944-4dde-a226-2da8977813f8",
+   "type": "implements"
+  },
   "a2d52028-7278-4d35-8f37-8d2d549fbeec": {
    "label": "",
    "source": "73d73f13-033b-46b4-aaa8-bb51da4ec57d",
@@ -13971,6 +14016,12 @@
    "label": "",
    "source": "28c0b992-854d-463b-b348-a01b2f374377",
    "target": "a6b5a595-2a07-4c3e-822e-b602f1751a83",
+   "type": "implements"
+  },
+  "a57ebddb-4693-4af4-a9eb-40f0b223715a": {
+   "label": "",
+   "source": "f522459d-fddc-4a48-beee-795ff96e23f3",
+   "target": "7e296257-d944-4dde-a226-2da8977813f8",
    "type": "implements"
   },
   "a5b9f827-89ee-4bb4-a815-2e00995e5702": {
@@ -15509,6 +15560,12 @@
    "target": "3478d63c-45d0-4226-80a1-6b84c2ec94f7",
    "type": "documents"
   },
+  "e4f63b7f-f335-4dcd-92a6-ce01f595cc20": {
+   "label": "",
+   "source": "2cdbeacb-8aec-43d6-af18-e1ed870ff036",
+   "target": "7e296257-d944-4dde-a226-2da8977813f8",
+   "type": "implements"
+  },
   "e506c284-ff0e-49bb-9775-a707a826e7dc": {
    "label": "",
    "source": "4d63f35d-768b-46ed-80c3-6040fdc55ccc",
@@ -16166,14 +16223,14 @@
  },
  "settings": {},
  "stamp": {
-  "at": "2026-12-06T16:16:30Z",
-  "contentHash": "sha256:a1ee445d193ff3ce56b314f4de4923d3471df68b5c92d10ec4bcfd9e6ece0e1e",
-  "id": "c457b257-f54a-4f1d-b6ba-d041186913d8",
-  "op": "batch:element.create,element.create,element.create,element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create,link.cre",
+  "at": "2026-12-06T16:31:08Z",
+  "contentHash": "sha256:e01ddbeffa2833cccdce21534f1ece17d0ebbdad0a94215ac17cb44d2456c8b7",
+  "id": "9dd5a2d6-bfae-4be8-8679-b64f59b68d4b",
+  "op": "batch:element.create,link.create,link.create,link.create,link.create,link.create,link.create,link.create",
   "prev": [
-   "9b9d8417-7041-455a-9884-3029a1e07fa8"
+   "c457b257-f54a-4f1d-b6ba-d041186913d8"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQLEabgWcFwJPo/QrdGoxsxu1sAlYR70VUXtJBO2ixFbCbLkjwIwFDK1twd\nNwILHuO9nit+DLunqwHYurPmDseQo=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQJjJUNW+y1k2z9nG1JPVY3VVx0ydysUIs4P6ZV6K9c8WbXe2YQh464R+iB\n8h1KDoGP2NNyBDA91rPypSZOu2RQA=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.9.0",
   "user": "terablade2001"

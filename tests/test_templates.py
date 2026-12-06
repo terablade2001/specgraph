@@ -500,3 +500,51 @@ def test_tpl05_an_unknown_rule_is_refused(ada, tmp_path, capsys):
     # specgraph: REQ-TPL-05
     code, err = run(ada, tmp_path, capsys, "--dry-run", "--rules", "ghost")
     assert code == 2 and "no coverage rule 'ghost'" in err
+
+
+# -- REQ-TPL-06: the preview, an unsigned temporary model opened read-only ------------------------------------
+
+def test_tpl06_the_preview_model_holds_every_part_and_rule_and_no_user(tmp_path):
+    # specgraph: REQ-TPL-06
+    m = T.preview_model(demo())
+    assert m["users"] == {} and "stamp" not in m
+    assert sorted(m["config"]["stereotypes"]) == ["OPTION", "QUESTION", "TERM"]       # only what the template defines
+    assert list(m["config"]["coverageRules"]) == ["demo-option-has-question"]
+    assert sorted(e["topic"] for e in m["elements"].values()) == ["Spike", "This way", "Trade-off", "Which way?"]
+    assert len(m["links"]) == 1 and len(m["diagrams"]) == 1
+    assert [p for p in V.validate(m) if p["level"] == "error"] == []
+
+
+def test_tpl06_preview_serves_a_temporary_file_read_only_and_removes_it(ada, tmp_path, monkeypatch, capsys):
+    # specgraph: REQ-TPL-06
+    from specgraph import server, store as St
+    seen = {}
+
+    def fake_serve(store, port, open_browser, undo, view_only):
+        seen.update(path=store.path, port=port, browser=open_browser, view_only=view_only,
+                    existed=os.path.isfile(store.path), model=store.load())
+        with pytest.raises(St.StoreError):                     # nothing can be changed in it
+            store.apply([{"op": "folder.create", "args": {"name": "x"}}])
+        store.view_only = True                                 # as serve sets it
+        st = store.state()
+        seen.update(preview=st["preview"], integrity=st["integrity"],
+                    plain=St.Store(store.path).state()["integrity"])
+
+    monkeypatch.setattr(server, "serve", fake_serve)
+    before = raw(ada)
+    assert main(["--file", ada.path, "template", "preview", put(tmp_path / "demo.template.json", demo()),
+                 "--port", "8790", "--no-browser"]) in (0, None)
+    assert seen["view_only"] is True and seen["existed"] and seen["port"] == 8790 and seen["browser"] is False
+    assert seen["preview"] == "template demo" and seen["integrity"] == []     # a note, not a broken stamp
+    assert seen["plain"] != []                              # any other unsigned file still shows its missing stamp
+    assert os.path.dirname(os.path.dirname(seen["path"])) != os.path.dirname(ada.path)   # not in the repository
+    assert seen["model"]["folders"] and not os.path.exists(seen["path"])                 # removed when it stops
+    assert not os.path.exists(os.path.dirname(seen["path"]))
+    assert raw(ada) == before
+
+
+def test_tpl06_preview_refuses_a_wrong_template(tmp_path, capsys):
+    # specgraph: REQ-TPL-06
+    t = demo()
+    t["elements"]["q1"]["stereotype"] = "ADR"
+    assert main(["template", "preview", put(tmp_path / "t.template.json", t), "--no-browser"]) == 2

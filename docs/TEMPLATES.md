@@ -25,6 +25,19 @@ A template that is refused gives exit code 2 and its problems (at most 30 are li
 `template show` also gives, for each coverage rule of the template, the number of violations it would report after an
 import of the default parts with every rule of the template (`violationsAfterImport`).
 
+## Preview
+
+```
+sg.py template preview <id | path> [--port N] [--no-browser]
+```
+
+Opens the whole template, every part and every rule, in the read-only viewer (`serve --read-only`, ADR-042), so you can
+look at its types, folders, example and diagrams before importing anything. The template is imported into an empty
+model in a temporary folder outside the repository: a model with no users and no stamp, holding only what the template
+defines. The viewer refuses every change, and says that it shows a preview. Nothing of it reaches your model. Stopping
+the viewer with Ctrl+C removes the temporary folder; a viewer that is killed leaves it in the system's temporary
+folder (`specgraph-preview-…`), where it can be deleted. Needs no key.
+
 ## Import
 
 ```
