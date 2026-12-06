@@ -660,6 +660,7 @@ def test_trc07_the_editor_sets_cover_and_level_of_a_rule(sample, page_for):  # n
     assert not pg.is_visible(link_field)
     pg.locator(".modal .f:has(label:text-is('is covered by')) select").select_option("link")
     assert pg.is_visible(link_field)
+    pg.locator(".modal .f:has(label:text-is('Level')) select").select_option("report")   # as a gate, elements break it
     pg.click("#cfgSave")
     settle(pg, 300)
     rule = sample.load()["config"]["coverageRules"][key]
@@ -691,4 +692,25 @@ def test_sec_a_damaged_filter_does_not_break_the_rule_dialog(sample, page_for): 
         pg.evaluate("(src) => { S.model.config.coverageRules.bad.fields = JSON.parse(src); configDialog('coverageRules', 'bad'); }", bad)
         assert "Verification" in pg.inner_text("#cfgFilter"), bad
         pg.evaluate("closeModal()")
+    assert errors == []
+
+
+def test_trc08_the_editor_marks_gate_violations_and_shows_a_refusal(sample, page_for, monkeypatch):  # noqa: F811
+    # specgraph: REQ-TRC-08
+    """REQ-TRC-08 (ADR-047): Check marks a violation of a gate rule; a change that adds one is refused, with the rule."""
+    from specgraph import store as ST
+    key = do(sample, "config.put", kind="coverageRules", value={
+        "description": "Every requirement is verified", "stereotype": "REQ", "statuses": None, "linkType": "verifies",
+        "direction": "incoming", "other": None})
+    monkeypatch.setattr(ST.rules, "check_change", lambda *a, **k: [])        # as if it came by a merge
+    do(sample, "config.put", kind="coverageRules", key=key, value={"level": "gate"})
+    monkeypatch.undo()
+    pg, errors = page_for(sample)
+    pg.click("#btnCheck")
+    settle(pg, 200)
+    assert "GATE" in pg.inner_text("#panel") and "violates gate rule: Every requirement is verified" in pg.inner_text("#panel")
+    folder = next(iter(sample.load()["folders"]))
+    refused = pg.evaluate("op('element.create', {stereotype: 'REQ', topic: 'Not verified', folder: '%s'}).then(r => r === null)"
+                          % folder)
+    assert refused is True and "would break the gate rule 'Every requirement is verified'" in pg.inner_text("#toast")
     assert errors == []

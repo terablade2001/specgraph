@@ -165,7 +165,8 @@ function idLine(id) {
 
 function toast(msg, err) {
   const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.hidden = false;
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, err ? 7000 : 2500);
+  /* A long refusal (a gate names up to ten elements, ADR-047) stays long enough to be read. */
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, err ? Math.max(7000, msg.length * 60) : 2500);
 }
 
 // ---- model helpers --------------------------------------------------------
@@ -1447,7 +1448,8 @@ function renderPanel() {
     });
     const rest = S.problems.filter((x) => x.code !== 'conflict');
     if (!rest.length) put(el, h('p', {}, '✓ No validation problems.'));
-    rest.forEach((x) => put(el, h('div', { class: 'res' }, h('span', { style: 'color:' + (x.level === 'error' ? '#b91c1c' : '#b45309') }, x.level.toUpperCase() + ' '),
+    /* ADR-047: a violation of a gate rule came by a merge or around the tool; no change may add more. */
+    rest.forEach((x) => put(el, h('div', { class: 'res' + (x.gate ? ' gate' : '') }, h('span', { style: 'color:' + (x.level === 'error' || x.gate ? '#b91c1c' : '#b45309'), title: x.gate ? 'Breaks a gate rule (it came by a merge or around the tool); a change that adds more is refused' : null }, (x.gate ? 'GATE' : x.level.toUpperCase()) + ' '),
       S.model.elements[x.ref] ? h('span', { class: 'link', onclick: () => select('element', x.ref) }, x.message) : x.message,
       x.inner ? h('div', { class: 'btns' }, h('button', { disabled: readOnly(), onclick: () => op('diagram.remove', { diagram: x.ref, inner: x.inner }) }, 'Remove the box')) : null)));
   }

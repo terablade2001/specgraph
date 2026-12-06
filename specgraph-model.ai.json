@@ -123,6 +123,18 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "05fc6c1e035e4fa4eacdfe94d101522ca678daac2f82a5bdd9925b12197a8b2c": {
+   "by": "terablade2001",
+   "elements": [
+    "a1e237aa-c76f-4926-b3db-6c89b838d04d"
+   ],
+   "labels": [
+    "permissions",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "06019e56691fcfd4531fa99f58d5972c1c1c9fce1435788b22dac99404bacff5": {
    "by": "terablade2001",
    "elements": [
@@ -368,6 +380,19 @@
    "labels": [
     "attack-surface",
     "trust"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
+  "109cd846043f0b8258bba59c85364a6645673bc40b1fac7cc26f3bf8c33cf0f9": {
+   "by": "terablade2001",
+   "elements": [
+    "56141214-c2ff-4cd9-9c41-aa4b2fffe5ae"
+   ],
+   "labels": [
+    "commit-and-push-checks",
+    "merge-conflict",
+    "validation"
    ],
    "model": "claude-opus-5-5",
    "v": 1
@@ -3445,6 +3470,19 @@
    "model": "claude-sonnet, corrected by claude-opus-5-5",
    "v": 1
   },
+  "9ea8d15a6280511c72425b03ff3c8a9d595f95ec0aee28ea05e46b16ceb441b9": {
+   "by": "terablade2001",
+   "elements": [
+    "1362f6d4-fbd9-4df3-be65-c9401eee94a8"
+   ],
+   "labels": [
+    "permissions",
+    "traceability",
+    "validation"
+   ],
+   "model": "claude-opus-5-5",
+   "v": 1
+  },
   "9f75571106f0e19fbf44762579d589f4edd4ab65e5ea7eb14e53ad6ede4b8967": {
    "by": "terablade2001",
    "elements": [
@@ -5562,14 +5600,14 @@
  "promptVersion": 2,
  "rules": {},
  "stamp": {
-  "at": "2026-12-06T08:59:39Z",
-  "contentHash": "sha256:b27cdcae8cacb06dc83440cd27bef3a841dcba4ce97536de2b296acff2b5cc7f",
-  "id": "0a37ab47-8dad-46e1-a4f8-33f11a4dc9d4",
-  "op": "batch:ai.label.set,ai.label.set,ai.label.set,ai.label.set,ai.label.set",
+  "at": "2026-12-06T10:00:31Z",
+  "contentHash": "sha256:ade4609fc8fbcd06eee526a2683fe76781ff6359885b55622da3836301026d37",
+  "id": "90deb0a3-c8e4-46a2-b1a6-15b0e8679653",
+  "op": "batch:ai.label.set,ai.label.set,ai.label.set",
   "prev": [
-   "9d02dfe8-d347-482e-b395-ae1431093bf9"
+   "0a37ab47-8dad-46e1-a4f8-33f11a4dc9d4"
   ],
-  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQFtozAfP0euKkXfoJ3NYDsRxZkcueLZYKxfLmO9KsX5UwToWeIZDcfcvdv\nxtahSmoer3bKSg/TiKWQKjvKgUUQ4=\n-----END SSH SIGNATURE-----",
+  "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg9umI4Yu3VoHVet853XymYO7Q3v\nsyr3YtadlrhOnsFOUAAAAJc3BlY2dyYXBoAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1l\nZDI1NTE5AAAAQDGpUyQ8L2H+8jql73fJmj1HVi9IEWxor/DedQv2O6zIg8L4cxjBc1TB5G\n/y6qMQWg58K18IMzUacnwmjKMKsAk=\n-----END SSH SIGNATURE-----",
   "tool": "specgraph",
   "toolVersion": "0.8.0",
   "user": "terablade2001"

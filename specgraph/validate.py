@@ -231,8 +231,9 @@ def coverage_violations(model):
                     ok = True
                     break
             if not ok:
-                out.append((rkey, eid, "%s violates coverage rule: %s" % (
-                    el.get("label") or eid[:8], rule.get("description") or rkey)))
+                out.append((rkey, eid, "%s violates %s rule: %s" % (
+                    el.get("label") or eid[:8], "gate" if rule.get("level") == "gate" else "coverage",
+                    rule.get("description") or rkey)))
     return out
 
 
@@ -393,8 +394,12 @@ def validate(model):
         err("conflict", "unresolved merge conflict at %s" % "/".join(map(str, c.get("path", []))), i)
 
     if not any(p["level"] == "error" for p in out):
+        rules = model["config"].get("coverageRules", {})
         for rkey, eid, msg in coverage_violations(model):
-            out.append({"level": "warning", "code": "coverage", "message": msg, "ref": eid})
+            p = {"level": "warning", "code": "coverage", "message": msg, "ref": eid}
+            if (rules.get(rkey) or {}).get("level") == "gate":
+                p["gate"] = True             # ADR-047: a later change may not add more; this one came by a merge or by hand
+            out.append(p)
     return out
 
 
